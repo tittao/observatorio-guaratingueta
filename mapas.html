@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas Temáticos — Observatório de Guaratinguetá</title>
+<meta name="description" content="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá, SP.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" rel="stylesheet">
+<link href="assets/css/estilo.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-obs">
+  <div class="container-xxl">
+    <a class="navbar-brand" href="index.html"><i class="bi bi-geo-alt"></i>
+      Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+      aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+      <span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="index.html">Hoje</a></li><li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li><li class="nav-item"><a class="nav-link active" href="mapas.html">Mapas</a></li><li class="nav-item"><a class="nav-link" href="alertas.html">Alertas</a></li><li class="nav-item"><a class="nav-link" href="rios.html">Rios e Represas</a></li><li class="nav-item"><a class="nav-link" href="territorio.html">Território</a></li><li class="nav-item"><a class="nav-link" href="simulacao.html">Simulação</a></li><li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li><li class="nav-item"><a class="nav-link" href="relatorios.html">Relatórios</a></li><li class="nav-item"><a class="nav-link" href="sobre.html">Sobre</a></li></ul>
+    </div>
+  </div>
+</nav>
+<main class="container-xxl py-4">
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Mapas Temáticos</h1>
+  <span class="ms-auto sem-imprimir">
+    <button class="btn btn-outline-primary btn-sm" id="btn-reset"><i class="bi bi-bounding-box"></i> Enquadrar município</button>
+    <button class="btn btn-primary btn-sm" id="btn-imprimir"><i class="bi bi-file-earmark-pdf"></i> Relatório (PDF)</button>
+  </span>
+</div>
+<div id="erro" class="alert alert-danger d-none" role="alert"></div>
+<div class="row g-3">
+  <div class="col-lg-3"><div class="card"><div class="card-body">
+    <div class="card-titulo mb-2">Camadas</div>
+    <div id="painel-camadas"></div>
+    <hr><div class="card-titulo mb-2">Legenda</div>
+    <div id="legenda" class="small"></div>
+    <p class="text-secondary small mt-3 mb-0">Camadas carregadas sob demanda a partir do
+    catálogo (<code>data/geografia/catalogo-camadas.json</code>), geometrias simplificadas para a web.</p>
+  </div></div></div>
+  <div class="col-lg-9"><div id="mapa"></div></div>
+</div>
+
+</main>
+<footer class="rodape py-3 mt-4">
+  <div class="container-xxl d-flex flex-wrap gap-3 justify-content-between">
+    <span>Observatório de Guaratinguetá · v0.1 preliminar ·
+      <a href="sobre.html">Sobre</a> · Licença MIT ·
+      Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</span>
+    <span>Última atualização da base: <span id="ultima-atualizacao">…</span> ·
+      Autor: Cristoferson Vila Nova Fontes</span>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script type="module" src="assets/js/mapas.js"></script>
+</body>
+</html>
