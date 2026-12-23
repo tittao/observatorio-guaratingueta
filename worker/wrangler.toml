@@ -1,0 +1,19 @@
+# Exemplo para quem preferir publicar pelo Wrangler (linha de comando).
+# Pelo painel da Cloudflare (caminho recomendado no README), este arquivo não é necessário.
+name = "observatorio-ia"
+main = "worker.js"
+compatibility_date = "2026-12-23"
+
+[vars]
+GEMINI_MODEL = "gemini-2.0-flash"
+# SITE_BASE = "https://tittao.github.io/observatorio-guaratingueta"
+
+# O segredo GEMINI_API_KEY NÃO vai neste arquivo.
+# Pelo Wrangler:  npx wrangler secret put GEMINI_API_KEY
+# Pelo painel:    Worker > Settings > Variables and Secrets > Add > Secret
+
+# Opcional: limite diário persistente por IP.
+# Crie um namespace KV e descomente, trocando o id:
+# [[kv_namespaces]]
+# binding = "LIMITE"
+# id = "COLE-O-ID-DO-NAMESPACE"

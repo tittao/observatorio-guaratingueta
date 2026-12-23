@@ -85,6 +85,7 @@ async function paginaHoje() {
     <h1>Guaratinguetá hoje</h1>
     <p class="subtitulo">Situação medida nas estações do município e da bacia, comparada com a série histórica e com a normal climatológica.
     Último dia fechado de chuva e rio: <strong>${dataBR(a.data)}</strong>. Previsão e temperatura de modelo vão rotuladas como modelo.</p>
+    <div id="previsao-topo"><div class="card-obs"><div class="rotulo">Previsão do tempo — hoje e próximos 7 dias</div><p class="text-muted mb-0">Buscando previsão…</p></div></div>
     ${vig.length ? `<div class="alert ${maisGrave.severidade === 'Grande Perigo' ? 'alert-danger' : maisGrave.severidade === 'Perigo' ? 'alert-warning' : 'alert-info'}">
       <strong>${vig.length} aviso(s) do INMET vigente(s)</strong> para Guaratinguetá. Mais grave: ${esc(maisGrave.descricao)} — ${esc(maisGrave.severidade)},
       de ${esc(String(maisGrave.inicio).slice(0, 16).replace('T', ' '))} a ${esc(String(maisGrave.fim).slice(0, 16).replace('T', ' '))}.
@@ -136,6 +137,7 @@ async function paginaHoje() {
         `Temporada ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano}: ${esc(clima.oni_atual.fase)}. Contexto climático de fundo, não previsão local.`,
         clima.meta, 'chuva.html')}
     </div>`;
+  carregarPrevisaoTopo(clima);
 }
 
 /* ================= DASHBOARD ================= */
@@ -896,10 +898,152 @@ async function paginaRelatorios() {
   render();
 }
 
+
+/* ================= PREVISÃO (topo da página Hoje) ================= */
+const WMO = {0:['bi-sun','Céu limpo'],1:['bi-sun','Predominantemente limpo'],2:['bi-cloud-sun','Parcialmente nublado'],
+  3:['bi-clouds','Nublado'],45:['bi-cloud-fog','Névoa'],48:['bi-cloud-fog','Névoa com geada'],
+  51:['bi-cloud-drizzle','Garoa fraca'],53:['bi-cloud-drizzle','Garoa moderada'],55:['bi-cloud-drizzle','Garoa forte'],
+  56:['bi-cloud-drizzle','Garoa gelada fraca'],57:['bi-cloud-drizzle','Garoa gelada forte'],
+  61:['bi-cloud-rain','Chuva fraca'],63:['bi-cloud-rain','Chuva moderada'],65:['bi-cloud-rain-heavy','Chuva forte'],
+  66:['bi-cloud-rain','Chuva gelada fraca'],67:['bi-cloud-rain-heavy','Chuva gelada forte'],
+  71:['bi-cloud-snow','Neve fraca'],73:['bi-cloud-snow','Neve moderada'],75:['bi-cloud-snow','Neve forte'],77:['bi-cloud-snow','Grãos de neve'],
+  80:['bi-cloud-rain','Pancadas fracas'],81:['bi-cloud-rain','Pancadas moderadas'],82:['bi-cloud-rain-heavy','Pancadas fortes'],
+  85:['bi-cloud-snow','Pancadas de neve fracas'],86:['bi-cloud-snow','Pancadas de neve fortes'],
+  95:['bi-cloud-lightning-rain','Trovoada'],96:['bi-cloud-lightning-rain','Trovoada com granizo'],99:['bi-cloud-lightning-rain','Trovoada com granizo forte']};
+const DIAS_SEMANA = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function rotuloDia(iso, i) {
+  const d = new Date(iso + 'T12:00:00');
+  return i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS_SEMANA[d.getDay()];
+}
+function cardPrevisao(dias, fonteTxt) {
+  return `<div class="card-obs"><div class="rotulo"><i class="bi bi-cloud-sun"></i> Previsão do tempo — hoje e próximos 7 dias</div>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-xl-8 g-2 mt-1">
+    ${dias.map((d, i) => `<div class="col"><div class="text-center border rounded p-2 h-100">
+      <div class="fw-semibold small text-capitalize">${rotuloDia(d.data, i)}</div>
+      <div class="text-muted small">${dataBR(d.data).slice(0, 5)}</div>
+      <div style="font-size:1.9rem;line-height:1.2"><i class="bi ${d.icone}"></i></div>
+      <div class="small">${esc(d.descricao)}</div>
+      <div class="fw-semibold">${nf(d.tmin, 0)}° / ${nf(d.tmax, 0)} °C</div>
+      <div class="small"><i class="bi bi-droplet"></i> ${d.chuva === null || d.chuva === undefined ? '—' : nf(d.chuva) + ' mm'}${d.prob === null || d.prob === undefined ? '' : ` (${nf(d.prob, 0)}%)`}</div>
+      <div class="small"><i class="bi bi-wind"></i> ${d.vento === null || d.vento === undefined ? '—' : nf(d.vento, 0) + ' km/h'}</div>
+      <div class="small"><i class="bi bi-moisture"></i> ${d.umidade === null || d.umidade === undefined ? '—' : nf(d.umidade, 0) + '%'}</div>
+    </div></div>`).join('')}
+    </div>
+    <div class="fonte">${fonteTxt} É previsão de modelo, não medição; para decisão de campo, cruzar com os avisos do INMET e com a chuva medida abaixo.</div></div>`;
+}
+async function carregarPrevisaoTopo(clima) {
+  const el = document.getElementById('previsao-topo'); if (!el) return;
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_mean'
+      + '&timezone=America%2FSao_Paulo&forecast_days=8';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), d = j.daily;
+    const dias = d.time.map((data, i) => { const [icone, descricao] = WMO[d.weather_code[i]] || ['bi-cloud', 'Condição ' + d.weather_code[i]];
+      return {data, icone, descricao, tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i],
+        chuva: d.precipitation_sum[i], prob: d.precipitation_probability_max[i],
+        vento: d.wind_speed_10m_max[i], umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[i] : null}; });
+    const agora = new Date().toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'});
+    el.innerHTML = cardPrevisao(dias, `Fonte: Open-Meteo (modelo, sem chave), consultado no seu navegador em ${agora}. Chuva em mm previstos no dia e, entre parênteses, a maior probabilidade horária do dia; vento é a rajada máxima diária prevista; umidade é a média diária prevista.`);
+  } catch (e) {
+    // Reserva: previsão guardada no snapshot (CPTEC/INPE + INMET).
+    const COND = {c:['bi-cloud-rain','Chuva'], pn:['bi-cloud-sun','Parcialmente nublado'], pc:['bi-cloud-sun','Parcialmente nublado'],
+      n:['bi-clouds','Nublado'], cl:['bi-sun','Céu claro'], e:['bi-clouds','Encoberto'], ci:['bi-cloud-rain','Chuvas isoladas'],
+      cv:['bi-cloud-drizzle','Chuvisco'], t:['bi-cloud-lightning-rain','Tempestade']};
+    const dias = (clima.previsao_cptec || []).slice(0, 8).map(p => {
+      const i = (clima.previsao_inmet || []).find(x => x.data_prevista === p.data_previsao && x.periodo === 'tarde');
+      const [icone, descricao] = COND[p.condicao] || ['bi-cloud', i ? i.resumo : p.condicao];
+      return {data: p.data_previsao, icone, descricao: i ? i.resumo : descricao, tmin: p.minima, tmax: p.maxima,
+        chuva: null, prob: null, vento: null, umidade: null}; });
+    el.innerHTML = dias.length
+      ? cardPrevisao(dias, `Open-Meteo indisponível no momento; exibindo a previsão guardada no snapshot: CPTEC/INPE (condição e temperaturas) e INMET (resumo da tarde), coletada em ${dataBR((clima.previsao_cptec[0] || {}).data_coleta)}. Sem chuva prevista em mm, probabilidade, vento e umidade nesta reserva.`)
+      : '<div class="alert alert-warning">Previsão do tempo indisponível no momento (Open-Meteo não respondeu e não há previsão guardada no snapshot).</div>';
+  }
+}
+
+/* ================= PERGUNTE AOS DADOS (IA pública via Cloudflare Worker) ================= */
+// Endereço do intermediário (Cloudflare Worker) que guarda a chave do Gemini.
+// Depois de publicar o Worker, troque o placeholder pela URL real dele.
+const IA_ENDPOINT = 'https://observatorio-ia.cristofersonfontes.workers.dev';
+function mdSimples(txt) {
+  const linhas = esc(txt).split('\n'); let html = '', emLista = false, emTabela = false;
+  const inline = s => s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  for (const l of linhas) {
+    const t = l.trim();
+    if (/^\|.*\|$/.test(t)) {
+      if (/^\|[\s:|-]+\|$/.test(t)) continue;
+      const cels = t.slice(1, -1).split('|').map(c => inline(c.trim()));
+      if (emLista) { html += '</ul>'; emLista = false; }
+      if (!emTabela) { html += '<div class="table-responsive"><table class="table table-sm tabela"><tbody>'; emTabela = true; }
+      html += '<tr>' + cels.map(c => `<td>${c}</td>`).join('') + '</tr>'; continue;
+    }
+    if (emTabela) { html += '</tbody></table></div>'; emTabela = false; }
+    if (/^[-*] /.test(t)) { if (!emLista) { html += '<ul>'; emLista = true; } html += `<li>${inline(t.slice(2))}</li>`; continue; }
+    if (emLista) { html += '</ul>'; emLista = false; }
+    if (/^#{1,3} /.test(t)) html += `<h3 class="h6 mt-2">${inline(t.replace(/^#{1,3} /, ''))}</h3>`;
+    else if (t) html += `<p>${inline(t)}</p>`;
+  }
+  if (emLista) html += '</ul>';
+  if (emTabela) html += '</tbody></table></div>';
+  return html;
+}
+async function paginaIA() {
+  const historico = [];
+  const configurado = !IA_ENDPOINT.includes('SEU-SUBDOMINIO');
+  $('#conteudo').innerHTML = `
+    <h1>Pergunte aos dados</h1>
+    <p class="subtitulo">Pergunte em linguagem comum sobre chuva, rios, alertas, território e os demais dados desta ferramenta.
+    A resposta é gerada por IA (Google Gemini) a partir dos dados do Observatório, com fonte e período citados;
+    confira números importantes nas telas da ferramenta. Limite de 20 perguntas por pessoa por dia.
+    Não envie dados pessoais na pergunta.</p>
+    ${configurado ? '' : '<div class="alert alert-warning">O assistente ainda está sendo configurado e volta em breve. As demais telas funcionam normalmente.</div>'}
+    <div id="ia-conversa" class="mb-3"></div>
+    <div class="card-obs">
+      <label class="form-label fw-semibold" for="ia-pergunta">Sua pergunta sobre os dados de Guaratinguetá</label>
+      <textarea id="ia-pergunta" class="form-control" rows="3" maxlength="2000"
+        placeholder="Ex.: Quanto choveu em 2026 até agora comparado com a normal? Qual foi o maior dia de chuva da série? Como está a cota da Barragem dos Mottas?"></textarea>
+      <div class="d-flex gap-2 mt-2">
+        <button id="ia-enviar" class="btn btn-primary" ${configurado ? '' : 'disabled'}><i class="bi bi-send"></i> Perguntar</button>
+        <button id="ia-limpar" class="btn btn-outline-secondary">Limpar conversa</button>
+        <span id="ia-status" class="align-self-center text-muted small"></span>
+      </div>
+    </div>`;
+  function bolha(quem, html) {
+    const div = document.createElement('div');
+    div.className = 'card-obs mb-2';
+    div.innerHTML = `<div class="rotulo">${quem}</div><div>${html}</div>`;
+    $('#ia-conversa').appendChild(div); div.scrollIntoView({behavior: 'smooth', block: 'end'});
+    return div;
+  }
+  $('#ia-limpar').addEventListener('click', () => { historico.length = 0; $('#ia-conversa').innerHTML = ''; });
+  async function perguntar() {
+    const pergunta = $('#ia-pergunta').value.trim();
+    if (!pergunta || !configurado) return;
+    $('#ia-pergunta').value = '';
+    bolha('Você', `<p>${esc(pergunta)}</p>`);
+    const espera = bolha('Assistente', '<p class="text-muted mb-0">Consultando os dados…</p>');
+    $('#ia-enviar').disabled = true; $('#ia-status').textContent = '';
+    try {
+      const r = await fetch(IA_ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({pergunta, historico})});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.erro) throw new Error(j.erro || ('HTTP ' + r.status));
+      historico.push({role: 'user', content: pergunta}, {role: 'assistant', content: j.resposta});
+      espera.querySelector('div:last-child').innerHTML = mdSimples(j.resposta);
+    } catch (e) {
+      espera.querySelector('div:last-child').innerHTML =
+        `<p class="text-danger mb-0">${esc(e.message)}</p>`;
+    } finally { $('#ia-enviar').disabled = false; }
+  }
+  $('#ia-enviar').addEventListener('click', perguntar);
+  $('#ia-pergunta').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) perguntar(); });
+}
+
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, dashboard: paginaDashboard, mapas: paginaMapas, chuva: paginaChuva,
   rios: paginaRios, alertas: paginaAlertas, territorio: paginaTerritorio, simulacao: paginaSimulacao,
-  cronograma: paginaCronograma, relatorios: paginaRelatorios, metodologia: paginaMetodologia};
+  cronograma: paginaCronograma, relatorios: paginaRelatorios, metodologia: paginaMetodologia, ia: paginaIA};
 document.addEventListener('DOMContentLoaded', async () => {
   const pagina = document.body.dataset.pagina;
   document.querySelectorAll('.nav-link').forEach(l => {
