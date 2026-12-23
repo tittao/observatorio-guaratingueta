@@ -6,7 +6,7 @@
  * às perguntas. O visitante não precisa de chave nenhuma.
  *
  * Variáveis opcionais (Settings > Variables no painel da Cloudflare):
- *   GEMINI_MODEL   modelo do Gemini (padrão: gemini-2.0-flash)
+ *   GEMINI_MODEL   modelo do Gemini (padrão: gemini-3.8-flash)
  *   SITE_BASE      base pública do site (padrão abaixo)
  * Segredo obrigatório:
  *   GEMINI_API_KEY chave criada no Google AI Studio
@@ -107,8 +107,11 @@ export default {
 
     try {
       const sistema = await contexto(env);
-      const modelo = env.GEMINI_MODEL || 'gemini-2.0-flash';
-      const r = await fetch(
+      const modelo = env.GEMINI_MODEL || 'gemini-3.8-flash';
+      let r;
+      for (let tentativa = 0; tentativa < 3; tentativa++) {
+        if (tentativa) await new Promise(res => setTimeout(res, 2000 * tentativa));
+        r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
         {method: 'POST',
          headers: {'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY},
@@ -119,11 +122,13 @@ export default {
                       {role: 'user', parts: [{text: pergunta}]}],
            generationConfig: {temperature: 0.2, maxOutputTokens: 2048}
          })});
+        if (r.ok || (r.status !== 503 && r.status !== 429)) break;
+      }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
         const msg = (j.error && j.error.message) || ('HTTP ' + r.status);
-        const amigavel = r.status === 429
-          ? 'O assistente atingiu o limite gratuito do momento. Tente de novo em alguns minutos.'
+        const amigavel = (r.status === 429 || r.status === 503)
+          ? 'O assistente está com demanda alta no momento (faixa gratuita). Tente de novo em alguns minutos.'
           : `Falha no provedor de IA: ${msg}`;
         return jsonResposta({erro: amigavel}, 502, origem);
       }

@@ -86,6 +86,7 @@ async function paginaHoje() {
     <p class="subtitulo">Situação medida nas estações do município e da bacia, comparada com a série histórica e com a normal climatológica.
     Último dia fechado de chuva e rio: <strong>${dataBR(a.data)}</strong>. Previsão e temperatura de modelo vão rotuladas como modelo.</p>
     <div id="previsao-topo"><div class="card-obs"><div class="rotulo">Previsão do tempo — hoje e próximos 7 dias</div><p class="text-muted mb-0">Buscando previsão…</p></div></div>
+    <div id="leitura-cruzada"></div>
     ${vig.length ? `<div class="alert ${maisGrave.severidade === 'Grande Perigo' ? 'alert-danger' : maisGrave.severidade === 'Perigo' ? 'alert-warning' : 'alert-info'}">
       <strong>${vig.length} aviso(s) do INMET vigente(s)</strong> para Guaratinguetá. Mais grave: ${esc(maisGrave.descricao)} — ${esc(maisGrave.severidade)},
       de ${esc(String(maisGrave.inicio).slice(0, 16).replace('T', ' '))} a ${esc(String(maisGrave.fim).slice(0, 16).replace('T', ' '))}.
@@ -137,7 +138,7 @@ async function paginaHoje() {
         `Temporada ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano}: ${esc(clima.oni_atual.fase)}. Contexto climático de fundo, não previsão local.`,
         clima.meta, 'chuva.html')}
     </div>`;
-  carregarPrevisaoTopo(clima);
+  carregarPrevisaoTopo(clima, {chuva, cem, alertas, rios});
 }
 
 /* ================= DASHBOARD ================= */
@@ -929,9 +930,143 @@ function cardPrevisao(dias, fonteTxt) {
       <div class="small"><i class="bi bi-moisture"></i> ${d.umidade === null || d.umidade === undefined ? '—' : nf(d.umidade, 0) + '%'}</div>
     </div></div>`).join('')}
     </div>
-    <div class="fonte">${fonteTxt} É previsão de modelo, não medição; para decisão de campo, cruzar com os avisos do INMET e com a chuva medida abaixo.</div></div>`;
+    <div class="fonte">${fonteTxt} É previsão de modelo, não medição. A leitura cruzada logo abaixo já combina esta previsão com os avisos do INMET, a chuva medida e os rios.</div></div>`;
 }
-async function carregarPrevisaoTopo(clima) {
+
+/* ===== Leitura cruzada: previsão × INMET × chuva medida × rios =====
+   Regras determinísticas e transparentes (limiares também escritos na tela).
+   Níveis: 0 verde, 1 amarelo, 2 laranja, 3 vermelho. */
+const NIVEIS_SEM = [
+  {nome: 'Verde — baixo', cor: '#1e7a34', icone: 'bi-check-circle-fill'},
+  {nome: 'Amarelo — atenção', cor: '#b8860b', icone: 'bi-exclamation-circle-fill'},
+  {nome: 'Laranja — alto', cor: '#d35400', icone: 'bi-exclamation-triangle-fill'},
+  {nome: 'Vermelho — muito alto', cor: '#b3261e', icone: 'bi-exclamation-octagon-fill'}];
+const nivelPorLimiares = (v, limiares) => v === null || v === undefined || Number.isNaN(v) ? null
+  : limiares.filter(l => v >= l).length;
+const sevINMET = s => ({'Perigo Potencial': 1, 'Perigo': 2, 'Grande Perigo': 3}[s] ?? 0);
+function avisosPorTema(vig, tema) {
+  const re = tema === 'calor' ? /calor/i : /chuva|tempestade|acumulado|vendaval|granizo/i;
+  return (vig || []).filter(v => re.test(v.descricao || ''));
+}
+const maxSev = lista => lista.reduce((m, v) => Math.max(m, sevINMET(v.severidade)), 0);
+const fmtAviso = v => `${esc(v.descricao)} (${esc(v.severidade)}), até ${esc(String(v.fim).slice(0, 16).replace('T', ' '))}`;
+function cardSemaforo(icone, titulo, nivel, frase, numeros, fonteTxt) {
+  const n = NIVEIS_SEM[Math.max(0, Math.min(3, nivel))];
+  return `<div class="col"><div class="card-obs semaforo" style="border-top:5px solid ${n.cor}">
+    <div class="rotulo"><i class="bi ${icone}"></i> ${esc(titulo)}</div>
+    <div class="mt-1"><span class="badge-estagio" style="background:${n.cor}"><i class="bi ${n.icone}"></i> ${n.nome}</span></div>
+    <div class="leitura fw-semibold">${frase}</div>
+    <div class="leitura">${numeros}</div>
+    <div class="fonte">${fonteTxt}</div></div></div>`;
+}
+function blocoLeituraCruzada(dias, reserva, ctx) {
+  const {chuva, cem, alertas, rios} = ctx;
+  const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
+  const vig = alertas.inmet_vigentes || [];
+  const avChuva = avisosPorTema(vig, 'chuva'), avCalor = avisosPorTema(vig, 'calor');
+  const soma = arr => arr.some(v => v === null || v === undefined) ? null : arr.reduce((s, v) => s + v, 0);
+  const chuva48 = soma(dias.slice(0, 2).map(d => d.chuva));
+  const chuva72 = soma(dias.slice(0, 3).map(d => d.chuva));
+  const prob48 = dias.slice(0, 2).reduce((m, d) => d.prob === null || d.prob === undefined ? m : Math.max(m ?? 0, d.prob), null);
+  const maiorDia48 = dias.slice(0, 2).reduce((m, d) => d.chuva === null || d.chuva === undefined ? m : Math.max(m ?? 0, d.chuva), null);
+  const tmax48 = dias.slice(0, 2).reduce((m, d) => d.tmax === null || d.tmax === undefined ? m : Math.max(m ?? -99, d.tmax), null);
+  const tmax72 = dias.slice(0, 3).reduce((m, d) => d.tmax === null || d.tmax === undefined ? m : Math.max(m ?? -99, d.tmax), null);
+  const solo30 = a.acumulados['30d'].total_mm, solo15 = a.acumulados['15d'].total_mm, solo7 = a.acumulados['7d'].total_mm;
+  const soloSaturado = solo30 > 300 || solo15 > 150;
+  const cemMax = campo => (cem.acumulados_atuais || []).reduce((melhor, e) =>
+    e[campo] === null || e[campo] === undefined || (melhor && melhor[campo] >= e[campo]) ? melhor : e, null);
+  const cem24 = cemMax('acc_24h'), cem72 = cemMax('acc_72h'), cem96 = cemMax('acc_96h');
+  const coletadoCem = (cem.acumulados_atuais[0] || {}).coletado_em;
+  const horaDados = `Dados: previsão ${reserva ? 'guardada no snapshot (reserva CPTEC/INPE + INMET)' : 'Open-Meteo consultada agora no navegador'}; ` +
+    `avisos e séries do snapshot gerado em ${esc(String((alertas.meta || {}).gerado_em || '').replace('T', ' ').slice(0, 16))}; ` +
+    `chuva ANA até ${dataBR(a.data)}${coletadoCem ? `; CEMADEN coletado em ${esc(String(coletadoCem).replace('T', ' ').slice(0, 16))} UTC` : ''}. ` +
+    `Confiança da leitura: <strong>${reserva ? 'baixa (previsão reserva, sem mm previstos)' : 'média (previsão de modelo + medições do snapshot)'}</strong>.`;
+
+  // 1) Chuva forte nas próximas 48 h
+  let nChuva = nivelPorLimiares(chuva48, [10, 30, 60]);
+  if (nChuva === null) nChuva = dias.slice(0, 2).some(d => /chuva|tempestade|pancada/i.test(d.descricao || '')) ? 1 : 0;
+  if (maiorDia48 !== null && maiorDia48 >= 50) nChuva = Math.max(nChuva, 2);
+  nChuva = Math.max(nChuva, maxSev(avChuva));
+  const frasesChuva = ['Sem chuva forte prevista nas próximas 48 h; rotina normal.',
+    'Chuva moderada possível: acompanhar a atualização e evitar obra em vala/córrego sem checar o céu.',
+    'Chuva forte prevista: preparar equipes e drenagem, evitar intervenções em encosta e margem de córrego.',
+    'Chuva muito forte prevista: atenção máxima, prontidão de Defesa Civil e obras, evitar áreas de risco.'];
+  const numChuva = chuva48 === null
+    ? `Reserva sem mm previstos; condição de hoje/amanhã: ${dias.slice(0, 2).map(d => esc(d.descricao)).join(' / ') || '—'}.`
+    : `Previstos <strong>${nf(chuva48)} mm em 48 h</strong> (hoje ${nf(dias[0]?.chuva)} mm + amanhã ${nf(dias[1]?.chuva)} mm` +
+      `${prob48 !== null ? `, probabilidade máxima ${nf(prob48, 0)}%` : ''}); em 72 h, ${nf(chuva72)} mm.`;
+  const fonteChuva = `Fonte: ${reserva ? 'CPTEC/INPE + INMET (reserva)' : 'Open-Meteo (modelo)'}` +
+    (avChuva.length ? `; aviso INMET vigente eleva o nível: ${avChuva.map(fmtAviso).join('; ')}.` : '; sem aviso INMET de chuva/tempestade vigente no snapshot.');
+
+  // 2) Alagamento e enxurrada
+  let nAlag = nChuva;
+  const elevacoes = [];
+  if (soloSaturado && nAlag < 3) { nAlag += 1; elevacoes.push('solo saturado eleva um nível'); }
+  if (cem72 && cem72.acc_72h >= 30 && nAlag < 3) { nAlag += 1; elevacoes.push('CEMADEN ≥ 30 mm/72 h eleva um nível'); }
+  nAlag = Math.min(3, Math.max(nAlag, maxSev(avChuva)));
+  const frasesAlag = ['Risco baixo de alagamento/enxurrada nas próximas 48 h.',
+    'Atenção a pontos baixos e bocas de lobo: chuva prevista sobre solo já úmido pode gerar enxurrada localizada.',
+    'Risco alto de alagamento e enxurrada, sobretudo em áreas de suscetibilidade alta mapeadas (IPT/CPRM) e margens de córregos: monitorar e preparar resposta.',
+    'Risco muito alto: chuva forte sobre solo saturado; prontidão, monitoramento contínuo e aviso preventivo a áreas de risco. Não é certeza de alagamento, é condição favorável.'];
+  const numAlag = `${chuva48 === null ? 'Sem mm previstos na reserva' : `Previstos ${nf(chuva48)} mm em 48 h`} + ` +
+    `<strong>${nf(solo30, 0)} mm medidos em 30 dias</strong> (15 dias: ${nf(solo15, 0)} mm; 7 dias: ${nf(solo7, 0)} mm; mês a ${nf(a.mes.pct_normal, 0)}% da normal)` +
+    `${soloSaturado ? ' = solo saturado' : ''}. CEMADEN, maior estação: ` +
+    (cem96 ? `${esc(cem96.nome_estacao)} com ${nf(cem96.acc_96h)} mm/96 h` : 'sem leitura') +
+    (cem72 ? `; maior em 72 h: ${esc(cem72.nome_estacao)}, ${nf(cem72.acc_72h)} mm` : '') +
+    (cem24 ? `; maior em 24 h: ${esc(cem24.nome_estacao)}, ${nf(cem24.acc_24h)} mm` : '') + '.' +
+    (elevacoes.length ? ` Elevações aplicadas: ${elevacoes.join('; ')}.` : '');
+  const fonteAlag = `Fontes: ${reserva ? 'CPTEC/INPE (reserva)' : 'Open-Meteo (modelo)'}; ANA 58204000 (chuva medida); CEMADEN (3 pluviômetros). ` +
+    `Contexto: há áreas de suscetibilidade alta a inundação/enxurrada mapeadas pela carta IPT/CPRM 2015 — ver <a href="mapas.html">Mapas temáticos</a>. Sem mancha por tempo de retorno, não se afirma onde alaga.`;
+
+  // 3) Rio Paraíba e Mottas
+  const pctRio = Math.max(par.nivel_percentil_geral ?? 0, par.vazao_percentil_geral ?? 0);
+  const nParaiba = nivelPorLimiares(pctRio, [75, 90, 97]) ?? 0;
+  const distMot = mot.distancia_extravasamento_m;
+  const nMot = distMot === null || distMot === undefined ? 0 : distMot < 0.5 ? 3 : distMot < 1.5 ? 2 : distMot < 3 ? 1 : 0;
+  const nRio = Math.max(nParaiba, nMot);
+  const frasesRio = ['Rios em condição normal; monitoramento de rotina.',
+    'Rio acima do habitual: acompanhar a evolução diária, sem providência imediata.',
+    'Rio alto em relação à série: atenção a margens, acessos ribeirinhos e obras no leito/margem.',
+    'Rio muito alto em relação à série: atenção máxima a áreas ribeirinhas e monitoramento contínuo.'];
+  const numRio = `Paraíba em ${dataBR(par.atual.data)}: nível médio ${nf(par.atual.nivel_medio / 100, 2)} m, vazão ${nf(par.atual.vazao_media, 0)} m³/s, ` +
+    `<strong>percentil ${nf(pctRio, 0)}</strong> da série desde 2018. Mottas: cota ${nf(mot.atual.valor_convertido, 2)} m, ` +
+    `<strong>a ${nf(distMot, 2)} m do extravasamento</strong> (582,14 m); percentil ${nf(mot.percentil_atual, 0)} da série curta desde mai/2025, por isso a distância ao extravasamento pesa mais que o percentil.`;
+  const fonteRio = `Fontes: ANA 58204000 (Paraíba); SP Águas/SIBH 2D-067 (Mottas). Percentil compara com a própria série da estação, não é cota de inundação.`;
+
+  // 4) Calor
+  let nCalor = nivelPorLimiares(tmax48, [32, 35, 38]) ?? 0;
+  nCalor = Math.max(nCalor, maxSev(avCalor));
+  const frasesCalor = ['Sem calor extremo previsto; rotina normal de hidratação.',
+    'Calor forte: hidratação e sombra para equipes de campo, atenção a idosos e crianças.',
+    'Calor muito forte: reorganizar trabalho externo para manhã/fim de tarde, hidratação reforçada e pausas.',
+    'Calor extremo: suspender ou reduzir esforço físico externo no pico, atenção redobrada a grupos vulneráveis.'];
+  const numCalor = `Máxima prevista de <strong>${nf(tmax48, 0)} °C</strong> em 48 h` +
+    (tmax72 !== null ? ` e ${nf(tmax72, 0)} °C em 72 h` : '') +
+    (dias[0] ? ` (hoje ${nf(dias[0].tmax, 0)} °C, amanhã ${nf(dias[1]?.tmax, 0)} °C)` : '') + '.';
+  const fonteCalor = `Fonte: ${reserva ? 'CPTEC/INPE (reserva)' : 'Open-Meteo (modelo)'}` +
+    (avCalor.length ? `; aviso INMET vigente eleva o nível: ${avCalor.map(fmtAviso).join('; ')}.` : '; sem aviso INMET de onda de calor vigente no snapshot.');
+
+  return `<div class="card-obs mt-3"><div class="rotulo"><i class="bi bi-signpost-split"></i> Leitura cruzada — o que isso significa</div>
+    <p class="leitura">Cruzamento já feito para você: previsão × avisos do INMET × chuva medida (ANA/CEMADEN) × rios.
+    Cor é nível de atenção pelas regras abaixo, não certeza de evento. ${horaDados}</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+      ${cardSemaforo('bi-cloud-rain-heavy', 'Chuva forte — próximas 48 h', nChuva, frasesChuva[nChuva], numChuva, fonteChuva)}
+      ${cardSemaforo('bi-water', 'Alagamento e enxurrada', nAlag, frasesAlag[nAlag], numAlag, fonteAlag)}
+      ${cardSemaforo('bi-tsunami', 'Rio Paraíba e Mottas', nRio, frasesRio[nRio], numRio, fonteRio)}
+      ${cardSemaforo('bi-thermometer-sun', 'Calor', nCalor, frasesCalor[nCalor], numCalor, fonteCalor)}
+    </div>
+    <details class="mt-3"><summary class="fw-semibold">Como calculamos (limiares)</summary>
+      <ul class="leitura mb-0">
+        <li><strong>Chuva 48 h</strong> (hoje + amanhã previstos): &lt; 10 mm verde; 10–&lt;30 amarelo; 30–&lt;60 laranja; ≥ 60 vermelho. Um único dia ≥ 50 mm eleva no mínimo a laranja.</li>
+        <li><strong>Alagamento/enxurrada</strong>: parte do nível da chuva e eleva um nível se o solo estiver saturado (ANA &gt; 300 mm em 30 dias ou &gt; 150 mm em 15 dias) e mais um se algum pluviômetro CEMADEN tiver ≥ 30 mm em 72 h, até o vermelho. Suscetibilidade IPT/CPRM entra como contexto de onde olhar, não como previsão de mancha.</li>
+        <li><strong>Rio Paraíba</strong>: percentil do nível/vazão na série desde 2018 — &lt; 75 verde; 75–&lt;90 amarelo; 90–&lt;97 laranja; ≥ 97 vermelho. <strong>Mottas</strong>: distância ao extravasamento — &gt; 3 m verde; 1,5–3 m amarelo; 0,5–&lt;1,5 m laranja; &lt; 0,5 m vermelho. Vale o maior dos dois.</li>
+        <li><strong>Calor</strong>: maior máxima prevista em 48 h — &lt; 32 °C verde; 32–&lt;35 amarelo; 35–&lt;38 laranja; ≥ 38 vermelho.</li>
+        <li><strong>Aviso INMET vigente</strong> eleva o semáforo do tema no mínimo à severidade do aviso (Perigo Potencial = amarelo; Perigo = laranja; Grande Perigo = vermelho).</li>
+        <li>Sem Open-Meteo, usa-se a reserva CPTEC/INPE + INMET, sem mm previstos: a chuva parte da condição descrita e a confiança indicada cai para baixa.</li>
+      </ul></details></div>`;
+}
+
+async function carregarPrevisaoTopo(clima, ctx) {
   const el = document.getElementById('previsao-topo'); if (!el) return;
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
@@ -946,6 +1081,7 @@ async function carregarPrevisaoTopo(clima) {
         vento: d.wind_speed_10m_max[i], umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[i] : null}; });
     const agora = new Date().toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'});
     el.innerHTML = cardPrevisao(dias, `Fonte: Open-Meteo (modelo, sem chave), consultado no seu navegador em ${agora}. Chuva em mm previstos no dia e, entre parênteses, a maior probabilidade horária do dia; vento é a rajada máxima diária prevista; umidade é a média diária prevista.`);
+    const lc = document.getElementById('leitura-cruzada'); if (lc && ctx) lc.innerHTML = blocoLeituraCruzada(dias, false, ctx);
   } catch (e) {
     // Reserva: previsão guardada no snapshot (CPTEC/INPE + INMET).
     const COND = {c:['bi-cloud-rain','Chuva'], pn:['bi-cloud-sun','Parcialmente nublado'], pc:['bi-cloud-sun','Parcialmente nublado'],
@@ -959,6 +1095,7 @@ async function carregarPrevisaoTopo(clima) {
     el.innerHTML = dias.length
       ? cardPrevisao(dias, `Open-Meteo indisponível no momento; exibindo a previsão guardada no snapshot: CPTEC/INPE (condição e temperaturas) e INMET (resumo da tarde), coletada em ${dataBR((clima.previsao_cptec[0] || {}).data_coleta)}. Sem chuva prevista em mm, probabilidade, vento e umidade nesta reserva.`)
       : '<div class="alert alert-warning">Previsão do tempo indisponível no momento (Open-Meteo não respondeu e não há previsão guardada no snapshot).</div>';
+    const lc2 = document.getElementById('leitura-cruzada'); if (lc2 && ctx) lc2.innerHTML = blocoLeituraCruzada(dias, true, ctx);
   }
 }
 

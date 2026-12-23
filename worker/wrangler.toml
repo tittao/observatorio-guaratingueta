@@ -5,7 +5,7 @@ main = "worker.js"
 compatibility_date = "2026-12-23"
 
 [vars]
-GEMINI_MODEL = "gemini-2.0-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
 # SITE_BASE = "https://tittao.github.io/observatorio-guaratingueta"
 
 # O segredo GEMINI_API_KEY NÃO vai neste arquivo.

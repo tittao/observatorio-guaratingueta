@@ -61,5 +61,5 @@ limite por minuto em memória, que já segura abuso grosseiro.
   período e declarar quando o dado não existe. Mesmo assim, confira números
   importantes nas telas da ferramenta.
 - Para trocar o modelo, adicione a variável `GEMINI_MODEL` nas configurações
-  do Worker (padrão: `gemini-2.0-flash`). Para trocar de provedor no futuro,
+  do Worker (padrão: `gemini-3.8-flash`). Para trocar de provedor no futuro,
   só o Worker muda; o site continua igual.
