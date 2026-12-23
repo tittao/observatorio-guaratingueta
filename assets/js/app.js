@@ -11,6 +11,14 @@ const nf = (v, dec = 1) => v === null || v === undefined || Number.isNaN(v) ? '�
   : Number(v).toLocaleString('pt-BR', {minimumFractionDigits: dec, maximumFractionDigits: dec});
 const ni = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('pt-BR');
 const dataBR = iso => { if (!iso) return '—'; const [a, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
+const dataHoraBR = v => { if (!v) return '—'; const t = String(v).replace('T', ' ');
+  const [d, h] = t.split(' '); return dataBR(d) + (h ? ' ' + h.slice(0, 5) : ''); };
+const COND_CPTEC = {c:['bi-cloud-rain','Chuva'], pn:['bi-cloud-sun','Parcialmente nublado'], pc:['bi-cloud-sun','Parcialmente nublado'],
+  n:['bi-clouds','Nublado'], cl:['bi-sun','Céu claro'], e:['bi-clouds','Encoberto'], ci:['bi-cloud-rain','Chuvas isoladas'],
+  cv:['bi-cloud-drizzle','Chuvisco'], t:['bi-cloud-lightning-rain','Tempestade'], ps:['bi-sun','Predomínio de sol'],
+  cm:['bi-cloud-rain','Chuva pela manhã'], cn:['bi-cloud-rain','Chuva à noite'], pt:['bi-cloud-rain','Pancadas à tarde'],
+  pm:['bi-cloud-rain','Pancadas pela manhã'], np:['bi-cloud-rain','Nublado com pancadas'], g:['bi-cloud-snow','Geada'],
+  ne:['bi-cloud-snow','Neve'], nd:['bi-cloud','Não definido']};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function buscarJSON(caminho) {
   const r = await fetch(caminho);
@@ -312,7 +320,7 @@ async function paginaRios() {
     <div class="row g-3">
       <div class="col-lg-7">${cardGrafico('g-vol', 'Volume útil mensal 2015–2026 (%)', 'Média mensal do volume útil. Jaguari acima de 100% indica operação acima do volume útil de referência, com vertimento.', reserv.meta, null, 'grafico-medio')}</div>
       <div class="col-lg-5"><div class="card-obs"><div class="rotulo">Defasagem montante → Guaratinguetá</div>
-        ${tabela(['Defasagem (dias)', 'Correlação r', 'n'], reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)]))}
+        ${secaoRel('bi-graph-up', 'Correlação com a vazão em Guaratinguetá', tabela(['Defasagem (dias)', 'Correlação r', 'n'], reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)])))}
         <div class="leitura">${esc(reserv.leitura)}</div>${fonte(reserv.meta)}</div></div>
     </div>
     <h2>Maiores vazões diárias do Paraíba em Guaratinguetá</h2>
@@ -780,57 +788,84 @@ async function paginaRelatorios() {
     if (acc72 >= 25 || vig.length) return ['Condicionada', 'Chuva recente relevante ou aviso vigente: serviço sensível só com janela confirmada e contingência; reforçar limpeza de boca de lobo nos trechos críticos.'];
     return ['Liberada com monitoramento', 'Sem aviso grave e acumulado de 72 h baixo: frente normal, mantendo leitura diária de rio e pluviômetro.'];
   };
+  const secaoRel = (icone, titulo, conteudo) =>
+    `<h3 class="rel-secao"><i class="bi ${icone}"></i> ${esc(titulo)}</h3>${conteudo}`;
+  const blocoRel = (icone, titulo, texto, cls = 'rel-bloco') =>
+    `<div class="${cls}"><div class="fw-semibold"><i class="bi ${icone}"></i> ${esc(titulo)}</div><div>${texto}</div></div>`;
+  const sevBadge = sev => { const cor = {'Perigo Potencial': '#b8860b', 'Perigo': '#d35400', 'Grande Perigo': '#b3261e'}[sev] || '#5b6f7a';
+    const ic = sev === 'Grande Perigo' ? 'bi-exclamation-octagon-fill' : sev === 'Perigo' ? 'bi-exclamation-triangle-fill' : 'bi-exclamation-circle-fill';
+    return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${esc(sev)}</span>`; };
+  const iconeAlerta = desc => /calor/i.test(desc) ? 'bi-thermometer-sun' : /tempestade/i.test(desc) ? 'bi-cloud-lightning-rain'
+    : /chuva|acumulado/i.test(desc) ? 'bi-cloud-rain-heavy' : /vento|vendaval/i.test(desc) ? 'bi-wind' : 'bi-exclamation-triangle';
+  const tabelaAlertas = () => alertas.inmet_vigentes.length
+    ? tabela(['Alerta INMET', 'Severidade', 'Início', 'Fim'],
+        alertas.inmet_vigentes.map(v => [`<i class="bi ${iconeAlerta(v.descricao)}"></i> ${esc(v.descricao)}`,
+          sevBadge(v.severidade), dataHoraBR(v.inicio), dataHoraBR(v.fim)]))
+      + `<p class="small text-muted">Alertas CEMADEN registrados para o município: ${alertas.cemaden_alertas_registrados}.</p>`
+    : blocoRel('bi-check-circle', 'Alertas', `Nenhum aviso do INMET vigente no snapshot. Alertas CEMADEN registrados para o município: ${alertas.cemaden_alertas_registrados}.`);
+  const tabelaPrevisaoGuardada = () => tabela(['Dia', 'Condição (CPTEC/INPE)', 'Mínima', 'Máxima', 'Resumo INMET (tarde)'],
+    clima.previsao_cptec.map(p => { const [ic, desc] = COND_CPTEC[p.condicao] || ['bi-cloud', p.condicao];
+      const i = (clima.previsao_inmet || []).find(x => x.data_prevista === p.data_previsao && x.periodo === 'tarde');
+      return [`${dataBR(p.data_previsao)}`, `<i class="bi ${ic}"></i> ${esc(desc)}`,
+        `${nf(p.minima, 0)} °C`, `${nf(p.maxima, 0)} °C`, i ? esc(i.resumo) : '—']; }));
+  const tabelaMottas = () => tabela(['Barragem dos Mottas — SP Águas/SIBH 2D-067', 'Valor'],
+    [[`<i class="bi bi-water"></i> Cota média do dia (${dataBR(mot.atual.data)})`, `${nf(mot.atual.valor_convertido, 2)} m`],
+     [`<i class="bi bi-arrow-up-circle"></i> Cota máxima do dia`, `${nf(mot.atual.max_convertido, 2)} m`],
+     [`<i class="bi bi-exclamation-octagon"></i> Cota de extravasamento`, '582,14 m'],
+     [`<i class="bi bi-arrows-expand"></i> Distância até o extravasamento`, `<strong>${nf(mot.distancia_extravasamento_m, 2)} m</strong>`],
+     [`<i class="bi bi-bar-chart"></i> Percentil na série`, `${nf(mot.percentil_atual, 0)} (série curta, desde mai/2025; ${mot.atual.leituras} leituras no dia)`]]);
   const relatorios = {
-    boletim: () => { const [nivel, texto] = aptidao(); return `
+    boletim: () => { const [nivel, texto] = aptidao();
+      const clsApt = nivel === 'Restrita' ? 'rel-bloco rel-bloco-vermelho'
+        : nivel === 'Condicionada' ? 'rel-bloco rel-bloco-ambar' : 'rel-bloco rel-bloco-verde';
+      const icApt = nivel === 'Restrita' ? 'bi-octagon' : nivel === 'Condicionada' ? 'bi-exclamation-triangle' : 'bi-check-circle';
+      return `
       <h2>Boletim técnico diário — ${dataBR(a.data)}</h2>
-      <p><strong>Situação.</strong> Chuva do mês em ${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal de ${MESES_L[a.mes.mes - 1]});
-      acumulado do ano em ${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada), com ${a.ano.dias_25mm} dias ≥ 25 mm.
-      Paraíba do Sul a ${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026) e
-      Barragem dos Mottas a ${nf(mot.atual.valor_convertido, 2)} m, ${nf(mot.distancia_extravasamento_m, 2)} m abaixo do extravasamento.</p>
-      ${tabela(['Janela', 'Chuva ANA (mm)', 'Dias com leitura'],
-        [1, 3, 7, 15, 30, 60, 90].map(n => [`${n} dia(s)`, nf(a.acumulados[n + 'd'].total_mm), `${a.acumulados[n + 'd'].dias_com_leitura}/${n}`]))}
-      ${tabela(['Pluviômetro CEMADEN', '24 h (mm)', '72 h (mm)', '96 h (mm)'],
-        cem.acumulados_atuais.map(e => [esc(e.nome_estacao), nf(e.acc_24h), nf(e.acc_72h), nf(e.acc_96h)]))}
-      ${tabela(['Reservatório', 'Volume útil', 'Defluência', 'Vertida'],
-        ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => { const r = reserv.reservatorios[n].atual;
-          return [esc(reserv.reservatorios[n].nome), `${nf(r.volume_util_pct)}%`, `${nf(r.vazao_defluente, 0)} m³/s`, `${nf(r.vazao_vertida, 0)} m³/s`]; }))}
-      <p><strong>Alertas.</strong> ${alertas.inmet_vigentes.length
-        ? alertas.inmet_vigentes.map(v => `${esc(v.descricao)} (${esc(v.severidade)}), até ${esc(String(v.fim).slice(0, 16).replace('T', ' '))}`).join('; ') + '.'
-        : 'Nenhum aviso do INMET vigente no snapshot.'}
-      Alertas CEMADEN registrados para o município: ${alertas.cemaden_alertas_registrados}.</p>
-      <p><strong>Previsão guardada.</strong> ${clima.previsao_cptec.map(p =>
-        `${dataBR(p.data_previsao).slice(0, 5)}: ${esc(p.condicao)}, ${nf(p.minima, 0)}–${nf(p.maxima, 0)} °C (CPTEC)`).join('; ')}.</p>
-      <p><strong>Aptidão operacional: ${nivel}.</strong> ${texto}</p>
-      <p><strong>Limitações.</strong> Chuva e rio fechados até ${dataBR(a.data)}; previsão é do snapshot guardado, conferir a emissão corrente antes de decidir.
-      Percentis são da série local, não cota oficial de alerta.</p>${refs()}${carimbo()}`; },
+      ${secaoRel('bi-clipboard-data', 'Situação', tabela(['Indicador', 'Valor'],
+        [[`<i class="bi bi-cloud-rain"></i> Chuva do mês (${MESES_L[a.mes.mes - 1]})`, `${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)`],
+         [`<i class="bi bi-calendar3"></i> Chuva acumulada no ano`, `${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada); ${a.ano.dias_25mm} dias ≥ 25 mm`],
+         [`<i class="bi bi-tsunami"></i> Rio Paraíba do Sul`, `${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026)`],
+         [`<i class="bi bi-water"></i> Barragem dos Mottas`, `${nf(mot.atual.valor_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento`]]))}
+      ${secaoRel('bi-cloud-rain-heavy', 'Chuva medida — ANA 58204000',
+        tabela(['Janela', 'Chuva ANA (mm)', 'Dias com leitura'],
+          [1, 3, 7, 15, 30, 60, 90].map(n => [`${n} dia(s)`, nf(a.acumulados[n + 'd'].total_mm), `${a.acumulados[n + 'd'].dias_com_leitura}/${n}`])))}
+      ${secaoRel('bi-droplet-half', 'Pluviômetros CEMADEN',
+        tabela(['Pluviômetro CEMADEN', '24 h (mm)', '72 h (mm)', '96 h (mm)'],
+          cem.acumulados_atuais.map(e => [esc(e.nome_estacao), nf(e.acc_24h), nf(e.acc_72h), nf(e.acc_96h)])))}
+      ${secaoRel('bi-water', 'Barragem dos Mottas', tabelaMottas())}
+      ${secaoRel('bi-tsunami', 'Reservatórios da bacia',
+        tabela(['Reservatório', 'Volume útil', 'Defluência', 'Vertida'],
+          ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => { const r = reserv.reservatorios[n].atual;
+            return [esc(reserv.reservatorios[n].nome), `${nf(r.volume_util_pct)}%`, `${nf(r.vazao_defluente, 0)} m³/s`, `${nf(r.vazao_vertida, 0)} m³/s`]; })))}
+      ${secaoRel('bi-exclamation-triangle', 'Alertas vigentes', tabelaAlertas())}
+      ${secaoRel('bi-cloud-sun', 'Previsão guardada no snapshot', tabelaPrevisaoGuardada())}
+      ${blocoRel(icApt, `Aptidão operacional: ${nivel}`, esc(texto), clsApt)}
+      ${blocoRel('bi-info-circle', 'Limitações',
+        `Chuva e rio fechados até ${dataBR(a.data)}; previsão é do snapshot guardado, conferir a emissão corrente antes de decidir. Percentis são da série local, não cota oficial de alerta. Mottas tem série curta, desde mai/2025.`)}
+      ${refs()}${carimbo()}`; },
     mensal: () => { const ult = chuva.meses.slice(-12); return `
       <h2>Relatório mensal de precipitação — últimos 12 meses</h2>
-      ${tabela(['Mês', 'Medido (mm)', 'Normal (mm)', '% da normal', 'Dias c/ leitura', 'Dias com chuva', 'Maior dia (mm)'],
+      ${secaoRel('bi-calendar3', 'Meses recentes', tabela(['Mês', 'Medido (mm)', 'Normal (mm)', '% da normal', 'Dias c/ leitura', 'Dias com chuva', 'Maior dia (mm)'],
         ult.map(m => [`${MESES_L[m.mes - 1]}/${m.ano}`, nf(m.total_mm), nf(m.normal_mm, 0), nf(m.pct_normal, 0) + '%',
-          `${m.dias_com_leitura}/${m.dias_no_mes}`, m.dias_chuva, nf(m.maior_dia_mm)]))}
+          `${m.dias_com_leitura}/${m.dias_no_mes}`, m.dias_chuva, nf(m.maior_dia_mm)])))}
       <div class="grafico-medio"><canvas id="g-rel-mensal"></canvas></div>
-      <p><strong>Conclusão.</strong> Ano corrente em ${nf(a.ano.total_mm)} mm até ${dataBR(a.data)}, ${nf(a.pct_normal_anual, 0)}% da normal anual,
-      com ${a.ano.dias_10mm} dias ≥ 10 mm, ${a.ano.dias_25mm} ≥ 25 mm e ${a.ano.dias_50mm} ≥ 50 mm.
-      A comparação anual válida exclui 2021 e 2022, incompletos na estação.</p>
-      ${tabela(['Ano', 'Total (mm)', 'Dias c/ leitura', '≥ 25 mm', 'Maior dia (mm)'],
-        chuva.anos.map(x => [x.ano, nf(x.total_mm), x.dias_com_leitura, x.dias_25mm, nf(x.maior_dia_mm)]))}
+      ${blocoRel('bi-check2-square', 'Conclusão', `Ano corrente em ${nf(a.ano.total_mm)} mm até ${dataBR(a.data)}, ${nf(a.pct_normal_anual, 0)}% da normal anual, com ${a.ano.dias_10mm} dias ≥ 10 mm, ${a.ano.dias_25mm} ≥ 25 mm e ${a.ano.dias_50mm} ≥ 50 mm. A comparação anual válida exclui 2021 e 2022, incompletos na estação.`)}
+      ${secaoRel('bi-bar-chart', 'Totais por ano', tabela(['Ano', 'Total (mm)', 'Dias c/ leitura', '≥ 25 mm', 'Maior dia (mm)'],
+        chuva.anos.map(x => [x.ano, nf(x.total_mm), x.dias_com_leitura, x.dias_25mm, nf(x.maior_dia_mm)])))}
       ${refs()}${carimbo()}`; },
     evento: () => `
       <h2>Relatório de eventos extremos e desastres</h2>
-      <p>Extremos medidos na estação ANA e desastres registrados no Atlas são séries diferentes: a primeira é medição contínua desde dez/2018;
-      a segunda depende de informe municipal e cobre 2006–2024.</p>
-      ${tabela(['Data', 'Chuva diária (mm)'], chuva.extremos_diarios.slice(0, 15).map(r => [dataBR(r.data), nf(r.mm)]))}
-      ${tabela(['Janela móvel recorde', 'Total (mm)', 'Período'],
-        Object.entries(chuva.janelas_recordes).map(([k, v]) => [k, nf(v.total_mm), `${dataBR(v.inicio)} a ${dataBR(v.fim)}`]))}
-      ${tabela(['Data do desastre', 'Tipo', 'Óbitos', 'Desabrigados', 'Desalojados'],
-        alertas.atlas.map(r => [dataBR(r.data_iso), esc(r.tipo_desastre), ni(r.obitos), ni(r.desabrigados), ni(r.desalojados)]))}
-      <p><strong>Conclusão.</strong> O risco municipal combina dia extremo isolado (pressão em microdrenagem e enxurrada) com janela longa encharcada
-      (movimento de massa e cheia de várzea). Os dois mecanismos pedem gatilhos diferentes: intensidade de 24 h para o primeiro,
-      acumulado de 30–90 dias para o segundo.</p>${refs()}${carimbo()}`,
+      ${blocoRel('bi-info-circle', 'Como ler', 'Extremos medidos na estação ANA e desastres registrados no Atlas são séries diferentes: a primeira é medição contínua desde dez/2018; a segunda depende de informe municipal e cobre 2006–2024.')}
+      ${secaoRel('bi-cloud-rain-heavy', 'Maiores chuvas diárias medidas', tabela(['Data', 'Chuva diária (mm)'], chuva.extremos_diarios.slice(0, 15).map(r => [dataBR(r.data), nf(r.mm)])))}
+      ${secaoRel('bi-calendar-range', 'Janelas móveis recordes', tabela(['Janela móvel recorde', 'Total (mm)', 'Período'],
+        Object.entries(chuva.janelas_recordes).map(([k, v]) => [k, nf(v.total_mm), `${dataBR(v.inicio)} a ${dataBR(v.fim)}`])))}
+      ${secaoRel('bi-exclamation-octagon', 'Desastres registrados no Atlas', tabela(['Data do desastre', 'Tipo', 'Óbitos', 'Desabrigados', 'Desalojados'],
+        alertas.atlas.map(r => [dataBR(r.data_iso), esc(r.tipo_desastre), ni(r.obitos), ni(r.desabrigados), ni(r.desalojados)])))}
+      ${blocoRel('bi-check2-square', 'Conclusão', 'O risco municipal combina dia extremo isolado (pressão em microdrenagem e enxurrada) com janela longa encharcada (movimento de massa e cheia de várzea). Os dois mecanismos pedem gatilhos diferentes: intensidade de 24 h para o primeiro, acumulado de 30–90 dias para o segundo.')}${refs()}${carimbo()}`,
     ficha: () => { const urbana = terr.mapbiomas['24'].serie, floresta = terr.mapbiomas['3'].serie;
       const pop = terr.contexto_municipal.filter(r => r.populacao_estimada_ibge).at(-1); return `
       <h2>Ficha territorial do município</h2>
-      ${tabela(['Indicador', 'Valor', 'Referência'],
+      ${secaoRel('bi-geo-alt', 'Indicadores', tabela(['Indicador', 'Valor', 'Referência'],
         [['População estimada', ni(pop.populacao_estimada_ibge) + ' hab.', `IBGE ${pop.ano}`],
          ['Área urbana', `${ni(urbana.at(-1)[1])} ha`, `MapBiomas ${urbana.at(-1)[0]}; era ${ni(urbana[0][1])} ha em ${urbana[0][0]}`],
          ['Floresta', `${ni(floresta.at(-1)[1])} ha`, `MapBiomas ${floresta.at(-1)[0]}`],
@@ -839,21 +874,19 @@ async function paginaRelatorios() {
          ['Rede de drenagem mapeada', `${nf(terr.fbds.rios_simples_km, 0)} km`, 'FBDS'],
          ['Nascentes mapeadas', ni(terr.fbds.nascentes), 'FBDS'],
          ['Alta/muito alta vulnerabilidade', `${ni(terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0))} pessoas`, 'IPVS/SEADE 2022'],
-         ['Desastres registrados', `${alertas.atlas_totais.registros} (2006–2024)`, 'Atlas Sedec/MIDR']])}
-      <p><strong>Leitura.</strong> Urbanização dobrada em quarenta anos sobre APP em grande parte antropizada é o vetor estrutural do risco de alagamento;
-      a recuperação florestal no restante do município não compensa a impermeabilização da várzea ocupada.</p>${refs()}${carimbo()}`; },
+         ['Desastres registrados', `${alertas.atlas_totais.registros} (2006–2024)`, 'Atlas Sedec/MIDR']]))}
+      ${blocoRel('bi-eye', 'Leitura', 'Urbanização dobrada em quarenta anos sobre APP em grande parte antropizada é o vetor estrutural do risco de alagamento; a recuperação florestal no restante do município não compensa a impermeabilização da várzea ocupada.')}${refs()}${carimbo()}`; },
     reservatorios: () => `
       <h2>Relatório de reservatórios e defluência</h2>
-      ${tabela(['Reservatório', 'Posição', 'Volume útil', 'Afluente', 'Defluente', 'Vertida', 'Mediana do mesmo dia (anos ant.)'],
+      ${secaoRel('bi-tsunami', 'Situação atual', tabela(['Reservatório', 'Posição', 'Volume útil', 'Afluente', 'Defluente', 'Vertida', 'Mediana do mesmo dia (anos ant.)'],
         ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => { const r = reserv.reservatorios[n], u = r.atual;
           return [esc(r.nome), r.montante_de_guaratingueta ? 'montante' : 'jusante', `${nf(u.volume_util_pct)}%`,
             `${nf(u.vazao_afluente, 0)} m³/s`, `${nf(u.vazao_defluente, 0)} m³/s`, `${nf(u.vazao_vertida, 0)} m³/s`,
-            `${nf(r.volume_mesmo_dia_anos_anteriores.mediana)}%`]; }))}
+            `${nf(r.volume_mesmo_dia_anos_anteriores.mediana)}%`]; })))}
       <div class="grafico-medio"><canvas id="g-rel-vol"></canvas></div>
-      ${tabela(['Defasagem (dias)', 'Correlação defluência × vazão em Guaratinguetá', 'n'],
-        reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)]))}
-      <p><strong>Conclusão.</strong> ${esc(reserv.leitura)} Para decisão local, o sinal útil é mudança de patamar de defluência/vertimento em
-      Santa Branca e Jaguari, com chegada em 3–4 dias, somada à previsão de chuva na bacia incremental.</p>${refs()}${carimbo()}`
+      ${secaoRel('bi-graph-up', 'Correlação com a vazão em Guaratinguetá', tabela(['Defasagem (dias)', 'Correlação defluência × vazão em Guaratinguetá', 'n'],
+        reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)])))}
+      ${blocoRel('bi-check2-square', 'Conclusão', esc(reserv.leitura) + ' Para decisão local, o sinal útil é mudança de patamar de defluência/vertimento em Santa Branca e Jaguari, com chegada em 3–4 dias, somada à previsão de chuva na bacia incremental.')}${refs()}${carimbo()}`
   };
   $('#conteudo').innerHTML = `
     <h1>Central de relatórios</h1>
@@ -916,21 +949,80 @@ function rotuloDia(iso, i) {
   const d = new Date(iso + 'T12:00:00');
   return i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DIAS_SEMANA[d.getDay()];
 }
-function cardPrevisao(dias, fonteTxt) {
-  return `<div class="card-obs"><div class="rotulo"><i class="bi bi-cloud-sun"></i> Previsão do tempo — hoje e próximos 7 dias</div>
-    <div class="row row-cols-2 row-cols-md-4 row-cols-xl-8 g-2 mt-1">
-    ${dias.map((d, i) => `<div class="col"><div class="text-center border rounded p-2 h-100">
+const TEMAS_SEM = [['bi-cloud-rain-heavy','Chuva forte'],['bi-water','Alagamento e enxurrada'],
+  ['bi-tsunami','Rio Paraíba e Mottas'],['bi-thermometer-sun','Calor']];
+function iconesSemaforo(niveis) {
+  if (!niveis) return '';
+  return `<div class="sem-icones" title="Leitura cruzada do dia">${niveis.map((n, i) =>
+    `<span class="sem-icone" style="background:${NIVEIS_SEM[n].cor}" title="${TEMAS_SEM[i][1]}: ${NIVEIS_SEM[n].nome}"><i class="bi ${TEMAS_SEM[i][0]}"></i></span>`).join('')}</div>`;
+}
+function detalheDia(d, i, niveis) {
+  const horas = (d.horas || []).filter(h => +h.hora.slice(0, 2) % 3 === 0);
+  return `<div class="prev-detalhe">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div style="font-size:4rem;line-height:1"><i class="bi ${d.icone}"></i></div>
+      <div>
+        <div class="fw-bold fs-5 text-capitalize">${rotuloDia(d.data, i)} — ${dataBR(d.data)}</div>
+        <div class="fs-6">${esc(d.descricao)}</div>
+        <div class="fw-semibold fs-5">${nf(d.tmin, 0)}° / ${nf(d.tmax, 0)} °C</div>
+      </div>
+      <div class="ms-auto text-end">${iconesSemaforo(niveis)}
+        <div class="small text-muted mt-1">chuva · alagamento · rio · calor</div></div>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2 mt-2 text-center">
+      ${[['bi-droplet','Chuva prevista', d.chuva == null ? '—' : nf(d.chuva) + ' mm'],
+         ['bi-percent','Probabilidade', d.prob == null ? '—' : nf(d.prob, 0) + '%'],
+         ['bi-wind','Vento máximo', d.vento == null ? '—' : nf(d.vento, 0) + ' km/h'],
+         ['bi-moisture','Umidade média', d.umidade == null ? '—' : nf(d.umidade, 0) + '%'],
+         ['bi-sunrise','Nascer do sol', d.nascer || '—'],
+         ['bi-sunset','Pôr do sol', d.por || '—']].map(([ic, rot, val]) =>
+        `<div class="col"><div class="border rounded p-2 h-100"><div class="small text-muted"><i class="bi ${ic}"></i> ${rot}</div>
+         <div class="fw-semibold">${val}</div></div></div>`).join('')}
+    </div>
+    ${horas.length ? `<div class="table-responsive mt-2"><table class="table table-sm tabela text-center mb-0">
+      <thead><tr><th>Hora</th>${horas.map(h => `<th>${h.hora}</th>`).join('')}</tr></thead><tbody>
+      <tr><td class="text-start">Condição</td>${horas.map(h => `<td title="${esc(h.descricao)}"><i class="bi ${h.icone}"></i></td>`).join('')}</tr>
+      <tr><td class="text-start">Temperatura</td>${horas.map(h => `<td>${nf(h.temp, 0)} °C</td>`).join('')}</tr>
+      <tr><td class="text-start">Chuva</td>${horas.map(h => `<td>${nf(h.chuva)} mm</td>`).join('')}</tr>
+      <tr><td class="text-start">Probabilidade</td>${horas.map(h => `<td>${h.prob == null ? '—' : nf(h.prob, 0) + '%'}</td>`).join('')}</tr>
+      <tr><td class="text-start">Vento</td>${horas.map(h => `<td>${nf(h.vento, 0)} km/h</td>`).join('')}</tr>
+      <tr><td class="text-start">Umidade</td>${horas.map(h => `<td>${h.umidade == null ? '—' : nf(h.umidade, 0) + '%'}</td>`).join('')}</tr>
+      </tbody></table></div>
+      <div class="small text-muted">Previsão por hora, de 3 em 3 horas (modelo Open-Meteo).</div>` : ''}
+    ${i > 0 ? '<button class="btn btn-outline-secondary btn-sm mt-2" id="prev-voltar"><i class="bi bi-arrow-left"></i> Voltar para hoje</button>' : ''}
+  </div>`;
+}
+function cardPrevisao(dias, fonteTxt, niveisPorDia) {
+  const nv = niveisPorDia || dias.map(() => null);
+  return `<div class="card-obs"><div class="rotulo"><i class="bi bi-cloud-sun"></i> Previsão do tempo — hoje e próximos 6 dias</div>
+    <div id="previsao-detalhe">${detalheDia(dias[0], 0, nv[0])}</div>
+    <div class="small text-muted mt-3 mb-1">Clique num dia para ver a previsão detalhada. Ícones coloridos: leitura cruzada do dia (chuva, alagamento, rio, calor) — legendas abaixo.</div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-2">
+    ${dias.slice(1, 7).map((d, k) => { const i = k + 1; return `<div class="col">
+      <button type="button" class="prev-dia text-center border rounded p-2 h-100 w-100" data-dia="${i}" title="Ver previsão detalhada de ${dataBR(d.data)}">
       <div class="fw-semibold small text-capitalize">${rotuloDia(d.data, i)}</div>
       <div class="text-muted small">${dataBR(d.data).slice(0, 5)}</div>
       <div style="font-size:1.9rem;line-height:1.2"><i class="bi ${d.icone}"></i></div>
       <div class="small">${esc(d.descricao)}</div>
       <div class="fw-semibold">${nf(d.tmin, 0)}° / ${nf(d.tmax, 0)} °C</div>
-      <div class="small"><i class="bi bi-droplet"></i> ${d.chuva === null || d.chuva === undefined ? '—' : nf(d.chuva) + ' mm'}${d.prob === null || d.prob === undefined ? '' : ` (${nf(d.prob, 0)}%)`}</div>
-      <div class="small"><i class="bi bi-wind"></i> ${d.vento === null || d.vento === undefined ? '—' : nf(d.vento, 0) + ' km/h'}</div>
-      <div class="small"><i class="bi bi-moisture"></i> ${d.umidade === null || d.umidade === undefined ? '—' : nf(d.umidade, 0) + '%'}</div>
-    </div></div>`).join('')}
+      <div class="small"><i class="bi bi-droplet"></i> ${d.chuva == null ? '—' : nf(d.chuva) + ' mm'}${d.prob == null ? '' : ` (${nf(d.prob, 0)}%)`}</div>
+      <div class="small"><i class="bi bi-wind"></i> ${d.vento == null ? '—' : nf(d.vento, 0) + ' km/h'}</div>
+      <div class="small"><i class="bi bi-moisture"></i> ${d.umidade == null ? '—' : nf(d.umidade, 0) + '%'}</div>
+      ${iconesSemaforo(nv[i])}
+      </button></div>`; }).join('')}
     </div>
     <div class="fonte">${fonteTxt} É previsão de modelo, não medição. A leitura cruzada logo abaixo já combina esta previsão com os avisos do INMET, a chuva medida e os rios.</div></div>`;
+}
+function ligarCardsPrevisao(dias, niveisPorDia) {
+  const nv = niveisPorDia || dias.map(() => null);
+  const mostrar = i => { const el = document.getElementById('previsao-detalhe');
+    if (!el) return; el.innerHTML = detalheDia(dias[i], i, nv[i]);
+    const voltar = document.getElementById('prev-voltar');
+    if (voltar) voltar.addEventListener('click', () => mostrar(0));
+    document.querySelectorAll('.prev-dia').forEach(b =>
+      b.classList.toggle('prev-dia-ativo', +b.dataset.dia === i)); };
+  document.querySelectorAll('.prev-dia').forEach(b =>
+    b.addEventListener('click', () => mostrar(+b.dataset.dia)));
 }
 
 /* ===== Leitura cruzada: previsão × INMET × chuva medida × rios =====
@@ -958,6 +1050,28 @@ function cardSemaforo(icone, titulo, nivel, frase, numeros, fonteTxt) {
     <div class="leitura fw-semibold">${frase}</div>
     <div class="leitura">${numeros}</div>
     <div class="fonte">${fonteTxt}</div></div></div>`;
+}
+function niveisDoDia(d, ctx) {
+  const {chuva, cem, alertas, rios} = ctx;
+  const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
+  const cobre = v => String(v.inicio).slice(0, 10) <= d.data && String(v.fim).slice(0, 10) >= d.data;
+  const vig = (alertas.inmet_vigentes || []).filter(cobre);
+  const avChuva = avisosPorTema(vig, 'chuva'), avCalor = avisosPorTema(vig, 'calor');
+  let nChuva = nivelPorLimiares(d.chuva, [10, 30, 60]);
+  if (nChuva === null) nChuva = /chuva|tempestade|pancada/i.test(d.descricao || '') ? 1 : 0;
+  if (d.chuva !== null && d.chuva !== undefined && d.chuva >= 50) nChuva = Math.max(nChuva, 2);
+  nChuva = Math.max(nChuva, maxSev(avChuva));
+  let nAlag = nChuva;
+  if ((a.acumulados['30d'].total_mm > 300 || a.acumulados['15d'].total_mm > 150) && nAlag < 3) nAlag += 1;
+  const cem72max = (cem.acumulados_atuais || []).reduce((m, e) => Math.max(m, e.acc_72h ?? 0), 0);
+  if (cem72max >= 30 && nAlag < 3) nAlag += 1;
+  nAlag = Math.min(3, Math.max(nAlag, maxSev(avChuva)));
+  const pctRio = Math.max(par.nivel_percentil_geral ?? 0, par.vazao_percentil_geral ?? 0);
+  const distMot = mot.distancia_extravasamento_m;
+  const nRio = Math.max(nivelPorLimiares(pctRio, [75, 90, 97]) ?? 0,
+    distMot == null ? 0 : distMot < 0.5 ? 3 : distMot < 1.5 ? 2 : distMot < 3 ? 1 : 0);
+  const nCalor = Math.max(nivelPorLimiares(d.tmax, [32, 35, 38]) ?? 0, maxSev(avCalor));
+  return [nChuva, nAlag, nRio, nCalor];
 }
 function blocoLeituraCruzada(dias, reserva, ctx) {
   const {chuva, cem, alertas, rios} = ctx;
@@ -1070,31 +1184,41 @@ async function carregarPrevisaoTopo(clima, ctx) {
   const el = document.getElementById('previsao-topo'); if (!el) return;
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
-      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_mean'
-      + '&timezone=America%2FSao_Paulo&forecast_days=8';
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_mean,sunrise,sunset'
+      + '&hourly=weather_code,temperature_2m,precipitation,precipitation_probability,wind_speed_10m,relative_humidity_2m'
+      + '&timezone=America%2FSao_Paulo&forecast_days=7';
     const r = await fetch(url);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), d = j.daily;
+    const h = j.hourly || {time: []};
     const dias = d.time.map((data, i) => { const [icone, descricao] = WMO[d.weather_code[i]] || ['bi-cloud', 'Condição ' + d.weather_code[i]];
+      const horas = h.time.map((t, k) => ({t, k})).filter(x => x.t.slice(0, 10) === data).map(({t, k}) => {
+        const [ic, desc] = WMO[h.weather_code[k]] || ['bi-cloud', ''];
+        return {hora: t.slice(11, 16), icone: ic, descricao: desc, temp: h.temperature_2m[k],
+          chuva: h.precipitation[k], prob: h.precipitation_probability ? h.precipitation_probability[k] : null,
+          vento: h.wind_speed_10m[k], umidade: h.relative_humidity_2m ? h.relative_humidity_2m[k] : null}; });
       return {data, icone, descricao, tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i],
         chuva: d.precipitation_sum[i], prob: d.precipitation_probability_max[i],
-        vento: d.wind_speed_10m_max[i], umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[i] : null}; });
+        vento: d.wind_speed_10m_max[i], umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[i] : null,
+        nascer: d.sunrise ? d.sunrise[i].slice(11, 16) : null, por: d.sunset ? d.sunset[i].slice(11, 16) : null, horas}; });
     const agora = new Date().toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'});
-    el.innerHTML = cardPrevisao(dias, `Fonte: Open-Meteo (modelo, sem chave), consultado no seu navegador em ${agora}. Chuva em mm previstos no dia e, entre parênteses, a maior probabilidade horária do dia; vento é a rajada máxima diária prevista; umidade é a média diária prevista.`);
+    const nvDias = ctx ? dias.map(d => niveisDoDia(d, ctx)) : null;
+    el.innerHTML = cardPrevisao(dias, `Fonte: Open-Meteo (modelo, sem chave), consultado no seu navegador em ${agora}. Chuva em mm previstos no dia e, entre parênteses, a maior probabilidade horária do dia; vento é a rajada máxima diária prevista; umidade é a média diária prevista.`, nvDias);
+    ligarCardsPrevisao(dias, nvDias);
     const lc = document.getElementById('leitura-cruzada'); if (lc && ctx) lc.innerHTML = blocoLeituraCruzada(dias, false, ctx);
   } catch (e) {
     // Reserva: previsão guardada no snapshot (CPTEC/INPE + INMET).
-    const COND = {c:['bi-cloud-rain','Chuva'], pn:['bi-cloud-sun','Parcialmente nublado'], pc:['bi-cloud-sun','Parcialmente nublado'],
-      n:['bi-clouds','Nublado'], cl:['bi-sun','Céu claro'], e:['bi-clouds','Encoberto'], ci:['bi-cloud-rain','Chuvas isoladas'],
-      cv:['bi-cloud-drizzle','Chuvisco'], t:['bi-cloud-lightning-rain','Tempestade']};
-    const dias = (clima.previsao_cptec || []).slice(0, 8).map(p => {
+    const COND = COND_CPTEC;
+    const dias = (clima.previsao_cptec || []).slice(0, 7).map(p => {
       const i = (clima.previsao_inmet || []).find(x => x.data_prevista === p.data_previsao && x.periodo === 'tarde');
       const [icone, descricao] = COND[p.condicao] || ['bi-cloud', i ? i.resumo : p.condicao];
       return {data: p.data_previsao, icone, descricao: i ? i.resumo : descricao, tmin: p.minima, tmax: p.maxima,
         chuva: null, prob: null, vento: null, umidade: null}; });
+    const nvDiasR = ctx ? dias.map(d => niveisDoDia(d, ctx)) : null;
     el.innerHTML = dias.length
-      ? cardPrevisao(dias, `Open-Meteo indisponível no momento; exibindo a previsão guardada no snapshot: CPTEC/INPE (condição e temperaturas) e INMET (resumo da tarde), coletada em ${dataBR((clima.previsao_cptec[0] || {}).data_coleta)}. Sem chuva prevista em mm, probabilidade, vento e umidade nesta reserva.`)
+      ? cardPrevisao(dias, `Open-Meteo indisponível no momento; exibindo a previsão guardada no snapshot: CPTEC/INPE (condição e temperaturas) e INMET (resumo da tarde), coletada em ${dataBR((clima.previsao_cptec[0] || {}).data_coleta)}. Sem chuva prevista em mm, probabilidade, vento e umidade nesta reserva.`, nvDiasR)
       : '<div class="alert alert-warning">Previsão do tempo indisponível no momento (Open-Meteo não respondeu e não há previsão guardada no snapshot).</div>';
+    if (dias.length) ligarCardsPrevisao(dias, nvDiasR);
     const lc2 = document.getElementById('leitura-cruzada'); if (lc2 && ctx) lc2.innerHTML = blocoLeituraCruzada(dias, true, ctx);
   }
 }
@@ -1103,8 +1227,16 @@ async function carregarPrevisaoTopo(clima, ctx) {
 // Endereço do intermediário (Cloudflare Worker) que guarda a chave do Gemini.
 // Depois de publicar o Worker, troque o placeholder pela URL real dele.
 const IA_ENDPOINT = 'https://observatorio-ia.cristofersonfontes.workers.dev';
+function limparLatex(txt) {
+  return String(txt ?? '')
+    .replace(/\$\$([\s\S]*?)\$\$/g, '$1').replace(/\$([^$\n]*)\$/g, '$1')
+    .replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\,/g, ' ').replace(/\\times/g, '×').replace(/\\approx/g, '≈')
+    .replace(/\\leq/g, '≤').replace(/\\geq/g, '≥').replace(/\\%/g, '%')
+    .replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '');
+}
 function mdSimples(txt) {
-  const linhas = esc(txt).split('\n'); let html = '', emLista = false, emTabela = false;
+  const linhas = esc(limparLatex(txt)).split('\n'); let html = '', emLista = false, emTabela = false;
   const inline = s => s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
   for (const l of linhas) {
     const t = l.trim();

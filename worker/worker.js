@@ -107,10 +107,11 @@ export default {
 
     try {
       const sistema = await contexto(env);
-      const modelo = env.GEMINI_MODEL || 'gemini-3.8-flash';
+      const modelos = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.8-flash-lite', 'gemini-flash-lite-latest', 'gemini-pro-latest'];
       let r;
-      for (let tentativa = 0; tentativa < 3; tentativa++) {
-        if (tentativa) await new Promise(res => setTimeout(res, 2000 * tentativa));
+      for (let tentativa = 0; tentativa < modelos.length * 2; tentativa++) {
+        const modelo = modelos[Math.floor(tentativa / 2)];
+        if (tentativa % 2) await new Promise(res => setTimeout(res, 3000));
         r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
         {method: 'POST',
@@ -154,7 +155,8 @@ function montarContextoIA(D) {
     + 'Cite sempre a fonte e o período/cobertura do dado usado. Se o dado pedido não estiver abaixo, diga claramente que ele não existe na ferramenta e, se souber pelo catálogo, qual conjunto seria necessário. '
     + 'Nunca invente número, data, estação ou norma. Dia sem leitura não é zero. ERA5 e normais climate-data.org são modelo, rotule como modelo. '
     + 'Previsão não é medição. Quando fizer conta (soma, média, diferença, percentual), mostre os valores de entrada. '
-    + 'Responda em português, direto e factual, com tabelas quando ajudar.');
+    + 'Responda em português, direto e factual, com tabelas quando ajudar. '
+    + 'NUNCA use LaTeX, cifrão ($) nem códigos de fórmula (como \\text{} ou \\frac{}): escreva contas em texto comum, por exemplo "582,14 m menos 572,53 m igual a 9,61 m".');
   p.push(resumoMeta('chuva', chuva));
   p.push('CHUVA ANA 58204000 — atual: ' + JSON.stringify(chuva.atual));
   p.push('CHUVA — totais por ano: ' + JSON.stringify(chuva.anos));
