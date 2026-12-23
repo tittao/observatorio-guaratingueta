@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre — Observatório de Guaratinguetá</title>
+<meta name="description" content="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá, SP.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<link href="assets/css/estilo.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-obs">
+  <div class="container-xxl">
+    <a class="navbar-brand" href="index.html"><i class="bi bi-geo-alt"></i>
+      Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+      aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+      <span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="index.html">Hoje</a></li><li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li><li class="nav-item"><a class="nav-link" href="mapas.html">Mapas</a></li><li class="nav-item"><a class="nav-link" href="alertas.html">Alertas</a></li><li class="nav-item"><a class="nav-link" href="rios.html">Rios e Represas</a></li><li class="nav-item"><a class="nav-link" href="territorio.html">Território</a></li><li class="nav-item"><a class="nav-link" href="simulacao.html">Simulação</a></li><li class="nav-item"><a class="nav-link" href="cronograma.html">Cronograma</a></li><li class="nav-item"><a class="nav-link" href="relatorios.html">Relatórios</a></li><li class="nav-item"><a class="nav-link active" href="sobre.html">Sobre</a></li></ul>
+    </div>
+  </div>
+</nav>
+<main class="container-xxl py-4">
+
+<h1 class="h3 mb-3">Sobre o Observatório</h1>
+<div class="card mb-3"><div class="card-body">
+<p>O <strong>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</strong> é uma
+plataforma aberta de inteligência territorial e climática do município de Guaratinguetá, SP, voltada ao
+uso operacional da Prefeitura de Guaratinguetá — Secretaria de Obras e Serviços Municipais, de outros
+órgãos públicos e à consulta cidadã.</p>
+<p class="mb-0">Autor: <strong>Cristoferson Vila Nova Fontes</strong>. Versão 0.1 preliminar.
+Licença <a href="LICENSE">MIT</a> (open source).</p>
+</div></div>
+<h2 class="h5">Fontes de dados</h2>
+<ul>
+  <li><strong>Open-Meteo</strong> — previsão e reanálise ERA5, licença CC BY 4.0.
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">open-meteo.com</a></li>
+  <li><strong>ANA</strong> — estação telemétrica 58204000 (chuva, nível e vazão do rio Paraíba do Sul).</li>
+  <li><strong>INMET</strong> — avisos meteorológicos que abrangem o município (geocode 3518404).</li>
+  <li><strong>CEMADEN</strong> — pluviômetros e alertas de desastre.</li>
+  <li><strong>IBGE</strong> — malha municipal e setores censitários do Censo 2022.</li>
+  <li><strong>FBDS</strong> — hidrografia, áreas de preservação permanente e uso do solo.</li>
+  <li><strong>MapBiomas</strong> — cobertura e uso da terra 1985–2025. <strong>SEADE</strong> — IPVS 2022.
+    <strong>ONS</strong> — reservatórios da bacia do Paraíba do Sul. <strong>NOAA/CPC</strong> — índice ONI (ENSO).</li>
+  <li><strong>Climate-Data.org</strong> — normais climatológicas 1991–2021, referência modelada.</li>
+</ul>
+<h2 class="h5">Metodologia e atualização</h2>
+<p>Os snapshots em <code>data/</code> são atualizados automaticamente três vezes ao dia
+(06h, 11h e 16h, horário de Brasília) por GitHub Actions, com validação antes da gravação.
+A tela “Guaratinguetá Hoje” também consulta a Open-Meteo ao vivo no navegador.
+Chuva oficial é a medida na estação da ANA e nos pluviômetros do CEMADEN; a reanálise ERA5 e as
+normais do Climate-Data.org são referências modeladas, identificadas como tal.</p>
+<div class="alert alert-warning">
+<strong>Limite de responsabilidade:</strong> os dados e análises têm caráter de subsídio técnico ao
+planejamento municipal e não substituem alertas oficiais da Defesa Civil e do CEMADEN nem vistorias
+técnicas de engenharia em campo.
+</div>
+
+</main>
+<footer class="rodape py-3 mt-4">
+  <div class="container-xxl d-flex flex-wrap gap-3 justify-content-between">
+    <span>Observatório de Guaratinguetá · v0.1 preliminar ·
+      <a href="sobre.html">Sobre</a> · Licença MIT ·
+      Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</span>
+    <span>Última atualização da base: <span id="ultima-atualizacao">…</span> ·
+      Autor: Cristoferson Vila Nova Fontes</span>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">import {preencherRodape} from "./assets/js/comum.js"; preencherRodape();</script>
+</body>
+</html>
