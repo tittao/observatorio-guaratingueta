@@ -1,0 +1,30 @@
+/* Observatório de Guaratinguetá — estilo institucional sóbrio sobre Bootstrap 5. */
+:root{
+  --bs-primary:#1d4e5f; --bs-primary-rgb:29,78,95;
+  --bs-body-bg:#f5f7fa; --bs-border-color:#d9e1e8;
+  --bs-link-color:#1d4e5f; --bs-link-hover-color:#12333f;
+}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;color:#1c2b33}
+.navbar-obs{background:#12333f}
+.navbar-obs .navbar-brand{font-size:1rem;font-weight:600;white-space:normal;line-height:1.2}
+.card{border:1px solid var(--bs-border-color);border-radius:.6rem;
+  box-shadow:0 1px 2px rgba(18,51,63,.05)}
+.card-titulo{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:#5b7180;font-weight:600}
+.valor-grande{font-size:2.4rem;font-weight:700;line-height:1.05}
+.valor-medio{font-size:1.35rem;font-weight:700}
+.rodape{background:#e9eef2;border-top:1px solid var(--bs-border-color);font-size:.85rem;color:#43565f}
+.badge-op{font-size:.95rem}
+#mapa{height:68vh;min-height:420px;border-radius:.6rem;border:1px solid var(--bs-border-color)}
+.legenda{background:#fff;padding:.5rem .7rem;border-radius:.4rem;border:1px solid var(--bs-border-color);
+  font-size:.8rem;line-height:1.5}
+.legenda i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid #999}
+.faixa-horas{overflow-x:auto;white-space:nowrap}
+.faixa-horas .hora{display:inline-block;width:64px;text-align:center;padding:.4rem 0;
+  border-right:1px solid var(--bs-border-color);font-size:.8rem}
+@media print{
+  .navbar-obs,.rodape,.sem-imprimir{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;break-inside:avoid}
+  a{text-decoration:none;color:#000}
+}
