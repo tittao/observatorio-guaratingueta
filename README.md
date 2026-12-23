@@ -1,55 +1,63 @@
 # Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
 
-Plataforma web aberta de inteligência territorial e climática de Guaratinguetá, SP,
-para a Prefeitura de Guaratinguetá — Secretaria de Obras e Serviços Municipais,
-outros órgãos públicos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes.
-Licença MIT.
+Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
+Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-Site 100% estático (HTML, Bootstrap 5, Leaflet, Chart.js), sem etapa de build,
-publicável direto no GitHub Pages. Os snapshots em `data/` são atualizados por
-GitHub Actions às 06h, 11h e 16h (Brasília) com `scripts/atualizar_dados.py`
-(Open-Meteo Forecast e avisos do INMET para o geocode 3518404, com validação
-antes da gravação). A tela inicial também consulta a Open-Meteo ao vivo.
+**Estado: reconstrução local para validação (dez/2026).** A v0.1 publicada foi reprovada no teste do usuário
+(mapa com base pedindo chave, camada de cursos d'água quebrada, dashboard e relatórios pobres). Esta versão
+reconstrói telas, dados e relatórios sobre o banco de clima local; nada sobe ao GitHub antes da validação local.
 
-## Estado: v0.1 preliminar
+## Como testar localmente
 
-- **Guaratinguetá Hoje** (`index.html`): condição atual, hora a hora, variáveis
-  do dia, previsão de 7 dias e classificação operacional simples.
-- **Dashboard** (`dashboard.html`): chuva medida na estação ANA 58204000,
-  KPIs, mensal × normal climatológica, tabela anual e exportação CSV.
-- **Mapas Temáticos** (`mapas.html`): limite municipal, setores censitários
-  2022 (moradores), cursos d'água e APP, a partir de
-  `data/geografia/catalogo-camadas.json`, com carregamento sob demanda.
-- **Cronograma Meteorológico** (`cronograma.html`): panorama das normais
-  mensais e aptidão operacional simples por serviço.
-- **Alertas** (`alertas.html`): avisos INMET vigentes e histórico 2026,
-  CEMADEN e contagens de SMS da Defesa Civil.
-- **Rios e Represas** (`rios.html`): Paraíba e Piagui (ANA), Barragem dos
-  Mottas (SIBH) e reservatórios de montante (ONS).
-- **Território** (`territorio.html`): MapBiomas 1985–2025, IPVS 2022,
-  população e PIB.
-- **Simulação** (`simulacao.html`): triagem de população exposta por
-  proximidade ao curso d'água, declarada como preliminar, não previsão.
-- **Relatórios** (`relatorios.html`): boletim do dia, resumo mensal e ficha
-  do município com texto do motor local, ABNT e carimbo.
-- **Sobre** (`sobre.html`): fontes, metodologia e limite de responsabilidade.
-- PDF preliminar via impressão do navegador (`window.print` com CSS próprio).
+```bash
+cd ~/workspace/observatorio-guaratingueta
+python3 scripts/gerar_snapshots.py   # regenera data/*.json a partir do banco de clima
+python3 -m http.server 8000
+# abrir http://localhost:8000
+```
 
-Dados de base em `data/clima.json`: chuva ANA mensal/anual, normais
-Climate-Data.org 1991–2021, MapBiomas 1985–2025, IPVS 2022, população e PIB
-(IBGE), nível/vazão do Paraíba (ANA), reservatórios do ONS e índice ONI.
+Abrir o HTML direto do disco não funciona: o navegador bloqueia a leitura dos JSON locais.
 
-## Fases seguintes
+## Telas
 
-1. PDF técnico com jsPDF (modal de metadados, referências ABNT, carimbo).
-2. Dashboard com filtros por período, comparação histórica 10/20/30 anos e
-   deep linking.
-3. Novas camadas: suscetibilidade IPT/CPRM, IPVS por setor, ottobacias,
-   bairros e vias; cenários climáticos sobre o mapa.
-4. Cronograma com janelas de obra personalizadas sobre a série medida.
-5. Motor de texto técnico local e camada opcional de IA com chave do usuário.
-6. Auditoria de segurança e acessibilidade para a v1.0.
+Hoje, Dashboard (blocos fracionados, um indicador por bloco), Mapas Temáticos, Chuva (série histórica),
+Rios e Represas, Alertas e Desastres, Território, Simulação de exposição (triagem), Cronograma operacional,
+Central de Relatórios e Metodologia e Fontes.
 
-Dados meteorológicos: Open-Meteo (CC BY 4.0). Chuva oficial: ANA e CEMADEN.
-Este observatório é subsídio técnico ao planejamento e não substitui alertas
-oficiais da Defesa Civil e do CEMADEN.
+## Dados
+
+Snapshots em `data/*.json`, gerados por `scripts/gerar_snapshots.py` do banco SQLite de clima
+(`~/workspace/user/clima/alertas/alertas.db`), cada um com metadados de fonte, período, cobertura e ressalvas:
+chuva ANA 58204000 desde 2018 com normais e percentis, CEMADEN 2020–2026 por estação, nível/vazão do Paraíba
+e do Piagui, Barragem dos Mottas e Rio Comprido (SIBH), reservatórios ONS com correlação de defasagem,
+alertas INMET/Defesa Civil/CEMADEN, desastres do Atlas, ENSO/ONI, ERA5, qualidade do ar CETESB,
+queimadas INPE, MapBiomas 1985–2025, população/PIB IBGE, IPVS 2022 e previsões CPTEC/INMET guardadas.
+Camadas em `data/geografia/` (geradas por `scripts/gerar_geo.py`): limite, setores 2022, cursos d'água FBDS
+com propriedades preservadas, APP, nascentes e suscetibilidade IPT/CPRM 2015 (inundação, enxurrada,
+movimento de massa), todas abaixo de 2 MB. Base de mapa OpenStreetMap e satélite Esri, sem chave.
+
+Regras científicas: chuva oficial é medida (ANA/CEMADEN); ERA5/Open-Meteo é modelo rotulado; dia sem leitura
+é falha, nunca zero; percentil é da própria série; normal climatológica é referência modelada; simulação é
+triagem, não previsão.
+
+## Referências de desenho (ferramentas congêneres estudadas)
+
+- Sala de Situação São Paulo / SP Águas (SIBH, Chuva Agora, Painel de Situação Hídrica): estado atual sempre
+  contra referência (ano anterior, média histórica, MLT), estágio nomeado (Normal a Emergência), tabela de
+  acompanhamento ao lado do gráfico, sumário executivo com situação, variação e tendência.
+- SIGA-CEIVAP (Sala de Situação da bacia do Paraíba do Sul): reservatórios e pontos de monitoramento em
+  diagrama da bacia, relatórios diários/semanais, observatório municipal de indicadores.
+- CEMADEN: acumulados por janela (1–96 h) por pluviômetro, cruzamento chuva × área de risco × previsão,
+  alerta como etapa separada da medição.
+- INMET/ANA: aviso com fenômeno, severidade, vigência, riscos e instruções; telemetria com série e cobertura.
+- Climate-Data.org / Our World in Data: normal mensal completa, gráfico pequeno por indicador com leitura de uma linha.
+
+Padrões adotados daí: bloco pequeno por indicador com valor, referência, leitura técnica de uma linha, fonte,
+período e cobertura; estágio nomeado com critério declarado; tabela junto do gráfico; relatório com situação,
+tabelas, conclusão, limitações, referências ABNT em lista e carimbo de emissão.
+
+## Atualização automática
+
+`.github/workflows/atualizar-dados.yml` roda às 06h, 11h e 16h (America/Sao_Paulo) coletando Open-Meteo e
+avisos INMET para `data/meteorologia/`. Os snapshots ricos dependem do banco local e são regenerados por
+`scripts/gerar_snapshots.py` antes de cada publicação.
