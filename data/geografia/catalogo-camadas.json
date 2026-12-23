@@ -1,1 +1,77 @@
-{"camadas":[{"arquivo":"data/geografia/limite.geojson","data_referencia":"2026","fonte":"IBGE, API de malhas municipais","geometria":"polígono","id":"limite","licenca":"Dados abertos IBGE","ligada_por_padrao":true,"nome":"Limite municipal","referencia_abnt":"INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. Malhas municipais. Disponível em: https://servicodados.ibge.gov.br/api/v3/malhas/municipios/3518404. Acesso em: 23 dez. 2026.","tema":"Base territorial"},{"arquivo":"data/geografia/setores.geojson","data_referencia":"2022","fonte":"IBGE, Censo Demográfico 2022 (malha de setores com atributos; v0001 moradores, v0002 domicílios)","geometria":"polígono","id":"setores","licenca":"Dados abertos IBGE","ligada_por_padrao":false,"nome":"Setores censitários (moradores)","referencia_abnt":"INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. Censo Demográfico 2022: agregados por setores censitários. Disponível em: https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/. Acesso em: 23 dez. 2026.","tema":"Demografia"},{"arquivo":"data/geografia/rios.geojson","data_referencia":"2023","fonte":"FBDS, hidrografia municipal (rios duplos e trechos simples a partir de 0,5 km; original em SIRGAS 2000 / UTM 23S, reprojetado)","geometria":"linha e polígono","id":"rios","licenca":"Consulta pública FBDS","ligada_por_padrao":true,"nome":"Cursos d'água","referencia_abnt":"FUNDAÇÃO BRASILEIRA PARA O DESENVOLVIMENTO SUSTENTÁVEL. Repositório de mapas: Guaratinguetá, hidrografia. Disponível em: https://geo.fbds.org.br/SP/GUARATINGUETA/HIDROGRAFIA/. Acesso em: 23 dez. 2026.","tema":"Hidrografia"},{"arquivo":"data/geografia/app.geojson","data_referencia":"2023","fonte":"FBDS, APP municipal (polígonos a partir de 5 ha, geometria simplificada; original em SIRGAS 2000 / UTM 23S, reprojetado)","geometria":"polígono","id":"app","licenca":"Consulta pública FBDS","ligada_por_padrao":false,"nome":"Áreas de Preservação Permanente (APP)","referencia_abnt":"FUNDAÇÃO BRASILEIRA PARA O DESENVOLVIMENTO SUSTENTÁVEL. Repositório de mapas: Guaratinguetá, APP. Disponível em: https://geo.fbds.org.br/SP/GUARATINGUETA/APP/. Acesso em: 23 dez. 2026.","tema":"Ambiente"}],"descricao":"Catálogo das camadas geográficas do Observatório de Guaratinguetá. Geometrias em WGS84 (EPSG:4326), simplificadas para a web e carregadas sob demanda."}
+{
+ "descricao": "Catálogo das camadas geográficas. WGS84, simplificadas para a web, propriedades preservadas, carregadas sob demanda.",
+ "camadas": [
+  {
+   "id": "limite",
+   "nome": "Limite municipal",
+   "tema": "Base territorial",
+   "arquivo": "data/geografia/limite.geojson",
+   "fonte": "IBGE, API de malhas municipais",
+   "data_referencia": "2026"
+  },
+  {
+   "id": "rios-duplos",
+   "nome": "Rios duplos",
+   "tema": "Hidrografia",
+   "arquivo": "data/geografia/rios-duplos.geojson",
+   "fonte": "FBDS, hidrografia municipal",
+   "data_referencia": "2023"
+  },
+  {
+   "id": "rios-simples",
+   "nome": "Trechos de curso d'água ≥ 0,2 km",
+   "tema": "Hidrografia",
+   "arquivo": "data/geografia/rios-simples.geojson",
+   "fonte": "FBDS, hidrografia municipal",
+   "data_referencia": "2023"
+  },
+  {
+   "id": "setores",
+   "nome": "Setores censitários (moradores)",
+   "tema": "Demografia",
+   "arquivo": "data/geografia/setores.geojson",
+   "fonte": "IBGE, Censo 2022",
+   "data_referencia": "2022"
+  },
+  {
+   "id": "app",
+   "nome": "Áreas de Preservação Permanente",
+   "tema": "Ambiente",
+   "arquivo": "data/geografia/app.geojson",
+   "fonte": "FBDS, APP municipal (≥ 2 ha)",
+   "data_referencia": "2023"
+  },
+  {
+   "id": "nascentes",
+   "nome": "Nascentes",
+   "tema": "Hidrografia",
+   "arquivo": "data/geografia/nascentes.geojson",
+   "fonte": "FBDS",
+   "data_referencia": "2023"
+  },
+  {
+   "id": "susc-inund",
+   "nome": "Suscetibilidade a inundação",
+   "tema": "Risco",
+   "arquivo": "data/geografia/suscetibilidade-inundacao.geojson",
+   "fonte": "IPT/CPRM, Carta de Suscetibilidade 1:50.000",
+   "data_referencia": "2015"
+  },
+  {
+   "id": "susc-mov",
+   "nome": "Suscetibilidade a movimento de massa",
+   "tema": "Risco",
+   "arquivo": "data/geografia/suscetibilidade-movimento.geojson",
+   "fonte": "IPT/CPRM, Carta de Suscetibilidade 1:50.000",
+   "data_referencia": "2015"
+  },
+  {
+   "id": "susc-enx",
+   "nome": "Suscetibilidade a enxurrada",
+   "tema": "Risco",
+   "arquivo": "data/geografia/suscetibilidade-enxurradas.geojson",
+   "fonte": "IPT/CPRM, Carta de Suscetibilidade 1:50.000",
+   "data_referencia": "2015"
+  }
+ ]
+}
