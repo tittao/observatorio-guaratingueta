@@ -1,30 +1,26 @@
-/* Observatório de Guaratinguetá — estilo institucional sóbrio sobre Bootstrap 5. */
-:root{
-  --bs-primary:#1d4e5f; --bs-primary-rgb:29,78,95;
-  --bs-body-bg:#f5f7fa; --bs-border-color:#d9e1e8;
-  --bs-link-color:#1d4e5f; --bs-link-hover-color:#12333f;
-}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-variant-numeric:tabular-nums;color:#1c2b33}
-.navbar-obs{background:#12333f}
-.navbar-obs .navbar-brand{font-size:1rem;font-weight:600;white-space:normal;line-height:1.2}
-.card{border:1px solid var(--bs-border-color);border-radius:.6rem;
-  box-shadow:0 1px 2px rgba(18,51,63,.05)}
-.card-titulo{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:#5b7180;font-weight:600}
-.valor-grande{font-size:2.4rem;font-weight:700;line-height:1.05}
-.valor-medio{font-size:1.35rem;font-weight:700}
-.rodape{background:#e9eef2;border-top:1px solid var(--bs-border-color);font-size:.85rem;color:#43565f}
-.badge-op{font-size:.95rem}
-#mapa{height:68vh;min-height:420px;border-radius:.6rem;border:1px solid var(--bs-border-color)}
-.legenda{background:#fff;padding:.5rem .7rem;border-radius:.4rem;border:1px solid var(--bs-border-color);
-  font-size:.8rem;line-height:1.5}
-.legenda i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid #999}
-.faixa-horas{overflow-x:auto;white-space:nowrap}
-.faixa-horas .hora{display:inline-block;width:64px;text-align:center;padding:.4rem 0;
-  border-right:1px solid var(--bs-border-color);font-size:.8rem}
-@media print{
-  .navbar-obs,.rodape,.sem-imprimir{display:none!important}
-  body{background:#fff}
-  .card{box-shadow:none;break-inside:avoid}
-  a{text-decoration:none;color:#000}
-}
+:root{--petroleo:#0d3b4c;--fundo:#f2f5f7;--borda:#d8e1e7;--texto:#1c2b33;--muted:#5b6f7a;--alerta:#b3261e;--verde:#1e7a34}
+*{box-sizing:border-box}body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.navbar-obs{background:var(--petroleo)}.navbar-obs .navbar-brand{font-weight:700;font-size:1rem;max-width:340px;white-space:normal;line-height:1.25}
+.navbar-obs .nav-link{color:#cfe3ec!important;font-size:.92rem;padding:.35rem .55rem}.navbar-obs .nav-link.active{color:#fff!important;font-weight:700;border-bottom:3px solid #f2b705}
+main{max-width:1440px;margin:0 auto;padding:1.2rem 1rem 2.5rem}
+h1{font-size:1.65rem;font-weight:750;margin-bottom:.25rem}h2{font-size:1.15rem;font-weight:700;margin:1.4rem 0 .6rem}h3{font-size:1rem;font-weight:700}
+.subtitulo{color:var(--muted);max-width:980px}
+.card-obs{background:#fff;border:1px solid var(--borda);border-radius:.6rem;padding:.9rem 1rem;height:100%;box-shadow:0 1px 2px rgba(13,59,76,.05)}
+.card-obs .rotulo{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card-obs .valor{font-size:1.55rem;font-weight:750;line-height:1.15}
+.card-obs .leitura{font-size:.86rem;color:#33454f;margin-top:.35rem}
+.fonte{font-size:.72rem;color:var(--muted);margin-top:.5rem;border-top:1px dashed var(--borda);padding-top:.4rem}
+.grafico{position:relative;height:190px}.grafico-alto{position:relative;height:320px}.grafico-medio{position:relative;height:250px}
+table.tabela{font-size:.86rem;background:#fff}table.tabela th{background:#e9f0f4}
+.badge-estagio{font-size:.72rem;font-weight:700;padding:.2rem .5rem;border-radius:1rem;color:#fff}
+.est-normal{background:var(--verde)}.est-atencao{background:#d9930d}.est-alerta{background:#d35400}.est-critico{background:var(--alerta)}
+.mapa{height:640px;border:1px solid var(--borda);border-radius:.6rem;background:#e8eef1}.mapa-menor{height:520px}
+.legenda-item{display:flex;align-items:center;gap:.45rem;font-size:.83rem;margin:.2rem 0}
+.legenda-cor{width:16px;height:12px;border:1px solid #888;display:inline-block}
+.camada{border-bottom:1px solid var(--borda);padding:.55rem 0}.camada .desc{font-size:.78rem;color:var(--muted);margin-left:2.4rem}
+.relatorio{background:#fff;border:1px solid var(--borda);border-radius:.4rem;padding:2rem 2.2rem;max-width:980px;margin:0 auto}
+.relatorio h2{border-bottom:2px solid var(--petroleo);padding-bottom:.3rem}
+.carimbo{font-size:.78rem;color:var(--muted);border-top:1px solid var(--borda);margin-top:1.5rem;padding-top:.6rem}
+footer.rodape{background:#fff;border-top:1px solid var(--borda);color:var(--muted);font-size:.8rem;padding:1rem}
+.kpi-linha{display:flex;justify-content:space-between;border-bottom:1px dotted var(--borda);padding:.28rem 0;font-size:.88rem}
+@media print{body{background:#fff}.navbar-obs,footer.rodape,.nao-imprimir{display:none!important}main{padding:0}.relatorio{border:none;padding:0;max-width:none}.card-obs{box-shadow:none;break-inside:avoid}h2{break-after:avoid}table{break-inside:avoid}}
