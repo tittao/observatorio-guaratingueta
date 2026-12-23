@@ -1,62 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cronograma Meteorológico — Observatório de Guaratinguetá</title>
-<meta name="description" content="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá, SP.">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cronograma operacional — Observatório de Guaratinguetá</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-<link href="assets/css/estilo.css" rel="stylesheet">
-</head>
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark navbar-obs">
-  <div class="container-xxl">
-    <a class="navbar-brand" href="index.html"><i class="bi bi-geo-alt"></i>
-      Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-      aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
-      <span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="index.html">Hoje</a></li><li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li><li class="nav-item"><a class="nav-link" href="mapas.html">Mapas</a></li><li class="nav-item"><a class="nav-link" href="alertas.html">Alertas</a></li><li class="nav-item"><a class="nav-link" href="rios.html">Rios e Represas</a></li><li class="nav-item"><a class="nav-link" href="territorio.html">Território</a></li><li class="nav-item"><a class="nav-link" href="simulacao.html">Simulação</a></li><li class="nav-item"><a class="nav-link active" href="cronograma.html">Cronograma</a></li><li class="nav-item"><a class="nav-link" href="relatorios.html">Relatórios</a></li><li class="nav-item"><a class="nav-link" href="sobre.html">Sobre</a></li></ul>
-    </div>
-  </div>
-</nav>
-<main class="container-xxl py-4">
-
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Cronograma Meteorológico — panorama climatológico anual</h1>
-  <span class="ms-auto sem-imprimir">
-    <button class="btn btn-primary btn-sm" id="btn-imprimir"><i class="bi bi-file-earmark-pdf"></i> Relatório (PDF)</button>
-  </span>
-</div>
-<div id="erro" class="alert alert-danger d-none" role="alert"></div>
-<div class="card"><div class="card-body">
-  <div class="card-titulo mb-2">Normal climatológica mensal (Climate-Data.org 1991–2021)</div>
-  <canvas id="grafico-normal" height="220"></canvas>
-</div></div>
-<h2 class="h5 mt-4">Aptidão operacional por mês (regra simples de triagem)</h2>
-<div class="table-responsive"><table class="table table-sm table-striped" id="tabela-meses">
-<thead><tr><th>Mês</th><th>Chuva normal (mm)</th><th>Dias chuvosos</th><th>Temp. máx/mín (°C)</th>
-<th>Umidade (%)</th><th>Horas de sol/dia</th><th>Pavimentação</th><th>Terraplanagem</th><th>Pintura externa</th></tr></thead>
-<tbody></tbody></table></div>
-<p class="text-secondary small">Critério preliminar: Favorável com até 6 dias chuvosos no mês;
-Atenção de 7 a 12; Crítico acima de 12. Pintura externa exige ainda umidade média abaixo de 80%.
-A regra será refinada com a série medida da ANA nas fases seguintes.</p>
-
-</main>
-<footer class="rodape py-3 mt-4">
-  <div class="container-xxl d-flex flex-wrap gap-3 justify-content-between">
-    <span>Observatório de Guaratinguetá · v0.1 preliminar ·
-      <a href="sobre.html">Sobre</a> · Licença MIT ·
-      Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</span>
-    <span>Última atualização da base: <span id="ultima-atualizacao">…</span> ·
-      Autor: Cristoferson Vila Nova Fontes</span>
-  </div>
-</footer>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+<link href="assets/css/estilo.css" rel="stylesheet"></head>
+<body data-pagina="cronograma">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-obs"><div class="container-fluid">
+<a class="navbar-brand" href="index.html">Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" data-pagina="hoje" href="index.html">Guaratinguetá Hoje</a></li><li class="nav-item"><a class="nav-link" data-pagina="dashboard" href="dashboard.html">Dashboard</a></li><li class="nav-item"><a class="nav-link" data-pagina="mapas" href="mapas.html">Mapas Temáticos</a></li><li class="nav-item"><a class="nav-link" data-pagina="chuva" href="chuva.html">Chuva</a></li><li class="nav-item"><a class="nav-link" data-pagina="rios" href="rios.html">Rios e Represas</a></li><li class="nav-item"><a class="nav-link" data-pagina="alertas" href="alertas.html">Alertas e Desastres</a></li><li class="nav-item"><a class="nav-link" data-pagina="territorio" href="territorio.html">Território</a></li><li class="nav-item"><a class="nav-link" data-pagina="simulacao" href="simulacao.html">Simulação de exposição</a></li><li class="nav-item"><a class="nav-link" data-pagina="cronograma" href="cronograma.html">Cronograma operacional</a></li><li class="nav-item"><a class="nav-link" data-pagina="relatorios" href="relatorios.html">Central de Relatórios</a></li><li class="nav-item"><a class="nav-link" data-pagina="metodologia" href="metodologia.html">Metodologia e Fontes</a></li></ul></div></div></nav>
+<main id="conteudo"><p class="text-muted">Carregando dados…</p></main>
+<footer class="rodape">Observatório de Guaratinguetá · reconstrução local para validação · Licença MIT ·
+Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, SEADE, MapBiomas, FBDS, IPT/CPRM ·
+Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
+Autor: Cristoferson Vila Nova Fontes</footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="assets/js/cronograma.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>
