@@ -629,10 +629,34 @@ async function paginaMapas() {
   }
   legenda();
   const grupoEstacoes = L.layerGroup();
+  const [chuvaE, riosE, climaE] = await Promise.all([dados('chuva'), dados('rios'), dados('clima')]);
   for (const e of ESTACOES) {
     const coord = e.chave ? cem.coordenadas[e.chave] : [e.lat, e.lon];
     if (!coord || coord[0] === null) continue;
-    L.marker(coord).bindPopup(e.nome).addTo(grupoEstacoes);
+    let detalhe = '';
+    if (e.tipo === 'CEMADEN') {
+      const a = cem.acumulados_atuais.find(x => x.nome_estacao === e.chave);
+      const serie = (cem.estacoes[e.chave] || {}).serie_diaria || []; const hist = serie.filter(x => x[0].startsWith('2026')).reduce((t,x)=>({total_mm:t.total_mm+(x[1]||0),leituras:t.leituras+(x[2]||0)}),{total_mm:0,leituras:0});
+      detalhe = a ? `<br>Último valor: ${nf(a.ultimo_valor)} mm (${esc(a.data_hora_ultimo_valor)})
+        <br>Acumulado 12h: ${nf(a.acc_12h)} mm · 24h: ${nf(a.acc_24h)} mm · 48h: ${nf(a.acc_48h)} mm
+        <br>72h: ${nf(a.acc_72h)} mm · 96h: ${nf(a.acc_96h)} mm
+        ${hist.leituras ? `<br>2026 (jan–nov): ${nf(hist.total_mm, 0)} mm em ${ni(hist.leituras)} leituras` : ''}
+        <br><a href="chuva.html">Série histórica e cobertura</a>` : '';
+    } else if (e.tipo === 'ANA') {
+      const a = chuvaE.atual, p = riosE.paraiba;
+      detalhe = `<br>Chuva em ${dataBR(a.data)}: ${nf(a.ultimo_dia_mm)} mm
+        <br>Acumulado do mês: ${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)
+        <br>Acumulado de 2026: ${nf(a.ano.total_mm, 0)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual)
+        <br>Nível do Paraíba: ${nf(p.atual.nivel_medio / 100, 2)} m · vazão ${nf(p.atual.vazao_media, 0)} m³/s (${dataBR(p.atual.data)})
+        <br>Percentil do nível na série: ${nf(p.nivel_percentil_geral, 0)}
+        <br><a href="chuva.html">Chuva</a> · <a href="rios.html">Rios e represas</a>`;
+    } else if (e.tipo === 'CETESB') {
+      const q = climaE.qualidade_ar[climaE.qualidade_ar.length - 1];
+      detalhe = q ? `<br>Índice de qualidade do ar: ${ni(q.indice)} (${esc(q.poluente)})
+        <br>Boletim de ${esc(q.data_hora)}; mede MP10, NO, NO₂, O₃ e meteorologia.
+        <br>Estação no campus da UNESP/FEG, desde 2017.` : '';
+    }
+    L.marker(coord).bindPopup(`<strong>${esc(e.nome)}</strong>${detalhe}`).addTo(grupoEstacoes);
   }
   grupoEstacoes.addTo(mapa);
   $('#cam-estacoes').addEventListener('change', ev =>
@@ -885,6 +909,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await PAGINAS[pagina]();
   } catch (e) {
     $('#conteudo').innerHTML = `<div class="alert alert-danger">Falha ao carregar os dados desta tela: ${esc(e.message)}.
-      Gere os snapshots com <code>python3 scripts/gerar_snapshots.py</code> e sirva a pasta por HTTP (abrir o arquivo direto bloqueia a leitura dos JSON).</div>`;
+      Recarregue a página; se persistir, os dados desta tela estão indisponíveis no momento.</div>`;
   }
 });
