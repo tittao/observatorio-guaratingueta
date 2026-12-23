@@ -81,6 +81,22 @@ function estagioPercentil(p) {
   return ['Crítico', 'est-critico'];
 }
 const badge = ([txt, cls]) => `<span class="badge-estagio ${cls}">${esc(txt)}</span>`;
+/* Seções e blocos com ícone — usados nos relatórios e nas páginas temáticas. */
+const secaoRel = (icone, titulo, conteudo) =>
+  `<h3 class="rel-secao"><i class="bi ${icone}"></i> ${esc(titulo)}</h3>${conteudo}`;
+const blocoRel = (icone, titulo, texto, cls = 'rel-bloco') =>
+  `<div class="${cls}"><div class="fw-semibold"><i class="bi ${icone}"></i> ${esc(titulo)}</div><div>${texto}</div></div>`;
+const sevBadge = sev => { const cor = {'Perigo Potencial': '#b8860b', 'Perigo': '#d35400', 'Grande Perigo': '#b3261e'}[sev] || '#5b6f7a';
+  const ic = sev === 'Grande Perigo' ? 'bi-exclamation-octagon-fill' : sev === 'Perigo' ? 'bi-exclamation-triangle-fill' : 'bi-exclamation-circle-fill';
+  return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${esc(sev)}</span>`; };
+const iconeAlerta = desc => /calor/i.test(desc) ? 'bi-thermometer-sun' : /tempestade/i.test(desc) ? 'bi-cloud-lightning-rain'
+  : /chuva|acumulado/i.test(desc) ? 'bi-cloud-rain-heavy' : /vento|vendaval/i.test(desc) ? 'bi-wind' : 'bi-exclamation-triangle';
+/* Selo de risco 0–3, mesmos limiares e cores dos semáforos da página Hoje. */
+const RISCO_SELO = [['Sem risco', '#1e7a34', 'bi-check-circle-fill'], ['Atenção', '#b8860b', 'bi-exclamation-circle-fill'],
+  ['Risco', '#d35400', 'bi-exclamation-triangle-fill'], ['Risco alto', '#b3261e', 'bi-exclamation-octagon-fill']];
+const seloRisco = (nivel, frase) => { const [nome, cor, ic] = RISCO_SELO[Math.max(0, Math.min(3, nivel))];
+  return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${nome}</span> <span class="small">${esc(frase)}</span>`; };
+
 
 /* ================= HOJE ================= */
 async function paginaHoje() {
@@ -231,10 +247,68 @@ async function paginaDashboard() {
 async function paginaChuva() {
   const [chuva, cem, clima] = await Promise.all(['chuva', 'cemaden', 'clima'].map(dados));
   const a = chuva.atual;
+  /* Leitura do momento: ano e mês atuais contra a série e contra a normal. */
+  const compValidos = chuva.comparativo_ano_ate_data.filter(x => x.dias_com_leitura > 300);
+  const compOrd = [...compValidos].sort((x, y) => y.acumulado_mm - x.acumulado_mm);
+  const posAno = compOrd.findIndex(x => x.ano === a.ano.ano) + 1;
+  const segundoAno = compOrd.find(x => x.ano !== a.ano.ano);
+  const anosCompletos = chuva.anos.filter(x => x.completo);
+  const maiorAnoCompleto = anosCompletos.reduce((m, x) => x.total_mm > m.total_mm ? x : m, anosCompletos[0]);
+  const normalAnual = chuva.normais.reduce((t, n) => t + n.precipitacao_mm, 0);
+  const mesesAnt = chuva.meses.filter(m => !(m.ano === a.mes.ano && m.mes === a.mes.mes)).slice(-3);
+  const mesmoMesAnt = chuva.meses.filter(m => m.mes === a.mes.mes && m.ano < a.mes.ano && m.dias_com_leitura >= 25);
+  const solo30 = a.acumulados['30d'].total_mm, solo90 = a.acumulados['90d'].total_mm;
+  const cem96max = cem.acumulados_atuais.reduce((m, e) => (e.acc_96h ?? 0) > (m?.acc_96h ?? -1) ? e : m, null);
+  const leituraMomento = `
+    <div class="card-obs mb-3" style="border-top:5px solid #14607a">
+      <div class="rotulo"><i class="bi bi-speedometer2"></i> Leitura do momento — como está a chuva agora</div>
+      <p class="leitura">Em linguagem simples: <strong>${a.ano.ano} já é o ano mais chuvoso da série até esta data</strong> e o solo está
+      encharcado. O mês atual ainda está perto do normal, mas vem depois de meses muito acima da média, então qualquer chuva nova
+      escoa rápido e merece atenção. Último dia fechado: <strong>${dataBR(a.data)}</strong>.</p>
+      <div class="row g-3">
+        <div class="col-lg-4"><div class="border rounded p-3 h-100">
+          <div class="rotulo"><i class="bi bi-calendar3"></i> O ano de ${a.ano.ano} contra os outros anos</div>
+          <div class="valor">${nf(a.ano.total_mm, 0)} mm</div>
+          <div class="leitura">${posAno}º maior acumulado até ${dataBR(a.data).slice(0, 5)} entre os ${compValidos.length} anos comparáveis
+          (mais de 300 dias com leitura)${segundoAno ? `; o segundo é ${segundoAno.ano}, com ${nf(segundoAno.acumulado_mm, 0)} mm` : ''}.
+          Já passou a normal de um ano inteiro (${nf(normalAnual, 0)} mm, modelo) em ${nf(a.pct_normal_anual, 0)}%, e já supera o maior
+          ano completo da série, ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm), ainda faltando dias para fechar o ano.
+          Foram ${a.ano.dias_chuva} dias com chuva, ${a.ano.dias_25mm} dias fortes (≥ 25 mm) e ${a.ano.dias_50mm} dia(s) muito forte(s) (≥ 50 mm).</div>
+          ${seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual > 110 ? 1 : 0,
+            a.pct_normal_anual > 110 ? 'ano muito acima do normal: solo e rios respondem mais rápido' : 'ano dentro do esperado')}
+        </div></div>
+        <div class="col-lg-4"><div class="border rounded p-3 h-100">
+          <div class="rotulo"><i class="bi bi-calendar-month"></i> ${MESES_L[a.mes.mes - 1]} contra os meses anteriores</div>
+          <div class="valor">${nf(a.mes.total_mm)} mm <span class="fs-6 text-muted">em ${a.mes.dias_com_leitura} dias</span></div>
+          <div class="leitura">Isso é ${nf(a.mes.pct_normal, 0)}% da normal do mês inteiro (${nf(a.mes.normal_mm, 0)} mm, modelo), com
+          ${a.mes.dias_chuva} dias de chuva e maior dia de ${nf(a.mes.maior_dia_mm)} mm.
+          Meses anteriores: ${mesesAnt.map(m => `${MESES[m.mes - 1]}/${String(m.ano).slice(2)} ${nf(m.total_mm, 0)} mm (${nf(m.pct_normal, 0)}% da normal)`).join('; ')}.
+          ${mesmoMesAnt.length ? `Nos mesmos meses de anos anteriores da série: ${mesmoMesAnt.map(m => `${m.ano} ${nf(m.total_mm, 0)} mm`).join('; ')}.` : ''}</div>
+          ${seloRisco(a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
+            a.mes.pct_normal > 110 ? 'mês acima do normal' : 'mês perto do normal — o problema é o que veio antes')}
+        </div></div>
+        <div class="col-lg-4"><div class="border rounded p-3 h-100">
+          <div class="rotulo"><i class="bi bi-exclamation-triangle"></i> Alertas para ler estes números</div>
+          <ul class="leitura mb-2">
+            <li><strong>Solo encharcado:</strong> ${nf(solo30, 0)} mm em 30 dias e ${nf(solo90, 0)} mm em 90 dias. Acima de 300 mm em 30 dias
+            tratamos como solo saturado: a água não infiltra e vira enxurrada e cheia de córrego mais depressa.</li>
+            ${cem96max ? `<li><strong>Chuva por bairro:</strong> maior acumulado CEMADEN em 96 h foi no ${esc(cem96max.nome_estacao)},
+            ${nf(cem96max.acc_96h)} mm. Chuva localizada pode alagar um bairro sem aparecer igual na estação ANA.</li>` : ''}
+            <li><strong>Comparação honesta:</strong> 2021 e 2022 têm falhas longas na estação e não entram em recorde; dia sem leitura não é dia sem chuva.</li>
+            <li><strong>Normal é modelo:</strong> os percentuais usam a normal Climate-Data.org 1991–2021 como régua, não uma estação antiga da cidade.</li>
+          </ul>
+          ${seloRisco(solo30 > 300 ? 2 : solo30 > 200 ? 1 : 0,
+            solo30 > 300 ? 'solo saturado: atenção a enxurrada e encosta' : 'solo sem saturação crítica')}
+        </div></div>
+      </div>
+      ${fonte(chuva.meta)}
+    </div>`;
   $('#conteudo').innerHTML = `
     <h1>Chuva — série histórica</h1>
     <p class="subtitulo">Estação ANA 58204000, diária desde dez/2018. Dia sem leitura não é zero: entra como falha e sai das comparações.
     Normal climatológica é do Climate-Data.org 1991–2021 (modelo), usada só como referência de percentual.</p>
+    ${leituraMomento}
+    <h2>Dados históricos</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
       ${card('Acumulado do ano', `${nf(a.ano.total_mm)} mm`, `${nf(a.pct_normal_anual, 0)}% da normal anual; ${a.ano.dias_chuva} dias com chuva (≥ 0,2 mm) em ${a.ano.dias_com_leitura} dias com leitura.`, chuva.meta)}
       ${card('Maior chuva diária da série', `${nf(chuva.extremos_diarios[0].mm)} mm`, `Em ${dataBR(chuva.extremos_diarios[0].data)}. Os 10 maiores dias somam ${nf(chuva.extremos_diarios.slice(0, 10).reduce((s, r) => s + r.mm, 0), 0)} mm.`, chuva.meta)}
@@ -268,10 +342,31 @@ async function paginaChuva() {
       ${tabela(['Ano', 'Total (mm)', 'Dias', 'Leituras horárias', 'Maior dia (mm)'],
         e.anos.map(x => [x.ano, nf(x.total_mm), x.dias, ni(x.leituras), nf(x.maior_dia_mm)]))}`).join('')}
     ${fonte(cem.meta)}
-    <h2>Contexto ENSO</h2>
-    <div class="row g-3"><div class="col-lg-8">${cardGrafico('g-oni', 'Oceanic Niño Index — últimas 24 temporadas',
-      `Atual: ${nf(clima.oni_atual.oni, 2)} (${esc(clima.oni_atual.fase)}, ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano}). El Niño ≥ +0,5; La Niña ≤ −0,5. É contexto de fundo; a chuva local responde também a frentes e convecção de verão.`,
-      clima.meta, null, 'grafico-medio')}</div></div>`;
+    <h2>Contexto ENSO — El Niño e La Niña explicados</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">${cardGrafico('g-oni', 'Oceanic Niño Index — últimas 24 temporadas',
+        `Atual: ${nf(clima.oni_atual.oni, 2)} (${esc(clima.oni_atual.fase)}, ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano}). Barras vermelhas: El Niño; azuis: La Niña; cinzas: neutro.`,
+        clima.meta, null, 'grafico-medio')}</div>
+      <div class="col-lg-6"><div class="card-obs h-100">
+        <div class="rotulo"><i class="bi bi-globe-americas"></i> O que esses números querem dizer</div>
+        <p class="leitura">O índice ONI mede quanto a superfície do Oceano Pacífico equatorial está mais quente ou mais fria
+        que o normal, em graus Celsius, numa média de três meses. É um termômetro do oceano, não uma previsão para a cidade.</p>
+        ${tabela(['Valor do ONI', 'Nome', 'O que significa'],
+          [['≥ +0,5 °C', '<strong>El Niño</strong>', 'Pacífico mais quente que o normal'],
+           ['entre −0,5 e +0,5 °C', '<strong>Neutro</strong>', 'Pacífico perto do normal'],
+           ['≤ −0,5 °C', '<strong>La Niña</strong>', 'Pacífico mais frio que o normal']])}
+        <p class="leitura">Hoje o índice está em <strong>${nf(clima.oni_atual.oni, 2)} °C</strong> na temporada
+        ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano} (trimestre indicado pelas iniciais dos meses), ou seja,
+        <strong>${esc(clima.oni_atual.fase)}</strong>${Math.abs(clima.oni_atual.oni) >= 1.5 ? ' forte, bem acima do limiar de +0,5' : ''}.</p>
+        <p class="leitura"><strong>Como isso afeta Guaratinguetá:</strong> no Sudeste, El Niño costuma favorecer temperatura acima da
+        média e pode aumentar a chuva em parte da estação chuvosa, mas o efeito aqui é indireto e variável de ano para ano.
+        Frentes frias e pancadas de verão continuam decidindo o dia a dia. Por isso tratamos o ONI como contexto de fundo:
+        ele ajuda a entender um ano quente e chuvoso como o atual, mas <strong>não garante</strong> chuva nem seca nos próximos meses.
+        Para decisão, valem a previsão de 7 dias, os avisos do INMET e a chuva medida, na página Guaratinguetá Hoje.</p>
+        ${fonte(clima.meta)}
+      </div></div>
+    </div>`;
+
   const ult24 = chuva.meses.slice(-24);
   grafico('g-mensal', 'bar', ult24.map(m => `${MESES[m.mes - 1]}/${String(m.ano).slice(2)}`),
     [barra('Medido', ult24.map(m => m.total_mm), CORES.azul), linha('Normal', ult24.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'});
@@ -425,7 +520,7 @@ async function paginaTerritorio() {
 
 /* ================= CRONOGRAMA OPERACIONAL ================= */
 async function paginaCronograma() {
-  const [chuva, clima] = await Promise.all(['chuva', 'clima'].map(dados));
+  const [chuva, clima, alertas] = await Promise.all(['chuva', 'clima', 'alertas'].map(dados));
   const aptidao = m => {
     const n = chuva.normais[m - 1], clim = chuva.climatologia_mensal[m - 1];
     const chuvaMes = clim.serie.mediana ?? n.precipitacao_mm;
@@ -434,6 +529,8 @@ async function paginaCronograma() {
   };
   $('#conteudo').innerHTML = `
     <h1>Cronograma operacional</h1>
+    <div id="condicoes-hoje"><div class="card-obs mb-3"><div class="rotulo"><i class="bi bi-clipboard2-check"></i>
+      Condições de trabalho hoje</div><p class="text-muted mb-0">Buscando a previsão do dia…</p></div></div>
     <p class="subtitulo">Janela de obra por mês a partir da chuva medida (mediana da série ANA) e da normal modelada.
     Critério declarado: mediana mensal &lt; 60 mm favorável; 60–130 mm atenção; &gt; 130 mm crítico para serviços sensíveis a chuva
     (pavimentação, terraplanagem, pintura, concretagem). Drenagem e zeladoria seguem o ano todo, com reforço preventivo de setembro a novembro.</p>
@@ -450,11 +547,98 @@ async function paginaCronograma() {
       <p><strong>Maio a agosto</strong> é a janela estrutural: menor chuva, menor umidade, solo mais seco. Pavimentação, terraplanagem e obras de drenagem de maior porte devem ser programadas para fechar antes de setembro.</p>
       <p><strong>Setembro a novembro</strong> é a transição que mais engana: a chuva volta antes do verão e, na série recente, setembro e novembro já foram meses recordes. É o período de limpar boca de lobo, desassorear trecho crítico e revisar motobomba, não de abrir frente nova de terraplanagem.</p>
       <p><strong>Dezembro a março</strong> concentra a chuva e os dias ≥ 25 mm. Serviço sensível só com janela curta confirmada na previsão e plano de contingência; a prioridade vira resposta a alagamento, queda de árvore e erosão.</p>
-      ${fonte(chuva.meta)}</div>`;
+      ${fonte(chuva.meta)}</div>
+    <h2>Fontes das recomendações de segurança</h2>
+    <div class="card-obs"><ul class="leitura mb-0">
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-6</strong> — Equipamento de Proteção Individual (EPI). Disponível em: https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadoras/normas-regulamentadoras-vigentes. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-9</strong> — Avaliação e controle das exposições ocupacionais a agentes físicos, químicos e biológicos. Disponível no mesmo endereço das normas regulamentadoras vigentes. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-10</strong> — Segurança em instalações e serviços em eletricidade. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-15, Anexo 3</strong> — Limites de tolerância para exposição ao calor. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-18</strong> — Segurança e saúde no trabalho na indústria da construção. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-35</strong> — Trabalho em altura. Acesso em: ${dataABNT()}.</li>
+      <li>Previsão do dia: Open-Meteo (modelo), com reserva CPTEC/INPE e INMET do snapshot; avisos vigentes: INMET.</li>
+    </ul>
+    <p class="leitura mt-2 mb-0">As recomendações do card são orientação geral de planejamento a partir da previsão e dos avisos.
+    A decisão de parar ou liberar uma frente é do responsável pela obra, com avaliação no local, conforme as normas citadas.</p></div>`;
+  carregarCondicoesHoje(clima, alertas);
   grafico('g-cron', 'bar', MESES, [barra('Normal modelada', chuva.normais.map(n => n.precipitacao_mm), CORES.cinza),
     barra('Mediana série ANA', chuva.climatologia_mensal.map(m => m.serie.mediana), CORES.azul)], {unidade: 'mm'});
   grafico('g-era5clim', 'line', MESES, [linha('Temp. máxima média °C', clima.era5_climatologia_mensal.map(m => m.temp_max_media), CORES.vermelho),
     linha('Temp. mínima média °C', clima.era5_climatologia_mensal.map(m => m.temp_min_media), CORES.azulClaro)], {unidade: '°C'});
+}
+
+
+/* Condições de trabalho hoje: previsão do dia + avisos INMET -> recomendações NR. */
+async function carregarCondicoesHoje(clima, alertas) {
+  const el = document.getElementById('condicoes-hoje'); if (!el) return;
+  let hoje = null, fontePrev = '';
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
+      + '&timezone=America%2FSao_Paulo&forecast_days=1';
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = (await r.json()).daily;
+    const [icone, descricao] = WMO[d.weather_code[0]] || ['bi-cloud', ''];
+    hoje = {data: d.time[0], icone, descricao, tmin: d.temperature_2m_min[0], tmax: d.temperature_2m_max[0],
+      chuva: d.precipitation_sum[0], prob: d.precipitation_probability_max[0], vento: d.wind_speed_10m_max[0],
+      trovoada: d.weather_code[0] >= 95};
+    fontePrev = 'Open-Meteo (modelo), consultado agora no navegador';
+  } catch (e) {
+    const p = (clima.previsao_cptec || [])[0];
+    if (p) { const [icone, descricao] = COND_CPTEC[p.condicao] || ['bi-cloud', p.condicao];
+      hoje = {data: p.data_previsao, icone, descricao, tmin: p.minima, tmax: p.maxima, chuva: null, prob: null, vento: null,
+        trovoada: /tempestade|trovoada/i.test(descricao)};
+      fontePrev = `reserva do snapshot: CPTEC/INPE coletada em ${dataBR(p.data_coleta)} (sem mm, probabilidade e vento)`; }
+  }
+  const vig = alertas.inmet_vigentes || [];
+  const avCalor = avisosPorTema(vig, 'calor'), avChuva = avisosPorTema(vig, 'chuva');
+  if (!hoje) { el.innerHTML = '<div class="alert alert-warning">Previsão do dia indisponível no momento; consulte os avisos do INMET na página Alertas e Desastres antes de liberar frente externa.</div>'; return; }
+  const recs = [];
+  const nCalor = Math.max(nivelPorLimiares(hoje.tmax, [32, 35, 38]) ?? 0, maxSev(avCalor));
+  if (nCalor >= 2) recs.push(['bi-thermometer-sun', nCalor, 'Calor forte — reorganizar a jornada',
+    `Máxima prevista de ${nf(hoje.tmax, 0)} °C${avCalor.length ? ' e aviso INMET de ' + avCalor.map(v => esc(v.descricao) + ' (' + esc(v.severidade) + ')').join('; ') : ''}. ` +
+    'Concentrar esforço físico pesado na manhã e no fim da tarde, pausas programadas à sombra, água potável à vontade e atenção a sinais de mal-estar. ' +
+    'Base: NR-15, Anexo 3 (exposição ao calor) e NR-9 (controle das exposições ocupacionais).']);
+  else if (nCalor === 1) recs.push(['bi-thermometer-sun', 1, 'Calor — hidratação e pausas',
+    `Máxima prevista de ${nf(hoje.tmax, 0)} °C. Hidratação frequente, sombra nas pausas e EPI adequado ao sol. Base: NR-15, Anexo 3; NR-6 (EPI).`]);
+  const chuvaForte = (hoje.chuva !== null && hoje.chuva >= 10) || maxSev(avChuva) >= 2;
+  if (hoje.trovoada || maxSev(avChuva) >= 1) recs.push(['bi-cloud-lightning-rain', Math.max(2, maxSev(avChuva)),
+    'Raios e tempestade — suspender altura e eletricidade',
+    `${esc(hoje.descricao)}${avChuva.length ? '; aviso INMET vigente: ' + avChuva.map(v => esc(v.descricao) + ' (' + esc(v.severidade) + ')').join('; ') : ''}. ` +
+    'Com trovoada ou raio próximo, parar trabalho em altura, andaime, telhado e serviço em rede elétrica, e afastar a equipe de árvores e estruturas metálicas até passar. ' +
+    'Base: NR-35 (trabalho em altura), NR-10 (eletricidade) e NR-18 (construção).']);
+  else if (chuvaForte) recs.push(['bi-cloud-rain-heavy', 2, 'Chuva forte — frente sensível suspensa',
+    `Chuva prevista de ${nf(hoje.chuva)} mm hoje. Suspender pavimentação, terraplanagem, pintura e concretagem sem cobertura; ` +
+    'redobrar atenção a vala, encosta e margem de córrego. Base: NR-18 (construção) e NR-9 (riscos ocupacionais).']);
+  if (hoje.vento !== null && hoje.vento >= 40) recs.push(['bi-wind', hoje.vento >= 60 ? 3 : 2, 'Vento forte — içamento e altura',
+    `Rajada máxima prevista de ${nf(hoje.vento, 0)} km/h. Suspender içamento de carga, trabalho em andaime e telhado e fixar material solto. ` +
+    'Base: NR-35 (trabalho em altura) e NR-18 (construção).']);
+  recs.push(['bi-shield-check', 0, 'EPI e rotina de sempre',
+    'Capacete, luva, bota, proteção solar e demais EPIs da função, conferidos antes da frente; DDS rápido sobre o risco do dia. Base: NR-6 (EPI) e NR-18 (construção).']);
+  const pior = recs.reduce((m, r) => Math.max(m, r[1]), 0);
+  const veredito = pior >= 3 ? 'Dia de atenção máxima: reduzir ou suspender frente externa no pico do risco.'
+    : pior === 2 ? 'Dia condicionado: frente externa só com as medidas abaixo e reavaliação ao longo do dia.'
+    : pior === 1 ? 'Dia liberado com cuidados: hidratação, EPI e monitoramento do céu.'
+    : 'Dia liberado: condições favoráveis ao trabalho externo, mantendo a rotina de segurança.';
+  el.innerHTML = `<div class="card-obs mb-3" style="border-top:5px solid ${NIVEIS_SEM[pior].cor}">
+    <div class="rotulo"><i class="bi bi-clipboard2-check"></i> Condições de trabalho hoje — ${dataBR(hoje.data)}</div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div style="font-size:2.6rem;line-height:1"><i class="bi ${hoje.icone}"></i></div>
+      <div><div class="fw-semibold">${esc(hoje.descricao)} · ${nf(hoje.tmin, 0)}° / ${nf(hoje.tmax, 0)} °C</div>
+      <div class="leitura">${hoje.chuva === null ? 'Chuva prevista em mm indisponível na reserva' :
+        `Chuva prevista ${nf(hoje.chuva)} mm${hoje.prob === null ? '' : ` (probabilidade ${nf(hoje.prob, 0)}%)`}`}` +
+        `${hoje.vento === null ? '' : ` · rajada máxima ${nf(hoje.vento, 0)} km/h`}` +
+        `${vig.length ? ` · ${vig.length} aviso(s) INMET vigente(s)` : ' · sem aviso INMET vigente no snapshot'}</div></div>
+      <div class="ms-auto">${seloRisco(pior, veredito)}</div>
+    </div>
+    <div class="row g-3 mt-1">${recs.map(([ic, nivel, titulo, texto]) => `
+      <div class="col-md-6"><div class="border rounded p-3 h-100" style="border-left:5px solid ${NIVEIS_SEM[nivel].cor} !important">
+        <div class="fw-semibold"><i class="bi ${ic}"></i> ${esc(titulo)}</div>
+        <div class="leitura">${texto}</div></div></div>`).join('')}
+    </div>
+    <div class="fonte">Fonte da previsão: ${fontePrev}; avisos: INMET (snapshot). Recomendações fundamentadas nas Normas
+    Regulamentadoras do Ministério do Trabalho e Emprego citadas ao final desta página. Orientação de planejamento:
+    a decisão de parar ou liberar a frente é do responsável pela obra, com avaliação no local.</div></div>`;
 }
 
 /* ================= METODOLOGIA E FONTES ================= */
@@ -706,19 +890,42 @@ async function paginaSimulacao() {
   const ipvsAlta = terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0);
   const ipvsTotal = terr.ipvs_2022.reduce((s, g) => s + g.n_pessoas, 0);
   $('#conteudo').innerHTML = `
-    <h1>Simulação de exposição — triagem</h1>
-    <div class="alert alert-warning"><strong>Isto é triagem, não previsão.</strong> Destaca setores censitários pelo afastamento do centroide
-    ao curso d’água mais próximo (hidrografia FBDS), sem modelo hidráulico, sem batimetria e sem rede de drenagem urbana.
-    Serve para dimensionar população potencialmente exposta e priorizar vistoria. Alerta oficial é da Defesa Civil e do CEMADEN.</div>
+    <h1>Simulação de exposição — quem mora perto da água?</h1>
+    <p class="subtitulo">Esta página responde, de forma aproximada: <strong>se a água subir, quanta gente mora perto o bastante
+    de um rio ou córrego para merecer atenção primeiro?</strong> Não é previsão de enchente e não diz que uma casa específica vai alagar.</p>
+    <div class="card-obs mb-3"><div class="rotulo"><i class="bi bi-question-circle"></i> Como ler este mapa, em 30 segundos</div>
+      <div class="row g-3 leitura">
+        <div class="col-md-4"><strong><span style="color:#d73027">■</span> Vermelho:</strong> bairros e áreas (setores do Censo 2022)
+        cujo centro fica dentro da distância escolhida de um curso d’água. É a faixa de atenção.</div>
+        <div class="col-md-4"><strong><span style="color:#8aa0ab">■</span> Cinza:</strong> áreas mais afastadas da água nesta simulação.
+        Não significa risco zero: enxurrada e boca de lobo entupida alagam longe de rio também.</div>
+        <div class="col-md-4"><strong>O número grande</strong> é quantas pessoas moram nos setores vermelhos. É um <strong>teto</strong>:
+        setor grande entra inteiro, mesmo com casas longe da margem. Serve para priorizar vistoria, não para contar atingidos.</div>
+      </div>
+      <p class="leitura mb-0 mt-2"><strong>Exemplo:</strong> em “Cheia do Paraíba (250 m)”, pintamos de vermelho todo setor cujo centro está
+      a até 250 metros de um curso d’água — mais ou menos dois quarteirões e meio. Arraste o controle e veja a faixa crescer:
+      quanto maior a distância, mais gente entra, porque a faixa fica mais larga, não porque a água tenha subido.</p>
+    </div>
+    <div class="alert alert-warning"><strong>Isto é triagem, não previsão.</strong> A distância é medida do centro do setor ao curso d’água
+    mais próximo (hidrografia FBDS), sem modelo de como a água escoa, sem altura do terreno rua a rua e sem a rede de drenagem da cidade.
+    Alerta oficial é da Defesa Civil (199) e do CEMADEN.</div>
     <div class="row g-3">
       <div class="col-lg-3"><div class="card-obs">
         <div class="rotulo">Cenário — faixa de proximidade ao rio: <span id="faixa-valor">250 m</span></div>
         <input type="range" class="form-range" id="faixa" min="50" max="1000" step="50" value="250">
+        <div class="leitura small">Escolha uma situação para pensar, ou arraste o controle:</div>
         <div class="d-grid gap-2 mt-2">
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="150">Chuva forte local (150 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="250">Cheia do Paraíba (250 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="500">Liberação grande de montante (500 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="150" data-nome="Chuva forte local"
+            data-explica="Pancada forte na cidade: córregos pequenos sobem rápido e quem está colado na margem sente primeiro. Faixa estreita, de 150 m.">
+            <i class="bi bi-cloud-rain-heavy"></i> Chuva forte local (150 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="250" data-nome="Cheia do Paraíba"
+            data-explica="Rio grande cheio depois de dias de chuva na bacia: a água ocupa a várzea e avança sobre as áreas baixas perto da margem. Faixa de 250 m.">
+            <i class="bi bi-tsunami"></i> Cheia do Paraíba (250 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="500" data-nome="Liberação grande de montante"
+            data-explica="Represas acima da cidade soltando muita água de uma vez, somada à chuva local: o rio sobe por mais tempo e alcança áreas mais afastadas. Faixa larga, de 500 m, para dimensionar o pior caso de planejamento.">
+            <i class="bi bi-droplet-half"></i> Liberação grande de montante (500 m)</button>
         </div>
+        <div id="sim-explica" class="leitura mt-2"></div>
         <div id="sim-resultado" class="mt-3"></div>
         <div class="leitura">Referência social: ${ni(ipvsAlta)} pessoas (${nf(100 * ipvsAlta / ipvsTotal)}%) vivem em alta/muito alta
         vulnerabilidade (IPVS 2022). O IPVS por setor ainda não foi incorporado; a interseção fina exposição × vulnerabilidade é a próxima camada.</div>
@@ -743,16 +950,25 @@ async function paginaSimulacao() {
     camada.addTo(mapa);
     const totalPop = setores.features.reduce((s, f) => s + (f.properties.moradores || 0), 0);
     $('#sim-resultado').innerHTML = `
-      <div class="rotulo">População nos setores destacados</div>
+      <div class="rotulo"><i class="bi bi-people"></i> Pessoas na faixa de atenção (${faixa} m da água)</div>
       <div class="valor">${ni(pop)}</div>
-      <div class="leitura">${n} setores com centroide a até ${faixa} m de um curso d’água
-      (${nf(100 * pop / totalPop)}% da população do Censo 2022), ${ni(dom)} domicílios.
-      Setor grande de área rural entra inteiro mesmo com a ocupação longe do rio: o número é teto de exposição, não estimativa de atingidos.</div>`;
+      <div class="leitura">Isso é <strong>${nf(100 * pop / totalPop)}% da população</strong> do município (Censo 2022), em
+      ${ni(dom)} domicílios e ${n} setores pintados de vermelho.</div>
+      <div class="leitura"><strong>O que este número é:</strong> um teto de exposição para planejar vistoria, rota de fuga e
+      comunicação preventiva. <strong>O que ele não é:</strong> previsão de quantas pessoas serão atingidas. Setor grande de área
+      rural entra inteiro mesmo com a ocupação longe do rio, e casa em ponto alto dentro da faixa pode nunca alagar.</div>
+      <div class="leitura">Clique num setor vermelho no mapa para ver moradores, domicílios e a distância do centro dele até a água.</div>`;
   }
+  const explica = txt => { $('#sim-explica').innerHTML = txt ? `<i class="bi bi-lightbulb"></i> ${esc(txt)}` : ''; };
   desenhar(250);
-  $('#faixa').addEventListener('input', ev => { $('#faixa-valor').textContent = ev.target.value + ' m'; desenhar(+ev.target.value); });
+  explica('Cheia do Paraíba: rio grande cheio depois de dias de chuva na bacia; a água ocupa a várzea perto da margem. Faixa de 250 m.');
+  $('#faixa').addEventListener('input', ev => { $('#faixa-valor').textContent = ev.target.value + ' m';
+    explica(`Faixa de ${ev.target.value} m: todo setor cujo centro está a até ${ev.target.value} metros de um curso d’água fica vermelho. ` +
+      'Faixa maior pinta mais área e soma mais gente, porque a faixa alargou — não porque a água subiu.');
+    desenhar(+ev.target.value); });
   document.querySelectorAll('.cenario').forEach(b => b.addEventListener('click', () => {
-    $('#faixa').value = b.dataset.faixa; $('#faixa-valor').textContent = b.dataset.faixa + ' m'; desenhar(+b.dataset.faixa);
+    $('#faixa').value = b.dataset.faixa; $('#faixa-valor').textContent = b.dataset.faixa + ' m';
+    explica(`${b.dataset.nome}: ${b.dataset.explica}`); desenhar(+b.dataset.faixa);
   }));
 }
 
@@ -788,15 +1004,6 @@ async function paginaRelatorios() {
     if (acc72 >= 25 || vig.length) return ['Condicionada', 'Chuva recente relevante ou aviso vigente: serviço sensível só com janela confirmada e contingência; reforçar limpeza de boca de lobo nos trechos críticos.'];
     return ['Liberada com monitoramento', 'Sem aviso grave e acumulado de 72 h baixo: frente normal, mantendo leitura diária de rio e pluviômetro.'];
   };
-  const secaoRel = (icone, titulo, conteudo) =>
-    `<h3 class="rel-secao"><i class="bi ${icone}"></i> ${esc(titulo)}</h3>${conteudo}`;
-  const blocoRel = (icone, titulo, texto, cls = 'rel-bloco') =>
-    `<div class="${cls}"><div class="fw-semibold"><i class="bi ${icone}"></i> ${esc(titulo)}</div><div>${texto}</div></div>`;
-  const sevBadge = sev => { const cor = {'Perigo Potencial': '#b8860b', 'Perigo': '#d35400', 'Grande Perigo': '#b3261e'}[sev] || '#5b6f7a';
-    const ic = sev === 'Grande Perigo' ? 'bi-exclamation-octagon-fill' : sev === 'Perigo' ? 'bi-exclamation-triangle-fill' : 'bi-exclamation-circle-fill';
-    return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${esc(sev)}</span>`; };
-  const iconeAlerta = desc => /calor/i.test(desc) ? 'bi-thermometer-sun' : /tempestade/i.test(desc) ? 'bi-cloud-lightning-rain'
-    : /chuva|acumulado/i.test(desc) ? 'bi-cloud-rain-heavy' : /vento|vendaval/i.test(desc) ? 'bi-wind' : 'bi-exclamation-triangle';
   const tabelaAlertas = () => alertas.inmet_vigentes.length
     ? tabela(['Alerta INMET', 'Severidade', 'Início', 'Fim'],
         alertas.inmet_vigentes.map(v => [`<i class="bi ${iconeAlerta(v.descricao)}"></i> ${esc(v.descricao)}`,
@@ -821,11 +1028,27 @@ async function paginaRelatorios() {
       const icApt = nivel === 'Restrita' ? 'bi-octagon' : nivel === 'Condicionada' ? 'bi-exclamation-triangle' : 'bi-check-circle';
       return `
       <h2>Boletim técnico diário — ${dataBR(a.data)}</h2>
-      ${secaoRel('bi-clipboard-data', 'Situação', tabela(['Indicador', 'Valor'],
-        [[`<i class="bi bi-cloud-rain"></i> Chuva do mês (${MESES_L[a.mes.mes - 1]})`, `${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)`],
-         [`<i class="bi bi-calendar3"></i> Chuva acumulada no ano`, `${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada); ${a.ano.dias_25mm} dias ≥ 25 mm`],
-         [`<i class="bi bi-tsunami"></i> Rio Paraíba do Sul`, `${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026)`],
-         [`<i class="bi bi-water"></i> Barragem dos Mottas`, `${nf(mot.atual.valor_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento`]]))}
+      ${blocoRel('bi-info-circle', 'Como ler este boletim',
+        'Cada linha da tabela de situação traz o número medido e, na última coluna, o que ele significa em risco, ' +
+        'pelos mesmos limiares dos semáforos da página Guaratinguetá Hoje. Percentil é posição na série histórica: ' +
+        'percentil 94 quer dizer que o rio está mais alto que em 94% dos dias medidos desde 2018. Normal é a média ' +
+        'climatológica de referência (modelo), não uma promessa para o mês.')}
+      ${secaoRel('bi-clipboard-data', 'Situação', tabela(['Indicador', 'Valor', 'Significa risco?'],
+        [[`<i class="bi bi-cloud-rain"></i> Chuva do mês (${MESES_L[a.mes.mes - 1]})`, `${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)`,
+          seloRisco(a.mes.pct_normal > 180 ? 3 : a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
+            a.mes.pct_normal > 130 ? 'mês muito acima do normal' : a.mes.pct_normal > 110 ? 'mês acima do normal' : 'mês perto do normal')],
+         [`<i class="bi bi-calendar3"></i> Chuva acumulada no ano`, `${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada); ${a.ano.dias_25mm} dias ≥ 25 mm`,
+          seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual > 110 ? 1 : 0,
+            a.pct_normal_anual > 110 ? 'ano muito chuvoso: solo saturado, resposta rápida a chuva nova' : 'ano dentro do esperado')],
+         [`<i class="bi bi-moisture"></i> Solo — chuva de 30 dias`, `${nf(a.acumulados['30d'].total_mm, 0)} mm em 30 dias (ANA)`,
+          seloRisco(a.acumulados['30d'].total_mm > 300 ? 2 : a.acumulados['30d'].total_mm > 200 ? 1 : 0,
+            a.acumulados['30d'].total_mm > 300 ? 'solo saturado: enxurrada e encosta merecem atenção' : 'sem saturação crítica')],
+         [`<i class="bi bi-tsunami"></i> Rio Paraíba do Sul`, `${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026)`,
+          seloRisco(par.vazao_percentil_geral >= 97 ? 3 : par.vazao_percentil_geral >= 90 ? 2 : par.vazao_percentil_geral >= 75 ? 1 : 0,
+            par.vazao_percentil_geral >= 90 ? 'rio alto para o histórico: atenção a margens e áreas baixas' : 'rio em condição habitual')],
+         [`<i class="bi bi-water"></i> Barragem dos Mottas`, `${nf(mot.atual.valor_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento`,
+          seloRisco(mot.distancia_extravasamento_m < 0.5 ? 3 : mot.distancia_extravasamento_m < 1.5 ? 2 : mot.distancia_extravasamento_m < 3 ? 1 : 0,
+            mot.distancia_extravasamento_m < 1.5 ? 'perto do extravasamento: monitoramento contínuo' : 'longe do extravasamento, sem risco imediato')]]))}
       ${secaoRel('bi-cloud-rain-heavy', 'Chuva medida — ANA 58204000',
         tabela(['Janela', 'Chuva ANA (mm)', 'Dias com leitura'],
           [1, 3, 7, 15, 30, 60, 90].map(n => [`${n} dia(s)`, nf(a.acumulados[n + 'd'].total_mm), `${a.acumulados[n + 'd'].dias_com_leitura}/${n}`])))}
@@ -845,6 +1068,10 @@ async function paginaRelatorios() {
       ${refs()}${carimbo()}`; },
     mensal: () => { const ult = chuva.meses.slice(-12); return `
       <h2>Relatório mensal de precipitação — últimos 12 meses</h2>
+      ${blocoRel('bi-info-circle', 'Como ler este relatório',
+        'Cada linha é um mês: quanto choveu de verdade na estação ANA, quanto seria o normal daquele mês e a ' +
+        'porcentagem entre os dois. Acima de 100% choveu mais que o normal; abaixo, menos. Mês com poucos dias de ' +
+        'leitura não é comparável, porque dia sem leitura não é dia sem chuva.')}
       ${secaoRel('bi-calendar3', 'Meses recentes', tabela(['Mês', 'Medido (mm)', 'Normal (mm)', '% da normal', 'Dias c/ leitura', 'Dias com chuva', 'Maior dia (mm)'],
         ult.map(m => [`${MESES_L[m.mes - 1]}/${m.ano}`, nf(m.total_mm), nf(m.normal_mm, 0), nf(m.pct_normal, 0) + '%',
           `${m.dias_com_leitura}/${m.dias_no_mes}`, m.dias_chuva, nf(m.maior_dia_mm)])))}
@@ -855,38 +1082,153 @@ async function paginaRelatorios() {
       ${refs()}${carimbo()}`; },
     evento: () => `
       <h2>Relatório de eventos extremos e desastres</h2>
-      ${blocoRel('bi-info-circle', 'Como ler', 'Extremos medidos na estação ANA e desastres registrados no Atlas são séries diferentes: a primeira é medição contínua desde dez/2018; a segunda depende de informe municipal e cobre 2006–2024.')}
+      ${blocoRel('bi-info-circle', 'Como ler este relatório',
+        'Aqui juntamos duas coisas diferentes. Primeiro, os dias de chuva mais forte medidos na estação ANA desde dez/2018. ' +
+        'Depois, os desastres que a Prefeitura registrou no Atlas nacional entre 2006 e 2024. Um dia de chuva extrema nem ' +
+        'sempre vira desastre registrado, e desastre antigo não tem chuva medida nesta estação: por isso as tabelas são separadas.')}
       ${secaoRel('bi-cloud-rain-heavy', 'Maiores chuvas diárias medidas', tabela(['Data', 'Chuva diária (mm)'], chuva.extremos_diarios.slice(0, 15).map(r => [dataBR(r.data), nf(r.mm)])))}
       ${secaoRel('bi-calendar-range', 'Janelas móveis recordes', tabela(['Janela móvel recorde', 'Total (mm)', 'Período'],
         Object.entries(chuva.janelas_recordes).map(([k, v]) => [k, nf(v.total_mm), `${dataBR(v.inicio)} a ${dataBR(v.fim)}`])))}
       ${secaoRel('bi-exclamation-octagon', 'Desastres registrados no Atlas', tabela(['Data do desastre', 'Tipo', 'Óbitos', 'Desabrigados', 'Desalojados'],
         alertas.atlas.map(r => [dataBR(r.data_iso), esc(r.tipo_desastre), ni(r.obitos), ni(r.desabrigados), ni(r.desalojados)])))}
       ${blocoRel('bi-check2-square', 'Conclusão', 'O risco municipal combina dia extremo isolado (pressão em microdrenagem e enxurrada) com janela longa encharcada (movimento de massa e cheia de várzea). Os dois mecanismos pedem gatilhos diferentes: intensidade de 24 h para o primeiro, acumulado de 30–90 dias para o segundo.')}${refs()}${carimbo()}`,
-    ficha: () => { const urbana = terr.mapbiomas['24'].serie, floresta = terr.mapbiomas['3'].serie;
-      const pop = terr.contexto_municipal.filter(r => r.populacao_estimada_ibge).at(-1); return `
+    ficha: () => {
+      const nomeClasse = {'3': 'Floresta', '9': 'Silvicultura (plantio florestal)', '11': 'Área alagável', '12': 'Campo',
+        '15': 'Pastagem', '21': 'Mosaico de usos', '24': 'Área urbana', '25': 'Outras áreas não vegetadas',
+        '33': 'Rios e lagos', '39': 'Agricultura (soja)', '41': 'Agricultura (outras temporárias)',
+        '46': 'Agricultura (café)', '48': 'Agricultura (perene)'};
+      const classes = Object.entries(terr.mapbiomas).sort((x, y) => y[1].serie.at(-1)[1] - x[1].serie.at(-1)[1]);
+      const areaTotal = classes.reduce((t, [, cl]) => t + cl.serie.at(-1)[1], 0);
+      const urbana = terr.mapbiomas['24'].serie, floresta = terr.mapbiomas['3'].serie;
+      const pop = terr.contexto_municipal.filter(r => r.populacao_estimada_ibge).at(-1);
+      const pib = terr.contexto_municipal.filter(r => r.pib_mil_reais_ibge).at(-1);
+      const ipvsTotal = terr.ipvs_2022.reduce((t, g) => t + g.n_pessoas, 0);
+      const ipvsDom = terr.ipvs_2022.reduce((t, g) => t + g.n_domicilios, 0);
+      const ipvsAlta = terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((t, g) => t + g.n_pessoas, 0);
+      const normalAnual = chuva.normais.reduce((t, n) => t + n.precipitacao_mm, 0);
+      const mesMaisChuvoso = chuva.normais.reduce((m, n) => n.precipitacao_mm > m.precipitacao_mm ? n : m, chuva.normais[0]);
+      const mesMaisSeco = chuva.normais.reduce((m, n) => n.precipitacao_mm < m.precipitacao_mm ? n : m, chuva.normais[0]);
+      return `
       <h2>Ficha territorial do município</h2>
-      ${secaoRel('bi-geo-alt', 'Indicadores', tabela(['Indicador', 'Valor', 'Referência'],
-        [['População estimada', ni(pop.populacao_estimada_ibge) + ' hab.', `IBGE ${pop.ano}`],
-         ['Área urbana', `${ni(urbana.at(-1)[1])} ha`, `MapBiomas ${urbana.at(-1)[0]}; era ${ni(urbana[0][1])} ha em ${urbana[0][0]}`],
-         ['Floresta', `${ni(floresta.at(-1)[1])} ha`, `MapBiomas ${floresta.at(-1)[0]}`],
-         ['APP total', `${ni(terr.fbds.app_total_ha)} ha`, 'FBDS'],
-         ['APP antropizada', `${ni(terr.fbds.app_antropizada_ha)} ha (${nf(100 * terr.fbds.app_antropizada_ha / terr.fbds.app_total_ha, 0)}%)`, 'FBDS'],
-         ['Rede de drenagem mapeada', `${nf(terr.fbds.rios_simples_km, 0)} km`, 'FBDS'],
-         ['Nascentes mapeadas', ni(terr.fbds.nascentes), 'FBDS'],
-         ['Alta/muito alta vulnerabilidade', `${ni(terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0))} pessoas`, 'IPVS/SEADE 2022'],
-         ['Desastres registrados', `${alertas.atlas_totais.registros} (2006–2024)`, 'Atlas Sedec/MIDR']]))}
-      ${blocoRel('bi-eye', 'Leitura', 'Urbanização dobrada em quarenta anos sobre APP em grande parte antropizada é o vetor estrutural do risco de alagamento; a recuperação florestal no restante do município não compensa a impermeabilização da várzea ocupada.')}${refs()}${carimbo()}`; },
-    reservatorios: () => `
+      ${blocoRel('bi-info-circle', 'Como ler esta ficha',
+        'É o retrato do município em números: quem mora aqui, como a terra é usada, onde a água corre, quem está mais ' +
+        'exposto e o que já aconteceu de desastre. Cada seção traz a fonte e o ano; número antigo não é retrato de hoje. ' +
+        'No fim, declaramos o que ainda falta e depende de dados da Prefeitura.')}
+      ${secaoRel('bi-people', 'População e economia', tabela(['Indicador', 'Valor', 'Fonte e ano'],
+        [[`<i class="bi bi-people"></i> População estimada`, `${ni(pop.populacao_estimada_ibge)} habitantes`, `IBGE, estimativa ${pop.ano}`],
+         [`<i class="bi bi-house"></i> Domicílios particulares (base do IPVS)`, ni(ipvsDom), 'IPVS/SEADE 2022'],
+         [`<i class="bi bi-geo-alt"></i> Setores censitários`, ni(terr.ipvs_2022.reduce((t, g) => t + g.n_setores, 0)), 'IBGE, Censo 2022 / IPVS 2022'],
+         [`<i class="bi bi-cash-coin"></i> PIB municipal`, `R$ ${nf(pib.pib_mil_reais_ibge / 1000, 0)} milhões (preços correntes)`, `IBGE ${pib.ano}`],
+         [`<i class="bi bi-graph-up"></i> PIB por habitante (aproximado)`, `R$ ${ni(Math.round(pib.pib_mil_reais_ibge * 1000 / pop.populacao_estimada_ibge))}`,
+          `PIB ${pib.ano} ÷ população ${pop.ano}; anos diferentes, só ordem de grandeza`]]))}
+      ${secaoRel('bi-heart-pulse', 'Vulnerabilidade social — quem precisa de atenção primeiro',
+        tabela(['Grupo IPVS 2022', 'Pessoas', '% da população', 'Domicílios', 'Setores'],
+          terr.ipvs_2022.map(g => [esc(g.grupo), ni(g.n_pessoas), nf(100 * g.n_pessoas / ipvsTotal) + '%', ni(g.n_domicilios), g.n_setores]))
+        + `<p class="leitura">Alta + muito alta vulnerabilidade: <strong>${ni(ipvsAlta)} pessoas
+          (${nf(100 * ipvsAlta / ipvsTotal)}%)</strong>. É o contingente prioritário para cruzar com área de inundação e
+          suscetibilidade nos Mapas e na Simulação. O IPVS por setor ainda não foi incorporado ao mapa; aqui ele está
+          agregado ao município.</p>`)}
+      ${secaoRel('bi-layers', 'Uso da terra — o que cobre o município (MapBiomas)',
+        tabela(['Classe', '1985 (ha)', '2025 (ha)', '% do município em 2025', 'Variação 1985–2025'],
+          classes.map(([id, cl]) => [esc(nomeClasse[id] || id), ni(cl.serie[0][1]), ni(cl.serie.at(-1)[1]),
+            nf(100 * cl.serie.at(-1)[1] / areaTotal) + '%',
+            `${cl.serie.at(-1)[1] - cl.serie[0][1] >= 0 ? '+' : ''}${ni(cl.serie.at(-1)[1] - cl.serie[0][1])} ha`]))
+        + `<p class="leitura">A área urbana foi de ${ni(urbana[0][1])} ha em ${urbana[0][0]} para ${ni(urbana.at(-1)[1])} ha em
+          ${urbana.at(-1)[0]}: mais que dobrou. Floresta se recuperou para ${ni(floresta.at(-1)[1])} ha, mas longe da várzea ocupada.
+          Classificação de imagem de satélite, com erro próprio por classe.</p>`)}
+      ${secaoRel('bi-water', 'Água e áreas protegidas (FBDS)', tabela(['Indicador', 'Valor', 'O que significa'],
+        [[`<i class="bi bi-shield-check"></i> APP total (Área de Preservação Permanente)`, `${ni(terr.fbds.app_total_ha)} ha`,
+          'Faixa ao longo de rios e nascentes que a lei manda preservar'],
+         [`<i class="bi bi-exclamation-triangle"></i> APP ocupada por uso humano`, `${ni(terr.fbds.app_antropizada_ha)} ha (${nf(100 * terr.fbds.app_antropizada_ha / terr.fbds.app_total_ha, 0)}%)`,
+          'Pastagem, agricultura ou cidade dentro da faixa protegida'],
+         [`<i class="bi bi-tree"></i> APP com floresta`, `${ni(terr.fbds.app_florestal_ha)} ha`, 'Parte da APP ainda vegetada'],
+         [`<i class="bi bi-building"></i> APP edificada`, `${ni(terr.fbds.app_edificada_ha)} ha`,
+          'Construção dentro da APP: risco direto em cheia de ribeirão'],
+         [`<i class="bi bi-diagram-3"></i> Rede de drenagem mapeada`, `${nf(terr.fbds.rios_simples_km, 0)} km em ${ni(terr.fbds.rios_simples_trechos)} trechos`,
+          'Cursos d’água mapeados pela FBDS'],
+         [`<i class="bi bi-droplet"></i> Nascentes mapeadas`, ni(terr.fbds.nascentes), 'Pontos onde a água nasce'],
+         [`<i class="bi bi-tsunami"></i> Massas d’água`, ni(terr.fbds.massas_dagua), 'Lagos e represas mapeados']]))}
+      ${secaoRel('bi-cloud-rain', 'Clima de referência', tabela(['Indicador', 'Valor', 'Fonte'],
+        [['Chuva normal de um ano', `${nf(normalAnual, 0)} mm`, 'Climate-Data.org 1991–2021 (modelo)'],
+         ['Mês normalmente mais chuvoso', `${MESES_L[mesMaisChuvoso.mes - 1]} (${nf(mesMaisChuvoso.precipitacao_mm, 0)} mm)`, 'Climate-Data.org (modelo)'],
+         ['Mês normalmente mais seco', `${MESES_L[mesMaisSeco.mes - 1]} (${nf(mesMaisSeco.precipitacao_mm, 0)} mm)`, 'Climate-Data.org (modelo)'],
+         ['Chuva medida no ano corrente', `${nf(a.ano.total_mm, 0)} mm até ${dataBR(a.data)} (${nf(a.pct_normal_anual, 0)}% da normal anual)`, 'ANA 58204000'],
+         ['El Niño / La Niña agora', `ONI ${nf(clima.oni_atual.oni, 2)} — ${esc(clima.oni_atual.fase)} (${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano})`, 'NOAA/CPC']]))}
+      ${secaoRel('bi-broadcast', 'Estações que medem o município', tabela(['Estação', 'O que mede', 'Fonte'],
+        [['ANA 58204000 — Rio Paraíba do Sul', 'Chuva, nível e vazão, diária desde dez/2018', 'ANA telemetria'],
+         ['ANA 58212150 — Rio Piagui', 'Nível e vazão', 'ANA telemetria'],
+         ['CEMADEN Parque Santa Luzia, Jardim Esperança e Jardim São Benedito', 'Chuva por bairro, horária', 'CEMADEN'],
+         ['SIBH 2D-067 — Barragem dos Mottas', 'Cota da barragem desde mai/2025', 'SP Águas/SIBH'],
+         ['SIBH 2D-006 — Rio Comprido', 'Nível do Paraíba, régua independente desde 2015', 'SP Águas/SIBH'],
+         ['CETESB — qualidade do ar', 'Índice de qualidade do ar (série curta, desde dez/2026)', 'CETESB'],
+         ['Ribeirões Guaratinguetá, São Gonçalo e Lemes', '<strong>Sem estação pública</strong> — ponto cego conhecido', '—']]))}
+      ${secaoRel('bi-exclamation-octagon', 'Desastres já registrados (Atlas)',
+        tabela(['Tipo de desastre', 'Registros'],
+          (alertas.atlas_totais.por_tipo || []).map(t => [esc(t.tipo), t.n]))
+        + `<p class="leitura">${alertas.atlas_totais.registros} registros entre 2006 e 2024, com
+          ${ni(alertas.atlas_totais.obitos)} óbitos, ${ni(alertas.atlas_totais.desabrigados)} desabrigados e
+          ${ni(alertas.atlas_totais.desalojados)} desalojados somados. Registro depende de informe municipal:
+          ausência de registro não é ausência de evento.</p>`)}
+      ${secaoRel('bi-map', 'Suscetibilidade mapeada (IPT/CPRM 2015)',
+        `<p class="leitura">A carta de suscetibilidade do IPT/CPRM, escala 1:50.000, classifica o terreno em baixa, média e alta
+        suscetibilidade a <strong>inundação</strong>, <strong>enxurrada</strong> e <strong>movimento de massa</strong> (deslizamento).
+        As três camadas estão nos <a href="mapas.html">Mapas temáticos</a>. Suscetibilidade é predisposição do terreno,
+        não previsão: área de alta suscetibilidade pode passar anos sem evento, e evento pode ocorrer fora dela.</p>`)}
+      ${blocoRel('bi-eye', 'Leitura', 'Urbanização dobrada em quarenta anos sobre APP em grande parte ocupada é o vetor estrutural do risco de alagamento; a recuperação florestal no restante do município não compensa a impermeabilização da várzea ocupada. Some-se o contingente em alta vulnerabilidade e a ausência de estação nos ribeirões urbanos: é aí que monitoramento e obra preventiva rendem mais.')}
+      ${blocoRel('bi-clipboard-x', 'O que ainda falta nesta ficha',
+        'Dependem de dados internos da Prefeitura e ainda não foram incorporados: cadastro de pontos de alagamento e do ' +
+        'plano de contingência (PLANCON), rede de drenagem urbana e bocas de lobo, limites oficiais de bairros, zoneamento ' +
+        'e uso do solo municipal, mancha de inundação por tempo de retorno, IPVS por setor no mapa e série pública dos ' +
+        'ribeirões Guaratinguetá, São Gonçalo e Lemes. Sem isso, a ficha descreve o município, mas não aponta a rua do risco.',
+        'rel-bloco rel-bloco-ambar')}
+      ${refs()}${carimbo()}`; },
+    reservatorios: () => {
+      const montante = ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI'];
+      const deflMontante = montante.reduce((t, n) => t + (reserv.reservatorios[n].atual.vazao_defluente || 0), 0);
+      const vertMontante = montante.reduce((t, n) => t + (reserv.reservatorios[n].atual.vazao_vertida || 0), 0);
+      return `
       <h2>Relatório de reservatórios e defluência</h2>
-      ${secaoRel('bi-tsunami', 'Situação atual', tabela(['Reservatório', 'Posição', 'Volume útil', 'Afluente', 'Defluente', 'Vertida', 'Mediana do mesmo dia (anos ant.)'],
-        ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => { const r = reserv.reservatorios[n], u = r.atual;
-          return [esc(r.nome), r.montante_de_guaratingueta ? 'montante' : 'jusante', `${nf(u.volume_util_pct)}%`,
-            `${nf(u.vazao_afluente, 0)} m³/s`, `${nf(u.vazao_defluente, 0)} m³/s`, `${nf(u.vazao_vertida, 0)} m³/s`,
-            `${nf(r.volume_mesmo_dia_anos_anteriores.mediana)}%`]; })))}
+      ${blocoRel('bi-info-circle', 'Primeiro, em linguagem simples',
+        '<strong>Reservatório</strong> é o lago da represa. <strong>Volume útil</strong> é quanto desse lago está cheio da parte ' +
+        'que pode ser usada, em porcentagem: 60% quer dizer pouco mais da metade. <strong>Defluência</strong> é a água que a ' +
+        'represa solta rio abaixo, somando a que passa pelas turbinas para gerar energia (<strong>turbinada</strong>) e a que ' +
+        'passa por cima ou pelas comportas sem gerar energia (<strong>vertida</strong>). <strong>Afluente</strong> é a água que ' +
+        'está chegando ao lago. <strong>Montante</strong> é rio acima da cidade: o que sai de lá desce e passa por ' +
+        'Guaratinguetá. <strong>Jusante</strong> é rio abaixo: o que sai de lá já passou da cidade e não volta.')}
+      ${blocoRel('bi-signpost-split', 'O que isso significa para Guaratinguetá',
+        `As represas de montante (Paraibuna, Santa Branca e Jaguari) estão soltando juntas cerca de
+        <strong>${nf(deflMontante, 0)} m³/s</strong>${vertMontante > 0 ? `, dos quais ${nf(vertMontante, 0)} m³/s vertidos` : ', sem vertimento no momento'}.
+        Essa água leva <strong>3 a 4 dias</strong> para chegar aqui e chega amortecida, misturada com a chuva local e com os
+        afluentes (Piagui, Guaratinguetá, Mottas). Na prática: a represa não abre a comporta hoje e alaga a cidade amanhã.
+        O que manda no rio aqui é a chuva na bacia perto da cidade; a defluência de montante compõe a vazão de base e só
+        vira sinal de atenção quando muda de patamar, por exemplo vertimento grande e sustentado. O Funil fica rio abaixo
+        (jusante): a liberação dele não chega a Guaratinguetá e entra na tabela só para completar o eixo do Paraíba.`)}
+      ${secaoRel('bi-tsunami', 'Situação atual de cada represa',
+        tabela(['Reservatório', 'Onde fica', 'Volume útil (quanto está cheia)', 'Água chegando', 'Água soltada (defluência)', 'Dela, vertida', 'Normal para esta época do ano'],
+          ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => { const r = reserv.reservatorios[n], u = r.atual;
+            return [esc(r.nome), r.montante_de_guaratingueta ? 'rio acima (montante)' : 'rio abaixo (jusante)',
+              `${nf(u.volume_util_pct)}%`, `${nf(u.vazao_afluente, 0)} m³/s`, `${nf(u.vazao_defluente, 0)} m³/s`,
+              `${nf(u.vazao_vertida, 0)} m³/s`,
+              `mediana de ${nf(r.volume_mesmo_dia_anos_anteriores.mediana)}% no mesmo dia dos anos anteriores (n=${r.volume_mesmo_dia_anos_anteriores.n})`]; }))
+        + `<p class="leitura">Comparar a coluna do volume com a última coluna mostra se a represa está mais cheia ou mais vazia
+          que o habitual para a época. Volume acima de 100% acontece quando a operação passa do volume útil de referência,
+          geralmente com vertimento. Dados do ONS, base diária com um dia de atraso; situação em
+          ${dataBR(reserv.reservatorios.PARAIBUNA.atual.data)}.</p>`)}
       <div class="grafico-medio"><canvas id="g-rel-vol"></canvas></div>
-      ${secaoRel('bi-graph-up', 'Correlação com a vazão em Guaratinguetá', tabela(['Defasagem (dias)', 'Correlação defluência × vazão em Guaratinguetá', 'n'],
-        reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)])))}
-      ${blocoRel('bi-check2-square', 'Conclusão', esc(reserv.leitura) + ' Para decisão local, o sinal útil é mudança de patamar de defluência/vertimento em Santa Branca e Jaguari, com chegada em 3–4 dias, somada à previsão de chuva na bacia incremental.')}${refs()}${carimbo()}`
+      <p class="leitura">O gráfico mostra o volume útil mês a mês desde 2015: dá para ver os anos de seca, quando os lagos
+      esvaziam, e os de cheia, quando enchem e vertem.</p>
+      ${secaoRel('bi-graph-up', 'Parte técnica — a água de montante aparece no rio daqui?',
+        `<p class="leitura">Medimos a correlação entre a defluência de montante e a vazão do Paraíba em Guaratinguetá
+        alguns dias depois (defasagem). Correlação perto de 1 seria ligação forte; perto de 0, ligação fraca.
+        O maior valor aparece com 3 a 4 dias de defasagem, que é o tempo de viagem da água, mas continua fraco:
+        a vazão aqui é dominada pela chuva local e pelos afluentes.</p>`
+        + tabela(['Defasagem (dias)', 'Correlação defluência × vazão em Guaratinguetá', 'Dias analisados (n)'],
+          reserv.correlacao_defluencia_vazao_guaratingueta.map(c => [c.defasagem_dias, nf(c.r, 3), ni(c.n)])))}
+      ${blocoRel('bi-check2-square', 'Conclusão', esc(reserv.leitura) +
+        ' Para decisão local, o sinal útil é mudança de patamar de defluência ou vertimento em Santa Branca e Jaguari, ' +
+        'com chegada em 3–4 dias, somada à previsão de chuva na bacia perto da cidade. Represa cheia sozinha não é alerta; ' +
+        'represa vertendo muito, com solo saturado e chuva prevista, é combinação para acompanhar de perto.')}
+      ${refs()}${carimbo()}`; }
   };
   $('#conteudo').innerHTML = `
     <h1>Central de relatórios</h1>
@@ -1299,7 +1641,44 @@ async function paginaIA() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.erro) throw new Error(j.erro || ('HTTP ' + r.status));
       historico.push({role: 'user', content: pergunta}, {role: 'assistant', content: j.resposta});
-      espera.querySelector('div:last-child').innerHTML = mdSimples(j.resposta);
+      const corpo = espera.querySelector('div:last-child');
+      corpo.innerHTML = mdSimples(j.resposta);
+      const acoes = document.createElement('div');
+      acoes.className = 'd-flex gap-2 mt-2 nao-imprimir';
+      acoes.innerHTML = `<button type="button" class="btn btn-outline-secondary btn-sm ia-pdf">
+          <i class="bi bi-filetype-pdf"></i> Exportar em PDF</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm ia-copiar">
+          <i class="bi bi-clipboard"></i> Copiar texto</button>`;
+      corpo.appendChild(acoes);
+      const respostaLimpa = limparLatex(j.resposta);
+      acoes.querySelector('.ia-copiar').addEventListener('click', async ev => {
+        const btn = ev.currentTarget;
+        try { await navigator.clipboard.writeText(respostaLimpa);
+          btn.innerHTML = '<i class="bi bi-check-lg"></i> Copiado';
+        } catch (e) { btn.innerHTML = '<i class="bi bi-x-lg"></i> Não foi possível copiar'; }
+        setTimeout(() => btn.innerHTML = '<i class="bi bi-clipboard"></i> Copiar texto', 2000);
+      });
+      acoes.querySelector('.ia-pdf').addEventListener('click', () => {
+        const quando = new Date().toLocaleString('pt-BR');
+        const janela = window.open('', '_blank');
+        if (!janela) { $('#ia-status').textContent = 'O navegador bloqueou a janela de impressão; permita pop-ups para exportar.'; return; }
+        janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+          <title>Resposta — Pergunte aos dados</title>
+          <style>body{font-family:Georgia,serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1c2b33;line-height:1.55}
+          h1{font-size:1.3rem;border-bottom:3px solid #0d3b4c;padding-bottom:.4rem}
+          .pergunta{background:#eef4f7;border-left:5px solid #14607a;padding:.7rem 1rem;margin:1rem 0}
+          table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ccd6dc;padding:.3rem .5rem;text-align:left}
+          footer{margin-top:2rem;border-top:1px solid #ccd6dc;padding-top:.6rem;font-size:.82rem;color:#5b6f7a}</style></head><body>
+          <h1>Observatório de Guaratinguetá — Pergunte aos dados</h1>
+          <p><strong>Data e hora:</strong> ${esc(quando)}</p>
+          <div class="pergunta"><strong>Pergunta:</strong> ${esc(pergunta)}</div>
+          ${mdSimples(j.resposta)}
+          <footer>Resposta gerada por IA (Google Gemini) a partir dos dados do Observatório de Informações Geográficas e
+          Meteorológicas de Guaratinguetá, com fonte e período citados no texto. Confira números importantes nas telas da
+          ferramenta. Não substitui alertas oficiais da Defesa Civil/CEMADEN.</footer>
+          </body></html>`);
+        janela.document.close(); janela.focus(); janela.print();
+      });
     } catch (e) {
       espera.querySelector('div:last-child').innerHTML =
         `<p class="text-danger mb-0">${esc(e.message)}</p>`;
