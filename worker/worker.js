@@ -24,7 +24,7 @@ const LIMITE_MINUTO_SEM_KV = 5;
 const MAX_PERGUNTA = 2000;
 const MAX_HISTORICO_ITENS = 20;
 const MAX_HISTORICO_CHARS = 20000;
-const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios', 'territorio', 'catalogo'];
+const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios', 'territorio', 'catalogo', 'planos'];
 
 const memoriaMinuto = new Map(); // ip -> [timestamps]
 let cacheContexto = null;        // {texto, quando}
@@ -211,6 +211,10 @@ function montarContextoIA(D) {
   const mb = terr.mapbiomas && (terr.mapbiomas.classes || terr.mapbiomas);
   if (mb) p.push('MAPBIOMAS — área por classe (ha), primeiro e último ano da série: ' + Object.values(mb)
     .filter(c => c && c.serie).map(c => `${c.nivel2 || c.nome || c.classe_id}: ${c.serie[0][0]}=${c.serie[0][1]} ha → ${c.serie.at(-1)[0]}=${c.serie.at(-1)[1]} ha`).join('; '));
+  if (D.planos) {
+    p.push('PLANOS MUNICIPAIS — responda sobre eles citando documento e página. Conteúdo: ' + JSON.stringify(D.planos));
+    p.push('Regra dos planos: os limiares do PLANCON Tamandaré são em metros de régua local (8–10 m) e NÃO são comparáveis à cota SIBH (~572 m) sem conversão; nunca afirme que um estado oficial do plano foi atingido a partir da cota. O PMMA não tem meta numérica nem linha de base única de cobertura; apresente as fontes lado a lado.');
+  }
   p.push(resumoMeta('catalogo', catalogo));
   p.push('CATÁLOGO de tabelas do banco: ' + JSON.stringify(catalogo.tabelas));
   p.push('\nLimite conhecido: as séries diárias/horárias completas não vão neste contexto; vão os resumos acima. '

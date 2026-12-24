@@ -98,10 +98,146 @@ const seloRisco = (nivel, frase) => { const [nome, cor, ic] = RISCO_SELO[Math.ma
   return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${nome}</span> <span class="small">${esc(frase)}</span>`; };
 
 
+
+/* ================= PLANOS MUNICIPAIS ================= */
+function blocoTamandare(planos, rios, cem, chuva) {
+  const t = planos.tamandare, mot = rios.sibh['2D-067'];
+  const maiorCem = cem.acumulados_atuais.slice().sort((x, y) => (y.acc_96h || 0) - (x.acc_96h || 0))[0];
+  return `<div class="card-obs mb-3" style="border-top:5px solid #b3261e">
+    <div class="rotulo"><i class="bi bi-house-exclamation"></i> Jardim Tamandaré hoje — bairro que inunda pelo Ribeirão dos Motas</div>
+    <p class="leitura">${esc(t.mecanismo)} ${esc(t.historico)}</p>
+    <div class="row g-3">
+      <div class="col-md-4"><div class="border rounded p-3 h-100">
+        <div class="fw-semibold"><i class="bi bi-water"></i> Barragem dos Mottas agora</div>
+        <div class="valor">${nf(mot.atual.valor_convertido, 2)} m</div>
+        <div class="leitura">Cota altimétrica SIBH em ${dataBR(mot.atual.data)}, máxima do dia ${nf(mot.atual.max_convertido, 2)} m,
+        a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (582,14 m). Percentil ${nf(mot.percentil_atual, 0)} da série desde mai/2025.</div></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100">
+        <div class="fw-semibold"><i class="bi bi-cloud-rain-heavy"></i> Chuva recente</div>
+        <div class="leitura">ANA: ${nf(chuva.atual.acumulados['7d'].total_mm)} mm em 7 dias e ${nf(chuva.atual.acumulados['30d'].total_mm)} mm em 30 dias.
+        Maior pluviômetro CEMADEN em 96 h: ${esc(maiorCem.nome_estacao)}, ${nf(maiorCem.acc_96h)} mm.
+        Solo já molhado faz a água nova escoar mais rápido para o ribeirão.</div></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100">
+        <div class="fw-semibold"><i class="bi bi-signpost-split"></i> Se a água subir</div>
+        <div class="leitura">Ponto de encontro: ${esc(t.ponto_encontro.local)}. Abrigo: ${esc(t.abrigo.local)}.
+        ${esc(t.tempo_resposta)} Emergência: <strong>199</strong> (Defesa Civil) e <strong>193</strong> (Bombeiros).</div></div></div>
+    </div>
+    ${secaoRel('bi-list-check', 'Níveis oficiais do plano de contingência',
+      tabela(['Estado', 'Critério (régua local da barragem)'],
+        t.limiares.map(l => [`<strong>${esc(l.estado)}</strong>`, esc(l.criterio)])))}
+    <div class="alert alert-warning mb-2"><i class="bi bi-exclamation-triangle"></i> <strong>Por que não dizemos o estado atual:</strong>
+    ${esc(t.ressalva_regua)}</div>
+    ${tabela(['Trecho mapeado', 'Classe', 'Residências', 'Rotas de fuga'],
+      t.trechos.map(x => [`<strong>${esc(x.local)}</strong> (p.${x.pagina})`, esc(x.classe), esc(x.residencias), esc(x.rotas.join('; '))]))}
+    <div class="fonte">Fonte: ${esc(t.documento)}; cota SP Águas/SIBH 2D-067; chuva ANA 58204000 e CEMADEN. Trechos também na camada
+    “PLANCON Tamandaré” dos <a href="mapas.html">Mapas Temáticos</a> (geocodificação por rua, não shapefile oficial).</div></div>`;
+}
+function blocoQueimadas(planos, clima) {
+  const e = planos.estiagem, oc = e.ocorrencias_2025;
+  const focos = clima.queimadas || [];
+  const anos = {};
+  for (const f of focos) { const ano = String(f.data_hora_gmt).slice(0, 4); anos[ano] = (anos[ano] || 0) + 1; }
+  return `<div class="card-obs mb-3" style="border-top:5px solid #d35400">
+    <div class="rotulo"><i class="bi bi-fire"></i> Queimadas — onde o fogo aparece e quando o plano de estiagem aciona</div>
+    <p class="leitura">Na estiagem, o risco principal é fogo em mato e terreno. O plano municipal aciona por umidade do ar:
+    quanto mais seco o ar, maior o estado de atenção. Em 2025 foram <strong>${oc.total} ocorrências</strong> atendidas,
+    ${oc.por_tipo[0][1]} delas fogo em vegetação, com ${oc.tempo_total_combate_h} horas de combate no ano (${esc(e.documento)}, p.${oc.pagina}).</p>
+    <div class="row g-3">
+      <div class="col-lg-6">${secaoRel('bi-geo-alt', 'Bairros com mais ocorrências em 2025',
+        tabela(['Bairro', 'Ocorrências'], oc.bairros.map(b => [esc(b[0]), b[1]])))}</div>
+      <div class="col-lg-6">${secaoRel('bi-droplet-half', 'Gatilho oficial — umidade relativa do ar',
+        tabela(['Estado', 'Critério'], e.gatilho.map(g => [`<strong>${esc(g.estado)}</strong>`, esc(g.criterio)])))}
+        <div class="leitura">Focos de satélite INPE nesta ferramenta: ${Object.entries(anos).map(([ano, n]) => `${ano}: ${n}`).join(' · ') || 'sem registro'}.
+        ${esc(e.nota_satelite)}</div></div>
+    </div>
+    <div class="fonte">Fonte: ${esc(e.documento)}; focos INPE/BDQueimadas no banco de clima. Sem série local pública de umidade,
+    o gatilho é mostrado como regra do plano, não como estado atual calculado.</div></div>`;
+}
+function blocoPMMA(planos, terr) {
+  const p = planos.pmma;
+  const floresta = terr.mapbiomas['3'], urbana = terr.mapbiomas['24'];
+  return `<h2>Plano Municipal de Mata Atlântica (PMMA)</h2>
+    <div class="card-obs mb-3" style="border-top:5px solid #1e7a34">
+    <div class="rotulo"><i class="bi bi-tree"></i> O que o plano promete — e o que falta nele</div>
+    <p class="leitura">O PMMA, aprovado em 18/09/2024, é o plano da mata do município. ${esc(p.sem_meta)}</p>
+    <div class="alert alert-warning"><i class="bi bi-flag"></i> <strong>Achado de governança:</strong> sem meta numérica e sem linha de base única,
+    qualquer número de “progresso” pode ser escolhido depois. O papel desta ferramenta é mostrar as fontes lado a lado, como abaixo.</div>
+    ${secaoRel('bi-bar-chart', 'Quanta mata Guaratinguetá tem? Depende da fonte',
+      tabela(['Fonte citada no PMMA', 'Área', 'Participação', 'Página'],
+        p.cobertura_fontes.map(f => [esc(f.fonte), `${ni(f.ha)} ha`, esc(f.pct), f.pagina])))}
+    <div class="leitura">Na série MapBiomas desta ferramenta, a floresta foi de ${ni(floresta.serie[0][1])} ha em ${floresta.serie[0][0]}
+    para ${ni(floresta.serie.at(-1)[1])} ha em ${floresta.serie.at(-1)[0]}, enquanto a área urbana foi de ${ni(urbana.serie[0][1])} ha
+    para ${ni(urbana.serie.at(-1)[1])} ha. É evolução comparável ano a ano, mas não substitui a linha de base oficial que o plano não escolheu.</div>
+    ${secaoRel('bi-water', 'Áreas de Preservação Permanente — quanto tem mata',
+      tabela(['Tipo de APP', 'Área', 'Com mata'], p.app.map(x => [esc(x.tipo), `${ni(x.ha)} ha`, `${x.pct_com_mata}%`])) +
+      `<div class="leitura">${esc(p.passivo)} (PMMA, p.${p.app_pagina}). Categorias podem se sobrepor; não somar.</div>`)}
+    ${secaoRel('bi-signpost-2', 'Áreas prioritárias do plano',
+      tabela(['Área', 'Prioridade', 'Área (ha)'], p.areas_prioritarias.map(x => [esc(x[0]), esc(x[1]), ni(x[2])])) +
+      `<div class="leitura">Quadro do grupo de trabalho do PMMA (p.${p.areas_pagina}). Sem shapefile público acompanhando o plano,
+      estas áreas ainda não viram camada no mapa.</div>`)}
+    <div class="leitura">Links citados e verificados: ${p.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(' · ')}.</div>
+    <div class="fonte">Fonte: ${esc(p.documento)}; evolução MapBiomas Coleção 11 nesta ferramenta.</div></div>`;
+}
+function blocoAbastecimento(planos, chuva, rios) {
+  const ab = planos.abastecimento, mot = rios.sibh['2D-067'];
+  const usoDia = ab.captacoes.reduce((s, c) => s + (c.uso_medio_2023_m3h || 0) * 24, 0);
+  const horas = usoDia ? ab.reservacao_m3 / (usoDia / 24) : null;
+  return `<h2>Abastecimento de água</h2>
+    <div class="card-obs mb-3" style="border-top:5px solid #14607a">
+    <div class="rotulo"><i class="bi bi-droplet"></i> De onde vem a água da cidade</div>
+    <p class="leitura">Guaratinguetá bebe principalmente do Ribeirão Guaratinguetá, com reforço do Ribeirão dos Lemes e de poços.
+    É por serem captação que esses ribeirões não têm estação pública de medição nesta ferramenta. Cobertura declarada:
+    ${nf(ab.cobertura_pct, 2)}% da população (2023).</p>
+    ${tabela(['Captação', 'Outorga (m³/h)', 'Uso médio 2023 (m³/h)', 'Uso da outorga', 'Nota'],
+      ab.captacoes.map(c => [`<strong>${esc(c.manancial)}</strong> (p.${c.pagina})`, nf(c.outorga_m3h, c.outorga_m3h < 10 ? 1 : 0),
+        c.uso_medio_2023_m3h ? ni(c.uso_medio_2023_m3h) : '—',
+        c.uso_medio_2023_m3h ? nf(100 * c.uso_medio_2023_m3h / c.outorga_m3h, 0) + '%' : '—', esc(c.nota)]))}
+    <div class="row g-3">
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="fw-semibold"><i class="bi bi-database"></i> Reservação</div>
+        <div class="valor">${ni(ab.reservacao_m3)} m³</div>
+        <div class="leitura">Equivale a cerca de ${horas ? nf(horas, 0) : '—'} horas do consumo médio captado em 2023 nas duas captações principais
+        (conta desta ferramenta: reservação dividida pela vazão média captada). ${esc(ab.pocos)}</div></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="fw-semibold"><i class="bi bi-graph-down-arrow"></i> Perdas de água</div>
+        <div class="valor">${nf(ab.perdas.atual_pct, 2)}%</div>
+        <div class="leitura">Metas do plano: ${ab.perdas.metas.map(m => `${m[1]}% até ${m[0]}`).join(', ')}.
+        ${esc(ab.perdas.divergencia)}</div></div></div>
+      <div class="col-md-4"><div class="border rounded p-3 h-100"><div class="fw-semibold"><i class="bi bi-cloud-rain"></i> Chuva e estiagem hoje</div>
+        <div class="leitura">Chuva ANA: ${nf(chuva.atual.acumulados['30d'].total_mm)} mm em 30 dias e ${nf(chuva.atual.acumulados['90d'].total_mm)} mm em 90 dias.
+        Cota dos Mottas: ${nf(mot.atual.valor_convertido, 2)} m. ${esc(ab.nota_estiagem)}</div></div></div>
+    </div>
+    <div class="leitura">${esc(ab.investimento)}</div>
+    <div class="fonte">Fonte: ${esc(ab.documento)}; chuva ANA 58204000; cota SP Águas/SIBH 2D-067.</div></div>`;
+}
+function blocoMacrodrenagem(planos) {
+  const m = planos.macrodrenagem; if (!m) return '';
+  const bacias = m.bacias || [], pontos = m.pontos_criticos || [], obras = m.obras || [];
+  return `<h2>Plano Diretor de Macrodrenagem</h2>
+    <div class="card-obs mb-3" style="border-top:5px solid #6a4c93">
+    <div class="rotulo"><i class="bi bi-diagram-3"></i> Como a água da chuva deveria escoar — e onde ela trava</div>
+    <p class="leitura">${esc(m.resumo || '')}</p>
+    ${m.criterios ? `<div class="leitura"><strong>Critérios de projeto:</strong> ${esc(m.criterios)}</div>` : ''}
+    ${bacias.length ? secaoRel('bi-water', `As ${bacias.length} bacias estudadas`,
+      tabela(['Bacia', 'Área', 'Curso principal', 'Observação'],
+        bacias.map(b => [`<strong>${esc(b.nome)}</strong>${b.pagina ? ` (p.${b.pagina})` : ''}`,
+          b.area_km2 ? `${nf(b.area_km2, 1)} km²` : (b.area_ha ? `${ni(b.area_ha)} ha` : '—'),
+          esc(b.curso_principal || '—'), esc(b.observacao || '—')]))) : ''}
+    ${pontos.length ? secaoRel('bi-exclamation-triangle', 'Pontos críticos de alagamento apontados pelo plano',
+      tabela(['Local', 'Bacia/córrego', 'Problema', 'Página'],
+        pontos.map(x => [`<strong>${esc(x.local)}</strong>`, esc(x.bacia || '—'), esc(x.problema || x.causa || '—'), x.pagina || '—']))) : ''}
+    ${obras.length ? secaoRel('bi-cone-striped', 'Obras e intervenções propostas',
+      tabela(['Intervenção', 'Local/bacia', 'Custo estimado', 'Prazo/prioridade'],
+        obras.map(o => [`<strong>${esc(o.nome || o.tipo)}</strong>${o.pagina ? ` (p.${o.pagina})` : ''}`, esc(o.local || o.bacia || '—'),
+          o.custo_reais ? 'R$ ' + ni(Math.round(o.custo_reais)) : esc(o.custo || '—'), esc(o.prazo || o.prioridade || '—')]))) : ''}
+    ${m.total_obras ? `<div class="leitura"><strong>Total estimado das intervenções:</strong> ${esc(m.total_obras)}</div>` : ''}
+    ${m.tamandare ? `<div class="alert alert-info"><i class="bi bi-house-exclamation"></i> <strong>Cruzamento com o Tamandaré:</strong> ${esc(m.tamandare)}</div>` : ''}
+    ${m.comparacao ? `<div class="leitura">${esc(m.comparacao)}</div>` : ''}
+    <div class="fonte">Fonte: ${esc(m.documento || 'Plano Diretor de Macrodrenagem, Relatório Técnico R09, dez/2024')}.</div></div>`;
+}
+
 /* ================= HOJE ================= */
 async function paginaHoje() {
-  const [chuva, rios, reserv, alertas, clima, cem] = await Promise.all(
-    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'cemaden'].map(dados));
+  const [chuva, rios, reserv, alertas, clima, cem, planos] = await Promise.all(
+    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'cemaden', 'planos'].map(dados));
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const vig = alertas.inmet_vigentes;
   const maisGrave = vig.find(v => v.severidade === 'Grande Perigo') || vig.find(v => v.severidade === 'Perigo') || vig[0];
@@ -129,6 +265,7 @@ async function paginaHoje() {
         `Máxima do dia ${nf(mot.atual.max_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (582,14 m). Percentil ${nf(mot.percentil_atual, 0)} desde mai/2025.`,
         mot.meta, 'rios.html')}
     </div>
+    ${blocoTamandare(planos, rios, cem, chuva)}
     <h2>Acumulados e previsão</h2>
     <div class="row row-cols-1 row-cols-lg-2 g-3">
       <div class="col"><div class="card-obs"><div class="rotulo">Chuva ANA por janela (mm)</div>
@@ -437,7 +574,7 @@ async function paginaRios() {
 
 /* ================= ALERTAS E DESASTRES ================= */
 async function paginaAlertas() {
-  const [alertas, chuva] = await Promise.all(['alertas', 'chuva'].map(dados));
+  const [alertas, chuva, planos, rios, cem, clima] = await Promise.all(['alertas', 'chuva', 'planos', 'rios', 'cemaden', 'clima'].map(dados));
   const chuvaPorData = Object.fromEntries(chuva.serie_diaria);
   $('#conteudo').innerHTML = `
     <h1>Alertas e desastres</h1>
@@ -457,6 +594,8 @@ async function paginaAlertas() {
         Alertas CEMADEN registrados para o município até o snapshot: ${alertas.cemaden_alertas_registrados} (coleta horária ativa; zero registrado não é zero risco).</div>
         ${fonte(alertas.meta)}</div></div>
     </div>
+    ${blocoTamandare(planos, rios, cem, chuva)}
+    ${blocoQueimadas(planos, clima)}
     <h2>Atlas de Desastres — registros de Guaratinguetá</h2>
     ${tabela(['Data', 'Tipo (COBRADE)', 'Óbitos', 'Desabrigados', 'Desalojados', 'Danos materiais (R$)', 'Chuva ANA no dia (mm)'],
       alertas.atlas.map(r => [dataBR(r.data_iso), `${esc(r.tipo_desastre)} (${esc(r.cod_cobrade)})`, ni(r.obitos), ni(r.desabrigados),
@@ -476,7 +615,7 @@ async function paginaAlertas() {
 
 /* ================= TERRITÓRIO ================= */
 async function paginaTerritorio() {
-  const terr = await dados('territorio');
+  const [terr, planos, chuvaT, riosT] = await Promise.all(['territorio', 'planos', 'chuva', 'rios'].map(dados));
   const nomeClasse = {'3': 'Floresta', '9': 'Silvicultura', '11': 'Área alagável', '12': 'Campo', '15': 'Pastagem',
     '21': 'Mosaico de usos', '24': 'Área urbana', '25': 'Outras não vegetadas', '33': 'Rios e lagos',
     '39': 'Agricultura (soja)', '41': 'Agricultura (outras temporárias)', '46': 'Agricultura (café)', '48': 'Agricultura (perene)'};
@@ -509,7 +648,10 @@ async function paginaTerritorio() {
       ${card('APP antropizada', `${ni(terr.fbds.app_antropizada_ha)} ha`, `${nf(100 * terr.fbds.app_antropizada_ha / terr.fbds.app_total_ha, 0)}% da APP está ocupada por uso antrópico, não por vegetação.`, terr.meta, 'mapas.html')}
       ${card('Rede de drenagem mapeada', `${nf(terr.fbds.rios_simples_km, 0)} km`, `${ni(terr.fbds.rios_simples_trechos)} trechos de rios simples e ${ni(terr.fbds.nascentes)} nascentes na base FBDS.`, terr.meta, 'mapas.html')}
       ${card('APP edificada', `${ni(terr.fbds.app_edificada_ha)} ha`, 'Construção dentro de APP: passivo de fiscalização e risco direto em cheia de ribeirão.', terr.meta, 'mapas.html')}
-    </div>`;
+    </div>
+    ${blocoPMMA(planos, terr)}
+    ${blocoAbastecimento(planos, chuvaT, riosT)}
+    ${blocoMacrodrenagem(planos)}`;
   const principais = ['15', '3', '24', '9', '21'];
   grafico('g-mb', 'line', terr.mapbiomas['15'].serie.map(x => x[0]),
     principais.map((id, i) => linha(nomeClasse[id], terr.mapbiomas[id].serie.map(x => x[1]),
@@ -520,7 +662,7 @@ async function paginaTerritorio() {
 
 /* ================= CRONOGRAMA OPERACIONAL ================= */
 async function paginaCronograma() {
-  const [chuva, clima, alertas] = await Promise.all(['chuva', 'clima', 'alertas'].map(dados));
+  const [chuva, clima, alertas, planos] = await Promise.all(['chuva', 'clima', 'alertas', 'planos'].map(dados));
   const aptidao = m => {
     const n = chuva.normais[m - 1], clim = chuva.climatologia_mensal[m - 1];
     const chuvaMes = clim.serie.mediana ?? n.precipitacao_mm;
@@ -542,6 +684,7 @@ async function paginaCronograma() {
       <div class="col-lg-6">${cardGrafico('g-era5clim', 'Temperatura e umidade mensais ERA5 (modelo)',
         'Médias 2018–2026 da reanálise. Serve para janela térmica de concretagem e pintura; não é estação.', clima.meta, null, 'grafico-medio')}</div>
     </div>
+    ${blocoQueimadas(planos, clima)}
     <h2>Leitura operacional</h2>
     <div class="card-obs">
       <p><strong>Maio a agosto</strong> é a janela estrutural: menor chuva, menor umidade, solo mais seco. Pavimentação, terraplanagem e obras de drenagem de maior porte devem ser programadas para fechar antes de setembro.</p>
@@ -710,7 +853,7 @@ const ESTACOES = [
   {nome: 'CETESB — qualidade do ar (Av. Dr. Ariberto Pereira da Cunha, 333)', lat: -22.7945, lon: -45.1969, tipo: 'CETESB'}
 ];
 async function paginaMapas() {
-  const cem = await dados('cemaden');
+  const [cem, planos] = await Promise.all(['cemaden', 'planos'].map(dados));
   const camadasDef = [
     {id: 'limite', nome: 'Limite municipal', arquivo: 'data/geografia/limite.geojson', ligada: true,
      desc: 'IBGE, API de malhas municipais.', estilo: {color: '#0d3b4c', weight: 2, fillOpacity: 0.03},
@@ -734,7 +877,10 @@ async function paginaMapas() {
      legenda: [['Baixa', '#fee08b'], ['Média', '#fdae61'], ['Alta', '#d73027']]},
     {id: 'susc-enx', nome: 'Suscetibilidade a enxurrada (IPT/CPRM)', arquivo: 'data/geografia/suscetibilidade-enxurradas.geojson', ligada: false,
      desc: 'Carta de Suscetibilidade IPT/CPRM 2015, 1:50.000.',
-     legenda: [['Baixa', '#fee08b'], ['Média', '#fdae61'], ['Alta', '#d73027']]}
+     legenda: [['Baixa', '#fee08b'], ['Média', '#fdae61'], ['Alta', '#d73027']]},
+    {id: 'tamandare', nome: 'PLANCON Tamandaré — trechos de risco', arquivo: null, ligada: false,
+     desc: "Defesa Civil, 2025: 4 trechos de risco, ponto de encontro e abrigo, geocodificados por rua (OpenStreetMap), não shapefile oficial.",
+     legenda: [['Risco muito alto', '#b3261e'], ['Risco alto', '#d35400'], ['Ponto de encontro', '#1e7a34'], ['Abrigo', '#14607a']]}
   ];
   $('#conteudo').innerHTML = `
     <h1>Mapas temáticos</h1>
@@ -785,7 +931,20 @@ async function paginaMapas() {
     if (ativas[def.id]) { ativas[def.id].addTo(mapa); return; }
     try {
       let camada;
-      if (def.id === 'rios') {
+      if (def.id === 'tamandare') {
+        const t = planos.tamandare;
+        camada = L.layerGroup([
+          ...t.trechos.map(x => L.circleMarker([x.lat, x.lon],
+            {radius: 11, color: x.classe.includes('muito') ? '#b3261e' : '#d35400', weight: 2,
+             fillColor: x.classe.includes('muito') ? '#b3261e' : '#d35400', fillOpacity: .45})
+            .bindPopup(`<strong>${esc(x.local)}</strong><br>${esc(x.classe)} · ${esc(x.residencias)} residências (PLANCON, p.${x.pagina})` +
+              `<br>Rotas de fuga: ${esc(x.rotas.join('; '))}${x.nota ? '<br>' + esc(x.nota) : ''}` +
+              `<br>${esc(t.historico)}<br><em>Geocodificação por rua (OpenStreetMap), não shapefile oficial.</em>`)),
+          L.marker([t.ponto_encontro.lat, t.ponto_encontro.lon]).bindPopup(
+            `<strong>Ponto de encontro</strong><br>${esc(t.ponto_encontro.local)} (PLANCON, p.${t.ponto_encontro.pagina})<br>${esc(t.ponto_encontro.nota)}`),
+          L.marker([t.abrigo.lat, t.abrigo.lon]).bindPopup(
+            `<strong>Abrigo</strong><br>${esc(t.abrigo.local)} (PLANCON, p.${t.abrigo.pagina})<br>${esc(t.abrigo.nota)}`)]);
+      } else if (def.id === 'rios') {
         const [duplos, simples] = await Promise.all([
           buscarJSON('data/geografia/rios-duplos.geojson'), buscarJSON('data/geografia/rios-simples.geojson')]);
         camada = L.layerGroup([
