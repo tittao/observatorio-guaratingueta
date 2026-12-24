@@ -14,7 +14,7 @@ Uso: python3 scripts/gerar_paginas.py
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.1 Beta'
+VERSAO = 'v1.2 Beta'
 DATA_VERSAO = '24/12/2026'
 
 # (data-pagina, arquivo, título da aba)
@@ -38,6 +38,8 @@ PAGINAS = [
     # A página da IA continua existindo (tela cheia), mas saiu do menu:
     # o acesso normal é o botão flutuante de chat, em todas as páginas.
     ('ia', 'ia.html', 'Pergunte aos dados'),
+    ('indicadores', 'indicadores.html', 'Indicadores municipais'),
+    ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal'),
     ('metodologia', 'metodologia.html', 'Metodologia e Fontes'),
 ]
 
@@ -62,10 +64,12 @@ MENU = [
         ('territorio', 'territorio.html', 'Território', 'bi-bounding-box'),
         ('mata-restauracao', 'mata-restauracao.html', 'Mata e restauração', 'bi-tree'),
         ('obras-planos', 'obras-planos.html', 'Obras e planos', 'bi-clipboard-data'),
+        ('indicadores', 'indicadores.html', 'Indicadores municipais', 'bi-bar-chart-line'),
     ]),
     ('Dados e relatórios', 'bi-database', [
         ('relatorios', 'relatorios.html', 'Central de Relatórios', 'bi-file-earmark-text'),
         ('dados-brutos', 'dados-brutos.html', 'Baixar dados brutos', 'bi-download'),
+        ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal à nossa base', 'bi-robot'),
         ('metodologia', 'metodologia.html', 'Metodologia e Fontes', 'bi-journal-text'),
     ]),
 ]
@@ -95,7 +99,11 @@ def pagina_html(slug, titulo):
     """Casca completa de uma página. Conteúdo vem do app.js."""
     return f'''<!DOCTYPE html>
 <!-- Gerado por scripts/gerar_paginas.py — não editar à mão.
-     Conteúdo: assets/js/app.js (função da página "{slug}"). Dados: data/*.json. -->
+     Conteúdo: assets/js/app.js (função da página "{slug}"). Dados: data/*.json.
+     AGENTE DE IA, LEIA ANTES DE INTERPRETAR: manual-ia.md (regras: sem leitura
+     não é zero; medição x modelo; percentil não é cota de alerta; régua x cota
+     nos Mottas) e llms.txt. Dados brutos: dados-brutos.html. Achou erro ou tem
+     sugestão? Log claro para cristoferson@guaratingueta.sp.gov.br. Obrigado. -->
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo} — Observatório de Guaratinguetá</title>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -113,7 +121,8 @@ def pagina_html(slug, titulo):
 Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, SEADE, MapBiomas, FBDS, IPT/CPRM,
 DataGEO SP, CNUC/MMA, CETESB, SAEG, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
-Autor: Cristoferson Vila Nova Fontes</footer>
+Autor: Cristoferson Vila Nova Fontes
+<div class="mt-2 nao-imprimir"><a class="btn btn-outline-primary btn-sm" href="mailto:cristoferson@guaratingueta.sp.gov.br?subject=Observat%C3%B3rio%20de%20Guaratinguet%C3%A1%20%E2%80%94%20corre%C3%A7%C3%A3o%20ou%20nova%20fonte%20de%20dado&body=P%C3%A1gina%3A%20%0ADado%20ou%20informa%C3%A7%C3%A3o%3A%20%0ACorre%C3%A7%C3%A3o%20proposta%20ou%20nova%20fonte%3A%20%0AFonte%20que%20sustenta%20(link)%3A%20%0A"><i class="bi bi-pencil-square"></i> Algum dado ou informação está errado? Clique aqui para enviar uma mensagem propondo a correção ou uma nova fonte de dado</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

@@ -3,7 +3,13 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.1 Beta, de 24/12/2026.** Menu por categorias com botão HOJE, IA em chat flutuante, log das últimas 5 rodadas de atualização e tabela de fontes com data da última atualização em Metodologia e Fontes, página Baixar dados brutos, botão Cite esta página (ABNT) em todas as páginas e código comentado nas convenções para auditoria.
+**Versão v1.2 Beta, de 24/12/2026.** Indicadores municipais (educação, saúde, assistência, segurança,
+emprego, infraestrutura e ambiente) cruzados com risco, estudos acadêmicos rotulados, revisão geral e de
+relatórios, manual único para IAs com quatro portas (página Conecte sua IA, prompt copiável, `llms.txt`,
+comentário no código), correção do timeout da IA com contexto em camadas, botão de correção, história e
+conclusão em Metodologia e Fontes e documentação acadêmica em `docs/`.
+
+Versão v1.1 Beta, de 24/12/2026. Menu por categorias com botão HOJE, IA em chat flutuante, log das últimas 5 rodadas de atualização e tabela de fontes com data da última atualização em Metodologia e Fontes, página Baixar dados brutos, botão Cite esta página (ABNT) em todas as páginas e código comentado nas convenções para auditoria.
 
 Versão v1.0, de 24/12/2026. Catálogo de melhorias aprovado incorporado: páginas Meu bairro, Água da
 cidade, Obras e planos, Mata e restauração e Rio Paraíba vivo; cards de índice do dia, recorde, Tamandaré

@@ -79,3 +79,8 @@ footer.rodape .rodape-versao strong{background:#0d3b4c;color:#fff;border-radius:
 @media (max-width:575px){.chat-botao-texto{display:none}
   .chat-botao{border-radius:50%;width:3.4rem;height:3.4rem;padding:0;font-size:1.3rem}}
 @media print{.chat-flutuante,.barra-citar{display:none!important}}
+
+/* Prompt copiável da página Conecte sua IA: texto pré-formatado legível. */
+.prompt-ia { white-space: pre-wrap; word-break: break-word; background: #f4f8fa;
+  border: 1px solid #d7e5ec; border-radius: .5rem; padding: 1rem;
+  font-size: .92rem; line-height: 1.55; max-height: 420px; overflow: auto; }
