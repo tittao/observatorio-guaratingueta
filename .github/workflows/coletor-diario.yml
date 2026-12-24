@@ -1,0 +1,34 @@
+name: Coletor diário (05h40 BRT)
+
+# 05h40 em Brasília (UTC-3) = 08h40 UTC: ANA chuva/rios (janela 14 dias),
+# SIBH, ONS diário, CPTEC, previsão INMET, CETESB, INPE focos, ERA5, ONI,
+# SAEG mensal e fechamento do diário CEMADEN. Fontes públicas, nenhum
+# segredo de coleta. Merge idempotente no histórico canônico
+# (data/historico/*.json) e regeneração dos snapshots data/*.json.
+on:
+  schedule:
+    - cron: "40 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: coletores
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Coletar fontes diárias
+        run: python3 scripts/coletores/diario.py
+      - uses: ./.github/actions/commitar-dados
+        with:
+          mensagem: "chore: coleta diária (ANA/SIBH/ONS/CPTEC/CETESB/INPE/ERA5/ONI/SAEG)"

@@ -3,15 +3,22 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Estado: reconstrução local para validação (dez/2026).** A v0.1 publicada foi reprovada no teste do usuário
-(mapa com base pedindo chave, camada de cursos d'água quebrada, dashboard e relatórios pobres). Esta versão
-reconstrói telas, dados e relatórios sobre o banco de clima local; nada sobe ao GitHub antes da validação local.
+**Versão v1.1 Beta, de 24/12/2026.** Menu por categorias com botão HOJE, IA em chat flutuante, log das últimas 5 rodadas de atualização e tabela de fontes com data da última atualização em Metodologia e Fontes, página Baixar dados brutos, botão Cite esta página (ABNT) em todas as páginas e código comentado nas convenções para auditoria.
+
+Versão v1.0, de 24/12/2026. Catálogo de melhorias aprovado incorporado: páginas Meu bairro, Água da
+cidade, Obras e planos, Mata e restauração e Rio Paraíba vivo; cards de índice do dia, recorde, Tamandaré
+histórico, queimada × umidade, comparador de anos, qualidade da água e metade protegida em APA; relatórios
+de bairro, restauração, qualidade da água e ficha territorial v2; camadas novas nos Mapas; IA com as fontes
+capturadas no contexto; identidade com logo em header claro e versão em destaque no rodapé.
 
 ## Como testar localmente
 
 ```bash
 cd ~/workspace/observatorio-guaratingueta
 python3 scripts/gerar_snapshots.py   # regenera data/*.json a partir do banco de clima
+python3 scripts/gerar_fontes.py      # regenera data/fontes.json, catalogo.json e camadas das fontes capturadas
+python3 scripts/gerar_paginas.py     # regenera as cascas .html (menu/rodapé) — não editar HTML à mão
+python3 scripts/gerar_indice_dados.py # regenera o índice da página Baixar dados brutos
 python3 -m http.server 8000
 # abrir http://localhost:8000
 ```
@@ -20,9 +27,10 @@ Abrir o HTML direto do disco não funciona: o navegador bloqueia a leitura dos J
 
 ## Telas
 
-Hoje, Dashboard (blocos fracionados, um indicador por bloco), Mapas Temáticos, Chuva (série histórica),
-Rios e Represas, Alertas e Desastres, Território, Simulação de exposição (triagem), Cronograma operacional,
-Central de Relatórios e Metodologia e Fontes.
+Hoje, Meu bairro, Dashboard (blocos fracionados, um indicador por bloco), Mapas Temáticos, Chuva (série
+histórica e comparador de anos), Rios e Represas, Rio Paraíba vivo, Água da cidade, Alertas e Desastres,
+Território, Mata e restauração, Obras e planos, Simulação de exposição (triagem), Cronograma operacional,
+Central de Relatórios, Pergunte aos dados e Metodologia e Fontes.
 
 ## Dados
 

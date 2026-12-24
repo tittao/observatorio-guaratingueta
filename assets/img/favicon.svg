@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72" role="img" aria-label="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá">
+  <defs>
+    <linearGradient id="obs-fav-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2D4A" />
+      <stop offset="100%" stop-color="#1B4965" />
+    </linearGradient>
+    <clipPath id="obs-fav-clip">
+      <rect x="0" y="0" width="72" height="72" rx="14" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#obs-fav-clip)">
+    <rect x="0" y="0" width="72" height="72" fill="url(#obs-fav-bg)" />
+
+    
+    <circle cx="36" cy="36" r="27" fill="none" stroke="#7CC6E8" stroke-opacity="0.24" stroke-width="1.2" />
+    <ellipse cx="36" cy="36" rx="13" ry="27" fill="none" stroke="#7CC6E8" stroke-opacity="0.2" stroke-width="1.2" />
+    <line x1="6" y1="36" x2="66" y2="36" stroke="#7CC6E8" stroke-opacity="0.2" stroke-width="1.2" />
+
+    
+    <circle cx="53" cy="15" r="10.5" fill="#F2B84B" fill-opacity="0.25" />
+    <circle cx="53" cy="15" r="6.5" fill="#F2B84B" />
+
+    
+    <path d="M 0 54 L 16 38 L 30 47 L 48 30 L 72 52 L 72 72 L 0 72 Z" fill="#235E82" />
+
+    
+    <path d="M 0 55 Q 18 48 36 55 T 72 53 L 72 72 L 0 72 Z" fill="#3B8EC2" />
+    <path d="M 0 62 Q 18 56 36 62 T 72 60" fill="none" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M 0 67 Q 20 63 40 67 T 72 66 L 72 72 L 0 72 Z" fill="#0B2239" fill-opacity="0.35" />
+
+    
+    <path d="M 25 41 C 20 34.5 14.5 28 14.5 20.5 A 10.5 10.5 0 1 1 35.5 20.5 C 35.5 28 30 34.5 25 41 Z" fill="#FFFFFF" />
+    <path d="M 25 14.5 C 25 14.5 20.8 19.8 20.8 22.2 A 4.2 4.2 0 1 0 29.2 22.2 C 29.2 19.8 25 14.5 25 14.5 Z" fill="#1B4965" />
+  </g>
+
+  
+  <rect x="0.75" y="0.75" width="70.5" height="70.5" rx="13.25" fill="none" stroke="#7CC6E8" stroke-opacity="0.35" stroke-width="1.5" />
+</svg>

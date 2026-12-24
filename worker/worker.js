@@ -24,7 +24,7 @@ const LIMITE_MINUTO_SEM_KV = 5;
 const MAX_PERGUNTA = 2000;
 const MAX_HISTORICO_ITENS = 20;
 const MAX_HISTORICO_CHARS = 20000;
-const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios', 'territorio', 'catalogo', 'planos'];
+const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios', 'territorio', 'catalogo', 'planos', 'fontes'];
 
 const memoriaMinuto = new Map(); // ip -> [timestamps]
 let cacheContexto = null;        // {texto, quando}
@@ -214,6 +214,37 @@ function montarContextoIA(D) {
   if (D.planos) {
     p.push('PLANOS MUNICIPAIS — responda sobre eles citando documento e página. Conteúdo: ' + JSON.stringify(D.planos));
     p.push('Regra dos planos: os limiares do PLANCON Tamandaré são em metros de régua local (8–10 m) e NÃO são comparáveis à cota SIBH (~572 m) sem conversão; nunca afirme que um estado oficial do plano foi atingido a partir da cota. O PMMA não tem meta numérica nem linha de base única de cobertura; apresente as fontes lado a lado.');
+  }
+  if (D.fontes) {
+    const f = D.fontes;
+    p.push('\n[fontes capturadas dez/2026] Versão ' + f.versao + ', gerado em ' + f.gerado_em
+      + '. São retratos datados de fontes públicas; cite a fonte e o período de cada bloco.');
+    p.push('UNIDADES DE CONSERVAÇÃO: ' + JSON.stringify(f.unidades_conservacao));
+    p.push('COMUNIDADE FCU IBGE 2022: ' + JSON.stringify(f.fcu));
+    p.push('OTTOBACIAS ANA (resumo): ' + JSON.stringify({meta: f.ottobacias.meta, total: f.ottobacias.total,
+      area_km2: f.ottobacias.area_km2, nivel5: f.ottobacias.nivel5, maiores_cursos: f.ottobacias.maiores_cursos}));
+    p.push('QUALIDADE DA ÁGUA CETESB (captação e Paraíba vizinho): ' + JSON.stringify(f.qualidade_cetesb));
+    p.push('SAEG qualidade mensal da água distribuída (últimos 6 meses): '
+      + JSON.stringify(f.saeg.qualidade_mensal.slice(-6)) + '; meta: ' + JSON.stringify(f.saeg.meta));
+    p.push('SAEG prazos da Carta de Serviços: ' + JSON.stringify(f.saeg.servicos)
+      + '; tarifa: ' + f.saeg.tarifa);
+    p.push('ACEVP/Mapas do Vale 2026 (agregados): ' + JSON.stringify({meta: f.acevp.meta,
+      agregados: f.acevp.agregados, cruzamentos_chave: f.acevp.cruzamentos_chave}));
+    p.push('INVENTÁRIO FLORESTAL 2020: ' + JSON.stringify(f.inventario_florestal));
+    p.push('RISCO IG 2012: ' + JSON.stringify(f.risco_ig));
+    p.push('RESTAURAÇÃO (déficit RL, prioridades): ' + JSON.stringify(f.restauracao));
+    p.push('ESTAÇÕES SNIRH (inventário; séries das novas NÃO baixadas): ' + JSON.stringify({
+      meta: f.estacoes_snirh.meta, calha_paraiba: f.estacoes_snirh.calha_paraiba,
+      total: f.estacoes_snirh.lista.length, series_baixadas: f.estacoes_snirh.series_baixadas}));
+    p.push('LINHA DE BASE 2019 (esgoto/vegetação): ' + JSON.stringify(f.linha_base_2019));
+    p.push('TAMANDARÉ FEV/2024 (chuva da época): ' + JSON.stringify(f.tamandare_fev2024));
+    p.push('Regras das fontes capturadas: '
+      + 'APA é unidade de uso sustentável, não parque fechado: moradia e agricultura continuam, com regras próprias e, em alguns casos, autorização do ICMBio. '
+      + 'Nunca afirme que um imóvel específico pode ou não construir: oriente consultar a camada de UCs nos Mapas, a Prefeitura e o ICMBio. '
+      + 'Qualidade da água: distingua rio na captação (CETESB IQA/IAP) de água tratada na rede (SAEG mensal); cite mês/ano. '
+      + 'Restauração: potencial ACEVP é modelo de priorização, não obrigação do imóvel; déficit de Reserva Legal é estimativa regional do plano UGRHI 02. '
+      + 'Estações SNIRH novas são só inventário: não invente série nem propagação de cheia estação a estação. '
+      + 'Bairros oficiais não estão na ferramenta: Meu bairro usa setor censitário e pontos conhecidos.');
   }
   p.push(resumoMeta('catalogo', catalogo));
   p.push('CATÁLOGO de tabelas do banco: ' + JSON.stringify(catalogo.tabelas));

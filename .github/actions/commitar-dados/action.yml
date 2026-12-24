@@ -1,0 +1,54 @@
+name: Commitar dados e avisar falhas
+description: >
+  Commita data/ só se mudou e abre issue (uma por fonte) quando uma fonte
+  acumula 3+ falhas seguidas no data/status.json.
+inputs:
+  mensagem:
+    description: Mensagem do commit
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Commitar se mudou
+      shell: bash
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add data/
+        if git diff --cached --quiet; then
+          echo "Sem mudanças nos dados."
+        else
+          git commit -m "${{ inputs.mensagem }}"
+          # outro coletor pode ter commitado no meio: rebase e tenta de novo
+          for tentativa in 1 2 3; do
+            if git push; then break; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+        fi
+    - name: Issue automática após 3 falhas seguidas
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        falhas=$(python3 scripts/coletores/verificar_falhas.py 3)
+        if [ -z "$falhas" ]; then
+          echo "Nenhuma fonte com 3+ falhas seguidas."
+          exit 0
+        fi
+        echo "$falhas"
+        while IFS= read -r linha; do
+          fonte="${linha%%:*}"
+          titulo="Coletor falhando: $fonte"
+          abertas=$(gh issue list --state open --search "in:title \"$titulo\"" \
+            --json number --jq length)
+          if [ "$abertas" = "0" ]; then
+            gh issue create --title "$titulo" --body \
+              "A fonte \`$fonte\` falhou 3 ou mais coletas seguidas.
+
+        $linha
+
+        Detalhe em \`data/status.json\`. A coleta das outras fontes segue normal (isolamento por fonte); nenhum dado foi inventado para preencher a falha. Feche esta issue quando a fonte voltar (status ok no status.json)."
+          else
+            echo "Issue já aberta para $fonte."
+          fi
+        done <<< "$falhas"
