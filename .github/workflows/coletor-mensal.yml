@@ -1,8 +1,10 @@
-name: Coletor mensal (Siconfi, cron dia 12)
+name: Coletor mensal (Siconfi, mobilidade, saneamento, barragens, internet, INPE; cron dia 12)
 
 # Finanças municipais do Siconfi/Tesouro: RREO é bimestral, RGF
 # quadrimestral e DCA anual — coleta mensal no dia 12 basta e não
-# martela a API. O schedule do GitHub atrasa horas; a data exata da
+# martela a API. Cron dia 12 às 06h23 BRT (09h23 UTC), MAS a execução
+# real atrasa horas pelo schedule do GitHub (como nos outros
+# coletores); a cadência anunciada é a mensal, e a data exata da
 # rodada fica no data/status.json. Fontes públicas, nenhum segredo.
 # Site estático sem build: o commit dos JSON já atualiza o GitHub Pages.
 on:
@@ -27,8 +29,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Coletar Siconfi (RREO/RGF/DCA)
+      # continue-on-error + commit sempre: se uma fonte/snapshot falhar
+      # no meio, o que JÁ foi coletado é commitado (antes, a rodada
+      # inteira se perdia no runner — auditoria v1.5, erro 5). A falha
+      # NÃO é mascarada: o último passo reprova o job.
+      - name: Coletar fontes mensais
+        id: coletar
+        continue-on-error: true
         run: python3 scripts/coletores/mensal.py
       - uses: ./.github/actions/commitar-dados
+        if: always() && steps.coletar.outcome != 'skipped'
         with:
-          mensagem: "chore: coleta mensal Siconfi (finanças municipais)"
+          mensagem: "chore: coleta mensal (finanças, mobilidade, saneamento, barragens, internet, INPE)"
+      - name: Falhar se a coleta falhou (commit já feito)
+        if: steps.coletar.outcome == 'failure'
+        run: |
+          echo "::error::A coleta falhou parcialmente. O que foi coletado já foi commitado no passo anterior; veja o log do passo de coleta e data/status.json."
+          exit 1

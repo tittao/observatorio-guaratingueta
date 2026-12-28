@@ -3,7 +3,17 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.5 Beta, de 28/12/2026.** Correção integral da auditoria interna de 28/12/2026 (47 achados): avisos INMET com vigência calculada no navegador, faixa de defasagem, trava de monotonicidade nos coletores, limiares únicos, dados limpos, acessibilidade, performance e finanças municipais (Siconfi, BCB/IPCA, IBGE).
+**Versão v1.7 Beta, de 28/12/2026.** Reestruturação com muitos dados novos: páginas exclusivas da Barragem Piagui e o arroz (maior produção municipal de SP, último pôlder paulista) e do Jardim Rony e o pôlder urbano (Decreto 2.914/1973, convênio DAEE vencido em 2002, bombas de drenagem com coordenadas), mancha hipotética dos Mottas (cenário C1 do PAE) e macrozonas do Plano Diretor como camadas leves, SINISA direto, inventário SNISB das seis barragens, frota SENATRAN e combustível ANP, internet ANATEL, INPE (PRODES/SISAM/Data Cube/CPTEC; DETER como lacuna estrutural), Plano Diretor LC 56/2022 com prazos do art. 289, indicadores no padrão decisão/fórmula/fontes/confiança/limitação, menu reestruturado (Água, rios e barragens; Território e cidade), camadas dos Mapas Temáticos em menu retrátil agrupado por tema e coletores mensais novos. Auditoria completa antes do zip registrada no relatório da versão.
+
+Versão v1.6 Beta, de 28/12/2026. Correção da auditoria da v1.5 ao vivo: degradação por bloco (um JSON ausente não derruba página nem IA, ausência declarada), pipeline de finanças (`financas.json` gerado dos históricos, IA enxergando finanças), régua única dos Mottas, avisos encerrados fora de vigentes, publicação à prova de deleção de `data/` (checklist + `scripts/conferir_publicacao.py`, coletor commita o que coletou e nunca deleta dado) e ícone do menu Água da cidade.
+
+Versão v1.5 Beta, de 28/12/2026. Correção integral da auditoria interna de 28/12/2026 (47 achados): avisos INMET com vigência calculada no navegador, faixa de defasagem, trava de monotonicidade nos coletores, limiares únicos, dados limpos, acessibilidade, performance e finanças municipais (Siconfi, BCB/IPCA, IBGE).
+
+Versão v1.4 Beta, de 28/12/2026. Página exclusiva da Barragem dos Mottas (PSB 2022, régua visual de risco, datum divergente declarado), régua/alerta do rio Paraíba e conteúdo dos estudos acadêmicos dentro dos painéis.
+
+Versão v1.3 Beta, de 28/12/2026. Fila de correções de 24/12, dashboard em mosaico, Alertas rediagramada, Cronograma por frente de trabalho e botão de correção com envio pelo Worker.
+
+Versão v1.2 Beta, de 24/12/2026. Indicadores municipais (educação, saúde, assistência, segurança,
 emprego, infraestrutura e ambiente) cruzados com risco, estudos acadêmicos rotulados, revisão geral e de
 relatórios, manual único para IAs com quatro portas (página Conecte sua IA, prompt copiável, `llms.txt`,
 comentário no código), correção do timeout da IA com contexto em camadas, botão de correção, história e
@@ -79,5 +89,7 @@ horário e execução a cada **4–7 h**; coletor diário (ANA, SIBH, ONS, CPTEC
 ONI, SAEG, BCB) com cron 05h40 BRT e execução **~12h40 BRT**; coletor mensal (Siconfi) no dia 12.
 Detalhe, regras de qualidade e trava de monotonicidade em `docs/coletores.md`.
 
-Publicação manual por zip **nunca leva `data/` volátil** (os dados são dos robôs; sobrescrever com a
-cópia local já causou rollback em 28/12/2026). Checklist completo em `docs/coletores.md`.
+Publicação manual por zip **nunca leva nem apaga `data/`** (os dados são dos robôs; sobrescrever com a
+cópia local já causou rollback e apagar quebrou 14 páginas em 28/12/2026). Antes do push, rode
+`python3 scripts/conferir_publicacao.py` e só publique com a conferência aprovada. Checklist completo
+em `docs/coletores.md`.

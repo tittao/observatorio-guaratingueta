@@ -21,12 +21,18 @@ schedule do GitHub Actions. A cadência anunciada no site e aqui é a real
   meio-dia e a ANA fecha o dia anterior, a chuva exibida costuma ser de
   anteontem — a data vai sempre junto do número.
 - **Coletor mensal** (`coletor-mensal.yml`, cron dia 12): Siconfi/Tesouro
-  (finanças municipais). RREO é bimestral e RGF quadrimestral; mensal basta.
+  (finanças municipais; RREO bimestral, RGF quadrimestral) e, desde a
+  v1.7, mobilidade (SENATRAN frota + ANP preços/vendas), saneamento
+  (SINISA), barragens (SNISB/ANA), internet (ANATEL) e INPE/CPTEC
+  (PRODES/DETER, BDQueimadas, SISAM, Brazil Data Cube). Cada fonte falha
+  isolada e preserva o bloco anterior; nome de empreendedor pessoa
+  física nunca é coletado no SNISB.
 
 Código em `scripts/coletores/` (só biblioteca padrão do Python):
 `rapido.py`, `diario.py`, `mensal.py`, `comum.py` (validação, status,
 registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
-`siconfi.py`, `semear_historico.py` e `verificar_falhas.py`.
+`siconfi.py`, `mobilidade.py`, `saneamento.py`, `barragens.py`,
+`internet.py`, `inpe.py`, `semear_historico.py` e `verificar_falhas.py`.
 
 ## Regras de qualidade
 
@@ -44,6 +50,15 @@ registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
   `data/` velho sobrescreveu os dados dos robôs. A trava não substitui o
   checklist de publicação abaixo.
 - **Commit só quando muda**: rodada sem novidade não gera commit.
+- **Falha parcial não perde a rodada** (v1.6): se uma fonte ou o gerador
+  de snapshots falhar no meio, o workflow commita o que já foi coletado
+  e **depois** reprova o job — a falha aparece, mas o dado bom não se
+  perde no runner. Antes, um erro derrubava o commit da rodada inteira.
+- **Robô nunca deleta `data/`** (v1.6): se a coleta apagar arquivo de
+  `data/`, o passo de commit restaura do HEAD e avisa (`::warning::`),
+  commitando só o resto. Deleção legítima é manual e nomeada, fora do
+  coletor. Push que não entra após 3 tentativas falha o passo (nada de
+  job verde sem commit).
 - **Status por fonte**: cada rodada grava certo/erro, detalhe e contagem em
   `data/status.json` (mantém 20 rodadas; a página Metodologia e Fontes
   exibe as últimas 5) e carimba a data em `data/fontes-registro.json`.
@@ -56,7 +71,10 @@ registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
   **e** os futuros já conhecidos (`fim >= geração`); quem filtra o que está
   vigente no instante da exibição é o navegador, por `inicio`/`fim` em BRT.
   Aviso vencido some da tela mesmo com snapshot velho, e aviso que entra em
-  vigência amanhã aparece amanhã mesmo sem coleta nova. Datas com `Z`/offset
+  vigência amanhã aparece amanhã mesmo sem coleta nova. Aviso **encerrado/
+  substituído** (`encerrado`) fica fora de vigentes mesmo com `fim` futuro
+  — na tela e no contexto da IA (auditoria da v1.5: 2 Ondas de Calor de
+  23/12 encerradas seguiam "vigentes"). Datas com `Z`/offset
   são convertidas de UTC para BRT de verdade (nunca só removendo o `Z`).
 - **Dia parcial ANA**: dia com menos de 96 leituras (15 min; Piagui, 48) é
   marcado `parcial=true` no snapshot — o total subestima o dia e não passa
@@ -91,16 +109,24 @@ registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
   e DCA anual, ano corrente e anterior. Grava `data/historico/siconfi.json`
   com os itens como a fonte publica. Período não publicado é ausência,
   nunca zero.
+- **Pipeline de finanças** (v1.6): `data/financas.json` é **gerado** dos
+  históricos (`historico/siconfi.json`, `historico/bcb.json` e IBGE) a
+  cada rodada que os atualiza, com versão e `gerado_em` no arquivo —
+  não é foto congelada. As chaves por bimestre/ano mudam
+  (`rreo_2026_5o_bimestre` → 6º → `rreo_2027_...`); tela e IA leem a
+  chave vigente dinamicamente, sem nome fixo no código.
 - **Teste offline** dos dois, sem rede e sem tocar `data/`:
   `python3 scripts/coletores/bcb.py --teste-offline` e
   `python3 scripts/coletores/siconfi.py --teste-offline` gravam um exemplo
   sintético rotulado em `/tmp`. Dado sintético nunca entra no histórico.
 
-## Publicação manual (zip): checklist sem `data/` volátil
+## Publicação manual (zip): checklist — nunca levar nem apagar `data/`
 
 O zip de publicação leva **código e documentos, nunca dados**. Os dados são
-dos robôs: sobrescrever `data/` com a cópia local já causou o rollback de
-28/12/2026 (20 arquivos regrediram para 23/12). Antes de subir:
+dos robôs. Dois acidentes reais em 28/12/2026: sobrescrever `data/` com a
+cópia local causou rollback (20 arquivos regrediram para 23/12) e a
+publicação da v1.5 **apagou** os dados voláteis (25 arquivos removidos,
+14 das 21 páginas em tela de erro por ~4 min). Antes de subir:
 
 1. Monte o zip **sem** a pasta `data/` inteira — sem `data/status.json`,
    sem `data/historico/`, sem snapshots `data/*.json`, sem
@@ -110,12 +136,26 @@ dos robôs: sobrescrever `data/` com a cópia local já causou o rollback de
 2. Confira a lista de arquivos do zip (`unzip -l`) antes de extrair por
    cima do repositório: nenhum caminho começando com `data/` fora da
    exceção acima.
-3. Extraia, `git status` e confira o diff: se algum `data/*.json` aparecer
-   modificado sem ser camada nova nomeada, **pare** — é dado volátil
-   vazando; restaure com `git checkout -- data/`.
-4. Se um dia for preciso restaurar dados, restaure do commit dos robôs no
+3. Extraia **sem apagar a pasta `data/` existente** — nada de deletar a
+   pasta para "substituir" pelo zip. O zip não tem `data/`, então
+   extrair por cima não pode remover dado nenhum; se removeu, algo foi
+   apagado à mão.
+4. `git status` e confira o diff: se algum `data/*.json` aparecer
+   modificado ou **deletado** sem ser camada nova nomeada, **pare** — é
+   dado volátil vazando ou sumindo; restaure com `git checkout -- data/`
+   e investigue antes de qualquer `git add`.
+5. Rode a conferência automática e só publique com ela aprovada:
+
+   ```bash
+   python3 scripts/conferir_publicacao.py
+   ```
+
+   Ela recusa publicação com deleção ou regressão em `data/` e confere
+   versão/rodapé dos HTML gerados. Se ela reprovar, não force: corrija
+   a causa (quase sempre é `data/` vazando do zip ou pasta apagada).
+6. Se um dia for preciso restaurar dados, restaure do commit dos robôs no
    GitHub, nunca da cópia local.
-5. A trava de monotonicidade é a última rede, não o procedimento: se ela
+7. A trava de monotonicidade é a última rede, não o procedimento: se ela
    recusar gravação depois de uma publicação, houve rollback — investigue
    antes de forçar qualquer coisa.
 

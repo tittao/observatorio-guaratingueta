@@ -1,0 +1,513 @@
+{
+ "meta": {
+  "municipio": "Guaratinguetá-SP",
+  "codigo_ibge": "3518404",
+  "fonte": "ANATEL dados abertos (cobertura móvel Mosaico, acessos, IBC) e IBGE Censo 2022 (conexão domiciliar)",
+  "periodo": "cobertura set/2026; acessos out/2026; IBC 2025; Censo 2022",
+  "gerado_em": "2026-12-28T17:27:59+00:00",
+  "cobertura": "Município de Guaratinguetá-SP (IBGE 3518404): cobertura móvel estimada por tecnologia/operadora (% área, moradores e domicílios), acessos de telefonia móvel e de banda larga fixa por tecnologia/meio/empresa, velocidade contratada fixa, velocidade móvel medida (QoE), IBC e conexão domiciliar do Censo 2022. Comparativos SP e Brasil da cobertura calculados da mesma base municipal.",
+  "ressalvas": "Cobertura móvel é estimativa por simulação (Mosaico: antenas, frequências, altura/direção, potência, edificações e relevo), não medição de sinal; pode não representar a cobertura real. Desde set/2024 o limiar de predição 4G/5G é -90 dBm (antes -110 dBm): séries anteriores a essa data não são diretamente comparáveis. Base de moradores/domicílios da cobertura é a dos setores do Censo 2022 (118.044 moradores; 51.098 domicílios), não a estimativa populacional corrente. Acessos são contratos/linhas em serviço declarados pelas prestadoras, não pessoas: um morador pode ter vários acessos e acessos M2M/ponto de serviço não são uso pessoal. Densidade publicada = acessos por 100 habitantes; no móvel o numerador exclui M2M e ponto de serviço (conferido contra a densidade fixa: mesma população implícita). A série de densidade da fonte tem meses zerados/ausentes (2023 a mar/2026 no recorte municipal) — usar só meses conferidos contra os acessos. Velocidade fixa é a contratada declarada; velocidade móvel QoE é medida em aparelhos com o software de aferição autorizado (amostra de conveniência, maioria automática) e não equivale ao indicador oficial INF4/IND4 tratado. IBC mudou de metodologia em 2024 (nova variável, ponderação e normalização): 2021-2023 e 2024-2025 não formam série contínua; no arquivo, 'Cobertura área agricultável' muda de escala (fração em 2024, percentual em 2025). Censo 2022: conexão domiciliar é do questionário da amostra (resultados preliminares), moradores em domicílios particulares permanentes ocupados.",
+  "lacunas": [
+   "Preço de planos, qualidade percebida (satisfação) e cobertura por bairro/setor não estão neste recorte: a base de setores existe no mesmo ZIP de cobertura (Cobertura_*_Setores.csv) e é a rota para mapa intraurbano/rural.",
+   "Conectividade Significativa/PERT: sem indicador municipal único publicado além do IBC; o Painel do PERT (informacoes.anatel.gov.br/paineis/pert) é visual, sem exportação estruturada localizada em dez/2026.",
+   "Velocidade medida da banda larga fixa por município não foi localizada em base aberta municipal (só contratada); rota: painel Qualidade/ESAQ da ANATEL."
+  ]
+ },
+ "cobertura_movel": {
+  "periodo": "09-2026",
+  "base_moradores": 118044,
+  "base_domicilios": 51098,
+  "area_km2": 752.64,
+  "todas_operadoras_por_tecnologia": {
+   "4G": {
+    "pct_area_coberta": 43.86,
+    "pct_moradores_cobertos": 97.83,
+    "pct_domicilios_cobertos": 96.37,
+    "moradores_sem_cobertura_estimada": 2566
+   },
+   "2G": {
+    "pct_area_coberta": 26.22,
+    "pct_moradores_cobertos": 96.18,
+    "pct_domicilios_cobertos": 94.3,
+    "moradores_sem_cobertura_estimada": 4506
+   },
+   "3G": {
+    "pct_area_coberta": 51.9,
+    "pct_moradores_cobertos": 98.29,
+    "pct_domicilios_cobertos": 97.01,
+    "moradores_sem_cobertura_estimada": 2021
+   },
+   "3G4G5G": {
+    "pct_area_coberta": 53.27,
+    "pct_moradores_cobertos": 98.35,
+    "pct_domicilios_cobertos": 97.11,
+    "moradores_sem_cobertura_estimada": 1948
+   },
+   "4G5G": {
+    "pct_area_coberta": 43.86,
+    "pct_moradores_cobertos": 97.83,
+    "pct_domicilios_cobertos": 96.37,
+    "moradores_sem_cobertura_estimada": 2566
+   },
+   "5G": {
+    "pct_area_coberta": 10.43,
+    "pct_moradores_cobertos": 90.74,
+    "pct_domicilios_cobertos": 88.7,
+    "moradores_sem_cobertura_estimada": 10927
+   },
+   "Todas": {
+    "pct_area_coberta": 53.28,
+    "pct_moradores_cobertos": 98.35,
+    "pct_domicilios_cobertos": 97.11,
+    "moradores_sem_cobertura_estimada": 1948
+   }
+  },
+  "por_operadora_apenas_com_cobertura": {
+   "4G": {
+    "CLARO": {
+     "pct_area_coberta": 32.64,
+     "pct_moradores_cobertos": 96.85,
+     "pct_domicilios_cobertos": 95.07
+    },
+    "TIM": {
+     "pct_area_coberta": 35.13,
+     "pct_moradores_cobertos": 97.21,
+     "pct_domicilios_cobertos": 95.56
+    },
+    "VIVO": {
+     "pct_area_coberta": 39.64,
+     "pct_moradores_cobertos": 97.41,
+     "pct_domicilios_cobertos": 95.89
+    }
+   },
+   "3G4G5G": {
+    "TIM": {
+     "pct_area_coberta": 38.19,
+     "pct_moradores_cobertos": 97.51,
+     "pct_domicilios_cobertos": 95.91
+    },
+    "VIVO": {
+     "pct_area_coberta": 43.74,
+     "pct_moradores_cobertos": 97.73,
+     "pct_domicilios_cobertos": 96.26
+    },
+    "CLARO": {
+     "pct_area_coberta": 50.32,
+     "pct_moradores_cobertos": 98.13,
+     "pct_domicilios_cobertos": 96.79
+    }
+   },
+   "4G5G": {
+    "TIM": {
+     "pct_area_coberta": 35.13,
+     "pct_moradores_cobertos": 97.21,
+     "pct_domicilios_cobertos": 95.56
+    },
+    "VIVO": {
+     "pct_area_coberta": 39.64,
+     "pct_moradores_cobertos": 97.41,
+     "pct_domicilios_cobertos": 95.89
+    },
+    "CLARO": {
+     "pct_area_coberta": 32.64,
+     "pct_moradores_cobertos": 96.85,
+     "pct_domicilios_cobertos": 95.07
+    }
+   },
+   "5G": {
+    "CLARO": {
+     "pct_area_coberta": 3.03,
+     "pct_moradores_cobertos": 37.33,
+     "pct_domicilios_cobertos": 39.96
+    },
+    "VIVO": {
+     "pct_area_coberta": 8.86,
+     "pct_moradores_cobertos": 77.96,
+     "pct_domicilios_cobertos": 76.08
+    },
+    "TIM": {
+     "pct_area_coberta": 5.38,
+     "pct_moradores_cobertos": 73.05,
+     "pct_domicilios_cobertos": 72.76
+    }
+   },
+   "3G": {
+    "TIM": {
+     "pct_area_coberta": 29.01,
+     "pct_moradores_cobertos": 96.34,
+     "pct_domicilios_cobertos": 94.45
+    },
+    "CLARO": {
+     "pct_area_coberta": 49.96,
+     "pct_moradores_cobertos": 98.11,
+     "pct_domicilios_cobertos": 96.76
+    },
+    "VIVO": {
+     "pct_area_coberta": 33.11,
+     "pct_moradores_cobertos": 96.81,
+     "pct_domicilios_cobertos": 95.09
+    }
+   },
+   "2G": {
+    "TIM": {
+     "pct_area_coberta": 20.67,
+     "pct_moradores_cobertos": 95.34,
+     "pct_domicilios_cobertos": 93.33
+    },
+    "VIVO": {
+     "pct_area_coberta": 10.58,
+     "pct_moradores_cobertos": 38.96,
+     "pct_domicilios_cobertos": 39.67
+    },
+    "CLARO": {
+     "pct_area_coberta": 25.6,
+     "pct_moradores_cobertos": 96.1,
+     "pct_domicilios_cobertos": 94.2
+    }
+   },
+   "Todas": {
+    "VIVO": {
+     "pct_area_coberta": 43.74,
+     "pct_moradores_cobertos": 97.73,
+     "pct_domicilios_cobertos": 96.26
+    },
+    "TIM": {
+     "pct_area_coberta": 38.3,
+     "pct_moradores_cobertos": 97.51,
+     "pct_domicilios_cobertos": 95.92
+    },
+    "CLARO": {
+     "pct_area_coberta": 50.33,
+     "pct_moradores_cobertos": 98.13,
+     "pct_domicilios_cobertos": 96.79
+    }
+   }
+  },
+  "comparativo_ponderado_calculado_da_mesma_base": {
+   "SP": {
+    "Todas": {
+     "pct_moradores_cobertos": 99.56,
+     "pct_domicilios_cobertos": 99.34,
+     "pct_area_coberta": 73.86,
+     "municipios": 645
+    },
+    "4G": {
+     "pct_moradores_cobertos": 99.28,
+     "pct_domicilios_cobertos": 98.89,
+     "pct_area_coberta": 64.85,
+     "municipios": 645
+    },
+    "5G": {
+     "pct_moradores_cobertos": 88.42,
+     "pct_domicilios_cobertos": 87.02,
+     "pct_area_coberta": 8.09,
+     "municipios": 645
+    },
+    "4G5G": {
+     "pct_moradores_cobertos": 99.28,
+     "pct_domicilios_cobertos": 98.9,
+     "pct_area_coberta": 64.86,
+     "municipios": 645
+    }
+   },
+   "Brasil": {
+    "Todas": {
+     "pct_moradores_cobertos": 94.84,
+     "pct_domicilios_cobertos": 94.34,
+     "pct_area_coberta": 20.55,
+     "municipios": 5570
+    },
+    "4G": {
+     "pct_moradores_cobertos": 93.74,
+     "pct_domicilios_cobertos": 93.03,
+     "pct_area_coberta": 17.08,
+     "municipios": 5570
+    },
+    "5G": {
+     "pct_moradores_cobertos": 73.78,
+     "pct_domicilios_cobertos": 72.56,
+     "pct_area_coberta": 1.67,
+     "municipios": 5570
+    },
+    "4G5G": {
+     "pct_moradores_cobertos": 93.75,
+     "pct_domicilios_cobertos": 93.05,
+     "pct_area_coberta": 17.09,
+     "municipios": 5570
+    }
+   }
+  },
+  "arquivo": "Cobertura_2026_09_Municipios.csv",
+  "zip_last_modified": "Sat, 10 Oct 2026 10:50:49 GMT",
+  "mesmo_mes_ano_anterior": {
+   "periodo": "09-2025",
+   "todas_operadoras_por_tecnologia": {
+    "Todas": {
+     "pct_area_coberta": 52.91,
+     "pct_moradores_cobertos": 98.34,
+     "pct_domicilios_cobertos": 97.09,
+     "moradores_sem_cobertura_estimada": 1956
+    },
+    "4G5G": {
+     "pct_area_coberta": 38.04,
+     "pct_moradores_cobertos": 97.48,
+     "pct_domicilios_cobertos": 95.89,
+     "moradores_sem_cobertura_estimada": 2970
+    },
+    "5G": {
+     "pct_area_coberta": 4.05,
+     "pct_moradores_cobertos": 63.33,
+     "pct_domicilios_cobertos": 64.22,
+     "moradores_sem_cobertura_estimada": 43283
+    },
+    "3G4G5G": {
+     "pct_area_coberta": 52.63,
+     "pct_moradores_cobertos": 98.33,
+     "pct_domicilios_cobertos": 97.07,
+     "moradores_sem_cobertura_estimada": 1977
+    },
+    "4G": {
+     "pct_area_coberta": 38.04,
+     "pct_moradores_cobertos": 97.48,
+     "pct_domicilios_cobertos": 95.89,
+     "moradores_sem_cobertura_estimada": 2970
+    },
+    "3G": {
+     "pct_area_coberta": 52.29,
+     "pct_moradores_cobertos": 98.31,
+     "pct_domicilios_cobertos": 97.04,
+     "moradores_sem_cobertura_estimada": 1996
+    },
+    "2G": {
+     "pct_area_coberta": 27.22,
+     "pct_moradores_cobertos": 96.29,
+     "pct_domicilios_cobertos": 94.42,
+     "moradores_sem_cobertura_estimada": 4374
+    }
+   }
+  }
+ },
+ "telefonia_movel_acessos": {
+  "arquivo": "Acessos_Telefonia_Movel_2026_2S_Colunas.csv",
+  "zip_last_modified": "Tue, 08 Dec 2026 10:34:51 GMT",
+  "periodo": "2026-10",
+  "acessos_total": 159497,
+  "serie_meses_do_arquivo": {
+   "2026-07": 157673,
+   "2026-08": 158490,
+   "2026-09": 159427,
+   "2026-10": 159497
+  },
+  "Tecnologia Geração": {
+   "4G": 80611,
+   "5G": 53187,
+   "2G": 21279,
+   "3G": 4420
+  },
+  "Modalidade de Cobrança": {
+   "Pós-pago": 117334,
+   "Pré-pago": 42163
+  },
+  "Tipo de Produto": {
+   "VOZ+DADOS": 126890,
+   "M2M": 22745,
+   "PONTO_DE_SERVICO": 8631,
+   "DADOS": 966,
+   "VOZ": 265
+  },
+  "Tipo de Pessoa": {
+   "Pessoa Física": 118963,
+   "Pessoa Jurídica": 40534
+  },
+  "Empresa": {
+   "VIVO": 82467,
+   "CLARO": 50823,
+   "TIM": 23546,
+   "SURF TELECOM": 2621,
+   "Telecall": 26,
+   "VERO": 10,
+   "ALGAR (CTBC TELECOM)": 4
+  },
+  "densidade_publicada_acessos_por_100_hab": 104.93,
+  "densidade_serie_meses_recentes": {
+   "2022-12": 104.58,
+   "2026-04": 105.93,
+   "2026-05": 106.45,
+   "2026-06": 106.57,
+   "2026-07": 106.61,
+   "2026-08": 106.54,
+   "2026-09": 105.8,
+   "2026-10": 104.93
+  },
+  "acessos_pessoais_sem_m2m_e_ponto_de_servico": 128121
+ },
+ "banda_larga_fixa": {
+  "arquivo": "Acessos_Banda_Larga_Fixa_2026_Colunas.csv",
+  "zip_last_modified": "Wed, 02 Dec 2026 10:34:50 GMT",
+  "periodo": "2026-10",
+  "acessos_total": 47302,
+  "serie_meses_do_arquivo": {
+   "2026-01": 44130,
+   "2026-02": 44307,
+   "2026-03": 45258,
+   "2026-04": 41432,
+   "2026-05": 48042,
+   "2026-06": 47693,
+   "2026-07": 48328,
+   "2026-08": 46972,
+   "2026-09": 46925,
+   "2026-10": 47302
+  },
+  "Meio de Acesso": {
+   "Fibra": 37658,
+   "Cabo Coaxial": 8856,
+   "Cabo Metálico": 313,
+   "Satélite": 272,
+   "Rádio": 203
+  },
+  "Tecnologia": {
+   "FTTH": 19641,
+   "ETHERNET": 18307,
+   "HFC": 8853,
+   "VSAT": 271,
+   "HDSL": 101,
+   "ADSL2": 64,
+   "ADSL1": 41,
+   "Wi-Fi": 13,
+   "OFDMA/TDD": 6,
+   "DWDM": 4,
+   "TDMA": 1
+  },
+  "Faixa de Velocidade": {
+   "> 34Mbps": 46462,
+   "2Mbps a 12Mbps": 401,
+   "12Mbps a 34Mbps": 357,
+   "512kbps a 2Mbps": 45,
+   "0Kbps a 512Kbps": 37
+  },
+  "Tipo de Produto": {
+   "INTERNET": 47102,
+   "OUTROS": 100,
+   "LINHA_DEDICADA": 96,
+   "M2M": 4
+  },
+  "Tipo de Pessoa": {
+   "Pessoa Física": 39026,
+   "Pessoa Jurídica": 8276
+  },
+  "Porte da Prestadora": {
+   "Pequeno Porte": 25062,
+   "Grande Porte": 22240
+  },
+  "densidade_publicada_acessos_por_100_hab": 38.74,
+  "densidade_serie_meses_recentes": {
+   "2026-03": 0.01,
+   "2026-04": 33.96,
+   "2026-05": 39.41,
+   "2026-06": 39.12,
+   "2026-07": 39.58,
+   "2026-08": 38.47,
+   "2026-09": 38.43,
+   "2026-10": 38.74
+  },
+  "velocidade_contratada_mbps": {
+   "media_ponderada_pelos_acessos": 335.2,
+   "mediana_ponderada_pelos_acessos": 300.0,
+   "nota": "velocidade contratada declarada pela prestadora, não medida"
+  },
+  "Empresa_top10_e_demais": {
+   "INTERVALE": 17638,
+   "VIVO": 11530,
+   "CLARO": 10688,
+   "Vivas Telecomunicacoes Ltda": 2921,
+   "G6 INTERNET": 1785,
+   "Newlink Telecom": 1179,
+   "Fibravale Internet": 302,
+   "Dbnet Com Vc": 283,
+   "STARLINK BRAZIL SERVICOS DE INTERNET LTDA.": 214,
+   "Amo Telecom": 178,
+   "demais_empresas": 584
+  },
+  "n_empresas_com_acessos": 38
+ },
+ "indice_brasileiro_de_conectividade": {
+  "zip_last_modified": "Fri, 24 Apr 2026 10:44:07 GMT",
+  "indicadores_originais_por_ano": {
+   "2021": {
+    "IBC": 65.32,
+    "Cobertura Pop. 4G5G": 0.9688,
+    "Densidade SMP": 60.98,
+    "HHI SMP": 3072.0,
+    "Densidade SCM": 14.54,
+    "HHI SCM": 4384.0,
+    "Adensamento Estações": 5.76,
+    "Fibra": 1.0,
+    "Cobertura área agricultável": null
+   },
+   "2022": {
+    "IBC": 69.39,
+    "Cobertura Pop. 4G5G": 0.9739,
+    "Densidade SMP": 67.79,
+    "HHI SMP": 3723.0,
+    "Densidade SCM": 16.27,
+    "HHI SCM": 3555.0,
+    "Adensamento Estações": 6.35,
+    "Fibra": 1.0,
+    "Cobertura área agricultável": null
+   },
+   "2023": {
+    "IBC": 73.2,
+    "Cobertura Pop. 4G5G": 0.9727,
+    "Densidade SMP": 69.1,
+    "HHI SMP": 3725.0,
+    "Densidade SCM": 29.78,
+    "HHI SCM": 2336.0,
+    "Adensamento Estações": 6.69,
+    "Fibra": 1.0,
+    "Cobertura área agricultável": null
+   },
+   "2024": {
+    "IBC": 68.63,
+    "Cobertura Pop. 4G5G": 0.9657,
+    "Densidade SMP": 97.39,
+    "HHI SMP": 6244.0,
+    "Densidade SCM": 27.05,
+    "HHI SCM": 6989.0,
+    "Adensamento Estações": 6.82,
+    "Fibra": 1.0,
+    "Cobertura área agricultável": 0.4031
+   },
+   "2025": {
+    "IBC": 69.32,
+    "Cobertura Pop. 4G5G": 0.9782,
+    "Densidade SMP": 98.08,
+    "HHI SMP": 6244.0,
+    "Densidade SCM": 27.54,
+    "HHI SCM": 6993.0,
+    "Adensamento Estações": 7.23,
+    "Fibra": 1.0,
+    "Cobertura área agricultável": 40.31
+   }
+  }
+ },
+ "censo2022_conexao_domiciliar": {
+  "Guaratinguetá (SP)": {
+   "Total": 117145,
+   "Sim": 108549,
+   "Não": 8596,
+   "pct_moradores_com_conexao_domiciliar": 92.66
+  },
+  "São Paulo": {
+   "Total": 44130928,
+   "Sim": 41275083,
+   "Não": 2855845,
+   "pct_moradores_com_conexao_domiciliar": 93.53
+  },
+  "Brasil": {
+   "Total": 202122010,
+   "Sim": 180625903,
+   "Não": 21496107,
+   "pct_moradores_com_conexao_domiciliar": 89.36
+  }
+ }
+}

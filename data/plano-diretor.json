@@ -1,0 +1,188 @@
+{
+ "diretrizes": [
+  [
+   "Saneamento e drenagem",
+   "Universalização, recuperação de mananciais e proteção de nascentes (arts. 81–88)."
+  ],
+  [
+   "Risco",
+   "Áreas de risco, inundação e alagamento citados sem limiares numéricos nem papel da Defesa Civil detalhado."
+  ],
+  [
+   "Meio ambiente",
+   "Recuperação ambiental, fundo municipal, áreas verdes e unidades de conservação (arts. 73–80)."
+  ],
+  [
+   "Mobilidade",
+   "Deslocamentos seguros, transporte público, acessibilidade e iluminação (arts. 89–97)."
+  ],
+  [
+   "Habitação",
+   "Interesse social, regularização fundiária inclusive em áreas ambientalmente protegidas e fundo de desenvolvimento urbano (arts. 7–72)."
+  ]
+ ],
+ "indicadores": [
+  {
+   "confianca": "alta no prazo, média na entrega",
+   "decisao": "Cobrar o planejamento que a própria lei mandou fazer",
+   "fontes": "LC 56/2022, art. 289; Diário Oficial e Câmara para a entrega",
+   "formula": "Itens do art. 289 entregues ÷ itens com prazo vencido",
+   "limitacao": "Cumprimento não verificado nesta captura; o Plano de Macrodrenagem de 2024 existe (R09), os demais aguardam conferência.",
+   "nome": "Cumprimento de prazos do Plano Diretor",
+   "valor": "prazos vencidos desde jan/2023–jul/2024; entrega a conferir item a item"
+  }
+ ],
+ "lei": {
+  "data": "18/07/2022",
+  "numero": "Lei Complementar nº 056/2022",
+  "revisao_ate": 2032,
+  "revoga": "LC 23/06 (Plano Diretor de 2006)",
+  "vigencia_anos": 10
+ },
+ "macrozonas": [
+  "Qualificação Rural",
+  "Qualificação Urbana"
+ ],
+ "meta": {
+  "cobertura": "Macrozoneamento, zoneamento, diretrizes e prazos da lei",
+  "fonte": "Lei Complementar nº 056, de 18/07/2022 (Plano Diretor de Guaratinguetá), texto integral e mapas anexos; LC 23/06 (plano de 2006, revogado)",
+  "gerado_em": "2026-12-28",
+  "periodo": "vigência 2022–2032",
+  "ressalvas": "A numeração dos anexos no texto da lei não bate com a lista do art. 290 (Anexo I é macrozonas no art. 176 e Expansão Urbana no art. 290) — divergência interna declarada. Diretrizes são qualitativas, sem limiares numéricos."
+ },
+ "prazos_art289": [
+  [
+   "Plano de mobilidade",
+   "6 meses",
+   "jan/2023"
+  ],
+  [
+   "Lei de Uso e Ocupação do Solo",
+   "18 meses (art. 201 fala em 24 — divergência)",
+   "jan/2024"
+  ],
+  [
+   "Plano de Habitação",
+   "18 meses",
+   "jan/2024"
+  ],
+  [
+   "Plano de Macrodrenagem e Saneamento",
+   "18 meses",
+   "jan/2024"
+  ],
+  [
+   "Meio ambiente e manejo de UCs",
+   "18 meses",
+   "jan/2024"
+  ],
+  [
+   "Desenvolvimento econômico",
+   "24 meses",
+   "jul/2024"
+  ]
+ ],
+ "zonas_especiais": [
+  [
+   "ZEPAC",
+   "patrimônio cultural"
+  ],
+  [
+   "ZEIT",
+   "turismo"
+  ],
+  [
+   "ZEPAM",
+   "proteção ambiental — Mata Atlântica, mananciais, biodiversidade"
+  ],
+  [
+   "ZEUC",
+   "urbanização controlada"
+  ],
+  [
+   "ZEIS",
+   "interesse social, 4 categorias, inclui reassentamento de áreas de risco/proteção"
+  ],
+  [
+   "ZEIAP",
+   "aeroportuária"
+  ]
+ ],
+ "zonas_urbanas": [
+  "Central",
+  "Residencial",
+  "Uso Misto",
+  "Desenvolvimento Econômico",
+  "Institucional",
+  "Militar/Aeroportuária (EEAR e Aeroporto Edu Chaves)"
+ ],
+ "mapas_anexos": [
+  [
+   "I",
+   "Expansão da Área Urbana",
+   "1:20.000",
+   "Macrozonas urbana/rural, área urbana atual e expansão proposta (áreas 01–08), APA, área agrícola e de mananciais"
+  ],
+  [
+   "II",
+   "Anel Viário",
+   "1:20.000",
+   "Anel viário a executar (30.368,05 m), ferrovia e vias com adequação prioritária"
+  ],
+  [
+   "III",
+   "Unidades Educacionais Públicas",
+   "1:20.000",
+   "Escolas municipais, estaduais e instituições, lista numerada"
+  ],
+  [
+   "IV",
+   "Unidades de Saúde Pública",
+   "1:20.000",
+   "Hospitais, UBS/ESF e CRAS/CREAS, lista de 30 unidades"
+  ],
+  [
+   "V",
+   "Planta de Loteamentos",
+   "1:20.000",
+   "Loteamentos e bairros antigos e novos sobre expansão urbana e mananciais"
+  ],
+  [
+   "VI",
+   "Divisão de Zonas",
+   "1:20.000",
+   "Zonas geográficas Norte, Sul, Leste, Oeste e Centro — NÃO é o zoneamento legal"
+  ],
+  [
+   "VII",
+   "Centro Histórico",
+   "1:2.500",
+   "Perímetro do Centro Histórico"
+  ],
+  [
+   "VIII",
+   "Proteção de Mananciais",
+   "1:80.000",
+   "APAs, perímetros e principais afluentes"
+  ],
+  [
+   "IX",
+   "Parques e Bosques",
+   "1:20.000",
+   "14 parques e bosques, existentes e propostos"
+  ],
+  [
+   "X",
+   "Unidades Esportivas de Lazer",
+   "1:20.000",
+   "Cerca de 38 áreas de esporte e lazer"
+  ],
+  [
+   "XI",
+   "Atrativos Turísticos",
+   "1:60.000",
+   "22 pontos numerados"
+  ]
+ ],
+ "mapas_nota": "Os 11 mapas anexos estão no PDF da Câmara (págs. 110–120), desenho vetorial nas pranchas 1:20.000 com grade UTM SIRGAS-2000; ajuste pela grade com resíduo menor que 2 m, erro prático da fonte de planejamento de ±10–20 m. O Anexo VI é divisão geográfica, não o zoneamento legal: ZEIS, ZEPAM e demais zonas especiais seguem sem polígono oficial nestas pranchas. Rótulos de grade com erro na fonte foram identificados e ignorados no ajuste."
+}

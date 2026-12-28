@@ -1,7 +1,9 @@
 name: Commitar dados e avisar falhas
 description: >
-  Commita data/ só se mudou e abre issue (uma por fonte) quando uma fonte
-  acumula 3+ falhas seguidas no data/status.json.
+  Commita data/ só se mudou (nunca deleta arquivo de data/: deleção é
+  restaurada do HEAD com aviso) e abre issue (uma por fonte) quando uma
+  fonte acumula 3+ falhas seguidas no data/status.json. Roda mesmo se a
+  coleta falhou parcialmente, para o que foi coletado não se perder.
 inputs:
   mensagem:
     description: Mensagem do commit
@@ -15,17 +17,39 @@ runs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git add data/
+        # Robô nunca deleta dado: se a coleta (ou um bug) apagou arquivo
+        # de data/, restaura do HEAD e avisa alto. Foi deleção de data/
+        # que quebrou 14 páginas na publicação da v1.5 (28/12/2026);
+        # pelo robô, isso não se repete. Deleção legítima é manual,
+        # nomeada, fora do coletor.
+        apagados=$(git diff --cached --name-only --diff-filter=D -- data/)
+        if [ -n "$apagados" ]; then
+          echo "::warning::Coleta apagou arquivo(s) de data/; restaurando do HEAD, sem deletar:"
+          echo "$apagados"
+          while IFS= read -r arq; do
+            git restore --source=HEAD --staged --worktree -- "$arq"
+          done <<< "$apagados"
+          git add data/
+        fi
         if git diff --cached --quiet; then
           echo "Sem mudanças nos dados."
         else
           git commit -m "${{ inputs.mensagem }}"
-          # outro coletor pode ter commitado no meio: rebase e tenta de novo
+          # outro coletor pode ter commitado no meio: rebase e tenta de
+          # novo. Push que nunca entra FALHA o passo — antes o laço
+          # terminava em silêncio e a coleta sumia com job verde.
+          empurrou=""
           for tentativa in 1 2 3; do
-            if git push; then break; fi
+            if git push; then empurrou=1; break; fi
             git pull --rebase origin "${GITHUB_REF_NAME}"
           done
+          if [ -z "$empurrou" ]; then
+            echo "::error::Commit dos dados não entrou no repositório após 3 tentativas."
+            exit 1
+          fi
         fi
     - name: Issue automática após 3 falhas seguidas
+      if: always()
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}

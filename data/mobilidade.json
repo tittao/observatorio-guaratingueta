@@ -1,0 +1,574 @@
+{
+ "combustivel_precos": {
+  "comparacoes": {
+   "doze_meses": [
+    {
+     "combustivel": "Gasolina comum",
+     "formula": "(6.646/6.08 - 1) * 100",
+     "preco_15_12_2025": 6.08,
+     "preco_atual": 6.646,
+     "variacao_pct_calculada": 9.31
+    },
+    {
+     "combustivel": "Etanol hidratado",
+     "formula": "(4.403/4.43 - 1) * 100",
+     "preco_15_12_2025": 4.43,
+     "preco_atual": 4.403,
+     "variacao_pct_calculada": -0.61
+    },
+    {
+     "combustivel": "Diesel S10",
+     "nota": "ponto de 12 meses atrás não capturado nesta rodada; não estimado",
+     "preco_12_meses_atras": null
+    }
+   ],
+   "fonte": "Mapa do Litro sobre a série ANP de Guaratinguetá",
+   "media_12_meses": [
+    {
+     "atual_vs_media_pct": 1.8,
+     "combustivel": "Gasolina comum",
+     "media": 6.525
+    },
+    {
+     "atual_vs_media_pct": 1.3,
+     "combustivel": "Etanol hidratado",
+     "media": 4.348
+    },
+    {
+     "atual_vs_media_pct": 2.0,
+     "combustivel": "Diesel S10",
+     "media": 7.035
+    }
+   ],
+   "nota_media_12_meses": "média simples das semanas com pesquisa nas 52 semanas até a mais recente (45 semanas com pesquisa no ano anterior, segundo a fonte)",
+   "quatro_semanas": [
+    {
+     "combustivel": "Gasolina comum",
+     "preco_16_11_2026": 6.62,
+     "preco_atual": 6.646,
+     "variacao_pct": 0.3
+    },
+    {
+     "combustivel": "Etanol hidratado",
+     "preco_16_11_2026": 4.37,
+     "preco_atual": 4.403,
+     "variacao_pct": 0.8
+    }
+   ]
+  },
+  "referencia": {
+   "coleta": "2026-12-14 a 2026-12-18 (postos de Guaratinguetá em 2026-12-17)",
+   "fonte": "ANP, Levantamento de Preços de Combustíveis (LPC) — página oficial: https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas ; médias municipais via Mapa do Litro/Abastevo/Atlas Público sobre a mesma coleta",
+   "metodo": "média simples dos preços anotados nos postos pesquisados",
+   "semana_anp": "2026-12-13 a 2026-12-19",
+   "unidade": "R$/litro (GNV: R$/m³; GLP: R$/botijão de 13 kg)"
+  },
+  "semana_atual": [
+   {
+    "combustivel": "Gasolina comum",
+    "maximo": 6.99,
+    "minimo": 6.19,
+    "postos_pesquisados": 9,
+    "preco_medio": 6.646
+   },
+   {
+    "combustivel": "Gasolina aditivada",
+    "maximo": 7.13,
+    "minimo": 6.24,
+    "postos_pesquisados": 6,
+    "preco_medio": 6.788
+   },
+   {
+    "combustivel": "Etanol hidratado",
+    "maximo": 4.69,
+    "minimo": 4.19,
+    "postos_pesquisados": 8,
+    "preco_medio": 4.403
+   },
+   {
+    "combustivel": "Diesel S10",
+    "maximo": 7.88,
+    "minimo": 6.49,
+    "postos_pesquisados": 6,
+    "preco_medio": 7.177
+   },
+   {
+    "combustivel": "Diesel comum (S500)",
+    "maximo": 7.04,
+    "minimo": 6.19,
+    "nota": "amostra pequena",
+    "postos_pesquisados": 3,
+    "preco_medio": 6.507
+   },
+   {
+    "combustivel": "GNV",
+    "maximo": 6.19,
+    "minimo": 6.19,
+    "nota": "um único posto; não tratar como média municipal robusta",
+    "postos_pesquisados": 1,
+    "preco_medio": 6.19
+   },
+   {
+    "combustivel": "GLP botijão 13 kg",
+    "maximo": 120.0,
+    "minimo": 95.0,
+    "postos_pesquisados": 6,
+    "preco_medio": 103.32
+   }
+  ],
+  "serie_medias_anuais": {
+   "fonte": "Mapa do Litro sobre ANP — média simples das semanas com pesquisa em cada ano, valores nominais da época; 2026 parcial até 18/12/2026; diesel S10 sem pesquisa antes de 2013",
+   "pontos": [
+    {
+     "ano": 2004,
+     "diesel_s10": null,
+     "etanol": 1.11,
+     "gasolina_comum": 2.11
+    },
+    {
+     "ano": 2005,
+     "diesel_s10": null,
+     "etanol": 1.24,
+     "gasolina_comum": 2.33
+    },
+    {
+     "ano": 2006,
+     "diesel_s10": null,
+     "etanol": 1.49,
+     "gasolina_comum": 2.56
+    },
+    {
+     "ano": 2007,
+     "diesel_s10": null,
+     "etanol": 1.28,
+     "gasolina_comum": 2.49
+    },
+    {
+     "ano": 2008,
+     "diesel_s10": null,
+     "etanol": 1.26,
+     "gasolina_comum": 2.43
+    },
+    {
+     "ano": 2009,
+     "diesel_s10": null,
+     "etanol": 1.37,
+     "gasolina_comum": 2.43
+    },
+    {
+     "ano": 2010,
+     "diesel_s10": null,
+     "etanol": 1.6,
+     "gasolina_comum": 2.48
+    },
+    {
+     "ano": 2011,
+     "diesel_s10": null,
+     "etanol": 1.97,
+     "gasolina_comum": 2.69
+    },
+    {
+     "ano": 2012,
+     "diesel_s10": null,
+     "etanol": 1.93,
+     "gasolina_comum": 2.7
+    },
+    {
+     "ano": 2013,
+     "diesel_s10": 2.47,
+     "etanol": 1.95,
+     "gasolina_comum": 2.83
+    },
+    {
+     "ano": 2014,
+     "diesel_s10": 2.58,
+     "etanol": 2.04,
+     "gasolina_comum": 2.91
+    },
+    {
+     "ano": 2015,
+     "diesel_s10": 2.9,
+     "etanol": 2.24,
+     "gasolina_comum": 3.23
+    },
+    {
+     "ano": 2016,
+     "diesel_s10": 3.07,
+     "etanol": 2.65,
+     "gasolina_comum": 3.56
+    },
+    {
+     "ano": 2017,
+     "diesel_s10": 3.24,
+     "etanol": 2.72,
+     "gasolina_comum": 3.65
+    },
+    {
+     "ano": 2018,
+     "diesel_s10": 3.62,
+     "etanol": 2.96,
+     "gasolina_comum": 4.3
+    },
+    {
+     "ano": 2019,
+     "diesel_s10": 3.73,
+     "etanol": 2.89,
+     "gasolina_comum": 4.14
+    },
+    {
+     "ano": 2020,
+     "diesel_s10": 3.51,
+     "etanol": 2.88,
+     "gasolina_comum": 4.05
+    },
+    {
+     "ano": 2021,
+     "diesel_s10": 5.01,
+     "etanol": 4.57,
+     "gasolina_comum": 5.74
+    },
+    {
+     "ano": 2022,
+     "diesel_s10": 6.73,
+     "etanol": 4.57,
+     "gasolina_comum": 6.1
+    },
+    {
+     "ano": 2023,
+     "diesel_s10": 5.95,
+     "etanol": 3.74,
+     "gasolina_comum": 5.22
+    },
+    {
+     "ano": 2024,
+     "diesel_s10": 6.17,
+     "etanol": 3.86,
+     "gasolina_comum": 5.68
+    },
+    {
+     "ano": 2025,
+     "diesel_s10": 6.22,
+     "etanol": 4.28,
+     "gasolina_comum": 6.05
+    },
+    {
+     "ano": 2026,
+     "diesel_s10": 7.08,
+     "etanol": 4.34,
+     "gasolina_comum": 6.55,
+     "nota": "ano parcial até 18/12/2026"
+    }
+   ],
+   "unidade": "R$/litro",
+   "variacao_media_anual_2026_vs_2025_calculada": [
+    {
+     "combustivel": "Gasolina comum",
+     "formula": "(6.55/6.05 - 1) * 100",
+     "variacao_pct": 8.26
+    },
+    {
+     "combustivel": "Etanol hidratado",
+     "formula": "(4.34/4.28 - 1) * 100",
+     "variacao_pct": 1.4
+    },
+    {
+     "combustivel": "Diesel S10",
+     "formula": "(7.08/6.22 - 1) * 100",
+     "variacao_pct": 13.83
+    }
+   ]
+  }
+ },
+ "cruzamentos": [
+  {
+   "entradas": "frota SENATRAN outubro/2026; população estimada IBGE 2026",
+   "equivalente": "71,47 veículos por 100 habitantes; 1,40 habitante por veículo",
+   "formula": "87267 / 122100",
+   "indicador": "Frota por habitante",
+   "leitura": "Cerca de 5 veículos registrados para cada 7 moradores — incluindo motos, caminhões e reboques, e moradores de todas as idades. Não é posse por família nem frota circulante.",
+   "unidade": "veículos/habitante",
+   "valor": 0.7147
+  },
+  {
+   "entradas": "automóveis SENATRAN outubro/2026; população estimada IBGE 2026",
+   "formula": "49503 / 122100 * 100",
+   "indicador": "Automóveis por 100 habitantes",
+   "unidade": "automóveis/100 habitantes",
+   "valor": 40.54
+  },
+  {
+   "entradas": "motos SENATRAN outubro/2026; população estimada IBGE 2026",
+   "formula": "22148 / 122100 * 100",
+   "indicador": "Motos, motonetas e ciclomotores por 100 habitantes",
+   "unidade": "motos/100 habitantes",
+   "valor": 18.14
+  },
+  {
+   "entradas": "frota SENATRAN outubro/2026; malha OSM 1.468,5 km (fornecida na tarefa)",
+   "equivalente": "16,83 km de malha por 1.000 veículos registrados",
+   "formula": "87267 / 1468.5 ; inverso: 1468.5 / 87267 * 1000",
+   "indicador": "Veículos por km de malha viária OSM",
+   "leitura": "Densidade potencial sobre toda a malha mapeada (urbana, rural e rodovias no município). Não mede congestionamento: a frota não circula ao mesmo tempo nem se distribui por igual — concentra-se nas vias urbanas centrais.",
+   "unidade": "veículos/km",
+   "valor": 59.43
+  },
+  {
+   "entradas": "preços médios ANP semana de 13–19/12/2026",
+   "formula": "4.403 / 6.646 * 100",
+   "indicador": "Relação etanol/gasolina (regra dos 70%)",
+   "leitura": "Abaixo de 70%: pela regra aproximada (carro flex roda ~30% menos com etanol), o etanol compensava na semana. O ponto exato depende do consumo real de cada veículo.",
+   "unidade": "%",
+   "valor": 66.25
+  },
+  {
+   "entradas": "ANP semana de 13–19/12/2026, 9 postos",
+   "equivalente": "máximo 12,92% acima do mínimo",
+   "formula": "6.99 - 6.19 ; (6.99/6.19 - 1) * 100",
+   "indicador": "Dispersão de preço da gasolina comum entre postos",
+   "unidade": "R$/litro entre mínimo e máximo",
+   "valor": 0.8
+  },
+  {
+   "entradas": "preço ANP 15/12/2025 (R$ 6,08) e semana de 13–19/12/2026 (R$ 6,646); IPCA 12 meses até novembro/2026 (IBGE)",
+   "formula": "nominal: (6.646/6.08 - 1) * 100 ; real: ((1 + 9.31/100) / (1 + 4.82/100) - 1) * 100",
+   "indicador": "Preço × IPCA — gasolina comum, 12 meses",
+   "ipca_12_meses_pct": 4.82,
+   "leitura": "A gasolina subiu acima da inflação no período: ganho real de ~4,3% para quem vende, perda para quem abastece. Janelas próximas, não idênticas (IPCA até novembro; preço até meados de dezembro).",
+   "variacao_nominal_pct": 9.31,
+   "variacao_real_pct": 4.28
+  },
+  {
+   "entradas": "preço ANP 15/12/2025 (R$ 4,43) e semana de 13–19/12/2026 (R$ 4,403); IPCA 12 meses até novembro/2026 (IBGE)",
+   "formula": "nominal: (4.403/4.43 - 1) * 100 ; real: ((1 - 0.61/100) / (1 + 4.82/100) - 1) * 100",
+   "indicador": "Preço × IPCA — etanol hidratado, 12 meses",
+   "ipca_12_meses_pct": 4.82,
+   "leitura": "O etanol ficou ~5,2% mais barato em termos reais em 12 meses — é o que empurrou a relação etanol/gasolina para 66,3%.",
+   "variacao_nominal_pct": -0.61,
+   "variacao_real_pct": -5.18
+  },
+  {
+   "indicador": "Preço × IPCA — diesel S10",
+   "motivo": "ponto de preço de 12 meses atrás não capturado nesta rodada. Referência nominal disponível: média anual 2026 (parcial) R$ 7,08 contra R$ 6,22 em 2025 = +13,83% — média de ano parcial contra ano fechado, não comparável diretamente ao IPCA de 12 meses sem declarar a diferença de janela; por isso não vira variação real aqui.",
+   "status": "nao_calculado_em_12_meses"
+  },
+  {
+   "formula_declarada_para_quando_houver_vendas": "litros_vendidos_no_municipio_no_ano / frota_registrada_media_do_ano, por combustível; e litros / população como alternativa",
+   "indicador": "Litros vendidos por veículo registrado",
+   "motivo": "volumes de vendas por município não capturados nesta rodada (lacuna) e, mesmo com eles, a ressalva Dutra impede ler o resultado como consumo da frota local: o numerador inclui o abastecimento do fluxo de passagem da BR-116 (sobretudo diesel de caminhões), e o denominador é só a frota registrada em Guaratinguetá.",
+   "status": "nao_calculado"
+  }
+ ],
+ "fontes_detalhadas": [
+  {
+   "nome": "SENATRAN — Frota de Veículos 2026 (página oficial, modificada em 23/11/2026)",
+   "url": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/frota-de-veiculos-2026"
+  },
+  {
+   "nome": "Parcela Auto — Guaratinguetá em números (espelho da frota SENATRAN outubro/2026 por tipo)",
+   "url": "https://parcelaauto.app.br/detran-sp-guaratingueta"
+  },
+  {
+   "nome": "Quantis Labs — Guaratinguetá (série anual SENATRAN, elétricos/híbridos, população IBGE, preços ANP)",
+   "url": "https://quantislabs.com.br/cidades/sp/guaratingueta"
+  },
+  {
+   "nome": "ANP — Levantamento de Preços de Combustíveis, últimas semanas pesquisadas (página oficial)",
+   "url": "https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/levantamento-de-precos-de-combustiveis-ultimas-semanas-pesquisadas"
+  },
+  {
+   "nome": "Mapa do Litro — Guaratinguetá (médias ANP com 3 casas, série anual, comparações)",
+   "url": "https://mapadolitro.com.br/cidade/sp/guaratingueta/"
+  },
+  {
+   "nome": "Atlas Público — preços em Guaratinguetá (postos da coleta ANP de 17/12/2026)",
+   "url": "https://atlaspublico.com.br/infograficos/precos-do-combustivel/sp/guaratingueta"
+  },
+  {
+   "nome": "ANP — Vendas de derivados de petróleo e biocombustíveis, dados abertos (vendas anuais por município)",
+   "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis"
+  },
+  {
+   "nome": "Agência IBGE de Notícias — IPCA de novembro/2026 (0,36% no mês; 4,82% em 12 meses)",
+   "url": "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/49019-ipca-fica-em-0-36-em-novembro"
+  }
+ ],
+ "frota": {
+  "eletricos_e_hibridos": {
+   "nota": "Subconjunto por combustível (SENATRAN via Quantis Labs, outubro/2026); já incluído nos tipos acima.",
+   "participacao_pct_da_frota": 0.43,
+   "veiculos": 379
+  },
+  "fonte": "SENATRAN/RENAVAM, Frota por Município e Tipo, outubro/2026 (via espelho Parcela Auto; página oficial: https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/frota-de-veiculos-2026)",
+  "por_tipo": [
+   {
+    "participacao_pct": 56.73,
+    "tipo": "Automóveis",
+    "veiculos": 49503
+   },
+   {
+    "participacao_pct": 25.38,
+    "tipo": "Motos, motonetas e ciclomotores",
+    "veiculos": 22148
+   },
+   {
+    "participacao_pct": 11.84,
+    "tipo": "Caminhonetes e camionetas",
+    "veiculos": 10332
+   },
+   {
+    "participacao_pct": 1.91,
+    "tipo": "Caminhões e caminhões-trator",
+    "veiculos": 1671
+   },
+   {
+    "participacao_pct": 1.58,
+    "tipo": "Utilitários",
+    "veiculos": 1381
+   },
+   {
+    "participacao_pct": 1.46,
+    "tipo": "Reboques e semirreboques",
+    "veiculos": 1273
+   },
+   {
+    "participacao_pct": 0.68,
+    "tipo": "Ônibus e micro-ônibus",
+    "veiculos": 591
+   },
+   {
+    "participacao_pct": 0.42,
+    "tipo": "Outros",
+    "veiculos": 368
+   }
+  ],
+  "referencia": "2026-10",
+  "serie_anual": {
+   "crescimento_calculado": [
+    {
+     "de": "2014-12",
+     "formula": "(87267/63155 - 1) * 100",
+     "para": "2026-10",
+     "variacao_pct": 38.18,
+     "variacao_veiculos": 24112
+    },
+    {
+     "de": "2023-12",
+     "formula": "(87267/81412 - 1) * 100",
+     "para": "2026-10",
+     "variacao_pct": 7.19,
+     "variacao_veiculos": 5855
+    },
+    {
+     "de": "2025-12",
+     "formula": "(87267/85286 - 1) * 100",
+     "nota": "10 meses, não 12; a Quantis indica +2,7% em 12 meses até outubro/2026.",
+     "para": "2026-10",
+     "variacao_pct": 2.32,
+     "variacao_veiculos": 1981
+    }
+   ],
+   "fonte": "SENATRAN via Quantis Labs — veículos registrados em dezembro de cada ano; 2026 é outubro",
+   "pontos": [
+    {
+     "ano": 2014,
+     "mes": 12,
+     "veiculos": 63155
+    },
+    {
+     "ano": 2015,
+     "mes": 12,
+     "veiculos": 65536
+    },
+    {
+     "ano": 2016,
+     "mes": 12,
+     "veiculos": 67790
+    },
+    {
+     "ano": 2017,
+     "mes": 12,
+     "veiculos": 70440
+    },
+    {
+     "ano": 2018,
+     "mes": 12,
+     "veiculos": 72985
+    },
+    {
+     "ano": 2019,
+     "mes": 12,
+     "veiculos": 75823
+    },
+    {
+     "ano": 2020,
+     "mes": 12,
+     "veiculos": 77733
+    },
+    {
+     "ano": 2021,
+     "mes": 12,
+     "veiculos": 78557
+    },
+    {
+     "ano": 2022,
+     "mes": 12,
+     "veiculos": 79740
+    },
+    {
+     "ano": 2023,
+     "mes": 12,
+     "veiculos": 81412
+    },
+    {
+     "ano": 2024,
+     "mes": 12,
+     "veiculos": 83243
+    },
+    {
+     "ano": 2025,
+     "mes": 12,
+     "veiculos": 85286
+    },
+    {
+     "ano": 2026,
+     "mes": 10,
+     "veiculos": 87267
+    }
+   ]
+  },
+  "soma_dos_tipos_confere_total": true,
+  "total": 87267
+ },
+ "lacunas": [
+  "Vendas de combustível por município (litros de gasolina C, etanol hidratado e óleo diesel): fonte oficial ANP existe (anual, 1990–2024, CSV por código IBGE), mas os volumes de Guaratinguetá não foram lidos nesta captura. Coletor pronto para baixar e filtrar 3518404.",
+  "Planilhas oficiais SENATRAN (frota por município e tipo, outubro/2026) e ANP (resumo semanal LPC 13–19/12/2026) não foram lidas diretamente nesta captura (arquivos .xlsx sem texto extraível aqui); os valores vêm de espelhos que citam e republicam essas fontes, com conferência interna (soma dos tipos = total; postos e médias batem entre três espelhos). Recomendado: rodar o coletor uma vez e comparar antes de publicar na v1.7.",
+  "Série mensal da frota em 2026 (janeiro–outubro) não capturada; só outubro/2026 e a série anual de dezembro.",
+  "Série semanal completa de preços ANP não capturada; capturadas a semana atual, comparações de 4 semanas/12 meses, médias de 12 meses e médias anuais 2004–2026.",
+  "Diesel S10: preço de 12 meses atrás não capturado — variação real × IPCA do diesel fica pendente.",
+  "Frota por combustível detalhada (flex, gasolina, diesel, GNV) e por ano de fabricação não capturadas; só elétricos/híbridos (379).",
+  "Malha viária OSM de 1.468,5 km e população de 122.100 foram fornecidas na tarefa e não reauditadas nesta captura."
+ ],
+ "meta": {
+  "fonte": "SENATRAN/RENAVAM (frota) e ANP/LPC (preços de combustível), via espelhos que republicam as fontes oficiais, conferidos internamente",
+  "periodo": "frota outubro/2026; preços semana ANP 13–19/12/2026; séries 2014–2026 e 2004–2026",
+  "gerado_em": "2026-12-28",
+  "cobertura": "Guaratinguetá (IBGE 3518404); frota registrada e postos pesquisados no município",
+  "ressalvas": "Frota registrada (RENAVAM) não é frota circulante: inclui veículos baixados de fato sem baixa formal, parados, de coleção e registrados no município mas usados fora dele; e exclui veículos de moradores registrados em outro município. Preço ANP é média simples dos postos pesquisados na semana (amostra pequena: 9 postos para gasolina, 8 para etanol, 6 para diesel S10, 3 para diesel S500, 1 para GNV) — não é média ponderada por volume vendido. Um posto caro/barato mexe na média, sobretudo no diesel S500 e no GNV. Divergência só de arredondamento entre espelhos da mesma coleta ANP: gasolina R$ 6,646 aparece como R$ 6,64 (truncamento, Notícias Automotivas/Quantis) e R$ 6,65 (arredondamento, Atlas Público/Mapa do Litro); diesel S10 R$ 7,177 aparece como R$ 7,17 e R$ 7,18. Este arquivo usa 3 casas decimais. DUTRA — litros/veículo: Guaratinguetá é cortada pela Rodovia Presidente Dutra (BR-116). Postos do município (inclusive os de margem de rodovia) vendem para o fluxo de passagem Rio–São Paulo, sobretudo diesel para caminhões que não são da frota local. Qualquer razão litros vendidos no município ÷ frota registrada local mede intensidade de venda no território, NÃO consumo da frota de Guaratinguetá, e tende a superestimar o consumo local — no diesel, fortemente. Moradores também abastecem em cidades vizinhas (efeito contrário, menor). Por isso litros/veículo não é publicado como indicador de consumo; a fórmula fica declarada para quando as vendas entrarem. Preço × IPCA: o IPCA de 12 meses disponível é o de novembro/2026 (4,82%) e a variação de preço de 12 meses é de meados de dezembro/2025 a meados de dezembro/2026 — janelas próximas, não idênticas. A variação real é indicativa. Veículos por km de malha OSM mistura frota registrada com extensão viária mapeada (inclui vias rurais e trechos de rodovia federal/estadual dentro do município, conforme o recorte OSM de origem — não auditado nesta captura). É indicador de densidade potencial, não de congestionamento. Elétricos e híbridos (379) são subconjunto da frota por combustível, já contados nos tipos — não somar ao total."
+ },
+ "municipio": {
+  "codigo_ibge": 3518404,
+  "malha_viaria_fonte": "OSM (fornecida na tarefa, não recalculada nesta captura)",
+  "malha_viaria_osm_km": 1468.5,
+  "nome": "Guaratinguetá",
+  "populacao_estimada_2026": 122100,
+  "populacao_fonte": "IBGE, estimativa 2026 (fornecida na tarefa)",
+  "uf": "SP"
+ },
+ "vendas_combustivel": {
+  "defasagem_da_fonte": "vendas por município são anuais e a série publicada vai até 2024 (não há 2025/2026 municipal nesta página em 28/12/2026)",
+  "fonte_oficial_existente": "ANP, dados abertos — 'Vendas anuais de etanol hidratado e derivados de petróleo por município' (gasolina C, etanol hidratado e óleo diesel em litros, por código IBGE), séries 1990–2024 atualizadas em 05/01/2026: https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/vendas-de-derivados-de-petroleo-e-biocombustiveis",
+  "o_que_falta": "baixar os CSVs municipais (gasolina C, etanol hidratado, óleo diesel), filtrar código IBGE 3518404 e registrar os litros por ano — o coletor_mobilidade.py já faz isso; nesta captura os arquivos não foram lidos, então nenhum volume é afirmado",
+  "status": "nao_capturado_nesta_rodada",
+  "valores": null
+ }
+}

@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.5 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.7 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -25,8 +25,15 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
   formato, tamanho, data e licença de cada arquivo.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
-  reservatorios, territorio, planos, fontes, indicadores, catalogo,
-  fontes-registro, status, indice-dados).
+  reservatorios, territorio, planos, fontes, indicadores, financas,
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony,
+  barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
+- Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
+  IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações
+  no `meta`). Valores declarados pela Prefeitura, não auditados aqui;
+  RREO/RGF do ano corrente são parciais até o bimestre/quadrimestre
+  indicado — nunca compare direto com ano fechado nem anualize sem
+  mostrar a conta. IPCA/Selic são nacionais, não dado do município.
 - Histórico canônico (séries completas): `data/historico/*.json`.
 - Camadas de mapa: `data/geografia/*.geojson` (simplificadas para a web).
 - Registro de fontes com data da última atualização de cada uma:
@@ -87,11 +94,24 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
     bom, não o de hoje. Declare a data do dado que você usar.
 16. **Conta derivada se mostra.** Ao somar, mediar ou percentuar, mostre os
     valores de entrada, a fonte e o período de cada um.
+17. **Piagui x Jardim Rony são sistemas diferentes.** O pôlder do Piagui
+    irriga arroz (último do Estado de São Paulo); o do Jardim Rony protege
+    moradia de cheia urbana. Não misture áreas, histórias nem finalidades.
+    Áreas do Piagui têm recortes distintos (2.200 ha perímetro, 1.300 ha
+    cultivado/outorgado, 2.100 ha colhido municipal) — cite o recorte.
+18. **Cadastro não é função nem risco.** O uso "paisagismo" da Barragem
+    Piagui no SNISB não descreve sua função; CRI/DPA ausentes são falta de
+    informação, não risco zero. Nomes de empreendedores pessoas físicas
+    não são publicados.
+19. **Saneamento tem fontes que divergem** (SINISA x plano SAEG, anos e
+    métodos diferentes): apresente lado a lado com ano, sem média inventada.
+20. **Indicador de decisão** declara decisão, fórmula, fontes, confiança e
+    limitação. Ao reutilizar, carregue a limitação junto do número.
 
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.5 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.7 Beta, 28 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em

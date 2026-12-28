@@ -1,0 +1,1657 @@
+{
+ "meta": {
+  "fonte": "INPE (PRODES/DETER/BDQueimadas/SISAM/Brazil Data Cube) e CPTEC/INPE",
+  "municipio": {
+   "nome": "Guaratinguetá",
+   "uf": "SP",
+   "codigo_ibge": 3518404
+  },
+  "bbox_municipio": [
+   -45.4402,
+   -23.0154,
+   -45.0293,
+   -22.6114
+  ],
+  "periodo": "PRODES série anual completa da camada; focos BDQueimadas série mensal acumulada; SISAM/CPTEC snapshot da coleta",
+  "gerado_em": "2026-12-28T14:42:40-03:00",
+  "coletor": "coletor_inpe.py (stdlib/urllib, mensal)",
+  "cobertura": "PRODES Mata Atlântica municipal; BDQueimadas focos jul–dez/2026; SISAM modelado; Brazil Data Cube; CPTEC previsão. DETER sem cobertura de Mata Atlântica; área queimada e risco de fogo municipais sem recorte — lacunas declaradas nos blocos.",
+  "ressalvas": "Nenhum número estimado pelo coletor: lacunas estão declaradas nos blocos. DETER não cobre Mata Atlântica; área queimada municipal e risco de fogo municipal diário não têm recorte público simples (ver rotas nos blocos). SISAM é concentração modelada, não medição local."
+ },
+ "prodes": {
+  "status": "ok",
+  "fonte": "INPE/PRODES Mata Atlântica (BiomasBR) via TerraBrasilis WFS",
+  "camada_wfs": "prodes-mata-atlantica-nb:yearly_deforestation",
+  "url_wfs": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+  "portal": "https://terrabrasilis.dpi.inpe.br/",
+  "metodo_recorte": "Polígonos cuja centroide cai dentro da malha municipal IBGE (qualidade máxima); área = atributo oficial area_km do polígono inteiro. Polígonos de borda podem cruzar o limite — erro pequeno frente ao tamanho dos polígonos.",
+  "poligonos_no_bbox": 465,
+  "poligonos_atribuidos_municipio": 190,
+  "poligonos_centroide_fora": 275,
+  "poligonos_sem_centroide": 0,
+  "serie_anual": [
+   {
+    "ano_prodes": 2004,
+    "periodo": "ago/2003–jul/2004",
+    "poligonos": 51,
+    "area_km2": 2.285,
+    "area_ha": 228.5,
+    "classes": {
+     "DESMATAMENTO": 51
+    },
+    "satelites": {
+     "Landsat5": 51
+    }
+   },
+   {
+    "ano_prodes": 2006,
+    "periodo": "ago/2005–jul/2006",
+    "poligonos": 7,
+    "area_km2": 0.1825,
+    "area_ha": 18.25,
+    "classes": {
+     "DESMATAMENTO": 7
+    },
+    "satelites": {
+     "Landsat5": 7
+    }
+   },
+   {
+    "ano_prodes": 2008,
+    "periodo": "ago/2007–jul/2008",
+    "poligonos": 56,
+    "area_km2": 1.4239,
+    "area_ha": 142.39,
+    "classes": {
+     "DESMATAMENTO": 56
+    },
+    "satelites": {
+     "Landsat5": 56
+    }
+   },
+   {
+    "ano_prodes": 2010,
+    "periodo": "ago/2009–jul/2010",
+    "poligonos": 12,
+    "area_km2": 0.2155,
+    "area_ha": 21.55,
+    "classes": {
+     "DESMATAMENTO": 12
+    },
+    "satelites": {
+     "Landsat5": 12
+    }
+   },
+   {
+    "ano_prodes": 2011,
+    "periodo": "ago/2010–jul/2011",
+    "poligonos": 11,
+    "area_km2": 0.1527,
+    "area_ha": 15.27,
+    "classes": {
+     "DESMATAMENTO": 11
+    },
+    "satelites": {
+     "Landsat5": 11
+    }
+   },
+   {
+    "ano_prodes": 2013,
+    "periodo": "ago/2012–jul/2013",
+    "poligonos": 8,
+    "area_km2": 0.1256,
+    "area_ha": 12.56,
+    "classes": {
+     "DESMATAMENTO": 8
+    },
+    "satelites": {
+     "Landsat8": 8
+    }
+   },
+   {
+    "ano_prodes": 2014,
+    "periodo": "ago/2013–jul/2014",
+    "poligonos": 10,
+    "area_km2": 0.2598,
+    "area_ha": 25.98,
+    "classes": {
+     "DESMATAMENTO": 10
+    },
+    "satelites": {
+     "Landsat8": 10
+    }
+   },
+   {
+    "ano_prodes": 2016,
+    "periodo": "ago/2015–jul/2016",
+    "poligonos": 4,
+    "area_km2": 0.0895,
+    "area_ha": 8.95,
+    "classes": {
+     "DESMATAMENTO": 4
+    },
+    "satelites": {
+     "Landsat8": 4
+    }
+   },
+   {
+    "ano_prodes": 2017,
+    "periodo": "ago/2016–jul/2017",
+    "poligonos": 20,
+    "area_km2": 0.4189,
+    "area_ha": 41.89,
+    "classes": {
+     "DESMATAMENTO": 20
+    },
+    "satelites": {
+     "Landsat8": 20
+    }
+   },
+   {
+    "ano_prodes": 2018,
+    "periodo": "ago/2017–jul/2018",
+    "poligonos": 4,
+    "area_km2": 0.0628,
+    "area_ha": 6.28,
+    "classes": {
+     "DESMATAMENTO": 4
+    },
+    "satelites": {
+     "Landsat8": 4
+    }
+   },
+   {
+    "ano_prodes": 2019,
+    "periodo": "ago/2018–jul/2019",
+    "poligonos": 1,
+    "area_km2": 0.0197,
+    "area_ha": 1.97,
+    "classes": {
+     "DESMATAMENTO": 1
+    },
+    "satelites": {
+     "Landsat8": 1
+    }
+   },
+   {
+    "ano_prodes": 2020,
+    "periodo": "ago/2019–jul/2020",
+    "poligonos": 5,
+    "area_km2": 0.0758,
+    "area_ha": 7.58,
+    "classes": {
+     "DESMATAMENTO": 5
+    },
+    "satelites": {
+     "Landsat8": 5
+    }
+   },
+   {
+    "ano_prodes": 2024,
+    "periodo": "ago/2023–jul/2024",
+    "poligonos": 1,
+    "area_km2": 0.0103,
+    "area_ha": 1.03,
+    "classes": {
+     "DESMATAMENTO": 1
+    },
+    "satelites": {
+     "sentinel 2B": 1
+    }
+   }
+  ],
+  "total_area_km2": 5.322,
+  "total_area_ha": 532.2,
+  "anos": [
+   2004,
+   2024
+  ],
+  "ressalvas": [
+   "Ano PRODES vai de 1º/ago a 31/jul do ano nomeado.",
+   "Até 2016 o PRODES Mata Atlântica foi mapeado em intervalos plurianuais; comparar totais brutos entre anos exige cautela.",
+   "Supressão de vegetação nativa mapeada por satélite; não julga legalidade."
+  ],
+  "coletado_em": "2026-12-28T14:37:35-03:00"
+ },
+ "deter": {
+  "status": "lacuna_estrutural",
+  "fonte": "INPE/DETER (BiomasBR) via TerraBrasilis",
+  "cobertura": "Amazônia, Cerrado e Pantanal apenas — Mata Atlântica fora",
+  "verificacao_camada_mata_atlantica": "HTTP 404 em 2026-12-28",
+  "camadas_existentes": [
+   "deter-amz:deter_amz",
+   "deter-cerrado-nb:deter_cerrado"
+  ],
+  "expansao_anunciada": "Projeto SIM-Biomas (Fundo Amazônia, anunciado out/2026) prevê expandir o DETER para Caatinga, Mata Atlântica e Pampa",
+  "rota": "https://terrabrasilis.dpi.inpe.br/ (monitorar surgimento da camada)",
+  "alternativas_fora_inpe": [
+   "SAD Mata Atlântica (SOS Mata Atlântica/ArcPlan)",
+   "MapBiomas Alerta"
+  ],
+  "coletado_em": "2026-12-28T14:37:36-03:00"
+ },
+ "bdqueimadas": {
+  "status": "ok",
+  "fonte": "INPE/Programa Queimadas — BDQueimadas (CSV mensal nacional)",
+  "portal": "https://www.inpe.br/queimadas/bdqueimadas/",
+  "filtro": "municipio_id = 3518404",
+  "focos": {
+   "serie_mensal": [
+    {
+     "mes": "2026-07",
+     "arquivo": "focos_mensal_br_202607.csv",
+     "arquivo_modificado_em": "Sat, 01 Aug 2026 23:56:11 GMT",
+     "focos_todos_satelites": 9,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {
+      "NPP-375": 4,
+      "NOAA-20": 2,
+      "NOAA-21": 3
+     },
+     "risco_fogo_max_nos_focos": 1.0,
+     "risco_fogo_medio_nos_focos": 1.0,
+     "frp_max_mw": 9.6,
+     "dias_sem_chuva_max_nos_focos": 10.0,
+     "primeiro_foco_gmt": "2026-07-19 16:33:00",
+     "ultimo_foco_gmt": "2026-07-23 16:58:00"
+    },
+    {
+     "mes": "2026-08",
+     "arquivo": "focos_mensal_br_202608.csv",
+     "arquivo_modificado_em": "Tue, 01 Sep 2026 23:56:24 GMT",
+     "focos_todos_satelites": 4,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {
+      "NOAA-20": 2,
+      "NOAA-21": 2
+     },
+     "risco_fogo_max_nos_focos": 1.0,
+     "risco_fogo_medio_nos_focos": 1.0,
+     "frp_max_mw": 10.1,
+     "dias_sem_chuva_max_nos_focos": 8.0,
+     "primeiro_foco_gmt": "2026-08-01 16:07:00",
+     "ultimo_foco_gmt": "2026-08-28 17:41:00"
+    },
+    {
+     "mes": "2026-09",
+     "arquivo": "focos_mensal_br_202609.csv",
+     "arquivo_modificado_em": "Thu, 01 Oct 2026 23:56:29 GMT",
+     "focos_todos_satelites": 2,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {
+      "NPP-375": 1,
+      "NOAA-20": 1
+     },
+     "risco_fogo_max_nos_focos": 0.6,
+     "risco_fogo_medio_nos_focos": 0.54,
+     "frp_max_mw": 3.6,
+     "dias_sem_chuva_max_nos_focos": 3.0,
+     "primeiro_foco_gmt": "2026-09-04 16:52:00",
+     "ultimo_foco_gmt": "2026-09-04 17:11:00"
+    },
+    {
+     "mes": "2026-10",
+     "arquivo": "focos_mensal_br_202610.csv",
+     "arquivo_modificado_em": "Sun, 01 Nov 2026 23:56:43 GMT",
+     "focos_todos_satelites": 0,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {},
+     "risco_fogo_max_nos_focos": null,
+     "risco_fogo_medio_nos_focos": null,
+     "frp_max_mw": null,
+     "dias_sem_chuva_max_nos_focos": null,
+     "primeiro_foco_gmt": null,
+     "ultimo_foco_gmt": null
+    },
+    {
+     "mes": "2026-11",
+     "arquivo": "focos_mensal_br_202611.csv",
+     "arquivo_modificado_em": "Tue, 01 Dec 2026 23:56:26 GMT",
+     "focos_todos_satelites": 0,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {},
+     "risco_fogo_max_nos_focos": null,
+     "risco_fogo_medio_nos_focos": null,
+     "frp_max_mw": null,
+     "dias_sem_chuva_max_nos_focos": null,
+     "primeiro_foco_gmt": null,
+     "ultimo_foco_gmt": null
+    },
+    {
+     "mes": "2026-12",
+     "arquivo": "focos_mensal_br_202612.csv",
+     "arquivo_modificado_em": "Mon, 28 Dec 2026 14:56:16 GMT",
+     "focos_todos_satelites": 0,
+     "focos_aqua_m_t": 0,
+     "por_satelite": {},
+     "risco_fogo_max_nos_focos": null,
+     "risco_fogo_medio_nos_focos": null,
+     "frp_max_mw": null,
+     "dias_sem_chuva_max_nos_focos": null,
+     "primeiro_foco_gmt": null,
+     "ultimo_foco_gmt": null
+    }
+   ],
+   "resumo_anual": [
+    {
+     "ano": 2026,
+     "meses": 6,
+     "focos_todos_satelites": 15,
+     "focos_aqua_m_t": 0
+    }
+   ],
+   "erros_meses": null
+  },
+  "ressalvas": [
+   "Foco de calor é pixel quente detectado, não área queimada nem incêndio confirmado.",
+   "Todos-satélites soma detecções de vários sensores (duplica o mesmo evento); AQUA_M-T é o satélite de referência das estatísticas oficiais.",
+   "Mês corrente é parcial e o arquivo é reescrito ao longo do mês.",
+   "risco_fogo/dias_sem_chuva/frp são atributos no ponto do foco, não média municipal."
+  ],
+  "coletado_em": "2026-12-28T14:42:37-03:00",
+  "area_queimada": {
+   "produto": "AQ1KM (MODIS/VIIRS 1 km, mensal desde set/2002)",
+   "recorte_disponivel": "somente por bioma — sem recorte municipal no CSV público",
+   "unidade": "km² (conforme portal do Programa Queimadas)",
+   "mata_atlantica_ultimos_13_meses": [
+    {
+     "ano": 2025,
+     "mes": 5,
+     "area_km2": 687.0
+    },
+    {
+     "ano": 2025,
+     "mes": 6,
+     "area_km2": 646.0
+    },
+    {
+     "ano": 2025,
+     "mes": 7,
+     "area_km2": 2628.0
+    },
+    {
+     "ano": 2025,
+     "mes": 8,
+     "area_km2": 5391.0
+    },
+    {
+     "ano": 2025,
+     "mes": 9,
+     "area_km2": 7876.0
+    },
+    {
+     "ano": 2025,
+     "mes": 10,
+     "area_km2": 6514.0
+    },
+    {
+     "ano": 2025,
+     "mes": 11,
+     "area_km2": 1866.0
+    },
+    {
+     "ano": 2025,
+     "mes": 12,
+     "area_km2": 1882.0
+    },
+    {
+     "ano": 2026,
+     "mes": 1,
+     "area_km2": 1747.0
+    },
+    {
+     "ano": 2026,
+     "mes": 2,
+     "area_km2": 966.0
+    },
+    {
+     "ano": 2026,
+     "mes": 3,
+     "area_km2": 1214.0
+    },
+    {
+     "ano": 2026,
+     "mes": 4,
+     "area_km2": 802.0
+    },
+    {
+     "ano": 2026,
+     "mes": 5,
+     "area_km2": 360.0
+    }
+   ],
+   "url": "https://dataserver-coids.inpe.br/queimadas/queimadas/area_queimada/AQ1km/csv/aq1km_biomas_v1.csv"
+  },
+  "risco_fogo": {
+   "produto": "Modelo de risco de fogo INPE (grade diária NetCDF; previsão GeoTIFF)",
+   "ultimo_observado": "INPE_FireRiskModel_2.2_FireRisk_20261227.nc",
+   "data_ultimo_observado": "2026-12-27",
+   "previsto_arquivos": [
+    "RF.PREV.T0.tif",
+    "RF.PREV.T1.tif",
+    "RF.PREV.T2.tif",
+    "RF.PREV.T3.tif"
+   ],
+   "recorte_municipal": "não extraído: grade binária (NetCDF/GeoTIFF) exige biblioteca geoespacial fora da stdlib; risco nos focos do município vem na série de focos",
+   "rota": "https://dataserver-coids.inpe.br/queimadas/queimadas/riscofogo_meteorologia/"
+  },
+  "area_queimada_municipal": {
+   "status": "lacuna",
+   "motivo": "AQ30M (30 m) publica cicatrizes por cena Landsat, hoje concentradas no Cerrado; a cena 218/076 (Guaratinguetá) não consta no diretório 2025. AQ1KM público é só por bioma.",
+   "rota": "https://dataserver-coids.inpe.br/queimadas/queimadas/area_queimada/ — ou MapBiomas Fogo (fora do INPE) para recorte municipal"
+  }
+ },
+ "sisam": {
+  "status": "ok",
+  "fonte": "INPE/SISAM — Sistema de Informações Ambientais Integrado à Saúde",
+  "portal": "https://data.inpe.br/queimadas/sisam/",
+  "api": "https://data.inpe.br/queimadas/sisam/api/pollution/{pm25|pm10|o3|no2|so2|co}?data=AAAA-MM-DD&forecast=forecast{0|24|48|72|96|120}",
+  "natureza": "concentração modelada/previsão por município (não é estação de monitoramento em Guaratinguetá)",
+  "snapshot_atual": {
+   "data_base": "2026-12-28",
+   "poluentes": {
+    "MP2.5": {
+     "valores": {
+      "+0h": 8.96,
+      "+24h": 9.68,
+      "+48h": 10.48,
+      "+72h": 9.56,
+      "+96h": 12.31,
+      "+120h": 11.47
+     },
+     "unidade": "μg/m³",
+     "periodo_referencia": "24 horas",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 15.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 50.0,
+       "concentracao_min": 15.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 75.0,
+       "concentracao_min": 50.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 125.0,
+       "concentracao_min": 75.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 300.0,
+       "concentracao_min": 125.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    },
+    "MP10": {
+     "valores": {
+      "+0h": 9.74,
+      "+24h": 10.13,
+      "+48h": 11.46,
+      "+72h": 10.73,
+      "+96h": 13.32,
+      "+120h": 12.91
+     },
+     "unidade": "μg/m³",
+     "periodo_referencia": "24 horas",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 45.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 100.0,
+       "concentracao_min": 45.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 150.0,
+       "concentracao_min": 100.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 250.0,
+       "concentracao_min": 150.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 600.0,
+       "concentracao_min": 250.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    },
+    "O3": {
+     "valores": {
+      "+0h": 61.4,
+      "+24h": 77.7,
+      "+48h": 68.87,
+      "+72h": 68.45,
+      "+96h": 79.53,
+      "+120h": 36.7
+     },
+     "unidade": "μg/m³",
+     "periodo_referencia": "8 horas",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 100.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 130.0,
+       "concentracao_min": 100.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 160.0,
+       "concentracao_min": 130.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 200.0,
+       "concentracao_min": 160.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 800.0,
+       "concentracao_min": 200.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    },
+    "NO2": {
+     "valores": {
+      "+0h": 5.13,
+      "+24h": 5.38,
+      "+48h": 10.63,
+      "+72h": 11.32,
+      "+96h": 9.18,
+      "+120h": 16.09
+     },
+     "unidade": "μg/m³",
+     "periodo_referencia": "1 hora",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 200.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 240.0,
+       "concentracao_min": 200.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 320.0,
+       "concentracao_min": 240.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 1130.0,
+       "concentracao_min": 320.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 3750.0,
+       "concentracao_min": 1130.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    },
+    "SO2": {
+     "valores": {
+      "+0h": 2.81,
+      "+24h": 3.76,
+      "+48h": 3.16,
+      "+72h": 2.53,
+      "+96h": 3.6,
+      "+120h": 2.11
+     },
+     "unidade": "μg/m³",
+     "periodo_referencia": "24 horas",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 40.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 50.0,
+       "concentracao_min": 40.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 125.0,
+       "concentracao_min": 50.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 800.0,
+       "concentracao_min": 125.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 2620.0,
+       "concentracao_min": 800.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    },
+    "CO": {
+     "valores": {
+      "+0h": 0.19,
+      "+24h": 0.2,
+      "+48h": 0.22,
+      "+72h": 0.21,
+      "+96h": 0.22,
+      "+120h": 0.23
+     },
+     "unidade": "ppm",
+     "periodo_referencia": "8 horas",
+     "nivel_hoje": "Boa",
+     "faixas": [
+      {
+       "concentracao_max": 9.0,
+       "concentracao_min": 0.0,
+       "nivel": {
+        "codigo_cor": "#4da42d",
+        "descricao": "Boa",
+        "nome": "N1"
+       }
+      },
+      {
+       "concentracao_max": 11.0,
+       "concentracao_min": 9.01,
+       "nivel": {
+        "codigo_cor": "#f7d400",
+        "descricao": "Moderada",
+        "nome": "N2"
+       }
+      },
+      {
+       "concentracao_max": 13.0,
+       "concentracao_min": 11.01,
+       "nivel": {
+        "codigo_cor": "#ed8925",
+        "descricao": "Ruim",
+        "nome": "N3"
+       }
+      },
+      {
+       "concentracao_max": 15.0,
+       "concentracao_min": 13.01,
+       "nivel": {
+        "codigo_cor": "#cb0912",
+        "descricao": "Muito Ruim",
+        "nome": "N4"
+       }
+      },
+      {
+       "concentracao_max": 50.0,
+       "concentracao_min": 15.01,
+       "nivel": {
+        "codigo_cor": "#950060",
+        "descricao": "Péssima",
+        "nome": "N5"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "historico_snapshots": [
+   {
+    "data_base": "2026-12-28",
+    "poluentes": {
+     "MP2.5": {
+      "valores": {
+       "+0h": 8.96,
+       "+24h": 9.68,
+       "+48h": 10.48,
+       "+72h": 9.56,
+       "+96h": 12.31,
+       "+120h": 11.47
+      },
+      "unidade": "μg/m³",
+      "periodo_referencia": "24 horas",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 15.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 50.0,
+        "concentracao_min": 15.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 75.0,
+        "concentracao_min": 50.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 125.0,
+        "concentracao_min": 75.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 300.0,
+        "concentracao_min": 125.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     },
+     "MP10": {
+      "valores": {
+       "+0h": 9.74,
+       "+24h": 10.13,
+       "+48h": 11.46,
+       "+72h": 10.73,
+       "+96h": 13.32,
+       "+120h": 12.91
+      },
+      "unidade": "μg/m³",
+      "periodo_referencia": "24 horas",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 45.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 100.0,
+        "concentracao_min": 45.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 150.0,
+        "concentracao_min": 100.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 250.0,
+        "concentracao_min": 150.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 600.0,
+        "concentracao_min": 250.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     },
+     "O3": {
+      "valores": {
+       "+0h": 61.4,
+       "+24h": 77.7,
+       "+48h": 68.87,
+       "+72h": 68.45,
+       "+96h": 79.53,
+       "+120h": 36.7
+      },
+      "unidade": "μg/m³",
+      "periodo_referencia": "8 horas",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 100.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 130.0,
+        "concentracao_min": 100.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 160.0,
+        "concentracao_min": 130.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 200.0,
+        "concentracao_min": 160.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 800.0,
+        "concentracao_min": 200.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     },
+     "NO2": {
+      "valores": {
+       "+0h": 5.13,
+       "+24h": 5.38,
+       "+48h": 10.63,
+       "+72h": 11.32,
+       "+96h": 9.18,
+       "+120h": 16.09
+      },
+      "unidade": "μg/m³",
+      "periodo_referencia": "1 hora",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 200.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 240.0,
+        "concentracao_min": 200.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 320.0,
+        "concentracao_min": 240.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 1130.0,
+        "concentracao_min": 320.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 3750.0,
+        "concentracao_min": 1130.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     },
+     "SO2": {
+      "valores": {
+       "+0h": 2.81,
+       "+24h": 3.76,
+       "+48h": 3.16,
+       "+72h": 2.53,
+       "+96h": 3.6,
+       "+120h": 2.11
+      },
+      "unidade": "μg/m³",
+      "periodo_referencia": "24 horas",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 40.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 50.0,
+        "concentracao_min": 40.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 125.0,
+        "concentracao_min": 50.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 800.0,
+        "concentracao_min": 125.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 2620.0,
+        "concentracao_min": 800.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     },
+     "CO": {
+      "valores": {
+       "+0h": 0.19,
+       "+24h": 0.2,
+       "+48h": 0.22,
+       "+72h": 0.21,
+       "+96h": 0.22,
+       "+120h": 0.23
+      },
+      "unidade": "ppm",
+      "periodo_referencia": "8 horas",
+      "nivel_hoje": "Boa",
+      "faixas": [
+       {
+        "concentracao_max": 9.0,
+        "concentracao_min": 0.0,
+        "nivel": {
+         "codigo_cor": "#4da42d",
+         "descricao": "Boa",
+         "nome": "N1"
+        }
+       },
+       {
+        "concentracao_max": 11.0,
+        "concentracao_min": 9.01,
+        "nivel": {
+         "codigo_cor": "#f7d400",
+         "descricao": "Moderada",
+         "nome": "N2"
+        }
+       },
+       {
+        "concentracao_max": 13.0,
+        "concentracao_min": 11.01,
+        "nivel": {
+         "codigo_cor": "#ed8925",
+         "descricao": "Ruim",
+         "nome": "N3"
+        }
+       },
+       {
+        "concentracao_max": 15.0,
+        "concentracao_min": 13.01,
+        "nivel": {
+         "codigo_cor": "#cb0912",
+         "descricao": "Muito Ruim",
+         "nome": "N4"
+        }
+       },
+       {
+        "concentracao_max": 50.0,
+        "concentracao_min": 15.01,
+        "nivel": {
+         "codigo_cor": "#950060",
+         "descricao": "Péssima",
+         "nome": "N5"
+        }
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "historico_longo": {
+   "status": "lacuna_parcial",
+   "motivo": "Série histórica municipal antiga só em zips anuais 2000–2019 (~180 MB/ano) no dataserver; recortes atuais pelo portal de downloads (envio por e-mail).",
+   "rota": "https://dataserver-coids.inpe.br/queimadas/queimadas/sisam/ e https://data.inpe.br/queimadas/sisam/downloads"
+  },
+  "coletado_em": "2026-12-28T14:38:40-03:00"
+ },
+ "brazil_data_cube": {
+  "status": "ok",
+  "fonte": "INPE/Brazil Data Cube — STAC",
+  "stac": "https://data.inpe.br/bdc/stac/v1/",
+  "total_colecoes_catalogo": 80,
+  "colecoes_relevantes_municipio": {
+   "S2-16D-2": {
+    "titulo": "Sentinel-2/MSI - Level-2A - Data Cube - LCF 16 days",
+    "extent_temporal": [
+     [
+      "2017-01-01T00:00:00.000000Z",
+      "2026-12-02T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 912,
+    "item_mais_recente": {
+     "id": "S2-16D_V2_030029_20261117",
+     "datetime": "2026-11-17T00:00:00.000000Z",
+     "assets": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "B07",
+      "B08",
+      "B09",
+      "B11",
+      "B12",
+      "B8A",
+      "CLEAROB",
+      "EVI",
+      "NBR",
+      "NDVI",
+      "PROVENANCE",
+      "SCL",
+      "TOTALOB",
+      "thumbnail"
+     ]
+    }
+   },
+   "LANDSAT-16D-1": {
+    "titulo": "Landsat Collection 2 - Level-2 - Data Cube - LCF 16 days",
+    "extent_temporal": [
+     [
+      "1990-01-01T00:00:00.000000Z",
+      "2026-11-16T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 822,
+    "item_mais_recente": {
+     "id": "LANDSAT-16D_V1_015015_20261101",
+     "datetime": "2026-11-01T00:00:00.000000Z",
+     "assets": [
+      "CLEAROB",
+      "DATASOURCE",
+      "EVI",
+      "NDVI",
+      "PROVENANCE",
+      "TOTALOB",
+      "blue",
+      "coastal",
+      "green",
+      "nir08",
+      "qa_pixel",
+      "red",
+      "swir16",
+      "swir22",
+      "thumbnail"
+     ]
+    }
+   },
+   "CBERS4-WFI-16D-2": {
+    "titulo": "CBERS-4/WFI - Level-4-SR - Data Cube - LCF 16 days",
+    "extent_temporal": [
+     [
+      "2016-01-01T00:00:00.000000Z",
+      "2026-11-16T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 250,
+    "item_mais_recente": {
+     "id": "CB4-16D_V2_007007_20261101",
+     "datetime": "2026-11-01T00:00:00.000000Z",
+     "assets": [
+      "BAND13",
+      "BAND14",
+      "BAND15",
+      "BAND16",
+      "CLEAROB",
+      "CMASK",
+      "EVI",
+      "NDVI",
+      "PROVENANCE",
+      "TOTALOB",
+      "thumbnail"
+     ]
+    }
+   },
+   "CBERS-WFI-8D-1": {
+    "titulo": "CBERS/WFI - Level-4-SR - Data Cube - LCF 8 days",
+    "extent_temporal": [
+     [
+      "2020-01-01T00:00:00.000000Z",
+      "2026-11-24T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 315,
+    "item_mais_recente": {
+     "id": "CBERS-WFI_64_8D_LCF_v001_007007_2026-11-17_2026-11-24",
+     "datetime": "2026-11-17T00:00:00.000000Z",
+     "assets": [
+      "BAND13",
+      "BAND14",
+      "BAND15",
+      "BAND16",
+      "CLEAROB",
+      "CMASK",
+      "DATASOURCE",
+      "EVI",
+      "NDVI",
+      "PROVENANCE",
+      "TOTALOB",
+      "thumbnail"
+     ]
+    }
+   },
+   "mosaic-landsat-sp-6m-1": {
+    "titulo": "Landsat 6M São Paulo State Mosaic",
+    "extent_temporal": [
+     [
+      "2013-05-01T00:00:00.000000Z",
+      "2023-10-31T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 6,
+    "item_mais_recente": {
+     "id": "MOSAIC-LANDSAT-SP-6M_V1_20230501_20231031_P20241001",
+     "datetime": "2023-05-01T00:00:00.000000Z",
+     "assets": [
+      "thumbnail",
+      "visual"
+     ]
+    }
+   },
+   "mosaic-s2-brazil-3m-1": {
+    "titulo": "S2 3M Mosaic",
+    "extent_temporal": [
+     [
+      "2018-01-01T00:00:00.000000Z",
+      "2026-06-30T23:59:59.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 32,
+    "item_mais_recente": {
+     "id": "MOSAIC-S2-BRAZIL-3M_V1_20260401_20260630_P20260106",
+     "datetime": "2026-04-01T00:00:00.000000Z",
+     "assets": [
+      "thumbnail",
+      "visual"
+     ]
+    }
+   },
+   "prec_merge_daily-1": {
+    "titulo": "MERGE - Daily Gridded Precipitation over South America",
+    "extent_temporal": [
+     [
+      "2000-06-01T12:00:00.000000Z",
+      "2026-12-27T12:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 9705,
+    "item_mais_recente": {
+     "id": "prec_merge_daily_20261227",
+     "datetime": "2026-12-26T12:00:00.000000Z",
+     "assets": [
+      "ctl",
+      "idx",
+      "merge_daily",
+      "thumbnail"
+     ]
+    }
+   },
+   "samet_daily-1": {
+    "titulo": "SAMeT - Daily South American Mapping of Temperature",
+    "extent_temporal": [
+     [
+      "2000-01-01T00:00:00.000000Z",
+      "2026-12-27T23:59:59.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 9857,
+    "item_mais_recente": {
+     "id": "samet_daily_20261227",
+     "datetime": "2026-12-27T00:00:00.000000Z",
+     "assets": [
+      "thumbnail",
+      "tmax",
+      "tmean",
+      "tmin"
+     ]
+    }
+   },
+   "topodata-1": {
+    "titulo": "TOPODATA - Banco de Dados Geomorfométricos do Brasil",
+    "extent_temporal": [
+     [
+      "2000-02-11T00:00:00.000000Z",
+      "2000-02-22T23:59:59.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 2,
+    "item_mais_recente": {
+     "id": "22S465",
+     "datetime": "2000-02-11T00:00:00.000000Z",
+     "assets": [
+      "DD",
+      "FT",
+      "H3",
+      "H5",
+      "HN",
+      "OC",
+      "ON",
+      "RS",
+      "SA",
+      "SB",
+      "SC",
+      "SN",
+      "V3",
+      "V5",
+      "VN",
+      "ZN",
+      "thumbnail"
+     ]
+    }
+   },
+   "EtaCCDay_CMIP5-1": {
+    "titulo": "Eta Model - Climate Change - CMIP5 - Day",
+    "extent_temporal": [
+     [
+      "1961-01-01T00:00:00.000000Z",
+      "2099-12-31T00:00:00.000000Z"
+     ]
+    ],
+    "itens_intersectam_bbox": 35,
+    "item_mais_recente": {
+     "id": "SEB_05_INPE_Eta_HadGEM2_ES_RCP4.5_r1i1p1_INPE_Eta_v1_day_2071-2099",
+     "datetime": "2071-01-01T00:00:00.000000Z",
+     "assets": [
+      "cape",
+      "clh",
+      "cll",
+      "clm",
+      "dirwind10",
+      "dirwind100",
+      "dp2m",
+      "evspsbl",
+      "ghfl",
+      "hfls",
+      "hfss",
+      "hurs",
+      "huss",
+      "mrros",
+      "pr",
+      "prsn",
+      "ps",
+      "psl",
+      "rlds",
+      "rlus",
+      "rsds",
+      "rsus",
+      "sfcwind",
+      "tas",
+      "tasmax",
+      "tasmin",
+      "tgrz",
+      "tgsc",
+      "thumbnail",
+      "ts",
+      "uas",
+      "uas100",
+      "ussl",
+      "uzrs",
+      "vas",
+      "vas100",
+      "wind100m"
+     ]
+    }
+   }
+  },
+  "uso": "Cubos de imagem (Sentinel-2 10 m, Landsat 30 m, CBERS-4 WFI 64 m, 16 dias) e grades MERGE/SAMeT/TOPODATA cobrem o município; valores por pixel exigem leitura de GeoTIFF (fora da stdlib) — este bloco cataloga o que existe e a data mais recente.",
+  "ressalvas": [
+   "Busca STAC anônima na coleta; download de assets pode exigir token pessoal BDC (BDC_ACCESS_KEY) — verificar ao integrar.",
+   "datetime do item é o início da janela do cubo (16 dias)."
+  ],
+  "coletado_em": "2026-12-28T14:38:51-03:00"
+ },
+ "cptec": {
+  "status": "ok",
+  "fonte": "INPE/CPTEC — serviço XML de previsão por cidade",
+  "cidade_id_cptec": 2238,
+  "previsao_4dias": {
+   "atualizacao": "2026-12-28",
+   "dias": [
+    {
+     "dia": "2026-12-29",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 34,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2026-12-30",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 36,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2026-12-31",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 37,
+     "minima_c": 23,
+     "iuv": 0
+    },
+    {
+     "dia": "2027-01-01",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 37,
+     "minima_c": 22,
+     "iuv": 0
+    }
+   ]
+  },
+  "previsao_7dias": {
+   "atualizacao": "2026-12-28",
+   "dias": [
+    {
+     "dia": "2026-12-29",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 34,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2026-12-30",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 36,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2026-12-31",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 37,
+     "minima_c": 23,
+     "iuv": 0
+    },
+    {
+     "dia": "2027-01-01",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 37,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2027-01-02",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 36,
+     "minima_c": 22,
+     "iuv": 0
+    },
+    {
+     "dia": "2027-01-03",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 34,
+     "minima_c": 21,
+     "iuv": 0
+    }
+   ]
+  },
+  "previsao_estendida": {
+   "atualizacao": "2026-12-28",
+   "dias": [
+    {
+     "dia": "2027-01-04",
+     "tempo_codigo": "pn",
+     "tempo": "parcialmente nublado",
+     "maxima_c": 32,
+     "minima_c": 22,
+     "iuv": null
+    },
+    {
+     "dia": "2027-01-05",
+     "tempo_codigo": "c",
+     "tempo": "chuva",
+     "maxima_c": 34,
+     "minima_c": 20,
+     "iuv": null
+    }
+   ]
+  },
+  "modelos_numericos": {
+   "catalogo": [
+    {
+     "modelo": "BAM",
+     "tipo": "global",
+     "resolucao_km": 20,
+     "horizonte_dias": 11
+    },
+    {
+     "modelo": "Eta",
+     "tipo": "regional",
+     "resolucao_km": 8,
+     "horizonte_dias": 11
+    },
+    {
+     "modelo": "Eta",
+     "tipo": "regional",
+     "resolucao_km": 40,
+     "horizonte_dias": 11
+    },
+    {
+     "modelo": "WRF",
+     "tipo": "regional",
+     "resolucao_km": 7,
+     "horizonte_dias": 7
+    },
+    {
+     "modelo": "BRAMS",
+     "tipo": "regional",
+     "resolucao_km": 8,
+     "horizonte_dias": 7
+    }
+   ],
+   "grades_brutas": "https://ftp.cptec.inpe.br/modelos/tempo/ (GRIB/NetCDF; extração municipal fora da stdlib)"
+  },
+  "subsazonal": {
+   "modelo": "BAM-1.2 (~100 km, conjunto de 11 membros)",
+   "produtos": "semanas 1–4 / quinzenas / 21 e 30 dias (precipitação, T2m etc.)",
+   "atualizacao": "quartas e domingos",
+   "portal": "https://subsazonal.cptec.inpe.br/",
+   "dados": "https://dataserver.cptec.inpe.br/dataserver_subsaz/",
+   "recorte_municipal": "não extraído (grade ~100 km; mapas/dados brutos na rota)"
+  },
+  "sazonal": {
+   "produto": "Previsão climática trimestral probabilística (tercis) multimodelo CPTEC/INPE + INMET + FUNCEME, reunião mensal",
+   "portal": "https://sazonal.cptec.inpe.br/",
+   "nota_tecnica": "https://ftp1.cptec.inpe.br/clima/nota_tecnica/",
+   "recorte_municipal": "não extraído (mapas probabilísticos regionais; sem API municipal)"
+  },
+  "ressalvas": [
+   "Previsão por cidade é produto pontual do CPTEC; IUV vem 0.0 no XML atual.",
+   "estendida.xml pode repetir dias — coletor deduplica por data."
+  ],
+  "coletado_em": "2026-12-28T14:38:55-03:00"
+ }
+}

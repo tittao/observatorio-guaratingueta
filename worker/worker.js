@@ -1,6 +1,14 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.5 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.7 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ *
+ * v1.6 (auditoria da v1.5 ao vivo, 28/12/2026): a IA enxerga finanças
+ * municipais (data/financas.json: Siconfi, BCB/IPCA/Selic, IBGE); a busca
+ * de dados degrada POR ARQUIVO — um JSON em 404/ilegível sai do contexto
+ * com a ausência declarada, não derruba a IA inteira (antes só
+ * indicadores era opcional); avisos INMET encerrados ficam fora do
+ * contexto mesmo com fim futuro; o "dia" do limite KV é o dia em
+ * America/Sao_Paulo (antes UTC: virava às 21h BRT).
  *
  * Cloudflare Worker: guarda a chave do Gemini em segredo (GEMINI_API_KEY),
  * monta contexto factual EM CAMADAS a partir dos JSON públicos do site e
@@ -45,8 +53,12 @@ const MAX_HISTORICO_CHARS = 8000;
 const MAX_CONTEXTO_CHARS = 18000;
 const TIMEOUT_TENTATIVA_MS = 20000;
 const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
-  'territorio', 'catalogo', 'planos', 'fontes', 'indicadores'];
-const OPCIONAIS = new Set(['indicadores']); // 404 não derruba o assistente
+  'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
+  'piagui', 'jardim-rony', 'barragens', 'saneamento', 'plano-diretor',
+  'mobilidade', 'internet', 'inpe', 'mottas'];
+// NENHUM arquivo é obrigatório: 404/ilegível degrada por bloco, com a
+// ausência declarada no contexto (v1.6). Só se TODOS falharem a IA
+// responde que não conseguiu consultar os dados.
 
 const memoriaMinuto = new Map();
 let cacheDados = null; // {D, quando}
@@ -66,8 +78,15 @@ function jsonResposta(obj, status, origem) {
   });
 }
 
+function diaHojeBRT() {
+  // 'en-CA' formata AAAA-MM-DD; o fuso é o que importa: o dia do limite
+  // vira à meia-noite de Brasília, não às 21h (meia-noite UTC).
+  return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Sao_Paulo',
+    year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+}
+
 async function verificarLimite(env, ip) {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = diaHojeBRT();
   if (env.LIMITE) {
     const chave = `ia:${hoje}:${ip}`;
     const atual = parseInt(await env.LIMITE.get(chave) || '0', 10);
@@ -85,18 +104,25 @@ async function verificarLimite(env, ip) {
 }
 
 async function dadosDoSite(env) {
-  if (cacheDados && Date.now() - cacheDados.quando < CACHE_MS) return cacheDados.D;
+  if (cacheDados && Date.now() - cacheDados.quando < cacheDados.ttl) return cacheDados.D;
   const base = (env.SITE_BASE || 'https://tittao.github.io/observatorio-guaratingueta').replace(/\/$/, '');
+  // Tolerante por arquivo: 404, rede ou JSON ilegível viram null e o
+  // nome entra em _ausentes para o contexto declarar a ausência.
   const vals = await Promise.all(ARQUIVOS.map(async nome => {
-    const r = await fetch(`${base}/data/${nome}.json`, {cf: {cacheTtl: 1800}});
-    if (!r.ok) {
-      if (OPCIONAIS.has(nome)) return null;
-      throw new Error(`dados indisponíveis (${nome}.json)`);
-    }
-    return r.json();
+    try {
+      const r = await fetch(`${base}/data/${nome}.json`, {cf: {cacheTtl: 1800}});
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; }
   }));
   const D = Object.fromEntries(ARQUIVOS.map((n, i) => [n, vals[i]]));
-  cacheDados = {D, quando: Date.now()};
+  D._ausentes = ARQUIVOS.filter((n, i) => vals[i] == null);
+  if (D._ausentes.length === ARQUIVOS.length)
+    throw new Error('nenhum arquivo de dados respondeu');
+  // Cache curto quando falta arquivo: a ausência não pode ficar
+  // declarada por 30 min depois de o arquivo voltar ao ar.
+  cacheDados = {D, quando: Date.now(),
+    ttl: D._ausentes.length ? 5 * 60 * 1000 : CACHE_MS};
   return D;
 }
 
@@ -201,7 +227,7 @@ async function receberCorrecao(request, env, origem) {
   if (dados.contato && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dados.contato))
     return jsonResposta({erro: 'E-mail de contato inválido; corrija ou deixe em branco.'}, 400, origem);
   const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = diaHojeBRT();
   if (env.LIMITE) {
     const chave = `correcao:${hoje}:${ip}`;
     const atual = parseInt(await env.LIMITE.get(chave) || '0', 10);
@@ -246,9 +272,17 @@ const TEMAS = [
   ['rios', /rio|para[íi]ba|piagui|mottas|motas|barragem|represa|reservat|deflu|vaz[ãa]o|cota|n[íi]vel|tamandar/i],
   ['clima', /temperatura|calor|frio|umidade|vento|previs[ãa]o|tempo (hoje|amanh)|ar\b|polui|queimada|fogo/i],
   ['alertas', /alerta|aviso|inmet|defesa civil|desastre|enchente|alagamento|inunda|risco/i],
+  ['financas', /finan|or[çc]amento|arrecada|receita|despesa|gasto|gastou|imposto|iptu|\biss\b|fpm|icms|ipva|fundeb|d[íi]vida|endivid|folha de pagamento|pessoal.*(prefeitura|rcl|limite)|\brcl\b|rreo|rgf|siconfi|tesouro|ipca|infla|selic|juros|\bpib\b|per capita|investimento.*(prefeitura|munic)|caixa.*prefeitura/i],
   ['territorio', /popula|territ[óo]rio|bairro|setor|vulnerab|ipvs|censo|favela|mata|floresta|app\b|apa\b|uc\b|restaura|mapbiomas/i],
   ['planos', /plano|pmma|plancon|macrodrenagem|abastecimento|saeg|perdas|capta|obra|meta/i],
   ['fontes', /[áa]gua|qualidade|esgoto|nascente|corredor|reserva legal|esta[çc][ãa]o/i],
+  ['piagui', /piagui|arroz|p[ôo]lder|col[ôo]nia|irriga|coopavalpa/i],
+  ['jardim-rony', /jardim rony|rony|piscin[ãa]o|casa de bombas|parque das [áa]rvores/i],
+  ['saneamento', /saneamento|sinisa|esgoto tratado|coleta de esgoto|perdas de [áa]gua/i],
+  ['mobilidade', /frota|ve[íi]culo|carro|moto|caminh[ãa]o|combust[íi]vel|gasolina|etanol|diesel|anp|senatran/i],
+  ['internet', /internet|banda larga|celular|4g|5g|cobertura.*(m[óo]vel|sinal)|anatel/i],
+  ['inpe', /inpe|prodes|deter|desmatamento|terrabrasilis|sisam|data cube/i],
+  ['plano-diretor', /plano diretor|zoneamento|macrozona|zeis|zepam|lc 56/i],
   ['indicadores', /escola|educa|sa[úu]de|hospital|ubs|posto|cras|creas|seguran|crime|furto|roubo|emprego|empresa|pavimenta|rua|asfalto|[ôo]nibus|ilumina|lixo|coleta|zoneamento|loteamento|arboriz|fauna|flora|raio|indicador|estudo|unesp/i],
 ];
 function avisosPorData(alertas) {
@@ -262,7 +296,11 @@ function avisosPorData(alertas) {
   };
   const resumo = v => ({descricao: v.descricao, severidade: v.severidade,
                         inicio: v.inicio, fim: v.fim});
-  const lista = (alertas && alertas.inmet_vigentes) || [];
+  // Aviso encerrado/substituído sai mesmo com fim futuro (auditoria
+  // v1.5: 2 Ondas de Calor de 23/12 encerradas seguiam "vigentes").
+  const encerrado = v => v.encerrado === true || v.encerrado === 'sim'
+    || /encerrad|cancelad|substitu/i.test(String(v.status || v.situacao || ''));
+  const lista = ((alertas && alertas.inmet_vigentes) || []).filter(v => !encerrado(v));
   return {
     vigentes: lista.filter(v => instante(v.inicio) <= agora && agora <= instante(v.fim)).map(resumo),
     futuros: lista.filter(v => instante(v.inicio) > agora).map(resumo),
@@ -275,9 +313,68 @@ function resumoMeta(nome, d) {
 const semSerie = o => o && Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('serie')));
 const J = o => JSON.stringify(o ?? null);
 
+/* Finanças municipais (data/financas.json, ~39 KB): entra resumido e
+   genérico — as chaves do Siconfi mudam a cada bimestre/ano
+   (rreo_2026_5o_bimestre vira 6o, depois rreo_2027_...), então nada de
+   chave fixa aqui. Fonte/período/limitações vão sempre junto. */
+function blocoFinancas(f) {
+  const m = f.meta || {};
+  const cabeca = `[financas] Fonte: ${m.fonte || 'Tesouro Nacional/Siconfi, BCB, IBGE'}. `
+    + `Período: ${m.periodo || 'declarado em cada bloco abaixo'}. `
+    + `Cobertura: ${m.cobertura || 'Guaratinguetá (SP); IPCA/Selic são nacionais'}. `
+    + `Unidade: ${m.unidade || 'reais correntes'}. Limitações: ${m.limitacoes || ''} `
+    + `Coletado em: ${m.coletado_em || m.gerado_em || '—'}. `
+    + 'Valores declarados pela Prefeitura ao Siconfi, não auditados aqui. '
+    + 'RREO/RGF do ano corrente são parciais até o bimestre/quadrimestre '
+    + 'indicado: nunca compare direto com ano fechado nem anualize sem '
+    + 'mostrar a conta. IPCA e Selic são contexto nacional, não dado do município.';
+  const ultimos = (serie, n) => Array.isArray(serie) ? serie.slice(-n) : serie;
+  const montar = (comFuncao) => {
+    const linhas = [cabeca];
+    const b = f.bcb || {};
+    if (b.ipca_12m) linhas.push('IPCA acumulado 12 meses (BCB, nacional): ' + J({
+      ultimo_mes: b.ipca_12m.ultimo_mes,
+      acumulado_12m_pct: b.ipca_12m.acumulado_12m_pct, nota: b.ipca_12m.nota}));
+    if (b.selic) linhas.push('Selic meta (BCB, nacional): ' + J({
+      meta_atual_pct_aa: b.selic.meta_atual_pct_aa, data: b.selic.data,
+      nota: b.selic.nota}));
+    const sic = f.siconfi || {};
+    for (const [chave, valor] of Object.entries(sic)) {
+      if (!valor || typeof valor !== 'object') continue;
+      const copia = {...valor};
+      if (!comFuncao) {
+        delete copia.despesa_por_funcao;
+        delete copia.despesa_por_funcao_liquidada;
+      }
+      linhas.push(`SICONFI ${chave}: ` + J(copia));
+    }
+    if (sic.nota_obras) linhas.push('Nota sobre obras: ' + sic.nota_obras);
+    const ib = f.ibge || {};
+    if (ib.populacao) linhas.push('IBGE população estimada: ' + J({
+      ultimo_ano: ib.populacao.ultimo_ano,
+      ultima_estimativa: ib.populacao.ultima_estimativa,
+      nota: ib.populacao.nota, serie_recente: ultimos(ib.populacao.serie, 5)}));
+    if (ib.pib) linhas.push('IBGE PIB municipal (mil reais correntes): ' + J({
+      ultimo_ano: ib.pib.ultimo_ano, nota: ib.pib.nota,
+      serie_recente: ultimos(ib.pib.serie, 3)}));
+    return linhas.join('\n');
+  };
+  let texto = montar(true);
+  if (texto.length > 13000) {
+    // Cresceu demais para o teto de contexto: cai o detalhe por função
+    // (o maior pedaço) e a omissão é declarada, nunca silenciosa.
+    texto = montar(false)
+      + '\n[financas] Detalhe da despesa por função omitido neste recorte '
+      + 'por tamanho: oriente a tela Indicadores municipais ou Dados brutos.';
+  }
+  return texto;
+}
+
 function montarContextoIA(D, pergunta) {
   const {chuva, rios, clima, cemaden: cem, alertas, reservatorios: reserv,
-    territorio: terr, catalogo, planos, fontes, indicadores} = D;
+    territorio: terr, catalogo, planos, fontes, indicadores, financas} = D;
+  const generico = nome => () => resumoMeta(nome, D[nome]) + '\n' + J(D[nome]).slice(0, 9000);
+  const ausentes = D._ausentes || [];
   const blocos = {};
   blocos.nucleo = [
     'Você é o assistente do Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá (SP). '
@@ -289,68 +386,103 @@ function montarContextoIA(D, pergunta) {
     + 'PMMA e macrodrenagem não têm meta numérica: não invente meta. Estudo acadêmico é estudo, cite autor/ano. '
     + 'Ao fazer conta, mostre os valores de entrada. Português direto e factual, tabelas quando ajudar. '
     + 'NUNCA use LaTeX nem cifrão: contas em texto comum.',
+    // Degradação por arquivo: o que faltou é declarado, não escondido.
+    ...(ausentes.length
+      ? [`ARQUIVOS INDISPONÍVEIS NESTA CONSULTA: ${ausentes.map(n => n + '.json').join(', ')}. `
+         + 'Se a pergunta depender deles, declare a ausência e oriente a tela da ferramenta; não invente o dado.']
+      : []),
     'SITUAÇÃO ATUAL — chuva ANA: ' + J(chuva && chuva.atual),
     // inmet_vigentes traz vigentes E futuros conhecidos: filtrar pela
-    // data de agora (inicio/fim em BRT) antes de chamar de vigente.
+    // data de agora (inicio/fim em BRT) e fora os encerrados.
     'AVISOS INMET VIGENTES AGORA: ' + J(avisosPorData(alertas).vigentes),
     'AVISOS INMET FUTUROS (ainda não vigentes): ' + J(avisosPorData(alertas).futuros),
     'CEMADEN acumulados correntes: ' + J(cem && cem.acumulados_atuais),
   ].join('\n');
-  blocos.chuva = [resumoMeta('chuva', chuva),
-    'Totais por ano: ' + J(chuva.anos),
-    'Meses (últimos 24): ' + J(chuva.meses.slice(-24)),
-    'Normais mensais modeladas: ' + J(chuva.normais),
-    'Climatologia mensal da série: ' + J(chuva.climatologia_mensal),
-    'Maiores dias: ' + J(chuva.extremos_diarios.slice(0, 10)),
-    'Janelas recordes: ' + J(chuva.janelas_recordes),
-    'ENSO/ONI atual: ' + J(clima.oni_atual) + '; recentes: ' + J(clima.oni_recente.slice(-8)),
-  ].join('\n');
-  blocos.rios = ['[rios] Paraíba e Piagui: ANA; Mottas/Rio Comprido: SP Águas/SIBH.',
-    'PARAÍBA: ' + J(semSerie(rios.paraiba)),
-    'PIAGUI: ' + J(semSerie(rios.piagui)),
-    ...Object.entries(rios.sibh).map(([cod, v]) => `SIBH ${cod}: ` + J(semSerie(v))),
-    resumoMeta('reservatorios', reserv),
-    ...Object.entries(reserv.reservatorios).map(([cod, v]) => `RESERVATÓRIO ${v.nome || cod}: ` + J(semSerie(v))),
-    'Correlação defluência×vazão: ' + J(reserv.correlacao_defluencia_vazao_guaratingueta) + '; ' + reserv.leitura,
-  ].join('\n');
-  blocos.clima = [resumoMeta('clima', clima),
-    'ERA5 atual (modelo): ' + J(clima.era5_atual),
-    'Climatologia ERA5: ' + J(clima.era5_climatologia_mensal) + '; extremos: ' + J(clima.era5_extremos),
-    'Qualidade do ar CETESB (últimos): ' + J(clima.qualidade_ar.slice(-10)),
-    'Queimadas INPE: ' + J(clima.queimadas),
-    'Previsão guardada CPTEC: ' + J(clima.previsao_cptec) + '; INMET: ' + J(clima.previsao_inmet),
-  ].join('\n');
-  blocos.alertas = [resumoMeta('alertas', alertas),
-    'INMET por fenômeno/severidade: ' + J(alertas.inmet_por_fenomeno_severidade)
-      + '; por mês: ' + J(alertas.inmet_por_mes),
-    'Defesa Civil SMS por tipo: ' + J(alertas.defesa_civil_por_tipo)
-      + '; alertas CEMADEN: ' + J(alertas.cemaden_alertas_registrados),
-    'Atlas de Desastres: ' + J(alertas.atlas_totais) + '; registros: '
-      + J(alertas.atlas.map(r => ({ano: r.ano, tipo: r.tipo || r.desastre, obitos: r.obitos,
-        desabrigados: r.desabrigados, desalojados: r.desalojados}))),
-  ].join('\n');
-  blocos.territorio = [resumoMeta('territorio', terr),
-    'Contexto municipal: ' + J(terr.contexto_municipal) + '; IPVS 2022: ' + J(terr.ipvs_2022)
-      + '; FBDS: ' + J(terr.fbds),
-  ].join('\n');
-  if (planos) blocos.planos = 'PLANOS MUNICIPAIS (cite documento e página): ' + J(planos);
-  if (fontes) blocos.fontes = [
-    '[fontes capturadas] retratos datados; cite fonte e período de cada bloco.',
-    'UCs/APAs: ' + J(fontes.unidades_conservacao),
-    'FCU IBGE: ' + J(fontes.fcu),
-    'Qualidade da água CETESB: ' + J(fontes.qualidade_cetesb),
-    'SAEG qualidade mensal (últimos 6): ' + J(fontes.saeg.qualidade_mensal.slice(-6)),
-    'ACEVP agregados: ' + J({agregados: fontes.acevp.agregados, cruzamentos: fontes.acevp.cruzamentos_chave}),
-    'Inventário Florestal 2020: ' + J(fontes.inventario_florestal),
-    'Risco IG: ' + J(fontes.risco_ig),
-    'Restauração: ' + J(fontes.restauracao),
-    'APA é uso sustentável; nunca afirme que um imóvel específico pode ou não construir.',
-  ].join('\n');
-  if (indicadores) blocos.indicadores =
-    '[indicadores municipais] educação, saúde, infraestrutura e cruzamentos; '
-    + 'cite fonte/período de cada bloco e declare lacunas. ' + J(indicadores.resumo_ia || indicadores);
-  blocos.catalogo = resumoMeta('catalogo', catalogo)
-    + '\nCATÁLOGO de tabelas: ' + J(catalogo.tabelas);
+
+  /* Cada bloco temático é montado isolado: arquivo ausente ou campo
+     inesperado degrada só aquele bloco (com a ausência declarada),
+     nunca a resposta inteira. */
+  const construtores = {
+    chuva: () => [resumoMeta('chuva', chuva),
+      'Totais por ano: ' + J(chuva.anos),
+      'Meses (últimos 24): ' + J(chuva.meses.slice(-24)),
+      'Normais mensais modeladas: ' + J(chuva.normais),
+      'Climatologia mensal da série: ' + J(chuva.climatologia_mensal),
+      'Maiores dias: ' + J(chuva.extremos_diarios.slice(0, 10)),
+      'Janelas recordes: ' + J(chuva.janelas_recordes),
+      'ENSO/ONI atual: ' + J(clima.oni_atual) + '; recentes: ' + J(clima.oni_recente.slice(-8)),
+    ].join('\n'),
+    rios: () => ['[rios] Paraíba e Piagui: ANA; Mottas/Rio Comprido: SP Águas/SIBH.',
+      'PARAÍBA: ' + J(semSerie(rios.paraiba)),
+      'PIAGUI: ' + J(semSerie(rios.piagui)),
+      ...Object.entries(rios.sibh).map(([cod, v]) => `SIBH ${cod}: ` + J(semSerie(v))),
+      resumoMeta('reservatorios', reserv),
+      ...Object.entries(reserv.reservatorios).map(([cod, v]) => `RESERVATÓRIO ${v.nome || cod}: ` + J(semSerie(v))),
+      'Correlação defluência×vazão: ' + J(reserv.correlacao_defluencia_vazao_guaratingueta) + '; ' + reserv.leitura,
+    ].join('\n'),
+    clima: () => [resumoMeta('clima', clima),
+      'ERA5 atual (modelo): ' + J(clima.era5_atual),
+      'Climatologia ERA5: ' + J(clima.era5_climatologia_mensal) + '; extremos: ' + J(clima.era5_extremos),
+      'Qualidade do ar CETESB (últimos): ' + J(clima.qualidade_ar.slice(-10)),
+      'Queimadas INPE: ' + J(clima.queimadas),
+      'Previsão guardada CPTEC: ' + J(clima.previsao_cptec) + '; INMET: ' + J(clima.previsao_inmet),
+    ].join('\n'),
+    alertas: () => [resumoMeta('alertas', alertas),
+      'INMET por fenômeno/severidade: ' + J(alertas.inmet_por_fenomeno_severidade)
+        + '; por mês: ' + J(alertas.inmet_por_mes),
+      'Defesa Civil SMS por tipo: ' + J(alertas.defesa_civil_por_tipo)
+        + '; alertas CEMADEN: ' + J(alertas.cemaden_alertas_registrados),
+      'Atlas de Desastres: ' + J(alertas.atlas_totais) + '; registros: '
+        + J(alertas.atlas.map(r => ({ano: r.ano, tipo: r.tipo || r.desastre, obitos: r.obitos,
+          desabrigados: r.desabrigados, desalojados: r.desalojados}))),
+    ].join('\n'),
+    financas: () => blocoFinancas(financas),
+    territorio: () => [resumoMeta('territorio', terr),
+      'Contexto municipal: ' + J(terr.contexto_municipal) + '; IPVS 2022: ' + J(terr.ipvs_2022)
+        + '; FBDS: ' + J(terr.fbds),
+    ].join('\n'),
+    planos: () => 'PLANOS MUNICIPAIS (cite documento e página): ' + J(planos),
+    fontes: () => [
+      '[fontes capturadas] retratos datados; cite fonte e período de cada bloco.',
+      'UCs/APAs: ' + J(fontes.unidades_conservacao),
+      'FCU IBGE: ' + J(fontes.fcu),
+      'Qualidade da água CETESB: ' + J(fontes.qualidade_cetesb),
+      'SAEG qualidade mensal (últimos 6): ' + J(fontes.saeg.qualidade_mensal.slice(-6)),
+      'ACEVP agregados: ' + J({agregados: fontes.acevp.agregados, cruzamentos: fontes.acevp.cruzamentos_chave}),
+      'Inventário Florestal 2020: ' + J(fontes.inventario_florestal),
+      'Risco IG: ' + J(fontes.risco_ig),
+      'Restauração: ' + J(fontes.restauracao),
+      'APA é uso sustentável; nunca afirme que um imóvel específico pode ou não construir.',
+    ].join('\n'),
+    indicadores: () =>
+      '[indicadores municipais] educação, saúde, infraestrutura e cruzamentos; '
+      + 'cite fonte/período de cada bloco e declare lacunas. ' + J(indicadores.resumo_ia || indicadores),
+    piagui: generico('piagui'),
+    'jardim-rony': generico('jardim-rony'),
+    saneamento: generico('saneamento'),
+    mobilidade: generico('mobilidade'),
+    internet: generico('internet'),
+    inpe: generico('inpe'),
+    'plano-diretor': generico('plano-diretor'),
+    catalogo: () => resumoMeta('catalogo', catalogo)
+      + '\nCATÁLOGO de tabelas: ' + J(catalogo.tabelas),
+  };
+  // Arquivo principal de cada bloco (chuva também usa clima p/ ENSO;
+  // rios também usa reservatorios: se o segundo faltar, o bloco cai
+  // inteiro e a ausência já está declarada no núcleo).
+  const arquivoDoBloco = {chuva, rios, clima, alertas, financas,
+    territorio: terr, planos, fontes, indicadores, catalogo,
+    piagui: D.piagui, 'jardim-rony': D['jardim-rony'], saneamento: D.saneamento,
+    mobilidade: D.mobilidade, internet: D.internet, inpe: D.inpe,
+    'plano-diretor': D['plano-diretor']};
+  for (const [nome, construir] of Object.entries(construtores)) {
+    try {
+      blocos[nome] = arquivoDoBloco[nome] ? construir()
+        : `[${nome}] INDISPONÍVEL nesta consulta (arquivo ausente no site agora): declare a ausência, não invente.`;
+    } catch {
+      blocos[nome] = `[${nome}] INDISPONÍVEL nesta consulta (arquivo ilegível ou incompleto): declare a ausência, não invente.`;
+    }
+  }
 
   const pedidos = TEMAS.filter(([, re]) => re.test(pergunta)).map(([nome]) => nome);
   const ordem = ['nucleo', ...(pedidos.length ? pedidos : ['chuva', 'alertas', 'rios']), 'catalogo'];

@@ -28,8 +28,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # continue-on-error + commit sempre: se uma fonte/snapshot falhar
+      # no meio, o que JÁ foi coletado é commitado (antes, a rodada
+      # inteira se perdia no runner — auditoria v1.5, erro 5). A falha
+      # NÃO é mascarada: o último passo reprova o job.
       - name: Coletar INMET, CEMADEN e Open-Meteo
+        id: coletar
+        continue-on-error: true
         run: python3 scripts/coletores/rapido.py
       - uses: ./.github/actions/commitar-dados
+        if: always() && steps.coletar.outcome != 'skipped'
         with:
           mensagem: "chore: coleta rápida (INMET/CEMADEN/Open-Meteo)"
+      - name: Falhar se a coleta falhou (commit já feito)
+        if: steps.coletar.outcome == 'failure'
+        run: |
+          echo "::error::A coleta falhou parcialmente. O que foi coletado já foi commitado no passo anterior; veja o log do passo de coleta e data/status.json."
+          exit 1

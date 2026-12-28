@@ -10,13 +10,23 @@ Saída: data/historico/siconfi.json + status via executar_fontes
 Merge idempotente por (demonstrativo, anexo, exercício, período,
 cod_conta, conta, coluna); revisão da fonte substitui o valor.
 
-Escopo de cada rodada: RREO Anexos 01 (balanço orçamentário) e 02
-(despesas por função), períodos 1–6 do ano corrente e do anterior;
-RGF Anexos 01 (pessoal) e 02 (dívida), quadrimestres 1–3 dos dois
-anos; DCA do ano anterior. Período ainda não publicado volta vazio e
-é só registrado no detalhe — nunca vira zero. Os itens são guardados
-como a fonte publica (conta/coluna/valor), sem os campos repetidos
-de identificação (instituição/UF/esfera), que vão uma vez no meta.
+Escopo de cada rodada: RREO Anexos 01 (balanço orçamentário), 02
+(despesas por função), 03 (receita corrente líquida) e 06 (resultados
+primário/nominal — incluídos na v1.6; até a primeira coleta com eles,
+rcl_ajustada/resultados são lacuna declarada no financas.json),
+períodos 1–6 do ano corrente e do anterior; RGF Anexos 01 (pessoal)
+e 02 (dívida), quadrimestres 1–3 dos dois anos; DCA do ano anterior.
+Período ainda não publicado volta vazio e é só registrado no detalhe
+— nunca vira zero.
+
+Histórico enxuto (v1.6): só ficam os registros que o pipeline de
+finanças usa (financas.registro_usado — contas/colunas mapeadas,
+funções de governo, RCL/resultados). Na v1.5 o arquivo tinha 2,7 MB /
+13.140 registros para um resumo de 39 KB; o corte mantém todos os
+períodos das contas usadas (auditoria + derivação de 12 meses) e
+descarta subfunções, colunas de saldo/percentual não exibidas e
+anexos fora do recorte. O filtro roda a cada gravação, então o
+arquivo não volta a inchar; meta.corte documenta o critério.
 
 Teste offline (sem rede, não toca data/): python3
 scripts/coletores/siconfi.py --teste-offline grava um exemplo
@@ -32,12 +42,14 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import (VERSAO, agora_brt, agora_iso, baixar_json,  # noqa: E402
                    caminho_historico, gravar_json, merge_dicts, numero)
+from financas import registro_usado  # noqa: E402
 
 ID_ENTE = 3518404
 BASE = 'https://apidatalake.tesouro.gov.br/ords/siconfi/tt/'
 # (endpoint, demonstrativo, anexos, períodos, parâmetros extras)
 CONSULTAS = [
-    ('rreo', 'RREO', ['RREO-Anexo 01', 'RREO-Anexo 02'], range(1, 7),
+    ('rreo', 'RREO', ['RREO-Anexo 01', 'RREO-Anexo 02', 'RREO-Anexo 03',
+                      'RREO-Anexo 06'], range(1, 7),
      {'co_tipo_demonstrativo': 'RREO'}),
     ('rgf', 'RGF', ['RGF-Anexo 01', 'RGF-Anexo 02'], range(1, 4),
      {'co_tipo_demonstrativo': 'RGF', 'in_periodicidade': 'Q',
@@ -119,6 +131,17 @@ def coletar_siconfi(destino=None, buscar=None, ano=None):
     if not coletados:
         raise ValueError('Siconfi: nenhuma consulta devolveu item válido '
                          f'para id_ente={ID_ENTE}')
+    # Enxuto: registros fora do recorte do pipeline não entram (nem os
+    # que já estavam no arquivo da v1.5 — o corte é aplicado aqui).
+    antes = len(hist['registros'])
+    hist['registros'] = [r for r in hist['registros']
+                         if registro_usado(r)]
+    coletados = [r for r in coletados if registro_usado(r)]
+    cortados = antes - len(hist['registros'])
+    if cortados:
+        print(f'[SICONFI ENXUTO] {cortados} registros fora do recorte '
+              f'do pipeline removidos do histórico (critério em '
+              f'financas.registro_usado).', flush=True)
     hist['registros'], novos, atualizados = merge_dicts(
         hist['registros'], coletados,
         # conta entra na chave: no DCA o cod_conta é genérico
@@ -136,10 +159,16 @@ def coletar_siconfi(destino=None, buscar=None, ano=None):
                  'Guaratinguetá - SP)',
         'unidades': 'valores em R$ como publicados; colunas de % são %',
         'notas': 'RREO bimestral (Anexo 01 balanço orçamentário, Anexo 02 '
-                 'despesa por função), RGF quadrimestral (Anexo 01 pessoal, '
-                 'Anexo 02 dívida) e DCA anual. Período não publicado é '
-                 'ausência, nunca zero. Valores são os declarados pelo '
-                 f'ente ao Tesouro. Coletado com a ferramenta {VERSAO}.',
+                 'despesa por função, Anexo 03 RCL, Anexo 06 resultados), '
+                 'RGF quadrimestral (Anexo 01 pessoal, Anexo 02 dívida) '
+                 'e DCA anual. Período não publicado é ausência, nunca '
+                 'zero. Valores são os declarados pelo ente ao Tesouro. '
+                 f'Coletado com a ferramenta {VERSAO}.',
+        'corte': 'Histórico enxuto (v1.6): só registros usados pelo '
+                 'pipeline de finanças (financas.registro_usado), todos '
+                 'os períodos das contas usadas; subfunções, colunas '
+                 'não exibidas e anexos fora do recorte são descartados '
+                 'na coleta. Antes: 13.140 registros / 2,7 MB (v1.5).',
         'atualizado_em': agora_iso()}
     gravar_json(destino, hist)
     periodos_ok = sorted({f"{r['demonstrativo']} {r['exercicio']}/"
@@ -159,7 +188,7 @@ def _teste_offline():
             return {'items': [{'exercicio': 2025, 'periodo': 1,
                                'cod_ibge': ID_ENTE, 'anexo': 'RREO-Anexo 01',
                                'coluna': 'Até o Bimestre (c)',
-                               'cod_conta': 'ExemploSintetico',
+                               'cod_conta': 'ReceitasCorrentes',
                                'conta': 'EXEMPLO SINTÉTICO DE TESTE',
                                'valor': 123.45}],
                     'hasMore': False}

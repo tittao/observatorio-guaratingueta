@@ -290,6 +290,10 @@ def main():
     atlas = q('SELECT protocolo, data_evento, cod_cobrade, tipo_desastre, obitos, '
               'desabrigados, desalojados, danos_materiais FROM desastres_atlas')
     for r in atlas:
+        # Grafia errada na fonte capturada (v1.6): não reintroduzir
+        if (r['tipo_desastre'] or '').strip().lower() in (
+                'inundaes', 'inundação', 'inundacao'):
+            r['tipo_desastre'] = 'Inundações'
         dd, mm, aa = r['data_evento'].split('/')
         r['data_iso'] = f'{aa}-{mm}-{dd}'
         # danos_materiais veio multiplicado por 100 na importação (ver gerar_snapshots antigo)

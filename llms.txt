@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.5 Beta, 28/12/2026.
+> Versão 1.7 Beta, 28/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 
@@ -22,6 +22,10 @@
 - [Registro de fontes](data/fontes-registro.json): cada fonte, o que fornece,
   frequência esperada e data da última atualização.
 - [Status das coletas](data/status.json): log das últimas rodadas, certo x erro.
+- [Finanças municipais](data/financas.json): Siconfi (RREO/RGF/DCA),
+  BCB (IPCA/Selic) e IBGE (população/PIB), com fonte, período e
+  limitações no `meta` do arquivo. RREO/RGF do ano corrente são
+  parciais até o bimestre/quadrimestre indicado.
 - Snapshots das telas em `data/*.json`; séries completas em
   `data/historico/`; camadas de mapa em `data/geografia/`.
 
@@ -32,6 +36,8 @@
   e cruzamentos com risco.
 - [Chuva](chuva.html), [Rios e Represas](rios.html),
   [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
+  [Barragem Piagui e o arroz](piagui.html) (último pôlder paulista, maior produção municipal de arroz de SP),
+  [Jardim Rony e o pôlder urbano](jardim-rony.html) (diques e bombas desde 1973, retorno Paraíba+ribeirão),
   [Alertas e Desastres](alertas.html), [Território](territorio.html),
   [Água da cidade](agua-da-cidade.html), [Mapas](mapas.html),
   [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html).

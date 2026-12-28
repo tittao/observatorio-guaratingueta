@@ -94,17 +94,32 @@ def coletar_inmet_avisos():
     # entra em vigência amanhã aparece amanhã mesmo sem coleta nova, e
     # um vencido some da tela mesmo com snapshot velho (auditoria 1/2).
     agora = agora_brt()
+    # encerrado=1 é aviso substituído/encerrado pela fonte mesmo com
+    # fim futuro: fora dos vigentes/futuros (auditoria v1.5, item 4 —
+    # 2 Ondas de Calor encerradas seguiam "vigentes" na tela).
     vigentes_e_futuros = [
         {'codigo': r['codigo'], 'descricao': r['descricao'],
          'severidade': r['severidade'], 'cor': r['cor'],
          'inicio': r['inicio'], 'fim': r['fim'],
-         'riscos': r['riscos'], 'instrucoes': r['instrucoes']}
+         'riscos': r['riscos'], 'instrucoes': r['instrucoes'],
+         'encerrado': 0}
         for r in hist['avisos']
-        if parse_dt_brt(r['fim']) and parse_dt_brt(r['fim']) >= agora]
+        if not r.get('encerrado')
+        and parse_dt_brt(r['fim']) and parse_dt_brt(r['fim']) >= agora]
+    # vigentes_na_geracao + conferido_em: quando um aviso futuro entra
+    # em vigência (ou vence), o conteúdo muda mesmo com a lista igual,
+    # e o arquivo regrava com carimbo novo — gerado_em não congela
+    # (antes o gravar_json normalizava o carimbo e não regravava).
+    vigentes_agora = sorted(
+        r['codigo'] for r in vigentes_e_futuros
+        if parse_dt_brt(r['inicio']) and parse_dt_brt(r['inicio']) <= agora)
     gravar_json(os.path.join(METEOROLOGIA, 'avisos-inmet.json'),
-                {'gerado_em': agora_iso(), 'geocode': GEOCODE,
-                 'criterio': 'vigentes e futuros conhecidos (fim >= geração); '
-                             'o navegador filtra inicio/fim em BRT ao exibir',
+                {'gerado_em': agora_iso(), 'conferido_em': agora_iso(),
+                 'geocode': GEOCODE,
+                 'criterio': 'vigentes e futuros conhecidos (fim >= geração, '
+                             'encerrado=0); o navegador filtra inicio/fim '
+                             'em BRT ao exibir',
+                 'vigentes_na_geracao': vigentes_agora,
                  'avisos': vigentes_e_futuros})
     return {'detalhe': f'{len(vistos)} avisos ativos no Brasil, {len(abrangem)} '
                        f'abrangem Guaratinguetá',

@@ -6,7 +6,9 @@ INMET, CETESB ar, INPE focos, ERA5, ONI, SAEG mensal (quando há mês novo),
 BCB IPCA/Selic e fechamento do diário CEMADEN derivado das
 janelas acc24h/48h/72h/96h dos acumulados correntes.
 Isolamento por fonte, merge idempotente, status em data/status.json,
-snapshots regenerados ao fim. Sai 0 mesmo com fonte falhando."""
+snapshots regenerados ao fim (incluindo data/financas.json, que anda
+com o BCB diário). Sai 0 mesmo com fonte/snapshot falhando: a falha
+fica no log/status e o commit do resto acontece."""
 import os
 import subprocess
 import sys
@@ -15,6 +17,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bcb  # noqa: E402
 import fontes  # noqa: E402
 from comum import RAIZ, Status, executar_fontes  # noqa: E402
+
+
+def _rodar(script):
+    """Snapshot/índice falhando não derruba a rodada nem o commit do
+    resto (v1.6): loga o código e segue; exit 0 se a coleta rodou."""
+    resultado = subprocess.run(
+        [sys.executable, os.path.join(RAIZ, 'scripts', script)])
+    if resultado.returncode != 0:
+        print(f'[aviso] {script} saiu com código '
+              f'{resultado.returncode}; rodada segue para o commit '
+              f'do resto.', flush=True)
+    return resultado.returncode
 
 
 def main():
@@ -34,13 +48,9 @@ def main():
         ('cemaden_diario', fontes.derivar_cemaden_diario),
     ], status, coletor='diário (cron 05h40 BRT, real ~12h40)')
     status.gravar()
-    subprocess.run([sys.executable,
-                    os.path.join(RAIZ, 'scripts', 'gerar_snapshots.py')],
-                   check=True)
+    _rodar('gerar_snapshots.py')
     # índice da página "Baixar dados brutos" (tamanhos e datas mudam)
-    subprocess.run([sys.executable,
-                    os.path.join(RAIZ, 'scripts', 'gerar_indice_dados.py')],
-                   check=True)
+    _rodar('gerar_indice_dados.py')
     return 0
 
 

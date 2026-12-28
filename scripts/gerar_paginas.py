@@ -14,22 +14,22 @@ Uso: python3 scripts/gerar_paginas.py
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.5 Beta'
+VERSAO = 'v1.7 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.5.0-beta'
+ASSET_VERSAO = '1.7.0-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
 # Mapas e Simulação (Meu bairro não tem mapa). Chart.js apenas nas
 # páginas que desenham gráfico (grafico()/cardGrafico()).
-PAGINAS_COM_MAPA = {'mapas', 'simulacao'}
+PAGINAS_COM_MAPA = {'mapas', 'simulacao', 'mottas', 'piagui', 'jardim-rony'}
 PAGINAS_COM_GRAFICO = {'dashboard', 'chuva', 'rios', 'alertas', 'territorio',
                        'cronograma', 'relatorios', 'agua-da-cidade',
                        'mata-restauracao', 'rio-paraiba-vivo', 'indicadores',
-                       'mottas'}
+                       'mottas', 'piagui', 'jardim-rony'}
 
 # (data-pagina, arquivo, título da aba)
 PAGINAS = [
@@ -40,6 +40,8 @@ PAGINAS = [
     ('chuva', 'chuva.html', 'Chuva'),
     ('rios', 'rios.html', 'Rios e Represas'),
     ('mottas', 'mottas.html', 'Barragem dos Mottas'),
+    ('piagui', 'piagui.html', 'Barragem Piagui e o arroz'),
+    ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano'),
     ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo'),
     ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade'),
     ('alertas', 'alertas.html', 'Alertas e Desastres'),
@@ -68,13 +70,15 @@ MENU = [
         ('cronograma', 'cronograma.html', 'Cronograma operacional', 'bi-calendar-check'),
         ('simulacao', 'simulacao.html', 'Simulação de exposição', 'bi-water'),
     ]),
-    ('Água e rios', 'bi-droplet-half', [
+    ('Água, rios e barragens', 'bi-droplet-half', [
         ('rios', 'rios.html', 'Rios e Represas', 'bi-tsunami'),
         ('mottas', 'mottas.html', 'Barragem dos Mottas', 'bi-bricks'),
+        ('piagui', 'piagui.html', 'Barragem Piagui e o arroz', 'bi-water'),
+        ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano', 'bi-house-exclamation'),
         ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo', 'bi-activity'),
-        ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-faucet'),
+        ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-droplet')  # bi-faucet não existe no bootstrap-icons 1.11.3,
     ]),
-    ('Território', 'bi-geo-alt', [
+    ('Território e cidade', 'bi-geo-alt', [
         ('meu-bairro', 'meu-bairro.html', 'Meu bairro', 'bi-house-door'),
         ('mapas', 'mapas.html', 'Mapas Temáticos', 'bi-map'),
         ('territorio', 'territorio.html', 'Território', 'bi-bounding-box'),
@@ -155,7 +159,7 @@ def pagina_html(slug, titulo):
 <main id="conteudo" tabindex="-1"><h1 class="visually-hidden">{titulo}</h1><p class="text-muted">Carregando dados…</p></main>
 <footer class="rodape"><div class="rodape-versao">Observatório de Guaratinguetá · <strong>{VERSAO}</strong> · {DATA_VERSAO} · Licença MIT</div>
 Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, SEADE, MapBiomas, FBDS, IPT/CPRM,
-DataGEO SP, CNUC/MMA, CETESB, SAEG, ACEVP/Mapas do Vale ·
+DataGEO SP, CNUC/MMA, CETESB, SAEG, SINISA, SNISB/ANA, INPE, ANATEL, SENATRAN, ANP, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
 Autor: Cristoferson Vila Nova Fontes
 <div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square" aria-hidden="true"></i> Algum dado está errado? Proponha a correção</button></div></footer>

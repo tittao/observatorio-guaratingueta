@@ -60,6 +60,16 @@ perguntas por minuto por IP, em memória — o site não deve anunciar
   5 por minuto em memória e nenhum teto diário.
 - Os dados vêm dos JSONs públicos do próprio site, com cache de 30 minutos:
   quando o site atualiza os dados, o assistente acompanha em até meia hora.
+  Inclui finanças municipais (`data/financas.json`: Siconfi, BCB/IPCA/Selic,
+  IBGE) desde a v1.6. Se um JSON faltar no site, só aquele tema sai do
+  contexto, com a ausência declarada — a IA não cai inteira. Avisos INMET
+  encerrados ficam fora do contexto mesmo com fim futuro.
+- O "dia" do limite de 20 perguntas (KV) é o dia em America/Sao_Paulo:
+  vira à meia-noite de Brasília, não às 21h.
+- **Atualizar o Worker já publicado**: painel da Cloudflare → Workers &
+  Pages → `observatorio-ia` → **Edit code** → apagar tudo e colar o
+  `worker.js` inteiro desta pasta → **Deploy**. Segredos e o binding
+  `LIMITE` continuam os mesmos; não precisa reconfigurar nada.
 - A IA é instruída a responder só com os dados da ferramenta, citar fonte e
   período e declarar quando o dado não existe. Mesmo assim, confira números
   importantes nas telas da ferramenta.

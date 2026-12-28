@@ -1,0 +1,136 @@
+{
+ "type": "FeatureCollection",
+ "meta": {
+  "titulo": "Pontos de bombeamento de drenagem",
+  "fonte": "Coordenadas enviadas pelo autor (Google Maps) em 28/12/2026; situação das bombas em 09/11/2026",
+  "ressalvas": "Bomba 1/2/3 sem nome confirmado (Zezinho/Ganiza/Shopping aguardando mapeamento do autor). Primavera e Chácaras Agrícolas com coordenadas próprias confirmadas em 28/12/2026."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba 1 (nome a confirmar)",
+    "nota": "Ponto enviado pelo autor em 28/12/2026; correspondência com Zezinho/Ganiza/Shopping aguardando confirmação — não atribuído por chute."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.200863,
+     -22.809855
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba 2 (nome a confirmar)",
+    "nota": "Idem Bomba 1."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.203331,
+     -22.816128
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba 3 (nome a confirmar)",
+    "nota": "Idem Bomba 1."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.196548,
+     -22.810992
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Ponte Rony",
+    "nota": "Referência geográfica do Jardim Rony enviada pelo autor."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.207452,
+     -22.804133
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba Parque das Árvores",
+    "nota": "Ponto de bombeamento do Parque das Árvores."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.210326,
+     -22.800655
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba Primavera",
+    "nota": "Ponto de bombeamento do Jardim Primavera (bomba acionada por trator)."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.178931,
+     -22.7955
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Bomba Chácaras Agrícolas",
+    "nota": "Ponto de bombeamento das Chácaras Agrícolas (bomba acionada por trator). Coordenada própria confirmada pelo autor em 28/12/2026."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.179286,
+     -22.777163
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Vila Sapo — R. Prof. Gastão Strang, 30, Jardim Tamandaré",
+    "nota": "Ponto do Tamandaré/Vila Sapo enviado pelo autor."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.195266,
+     -22.823298
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Polder Rony",
+    "nota": "Casa de bombas do pôlder urbano do Jardim Rony."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.209684,
+     -22.806943
+    ]
+   }
+  }
+ ]
+}

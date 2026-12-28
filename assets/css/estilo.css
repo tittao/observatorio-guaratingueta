@@ -1,4 +1,4 @@
-/* Observatório de Guaratinguetá — folha única do site (v1.5 Beta).
+/* Observatório de Guaratinguetá — folha única do site (v1.6 Beta).
    Padrão visual único: card-obs e painel têm o mesmo raio, sombra e
    respiro; a diferença é só o contexto (grade Bootstrap x mosaico).
    Cores de severidade escurecidas para contraste >= 4,5:1 com texto
@@ -97,7 +97,9 @@ table.tabela th{background:#e9f0f4}
   .mosaico>.p3,.mosaico>.p5{grid-column:span 6}
   .mosaico>.p4{grid-column:span 4}
   .mosaico>.p6{grid-column:span 6}
+  .mosaico>.p7{grid-column:span 7}
   .mosaico>.p8{grid-column:span 8}
+  .mosaico>.p9{grid-column:span 9}
 }
 @media (min-width:992px){
   .mosaico>.p3{grid-column:span 3}.mosaico>.p4{grid-column:span 4}
@@ -181,6 +183,13 @@ table.tabela th{background:#e9f0f4}
   .regua-risco{margin-inline:1.3rem}
   .regua-faixa{min-width:3.8rem;padding-inline:.15rem}
   .regua-marca .rotulo-marca{max-width:7rem}
+}
+/* 320px: faixa mínima e respiro menores para a régua caber sem estourar
+   (overflow-x:clip escondia o vazamento em vez de resolver). */
+@media (max-width:400px){
+  .regua-risco{margin-inline:.9rem}
+  .regua-faixa{min-width:2.6rem;padding-inline:.1rem;font-size:.72rem}
+  .regua-marca .rotulo-marca{max-width:6rem}
 }
 .alerta-risco{border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0;
   border-left:6px solid var(--muted);background:#f7fafc}
@@ -271,3 +280,10 @@ footer.rodape .rodape-versao strong{background:var(--petroleo);color:#fff;
   .regua-marca .rotulo-marca,.badge-estagio,.regua-faixa{
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Menu retrátil de camadas dos Mapas Temáticos (v1.7) */
+.grupo-camadas{border-bottom:1px solid var(--borda);padding:.35rem 0}
+.grupo-camadas summary{cursor:pointer;font-weight:700;padding:.45rem 0;list-style:none}
+.grupo-camadas summary::-webkit-details-marker{display:none}
+.grupo-camadas summary::after{content:"▸";float:right;color:var(--muted)}
+.grupo-camadas[open] summary::after{content:"▾"}
+.grupo-camadas .camada{margin-left:.4rem}

@@ -20,9 +20,16 @@ Somente biblioteca padrão. Regras inegociáveis:
 - isolamento por fonte: quem chama captura a exceção, registra no
   status.json e segue para a próxima fonte;
 - monotonicidade: gravar_json recusa (RegressaoError, arquivo mantido)
-  qualquer objeto cuja última data ou cujo ultima_coleta_ok por fonte
-  tenha regredido em relação ao arquivo já gravado — rede de segurança
-  contra rollback por zip manual com data/ volátil (28/12/2026).
+  qualquer objeto cuja última data (global e por bloco), cujo
+  ultima_coleta_ok por fonte presente nos dois ou cujo maior
+  exercício/período tenha regredido em relação ao arquivo já gravado —
+  rede de segurança contra rollback por zip manual com data/ volátil
+  (28/12/2026). A recusa é isolada: quem chama registra e segue, a
+  rodada não cai inteira por um arquivo (v1.6);
+- histórico ausente ou ilegível não derruba o coletor: carregar_historico
+  devolve o esqueleto vazio da fonte com log alto, e a coleta recria o
+  arquivo a partir da fonte (a série antiga só volta de backup/Git —
+  por isso scripts/conferir_publicacao.py recusa deleção em data/).
 """
 import json
 import os
@@ -38,8 +45,8 @@ METEOROLOGIA = os.path.join(DATA, 'meteorologia')
 BRT = timezone(timedelta(hours=-3))
 # Carimbo único da ferramenta: scripts que geram arquivo usam esta
 # constante, para o carimbo interno nunca divergir da versão do site.
-VERSAO = 'v1.5 Beta'
-UA = ('observatorio-guaratingueta/1.4 '
+VERSAO = 'v1.7 Beta'
+UA = ('observatorio-guaratingueta/1.6 '
       '(+https://tittao.github.io/observatorio-guaratingueta/)')
 
 
@@ -102,9 +109,68 @@ def caminho_historico(nome):
     return os.path.join(HISTORICO, nome)
 
 
+# Esqueleto vazio de cada histórico: se o arquivo sumir (deleção na
+# publicação da v1.5, 28/12/2026), o coletor recria a estrutura e segue
+# coletando o que a fonte entrega na janela — em vez de cada fonte
+# falhar e o commit do resto nem rodar. A série antiga NÃO volta daqui:
+# só de backup/Git. Identificadores de estação são os mesmos da
+# semeadura (semear_historico.py), não dado inventado.
+_ESQUELETOS_HISTORICO = {
+    'inmet-avisos.json': {'avisos': []},
+    'previsoes.json': {'cptec': [], 'inmet': [], 'openmeteo': []},
+    'cemaden.json': {'estacoes': {}, 'alertas': [],
+                     'acumulados': {'colunas': [], 'dados': []}},
+    'chuva-ana.json': {'colunas': ['data', 'chuva_mm', 'leituras_15min'],
+                       'dados': [], 'normais': []},
+    'rios-ana.json': {'series': {
+        'paraiba': {'estacao': '58204000', 'dados': []},
+        'piagui': {'estacao': '58212150', 'dados': []}}},
+    'sibh.json': {'series': {
+        '2D-067': {'nome': 'Barragem dos Mottas (Aparecida)',
+                   'station_prefix_id': '35336', 'dados': []},
+        '2D-006': {'nome': 'Rio Paraíba do Sul — Rio Comprido',
+                   'station_prefix_id': '673', 'dados': []},
+        'D2-088': {'nome': 'Pluviômetro Rio Comprido',
+                   'station_prefix_id': '672', 'dados': []}}},
+    'reservatorios-ons.json': {'series': {
+        nome: {'dados': []}
+        for nome in ('PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL')}},
+    'cetesb-ar.json': {'estacao': 'Guaratinguetá', 'dados': []},
+    'inpe-focos.json': {'focos': []},
+    'era5.json': {'dados': []},
+    'oni.json': {'dados': []},
+    'saeg-qualidade.json': {'registros': []},
+    'bcb.json': {'series': {}},
+    'siconfi.json': {'registros': []},
+    'referencias.json': {'atlas': [], 'defesa_civil': [],
+                         'mapbiomas': [], 'contexto_municipal': [],
+                         'ipvs_2022': None, 'fbds': None},
+}
+
+
 def carregar_historico(nome):
-    with open(caminho_historico(nome), encoding='utf-8') as f:
-        return json.load(f)
+    """Histórico canônico; ausente/ilegível devolve esqueleto com log.
+
+    Nunca levanta por arquivo faltando: a fonte coleta a janela dela e
+    grava por cima do esqueleto (publicação à prova de deleção, v1.6).
+    O log é alto de propósito — série truncada tem de ser vista e
+    restaurada do Git, não passar por coleta normal."""
+    import copy
+    caminho = caminho_historico(nome)
+    try:
+        with open(caminho, encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        print(f'[HISTÓRICO AUSENTE] data/historico/{nome} não existe: '
+              f'recriando esqueleto vazio e seguindo a coleta. A série '
+              f'antiga só volta de backup/Git — restaurar o arquivo.',
+              flush=True)
+    except Exception as e:
+        print(f'[HISTÓRICO ILEGÍVEL] data/historico/{nome}: '
+              f'{type(e).__name__}: {e}. Recriando esqueleto vazio e '
+              f'seguindo a coleta; restaurar o arquivo do Git.',
+              flush=True)
+    return copy.deepcopy(_ESQUELETOS_HISTORICO.get(nome, {}))
 
 
 class RegressaoError(RuntimeError):
@@ -149,14 +215,53 @@ def _coletas_ok(objeto):
             if isinstance(info, dict) and info.get('ultima_coleta_ok')}
 
 
+# Blocos cuja última data encolhe legitimamente quando o tempo passa
+# (aviso vence, lista de vigentes esvazia): fora da trava por bloco.
+_CHAVES_VIGENCIA = {'inmet_vigentes', 'avisos', 'vigentes_e_futuros',
+                    'vigentes_na_geracao'}
+
+
+def _marcos_por_bloco(objeto, caminho='', profundidade=0, marcos=None):
+    """{caminho_do_bloco: maior data/exercício} p/ regressão parcial.
+
+    A trava global só via a maior data do objeto inteiro: um bloco
+    regredindo (ex.: chuva velha com rios novos) passava. Aqui cada
+    bloco de primeiro/segundo nível tem o próprio marco e nenhum pode
+    regredir sozinho. Vigência (avisos) fica fora: encolhe com o tempo."""
+    if marcos is None:
+        marcos = {}
+    if profundidade > 2 or not isinstance(objeto, dict):
+        return marcos
+    for chave, valor in objeto.items():
+        if chave in _CHAVES_VIGENCIA or chave in _CHAVES_FORA_DA_TRAVA:
+            continue
+        sub = f'{caminho}.{chave}' if caminho else chave
+        marco = _ultima_data_dado(valor)
+        if marco is not None:
+            marcos[sub] = marco
+        # Bloco fiscal (finanças): exercício/período é o marco, sem
+        # data ISO — 5º bimestre regredindo p/ 4º também recusa.
+        if isinstance(valor, dict) \
+                and isinstance(valor.get('exercicio'), int):
+            marcos[sub + '#exercicio_periodo'] = (
+                valor['exercicio'], valor.get('periodo') or 0)
+        if isinstance(valor, dict):
+            _marcos_por_bloco(valor, sub, profundidade + 1, marcos)
+    return marcos
+
+
 def verificar_monotonicidade(caminho, objeto):
     """Recusa gravar por cima de arquivo mais novo que o objeto.
 
     Compara com o arquivo existente: (1) ultima_coleta_ok de cada fonte
-    (status.json) não pode regredir nem sumir; (2) a última data de dado
-    do objeto não pode ser anterior à do arquivo. Regressão levanta
+    presente nos dois (status.json) não pode regredir — fonte removida
+    do status NÃO trava para sempre (v1.6): só gera log, porque fonte
+    aposentada/renomeada é decisão, não rollback; (2) a última data de
+    dado global e a de cada bloco não podem ser anteriores às do
+    arquivo (regressão parcial também recusa). Regressão levanta
     RegressaoError com log claro e o arquivo existente fica intacto —
     é a trava contra o rollback de 28/12/2026 (zip com data/ velho).
+    Quem chama trata a recusa como falha isolada e segue a rodada.
     Arquivo novo ou ilegível não trava (ilegível é problema de quem lê)."""
     if not os.path.exists(caminho):
         return
@@ -169,11 +274,20 @@ def verificar_monotonicidade(caminho, objeto):
     ok_existente, ok_novo = _coletas_ok(existente), _coletas_ok(objeto)
     for fonte, instante in sorted(ok_existente.items()):
         novo = ok_novo.get(fonte)
-        if novo is None or novo < instante:
+        if novo is None:
+            # Fonte removida/renomeada não pode travar a gravação para
+            # sempre (auditoria v1.5, item 5): log e segue.
+            print(f'[MONOTONICIDADE] {nome}: fonte "{fonte}" sumiu do '
+                  f'status novo (ultima_coleta_ok era '
+                  f'{instante.isoformat(timespec="seconds")}); '
+                  f'remoção aceita com log, sem travar a rodada.',
+                  flush=True)
+            continue
+        if novo < instante:
             msg = (f'[MONOTONICIDADE] gravação recusada em {nome}: '
                    f'ultima_coleta_ok de "{fonte}" regrediria de '
                    f'{instante.isoformat(timespec="seconds")} para '
-                   f'{novo.isoformat(timespec="seconds") if novo else "ausente"}. '
+                   f'{novo.isoformat(timespec="seconds")}. '
                    f'Arquivo existente mantido; provável base velha/rollback.')
             print(msg, flush=True)
             raise RegressaoError(msg)
@@ -202,6 +316,19 @@ def verificar_monotonicidade(caminho, objeto):
                f'base velha/rollback.')
         print(msg, flush=True)
         raise RegressaoError(msg)
+    # Regressão parcial: nenhum bloco pode regredir sozinho, mesmo com
+    # a maior data global avançando em outro bloco.
+    marcos_existentes = _marcos_por_bloco(existente)
+    marcos_novos = _marcos_por_bloco(objeto)
+    for bloco, marco in sorted(marcos_existentes.items()):
+        novo = marcos_novos.get(bloco)
+        if novo is not None and novo < marco:
+            msg = (f'[MONOTONICIDADE] gravação recusada em {nome}: '
+                   f'bloco "{bloco}" regrediria de {marco} para {novo} '
+                   f'(regressão parcial). Arquivo existente mantido; '
+                   f'provável base velha/rollback.')
+            print(msg, flush=True)
+            raise RegressaoError(msg)
     ultima_existente = _ultima_data_dado(existente)
     ultima_nova = _ultima_data_dado(objeto)
     if ultima_existente and (ultima_nova is None
@@ -231,7 +358,7 @@ def gravar_json(caminho, objeto):
         # gerado_em/ultima_atualizacao sozinhos não são mudança de dado
         import re
         normalizar = lambda t: re.sub(  # noqa: E731
-            r'"(gerado_em|ultima_atualizacao|atualizado_em)":"[^"]+"',
+            r'"(gerado_em|conferido_em|ultima_atualizacao|atualizado_em)":"[^"]+"',
             r'"\1":""', t)
         if normalizar(anterior) == normalizar(texto):
             return False
@@ -351,10 +478,18 @@ class Status:
 
     def __init__(self):
         self.caminho = os.path.join(DATA, 'status.json')
-        if os.path.exists(self.caminho):
+        try:
             with open(self.caminho, encoding='utf-8') as f:
                 self.dados = json.load(f)
-        else:
+        except FileNotFoundError:
+            print('[STATUS AUSENTE] data/status.json não existe: '
+                  'começando registro novo e seguindo a coleta.',
+                  flush=True)
+            self.dados = {'fontes': {}}
+        except Exception as e:
+            print(f'[STATUS ILEGÍVEL] data/status.json: '
+                  f'{type(e).__name__}: {e}. Começando registro novo '
+                  f'e seguindo a coleta.', flush=True)
             self.dados = {'fontes': {}}
         self.dados.setdefault('fontes', {})
         # Log de rodadas (item 1 da v1.1): semeado uma única vez a partir
@@ -417,7 +552,14 @@ class Status:
         self.dados['fontes'] = dict(sorted(self.dados['fontes'].items()))
         # Mantém as últimas 20 rodadas; o site exibe as 5 mais recentes.
         self.dados['rodadas'] = self.dados.get('rodadas', [])[-20:]
-        gravou = gravar_json(self.caminho, self.dados)
+        try:
+            gravou = gravar_json(self.caminho, self.dados)
+        except RegressaoError:
+            # Recusa isolada: status velho mantido, rodada segue e o
+            # commit do resto acontece (v1.6).
+            print('[MONOTONICIDADE] status.json mantido; coleta segue '
+                  'sem derrubar a rodada.', flush=True)
+            gravou = False
         self._atualizar_registro_fontes()
         return gravou
 
@@ -462,6 +604,14 @@ def executar_fontes(fontes, status, coletor='coletor'):
                   f'(novos={resultado.get("novos", 0)} '
                   f'atualizados={resultado.get("atualizados", 0)} '
                   f'descartados={resultado.get("descartados", 0)})', flush=True)
+        except RegressaoError as e:
+            # Trava de monotonicidade numa fonte: arquivo dela mantido,
+            # as outras fontes e o commit do resto seguem (v1.6).
+            status.erro(nome, e)
+            resumo[nome] = {'status': 'erro', 'erro': str(e)}
+            print(f'[MONOTONICIDADE] {nome}: gravação recusada, '
+                  f'arquivo existente mantido; rodada segue.',
+                  flush=True)
         except Exception as e:
             status.erro(nome, e)
             resumo[nome] = {'status': 'erro', 'erro': str(e)}

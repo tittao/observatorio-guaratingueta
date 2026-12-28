@@ -57,13 +57,47 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT.
   logos removidos do corpo das páginas (ficam no header e nos relatórios
   impressos).
 
-Decisões estruturantes registradas: site estático mantido (ver
-[arquitetura.md](arquitetura.md)); histórico canônico versionado no
-repositório; dado sem leitura nunca é zero; modelo sempre rotulado; estudo
-separado de dado oficial; lacuna declarada com rota, nunca inventada.
-
 - **v1.5 Beta (28/12/2026)** — correção integral da auditoria interna de
   28/12/2026 (47 achados): vigência de avisos INMET calculada no navegador,
   faixa de defasagem, trava de monotonicidade nos coletores, limiares únicos,
   limpeza de dados, acessibilidade, performance e fontes novas (Siconfi,
   BCB/IPCA, IBGE). Zip de publicação nunca leva `data/` volátil.
+
+- **v1.6 Beta (28/12/2026)** — correção da auditoria da v1.5 ao vivo
+  (28/12/2026, mesmo dia da publicação): a publicação da v1.5 apagou os
+  dados voláteis por ~4 min e a restauração reverteu base nova, então a
+  v1.6 fecha as causas — **degradação por bloco, não por página** (um
+  JSON ausente apaga só o bloco dele, com a ausência declarada, no site
+  e no Worker da IA; antes um 404 derrubava a página/IA inteira),
+  **pipeline de finanças** (`data/financas.json` gerado dos históricos
+  Siconfi/BCB/IBGE, com versão e data, chaves dinâmicas por
+  bimestre/ano e a IA enxergando finanças com fonte/período),
+  **régua única dos Mottas** (um só critério de faixa/selo em todas as
+  telas, sem divergência entre página, resumo e boletim), avisos INMET
+  encerrados fora de vigentes/contexto mesmo com fim futuro, dia do
+  limite da IA em America/Sao_Paulo, ícone do menu Água da cidade
+  corrigido (`bi-faucet` não existe no Bootstrap Icons 1.11.3;
+  `bi-droplet`), coletor que commita o que coletou mesmo com falha
+  parcial (sem mascarar a falha) e nunca deleta arquivo de `data/`, e
+  checklist de publicação com conferência automática
+  (`scripts/conferir_publicacao.py`): zip nunca leva nem apaga `data/`.
+
+- **v1.7 Beta (28/12/2026)** — reestruturação pedida pelo autor ("temos
+  muitos dados"): páginas Piagui/arroz e Jardim Rony/pôlder urbano
+  separadas (bacias e finalidades distintas), bombas de drenagem com
+  coordenadas e situação de 09/11/2026, mancha C1 dos Mottas e
+  macrozonas/zonas do Plano Diretor como GeoJSON leve com erro
+  declarado, SINISA, SNISB, SENATRAN/ANP, ANATEL, INPE/CPTEC e Plano
+  Diretor LC 56/2022 integrados com divergências declaradas,
+  indicadores de decisão (decisão/fórmula/fontes/confiança/limitação),
+  menu reestruturado, camadas dos Mapas em menu retrátil agrupado,
+  coletores mensais novos e auditoria completa pré-zip. Lacunas
+  estruturais declaradas: DETER sem Mata Atlântica, BDQueimadas
+  municipal, CRI/DPA da Piagui, capacidade das bombas, zoneamento
+  legal sem polígono.
+
+Decisões estruturantes registradas: site estático mantido (ver
+[arquitetura.md](arquitetura.md)); histórico canônico versionado no
+repositório; dado sem leitura nunca é zero; modelo sempre rotulado; estudo
+separado de dado oficial; lacuna declarada com rota, nunca inventada.
+
