@@ -1,6 +1,6 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.3 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.5 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Cloudflare Worker: guarda a chave do Gemini em segredo (GEMINI_API_KEY),
  * monta contexto factual EM CAMADAS a partir dos JSON públicos do site e
@@ -13,8 +13,14 @@
  * de caracteres. Modelo rápido primeiro, no máximo 3 tentativas com
  * tempo limite por tentativa, e erro sempre em mensagem amigável.
  *
- * Variáveis opcionais: GEMINI_MODEL, SITE_BASE.
- * Segredo obrigatório: GEMINI_API_KEY. KV opcional LIMITE (20/IP/dia).
+ * Variáveis opcionais: GEMINI_MODEL (modelo preferido; a lista de
+ * fallback abaixo continua valendo depois dele — fixar um modelo só
+ * foi o que o wrangler.toml fazia e perdia o fallback), SITE_BASE.
+ * Segredo obrigatório: GEMINI_API_KEY.
+ * Limite da IA, coerente com o anunciado: COM o KV LIMITE, 20
+ * perguntas/IP/dia persistentes. SEM KV, não há teto diário: vale só
+ * 5 perguntas/minuto/IP em memória (some a cada reinício do Worker).
+ * Quem anuncia "20/dia" sem KV está prometendo o que não aplica.
  *
  * POST /correcao (v1.3): janela flutuante "proponha a correção" do site.
  * Envia e-mail ao autor via Resend. Segredo: RESEND_API_KEY.
@@ -130,8 +136,13 @@ export default {
       const sistema = montarContextoIA(D, pergunta);
       /* Modelo rápido primeiro; no máximo 3 tentativas no total, cada uma
          com tempo limite próprio para nunca estourar a conexão (524). */
-      const modelos = env.GEMINI_MODEL ? [env.GEMINI_MODEL]
-        : ['gemini-flash-lite-latest', 'gemini-3.8-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash'];
+      // GEMINI_MODEL, se definido, é só o preferido: o fallback segue
+      // depois dele (nunca um modelo único sem alternativa).
+      const fallback = ['gemini-flash-lite-latest', 'gemini-3.8-flash-lite',
+                        'gemini-flash-latest', 'gemini-3.8-flash'];
+      const modelos = env.GEMINI_MODEL
+        ? [env.GEMINI_MODEL, ...fallback.filter(m => m !== env.GEMINI_MODEL)]
+        : fallback;
       let ultimaFalha = null;
       for (let tentativa = 0; tentativa < Math.min(3, modelos.length); tentativa++) {
         const modelo = modelos[tentativa];
@@ -240,6 +251,23 @@ const TEMAS = [
   ['fontes', /[áa]gua|qualidade|esgoto|nascente|corredor|reserva legal|esta[çc][ãa]o/i],
   ['indicadores', /escola|educa|sa[úu]de|hospital|ubs|posto|cras|creas|seguran|crime|furto|roubo|emprego|empresa|pavimenta|rua|asfalto|[ôo]nibus|ilumina|lixo|coleta|zoneamento|loteamento|arboriz|fauna|flora|raio|indicador|estudo|unesp/i],
 ];
+function avisosPorData(alertas) {
+  const agora = Date.now();
+  // inicio/fim sem fuso são horário local (BRT, UTC-3): anexar o offset
+  // antes de comparar; com Z/offset, o Date já converte.
+  const instante = s => {
+    if (!s) return NaN;
+    const texto = String(s).replace(' ', 'T');
+    return Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(texto) ? texto : texto + '-03:00');
+  };
+  const resumo = v => ({descricao: v.descricao, severidade: v.severidade,
+                        inicio: v.inicio, fim: v.fim});
+  const lista = (alertas && alertas.inmet_vigentes) || [];
+  return {
+    vigentes: lista.filter(v => instante(v.inicio) <= agora && agora <= instante(v.fim)).map(resumo),
+    futuros: lista.filter(v => instante(v.inicio) > agora).map(resumo),
+  };
+}
 function resumoMeta(nome, d) {
   const m = d && d.meta; if (!m) return '';
   return `[${nome}] Fonte: ${m.fonte}. Período: ${m.periodo}. Cobertura: ${m.cobertura}. Ressalvas: ${m.ressalvas || ''} Gerado em: ${m.gerado_em || '—'}.`;
@@ -262,8 +290,10 @@ function montarContextoIA(D, pergunta) {
     + 'Ao fazer conta, mostre os valores de entrada. Português direto e factual, tabelas quando ajudar. '
     + 'NUNCA use LaTeX nem cifrão: contas em texto comum.',
     'SITUAÇÃO ATUAL — chuva ANA: ' + J(chuva && chuva.atual),
-    'AVISOS INMET VIGENTES: ' + J((alertas && alertas.inmet_vigentes || []).map(v =>
-      ({descricao: v.descricao, severidade: v.severidade, inicio: v.inicio, fim: v.fim}))),
+    // inmet_vigentes traz vigentes E futuros conhecidos: filtrar pela
+    // data de agora (inicio/fim em BRT) antes de chamar de vigente.
+    'AVISOS INMET VIGENTES AGORA: ' + J(avisosPorData(alertas).vigentes),
+    'AVISOS INMET FUTUROS (ainda não vigentes): ' + J(avisosPorData(alertas).futuros),
     'CEMADEN acumulados correntes: ' + J(cem && cem.acumulados_atuais),
   ].join('\n');
   blocos.chuva = [resumoMeta('chuva', chuva),

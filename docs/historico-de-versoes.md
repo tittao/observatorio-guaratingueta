@@ -61,3 +61,9 @@ Decisões estruturantes registradas: site estático mantido (ver
 [arquitetura.md](arquitetura.md)); histórico canônico versionado no
 repositório; dado sem leitura nunca é zero; modelo sempre rotulado; estudo
 separado de dado oficial; lacuna declarada com rota, nunca inventada.
+
+- **v1.5 Beta (28/12/2026)** — correção integral da auditoria interna de
+  28/12/2026 (47 achados): vigência de avisos INMET calculada no navegador,
+  faixa de defasagem, trava de monotonicidade nos coletores, limiares únicos,
+  limpeza de dados, acessibilidade, performance e fontes novas (Siconfi,
+  BCB/IPCA, IBGE). Zip de publicação nunca leva `data/` volátil.

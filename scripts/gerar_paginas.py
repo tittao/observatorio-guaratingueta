@@ -14,8 +14,22 @@ Uso: python3 scripts/gerar_paginas.py
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.4 Beta'
+VERSAO = 'v1.5 Beta'
 DATA_VERSAO = '28/12/2026'
+# Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
+# Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
+# 10 min depois de publicar. Subir junto com a VERSAO.
+ASSET_VERSAO = '1.5.0-beta'
+
+# Bibliotecas de CDN só onde a página usa (conferido no app.js):
+# Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
+# Mapas e Simulação (Meu bairro não tem mapa). Chart.js apenas nas
+# páginas que desenham gráfico (grafico()/cardGrafico()).
+PAGINAS_COM_MAPA = {'mapas', 'simulacao'}
+PAGINAS_COM_GRAFICO = {'dashboard', 'chuva', 'rios', 'alertas', 'territorio',
+                       'cronograma', 'relatorios', 'agua-da-cidade',
+                       'mata-restauracao', 'rio-paraiba-vivo', 'indicadores',
+                       'mottas'}
 
 # (data-pagina, arquivo, título da aba)
 PAGINAS = [
@@ -81,24 +95,40 @@ def menu_html():
     """Menu Bootstrap: botão HOJE em destaque + dropdown por categoria."""
     partes = [
         '<li class="nav-item"><a class="btn btn-hoje" data-pagina="hoje" '
-        'href="index.html"><i class="bi bi-sunrise"></i> HOJE</a></li>'
+        'href="index.html"><i class="bi bi-sunrise" aria-hidden="true"></i> HOJE</a></li>'
     ]
     for categoria, icone, itens in MENU:
         links = ''.join(
             f'<li><a class="dropdown-item" data-pagina="{slug}" href="{arq}">'
-            f'<i class="bi {ic}"></i> {rotulo}</a></li>'
+            f'<i class="bi {ic}" aria-hidden="true"></i> {rotulo}</a></li>'
             for slug, arq, rotulo, ic in itens)
         partes.append(
             f'<li class="nav-item dropdown">'
             f'<a class="nav-link dropdown-toggle" href="#" role="button" '
             f'data-bs-toggle="dropdown" aria-expanded="false">'
-            f'<i class="bi {icone}"></i> {categoria}</a>'
+            f'<i class="bi {icone}" aria-hidden="true"></i> {categoria}</a>'
             f'<ul class="dropdown-menu dropdown-menu-end">{links}</ul></li>')
     return ''.join(partes)
 
 
 def pagina_html(slug, titulo):
-    """Casca completa de uma página. Conteúdo vem do app.js."""
+    """Casca completa de uma página. Conteúdo vem do app.js.
+
+    Leaflet/Chart.js só entram onde a página usa (PAGINAS_COM_MAPA /
+    PAGINAS_COM_GRAFICO). Todos os scripts com defer: executam na
+    ordem do documento, antes do DOMContentLoaded que o app.js escuta,
+    sem travar a renderização da casca.
+    """
+    com_mapa = slug in PAGINAS_COM_MAPA
+    com_grafico = slug in PAGINAS_COM_GRAFICO
+    preconnect_mapa = ('<link rel="preconnect" href="https://unpkg.com">\n'
+                       if com_mapa else '')
+    css_mapa = ('<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" '
+                'rel="stylesheet">\n' if com_mapa else '')
+    js_grafico = ('<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/'
+                  'dist/chart.umd.min.js"></script>\n' if com_grafico else '')
+    js_mapa = ('<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">'
+               '</script>\n' if com_mapa else '')
     return f'''<!DOCTYPE html>
 <!-- Gerado por scripts/gerar_paginas.py — não editar à mão.
      Conteúdo: assets/js/app.js (função da página "{slug}"). Dados: data/*.json.
@@ -109,27 +139,31 @@ def pagina_html(slug, titulo):
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo} — Observatório de Guaratinguetá</title>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="assets/css/estilo.css" rel="stylesheet"></head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+{preconnect_mapa}<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+{css_mapa}<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="assets/css/estilo.css?v={ASSET_VERSAO}" rel="stylesheet"></head>
 <body data-pagina="{slug}">
+<a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
 <nav class="navbar navbar-expand-lg navbar-obs"><div class="container-fluid">
 <a class="navbar-brand" href="index.html"><img class="logo-header" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá"></a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
 <div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">{menu_html()}</ul></div></div></nav>
-<main id="conteudo"><p class="text-muted">Carregando dados…</p></main>
+<!-- h1 único da casca enquanto carrega; o app.js substitui o #conteudo
+     inteiro (com o h1 da página) ao renderizar — nunca há dois h1. -->
+<main id="conteudo" tabindex="-1"><h1 class="visually-hidden">{titulo}</h1><p class="text-muted">Carregando dados…</p></main>
 <footer class="rodape"><div class="rodape-versao">Observatório de Guaratinguetá · <strong>{VERSAO}</strong> · {DATA_VERSAO} · Licença MIT</div>
 Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, SEADE, MapBiomas, FBDS, IPT/CPRM,
 DataGEO SP, CNUC/MMA, CETESB, SAEG, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
 Autor: Cristoferson Vila Nova Fontes
-<div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square"></i> Algum dado está errado? Proponha a correção</button></div></footer>
-<!-- Janela flutuante de correção (v1.3, mantida na v1.4): redige e envia na própria página,
+<div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square" aria-hidden="true"></i> Algum dado está errado? Proponha a correção</button></div></footer>
+<!-- Janela flutuante de correção: redige e envia na própria página,
      pelo Worker; nunca abre o aplicativo de e-mail do visitante. -->
 <div class="modal fade modal-correcao nao-imprimir" id="modal-correcao" tabindex="-1" aria-labelledby="modal-correcao-titulo" aria-hidden="true">
 <div class="modal-dialog"><div class="modal-content">
-<div class="modal-header"><h5 class="modal-title" id="modal-correcao-titulo"><i class="bi bi-pencil-square"></i> Propor correção ou nova fonte</h5>
+<div class="modal-header"><h2 class="modal-title fs-5" id="modal-correcao-titulo"><i class="bi bi-pencil-square" aria-hidden="true"></i> Propor correção ou nova fonte</h2>
 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
 <div class="modal-body">
 <p class="small text-muted">Achou dado errado, desatualizado ou conhece uma fonte melhor? Conte aqui.
@@ -148,12 +182,10 @@ A mensagem vai direto para o autor, sem abrir seu aplicativo de e-mail.</p>
 </div>
 <div class="modal-footer">
 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-<button type="button" class="btn btn-primary" id="corr-enviar"><i class="bi bi-send"></i> Enviar</button>
+<button type="button" class="btn btn-primary" id="corr-enviar"><i class="bi bi-send" aria-hidden="true"></i> Enviar</button>
 </div></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{js_grafico}{js_mapa}<script defer src="assets/js/app.js?v={ASSET_VERSAO}"></script>
 </body></html>
 '''
 

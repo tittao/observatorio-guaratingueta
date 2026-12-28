@@ -3,10 +3,13 @@
 
 Finalidade: baixar, validar e gravar dados das fontes públicas sem
 duplicar nem inventar, e registrar o que aconteceu em cada rodada.
-Entradas: URLs das fontes (fontes.py) e o histórico em data/historico/.
+Entradas: URLs das fontes (fontes.py, bcb.py, siconfi.py) e o histórico
+em data/historico/.
 Saídas: histórico atualizado, data/status.json (estado por fonte +
 log das últimas rodadas) e datas em data/fontes-registro.json.
-Quem chama: rapido.py (horário) e diario.py (05h40), via executar_fontes.
+Quem chama: rapido.py (cron horário; execução real a cada 4–7 h pelo
+atraso do schedule do GitHub), diario.py (cron 05h40 BRT; execução real
+~12h40 BRT) e mensal.py (Siconfi), via executar_fontes.
 
 Somente biblioteca padrão. Regras inegociáveis:
 - vazio/sem leitura é None (null), nunca zero;
@@ -15,20 +18,29 @@ Somente biblioteca padrão. Regras inegociáveis:
 - merge idempotente por chave: rodar de novo com a mesma fonte não duplica
   nem altera o histórico;
 - isolamento por fonte: quem chama captura a exceção, registra no
-  status.json e segue para a próxima fonte.
+  status.json e segue para a próxima fonte;
+- monotonicidade: gravar_json recusa (RegressaoError, arquivo mantido)
+  qualquer objeto cuja última data ou cujo ultima_coleta_ok por fonte
+  tenha regredido em relação ao arquivo já gravado — rede de segurança
+  contra rollback por zip manual com data/ volátil (28/12/2026).
 """
 import json
 import os
+import re
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(RAIZ, 'data')
 HISTORICO = os.path.join(DATA, 'historico')
 METEOROLOGIA = os.path.join(DATA, 'meteorologia')
 BRT = timezone(timedelta(hours=-3))
-UA = 'observatorio-guaratingueta/1.1 (+https://tittao.github.io/observatorio-guaratingueta/)'
+# Carimbo único da ferramenta: scripts que geram arquivo usam esta
+# constante, para o carimbo interno nunca divergir da versão do site.
+VERSAO = 'v1.5 Beta'
+UA = ('observatorio-guaratingueta/1.4 '
+      '(+https://tittao.github.io/observatorio-guaratingueta/)')
 
 
 def agora_brt():
@@ -37,6 +49,33 @@ def agora_brt():
 
 def agora_iso():
     return agora_brt().isoformat(timespec='seconds')
+
+
+def parse_dt_brt(valor):
+    """Instante de qualquer formato das fontes, convertido para BRT (aware).
+
+    Aceita ISO com Z ou offset (UTC de verdade: converte, não só remove
+    o Z — esse era o deslocamento de 3 h da auditoria de 28/12/2026),
+    'AAAA-MM-DD HH:MM' e 'AAAA-MM-DD' sem fuso (horário local BRT, como
+    o INMET publica inicio/fim) e o sufixo ' UTC' do CEMADEN.
+    Devolve None se não reconhecer."""
+    if valor is None:
+        return None
+    texto = str(valor).strip()
+    if not texto:
+        return None
+    fuso = None
+    if texto.endswith(' UTC'):
+        texto, fuso = texto[:-4].strip(), timezone.utc
+    elif texto.endswith(('Z', 'z')):
+        texto, fuso = texto[:-1] + '+00:00', 'iso'
+    try:
+        dt = datetime.fromisoformat(texto)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=fuso or BRT)
+    return dt.astimezone(BRT)
 
 
 def baixar(url, timeout=60, tentativas=3, cabecalhos=None):
@@ -68,11 +107,122 @@ def carregar_historico(nome):
         return json.load(f)
 
 
-def gravar_json(caminho, objeto):
-    """Gravação atômica compacta. Só grava se o conteúdo mudou.
+class RegressaoError(RuntimeError):
+    """Gravação recusada pela trava de monotonicidade (arquivo mantido)."""
 
-    Devolve True se gravou (mudou), False se já era idêntico — é isso que
-    permite ao workflow commitar só quando muda."""
+
+# Chaves cuja data NÃO entra na trava: carimbo de geração (sempre agora),
+# janela de vigência/previsão (futuro legítimo que encolhe quando o aviso
+# vence ou a previsão encurta) — o que a trava protege é a última data
+# DE DADO e o ultima_coleta_ok de cada fonte.
+_CHAVES_FORA_DA_TRAVA = {'gerado_em', 'atualizado_em', 'inicio', 'fim',
+                         'data_prevista', 'data_previsao'}
+_RE_DATA = re.compile(r'^\d{4}-\d{2}-\d{2}([T ].*)?$')
+
+
+def _ultima_data_dado(objeto, chave=None):
+    """Maior instante-data presente no objeto (None se não houver)."""
+    maior = None
+    if isinstance(objeto, dict):
+        for k, v in objeto.items():
+            if k in _CHAVES_FORA_DA_TRAVA:
+                continue
+            candidato = _ultima_data_dado(v, k)
+            if candidato and (maior is None or candidato > maior):
+                maior = candidato
+    elif isinstance(objeto, (list, tuple)):
+        for v in objeto:
+            candidato = _ultima_data_dado(v, chave)
+            if candidato and (maior is None or candidato > maior):
+                maior = candidato
+    elif isinstance(objeto, str) and _RE_DATA.match(objeto.strip()):
+        maior = parse_dt_brt(objeto)
+    return maior
+
+
+def _coletas_ok(objeto):
+    """{fonte: instante} do ultima_coleta_ok de um status.json."""
+    if not isinstance(objeto, dict) or not isinstance(objeto.get('fontes'), dict):
+        return {}
+    return {nome: parse_dt_brt(info.get('ultima_coleta_ok'))
+            for nome, info in objeto['fontes'].items()
+            if isinstance(info, dict) and info.get('ultima_coleta_ok')}
+
+
+def verificar_monotonicidade(caminho, objeto):
+    """Recusa gravar por cima de arquivo mais novo que o objeto.
+
+    Compara com o arquivo existente: (1) ultima_coleta_ok de cada fonte
+    (status.json) não pode regredir nem sumir; (2) a última data de dado
+    do objeto não pode ser anterior à do arquivo. Regressão levanta
+    RegressaoError com log claro e o arquivo existente fica intacto —
+    é a trava contra o rollback de 28/12/2026 (zip com data/ velho).
+    Arquivo novo ou ilegível não trava (ilegível é problema de quem lê)."""
+    if not os.path.exists(caminho):
+        return
+    try:
+        with open(caminho, encoding='utf-8') as f:
+            existente = json.load(f)
+    except Exception:
+        return
+    nome = os.path.relpath(caminho, RAIZ)
+    ok_existente, ok_novo = _coletas_ok(existente), _coletas_ok(objeto)
+    for fonte, instante in sorted(ok_existente.items()):
+        novo = ok_novo.get(fonte)
+        if novo is None or novo < instante:
+            msg = (f'[MONOTONICIDADE] gravação recusada em {nome}: '
+                   f'ultima_coleta_ok de "{fonte}" regrediria de '
+                   f'{instante.isoformat(timespec="seconds")} para '
+                   f'{novo.isoformat(timespec="seconds") if novo else "ausente"}. '
+                   f'Arquivo existente mantido; provável base velha/rollback.')
+            print(msg, flush=True)
+            raise RegressaoError(msg)
+    # Séries por exercício (Siconfi) não têm data ISO: o maior exercício
+    # guardado também não pode regredir.
+    def maior_exercicio(obj):
+        if isinstance(obj, dict):
+            valores = [v for k, v in obj.items()
+                       if k == 'exercicio' and isinstance(v, int)]
+            valores += [maior_exercicio(v) for v in obj.values()]
+            valores = [v for v in valores if v is not None]
+            return max(valores) if valores else None
+        if isinstance(obj, (list, tuple)):
+            valores = [maior_exercicio(v) for v in obj]
+            valores = [v for v in valores if v is not None]
+            return max(valores) if valores else None
+        return None
+
+    exercicio_existente = maior_exercicio(existente)
+    exercicio_novo = maior_exercicio(objeto)
+    if exercicio_existente and (exercicio_novo is None
+                                or exercicio_novo < exercicio_existente):
+        msg = (f'[MONOTONICIDADE] gravação recusada em {nome}: maior '
+               f'exercício regrediria de {exercicio_existente} para '
+               f'{exercicio_novo}. Arquivo existente mantido; provável '
+               f'base velha/rollback.')
+        print(msg, flush=True)
+        raise RegressaoError(msg)
+    ultima_existente = _ultima_data_dado(existente)
+    ultima_nova = _ultima_data_dado(objeto)
+    if ultima_existente and (ultima_nova is None
+                             or ultima_nova < ultima_existente):
+        msg = (f'[MONOTONICIDADE] gravação recusada em {nome}: última data '
+               f'de dado regrediria de '
+               f'{ultima_existente.isoformat(timespec="seconds")} para '
+               f'{ultima_nova.isoformat(timespec="seconds") if ultima_nova else "ausente"}. '
+               f'Arquivo existente mantido; provável base velha/rollback.')
+        print(msg, flush=True)
+        raise RegressaoError(msg)
+
+
+def gravar_json(caminho, objeto):
+    """Gravação atômica compacta, com trava de monotonicidade.
+
+    Só grava se o conteúdo mudou. Devolve True se gravou (mudou), False
+    se já era idêntico — é isso que permite ao workflow commitar só
+    quando muda. Regressão de data levanta RegressaoError sem tocar
+    no arquivo (ver verificar_monotonicidade)."""
+    verificar_monotonicidade(caminho, objeto)
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     texto = json.dumps(objeto, ensure_ascii=False, separators=(',', ':'))
     if os.path.exists(caminho):
@@ -81,7 +231,8 @@ def gravar_json(caminho, objeto):
         # gerado_em/ultima_atualizacao sozinhos não são mudança de dado
         import re
         normalizar = lambda t: re.sub(  # noqa: E731
-            r'"(gerado_em|ultima_atualizacao)":"[^"]+"', r'"\1":""', t)
+            r'"(gerado_em|ultima_atualizacao|atualizado_em)":"[^"]+"',
+            r'"\1":""', t)
         if normalizar(anterior) == normalizar(texto):
             return False
     temporario = caminho + '.tmp'
@@ -117,6 +268,45 @@ def numero(valor):
 def dentro(valor, minimo, maximo):
     """None passa (sem leitura); número fora da faixa reprova o registro."""
     return valor is None or minimo <= valor <= maximo
+
+
+# Salto de datum: mudança de patamar do nível que a vazão não acompanha
+# (troca de régua/sensor), como o Piagui em dez/2026 (325,9 cm em 21/12 →
+# 138,8 em 23/12, vazão null). Limiar: >= 100 cm entre registros a no
+# máximo 3 dias, com vazão ausente num dos lados, variação de vazão
+# < 20% ou em sentido contrário ao do nível. Cheia de verdade sobe nível
+# E vazão juntos e não dispara.
+SALTO_DATUM_CM = 100
+SALTO_DATUM_DIAS = 3
+
+
+def detectar_saltos_datum(registros):
+    """registros: [(data_iso, nivel_cm, vazao_m3s)] ordenados por data.
+
+    Devolve [{'de_data','para_data','de_cm','para_cm','delta_cm',
+    'vazao_de','vazao_para'}] dos saltos suspeitos de troca de datum."""
+    saltos = []
+    validos = [(d, n, v) for d, n, v in registros if n is not None]
+    for (d1, n1, v1), (d2, n2, v2) in zip(validos, validos[1:]):
+        try:
+            dias = (date.fromisoformat(str(d2)[:10])
+                    - date.fromisoformat(str(d1)[:10])).days
+        except ValueError:
+            continue
+        delta = n2 - n1
+        if dias < 1 or dias > SALTO_DATUM_DIAS or abs(delta) < SALTO_DATUM_CM:
+            continue
+        if v1 is not None and v2 is not None:
+            maior = max(abs(v1), abs(v2))
+            acompanha = (maior > 0 and abs(v2 - v1) / maior >= 0.2
+                         and (v2 - v1) * delta > 0)
+            if acompanha:
+                continue
+        saltos.append({'de_data': str(d1)[:10], 'para_data': str(d2)[:10],
+                       'de_cm': round(n1, 1), 'para_cm': round(n2, 1),
+                       'delta_cm': round(delta, 1),
+                       'vazao_de': v1, 'vazao_para': v2})
+    return saltos
 
 
 def merge_linhas(existentes, novas, chave, qualidade=None):
@@ -222,6 +412,7 @@ class Status:
         }
 
     def gravar(self):
+        self.dados['versao_ferramenta'] = VERSAO
         self.dados['gerado_em'] = agora_iso()
         self.dados['fontes'] = dict(sorted(self.dados['fontes'].items()))
         # Mantém as últimas 20 rodadas; o site exibe as 5 mais recentes.

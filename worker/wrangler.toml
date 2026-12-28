@@ -5,15 +5,20 @@ main = "worker.js"
 compatibility_date = "2026-12-23"
 
 [vars]
-GEMINI_MODEL = "gemini-3.8-flash"
+# NÃO fixar GEMINI_MODEL aqui: o worker.js já traz a lista de fallback
+# de modelos que corrigiu o HTTP 524. Se um dia quiser um modelo
+# preferido, descomente — ele entra primeiro e o fallback continua:
+# GEMINI_MODEL = "gemini-flash-lite-latest"
 # SITE_BASE = "https://tittao.github.io/observatorio-guaratingueta"
 
 # O segredo GEMINI_API_KEY NÃO vai neste arquivo.
 # Pelo Wrangler:  npx wrangler secret put GEMINI_API_KEY
 # Pelo painel:    Worker > Settings > Variables and Secrets > Add > Secret
 
-# Opcional: limite diário persistente por IP.
-# Crie um namespace KV e descomente, trocando o id:
+# Opcional: limite diário persistente por IP (20 perguntas/dia).
+# Sem este KV, NÃO há teto diário: vale só 5 perguntas/minuto/IP em
+# memória. Para o teto diário anunciado valer, crie um namespace KV e
+# descomente, trocando o id:
 # [[kv_namespaces]]
 # binding = "LIMITE"
 # id = "COLE-O-ID-DO-NAMESPACE"

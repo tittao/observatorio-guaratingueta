@@ -1,4 +1,28 @@
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+
+# Segredos — nunca entram no repositório (chaves vivem nos segredos
+# do Cloudflare Worker / GitHub Actions, não em arquivo local)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*
+secrets*
+.wrangler/
+
+# Sistema e editores
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Temporários e pacotes de publicação (zip de publicação não se commita;
+# e nunca leva data/ volátil — ver checklist em docs/coletores.md)
 *.tmp
+*.zip
+node_modules/

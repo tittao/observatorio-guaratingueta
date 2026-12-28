@@ -2,66 +2,153 @@
 """Gera data/indice-dados.json: catálogo dos arquivos baixáveis da base.
 
 Finalidade: alimentar a página "Baixar dados brutos" com nome, tamanho,
-formato, data de modificação e licença de cada arquivo em data/.
-Entradas: a árvore data/ do repositório.
-Saídas: data/indice-dados.json (o próprio índice fica fora da lista).
+formato, data de modificação, licença e descrição POR ARQUIVO de cada
+arquivo em data/, mais manual-ia.md e llms.txt da raiz.
+Entradas: a árvore data/ do repositório (+ manual-ia.md, llms.txt).
+Saídas: data/indice-dados.json (incluído na própria lista; tamanho e
+data dele referem-se à geração anterior, pois ele se descreve).
 
 Rodado pelos coletores ao fim de cada coleta e à mão quando um arquivo
 novo entra na base: python3 scripts/gerar_indice_dados.py
+Arquivo novo sem descrição no mapa usa a descrição da pasta — ao criar
+arquivo novo, adicione a descrição dele em DESCRICOES_ARQUIVO.
 """
 import json
 import os
+import sys
 from datetime import datetime, timedelta, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, 'scripts', 'coletores'))
+from comum import VERSAO  # noqa: E402
+
 DATA = os.path.join(RAIZ, 'data')
 BRT = timezone(timedelta(hours=-3))
 
-# Descrição leiga por pasta; arquivo sem descrição própria usa a da pasta.
-DESCRICOES = {
+# Descrição leiga por pasta (fallback); arquivo com descrição própria
+# usa a sua — descrição genérica repetida não ajuda quem baixa.
+DESCRICOES_PASTA = {
     '': 'Snapshot pronto para leitura (o que as telas mostram).',
     'historico': 'Histórico canônico: série completa guardada, base dos snapshots.',
     'geografia': 'Camada de mapa (GeoJSON), simplificada para a web.',
     'meteorologia': 'Previsão e avisos recentes guardados pelo coletor.',
+    'documentos': 'Documento para leitura por pessoas e por IAs.',
+}
+DESCRICOES_ARQUIVO = {
+    'data/chuva.json': 'Chuva diária ANA 58204000 desde 2018: totais, normais, extremos, dias parciais marcados.',
+    'data/cemaden.json': 'Pluviômetros CEMADEN por bairro: série diária e acumulados correntes 1–96 h.',
+    'data/rios.json': 'Paraíba, Piagui, Mottas e Rio Comprido: nível, vazão, percentis e qualidade da série.',
+    'data/reservatorios.json': 'Reservatórios ONS da bacia (Paraibuna, Santa Branca, Jaguari, Funil) e correlação de defasagem.',
+    'data/alertas.json': 'Avisos INMET (vigentes, futuros e histórico), SMS Defesa Civil, CEMADEN e Atlas de Desastres.',
+    'data/clima.json': 'ERA5 (modelo), ONI/El Niño, qualidade do ar CETESB, focos INPE e previsões guardadas.',
+    'data/territorio.json': 'MapBiomas 1985–2025, contexto municipal IBGE, IPVS 2022 e FBDS.',
+    'data/indicadores.json': 'Indicadores municipais: educação, saúde, assistência, segurança, infraestrutura e estudos.',
+    'data/fontes.json': 'Fontes capturadas (retratos datados): UCs, qualidade da água, SAEG, risco IG, restauração.',
+    'data/fontes-registro.json': 'Registro das fontes com data da última atualização de cada uma.',
+    'data/planos.json': 'Planos municipais (PMMA, macrodrenagem, abastecimento, PLANCON) com documento e página.',
+    'data/mottas.json': 'Barragem dos Mottas: Plano de Segurança da Barragem, estrutura, inspeção e ruptura.',
+    'data/financas.json': 'Finanças e índices: Siconfi (receita, despesa, pessoal), BCB IPCA/Selic e IBGE população/PIB.',
+    'data/catalogo.json': 'Inventário das séries do histórico canônico e contagem de registros.',
+    'data/status.json': 'Estado dos coletores: última coleta OK/erro por fonte e log das rodadas.',
+    'data/indice-dados.json': 'Este índice (tamanho/data são os da geração anterior).',
+    'data/historico/README.md': 'Como o histórico canônico é organizado e mantido pelos coletores.',
+    'data/historico/chuva-ana.json': 'Histórico canônico da chuva diária ANA 58204000, com leituras por dia.',
+    'data/historico/rios-ana.json': 'Histórico canônico de nível/vazão do Paraíba e do Piagui (ANA).',
+    'data/historico/sibh.json': 'Histórico canônico SIBH/SP Águas: Mottas, Rio Comprido e pluviômetro (valor bruto).',
+    'data/historico/reservatorios-ons.json': 'Histórico canônico diário dos 4 reservatórios ONS.',
+    'data/historico/cemaden.json': 'Histórico canônico CEMADEN: diário por estação, acumulados correntes e alertas.',
+    'data/historico/inmet-avisos.json': 'Histórico canônico dos avisos INMET que abrangem Guaratinguetá.',
+    'data/historico/previsoes.json': 'Previsões guardadas (CPTEC, INMET, Open-Meteo) para conferência previsão × medido.',
+    'data/historico/era5.json': 'Histórico canônico ERA5 diário (reanálise/modelo, rotulado).',
+    'data/historico/oni.json': 'Índice ONI (El Niño/La Niña) da NOAA/CPC desde 1950.',
+    'data/historico/cetesb-ar.json': 'Boletins de qualidade do ar CETESB guardados.',
+    'data/historico/inpe-focos.json': 'Focos de calor INPE/BDQueimadas no município.',
+    'data/historico/saeg-qualidade.json': 'Qualidade da água distribuída SAEG, mês a mês por sistema.',
+    'data/historico/referencias.json': 'Referências capturadas: Defesa Civil SMS, Atlas, MapBiomas, IPVS, FBDS.',
+    'data/historico/bcb.json': 'BCB/SGS: IPCA mensal (deflator) e meta Selic, com IPCA acumulado em 12 meses.',
+    'data/historico/siconfi.json': 'Siconfi/Tesouro: RREO, RGF e DCA das finanças municipais (id_ente 3518404).',
+    'data/meteorologia/avisos-inmet.json': 'Avisos INMET vigentes e futuros conhecidos (o navegador filtra por data).',
+    'data/meteorologia/guaratingueta-hoje.json': 'Previsão Open-Meteo mais recente (modelo, CC BY 4.0).',
+    'data/meteorologia/historico-recente.json': 'Dias recentes da previsão Open-Meteo (chuva e temperatura).',
+    'data/meteorologia/status-atualizacao.json': 'Carimbo da última atualização meteorológica.',
+    'data/geografia/catalogo-camadas.json': 'Catálogo das camadas de mapa com fonte e ano de cada uma.',
+    'data/geografia/limite.geojson': 'Limite municipal de Guaratinguetá.',
+    'data/geografia/setores.geojson': 'Setores censitários 2022 com população e vulnerabilidade.',
+    'data/geografia/rios-simples.geojson': 'Cursos d’água simplificados para a web.',
+    'data/geografia/rios-duplos.geojson': 'Cursos d’água em margem dupla (rios largos).',
+    'data/geografia/nascentes.geojson': 'Nascentes mapeadas (FBDS).',
+    'data/geografia/app.geojson': 'Áreas de Preservação Permanente (FBDS).',
+    'data/geografia/ottobacias-nivel5.geojson': 'Ottobacias nível 5 (ANA).',
+    'data/geografia/ottobacias-nivel6.geojson': 'Ottobacias nível 6 (ANA).',
+    'data/geografia/estacoes-snirh.geojson': 'Estações de monitoramento SNIRH/ANA no entorno.',
+    'data/geografia/pontos-cetesb.geojson': 'Pontos de monitoramento CETESB (água e ar).',
+    'data/geografia/unidades-conservacao.geojson': 'Unidades de Conservação e APAs que abrangem o município.',
+    'data/geografia/fcu-eufrasio-fernandes.geojson': 'Favela/comunidade urbana Eufrásio Fernandes (IBGE FCU).',
+    'data/geografia/remanescentes-inventario-2020.geojson': 'Remanescentes de vegetação do Inventário Florestal 2020.',
+    'data/geografia/potencial-restauracao-acevp.geojson': 'Áreas com potencial de restauração (ACEVP).',
+    'data/geografia/restauracao-prioritaria-sma2018.geojson': 'Áreas prioritárias de restauração (SMA 2018).',
+    'data/geografia/risco-ig-inundacao.geojson': 'Áreas de risco de inundação (Instituto Geológico).',
+    'data/geografia/risco-ig-escorregamento.geojson': 'Áreas de risco de escorregamento (Instituto Geológico).',
+    'data/geografia/suscetibilidade-inundacao.geojson': 'Suscetibilidade a inundação (IPT/CPRM 2015).',
+    'data/geografia/suscetibilidade-enxurradas.geojson': 'Suscetibilidade a enxurradas (IPT/CPRM 2015).',
+    'data/geografia/suscetibilidade-movimento.geojson': 'Suscetibilidade a movimento de massa (IPT/CPRM 2015).',
+    'manual-ia.md': 'Manual único para IAs: como consultar os dados e citar as fontes.',
+    'llms.txt': 'Índice curto para IAs (llms.txt): portas de entrada e arquivos principais.',
 }
 LICENCA = ('Ferramenta sob licença MIT; dados das fontes públicas citadas '
            'em Metodologia e Fontes — cite a fonte original ao reutilizar.')
+
+
+def _entrada(caminho, grupo):
+    relativo = os.path.relpath(caminho, RAIZ).replace(os.sep, '/')
+    stat = os.stat(caminho)
+    return {
+        'caminho': relativo,
+        'grupo': grupo,
+        'descricao': DESCRICOES_ARQUIVO.get(
+            relativo, DESCRICOES_PASTA.get(grupo, DESCRICOES_PASTA[''])),
+        'formato': os.path.splitext(caminho)[1].lstrip('.').upper() or '—',
+        'bytes': stat.st_size,
+        'modificado_em': datetime.fromtimestamp(
+            stat.st_mtime, BRT).isoformat(timespec='seconds'),
+        'licenca': LICENCA,
+    }
 
 
 def main():
     arquivos = []
     for pasta, _subpastas, nomes in os.walk(DATA):
         for nome in sorted(nomes):
-            if nome == 'indice-dados.json' or nome.endswith('.tmp'):
+            if nome.endswith('.tmp'):
                 continue
-            caminho = os.path.join(pasta, nome)
-            relativo = os.path.relpath(caminho, RAIZ).replace(os.sep, '/')
             subpasta = os.path.relpath(pasta, DATA).replace(os.sep, '/')
             if subpasta == '.':
                 subpasta = ''
-            stat = os.stat(caminho)
-            arquivos.append({
-                'caminho': relativo,
-                'grupo': subpasta or 'snapshots',
-                'descricao': DESCRICOES.get(subpasta, DESCRICOES['']),
-                'formato': os.path.splitext(nome)[1].lstrip('.').upper() or '—',
-                'bytes': stat.st_size,
-                'modificado_em': datetime.fromtimestamp(
-                    stat.st_mtime, BRT).isoformat(timespec='seconds'),
-                'licenca': LICENCA,
-            })
+            arquivos.append(_entrada(os.path.join(pasta, nome),
+                                     subpasta or 'snapshots'))
+    # documentos da raiz que a página de dados deve oferecer também
+    for nome in ('manual-ia.md', 'llms.txt'):
+        caminho = os.path.join(RAIZ, nome)
+        if os.path.exists(caminho):
+            arquivos.append(_entrada(caminho, 'documentos'))
     arquivos.sort(key=lambda a: (a['grupo'], a['caminho']))
     indice = {
         'gerado_em': datetime.now(BRT).isoformat(timespec='seconds'),
+        'versao_ferramenta': VERSAO,
         'total_arquivos': len(arquivos),
         'total_bytes': sum(a['bytes'] for a in arquivos),
         'arquivos': arquivos,
     }
     destino = os.path.join(DATA, 'indice-dados.json')
-    with open(destino, 'w', encoding='utf-8') as f:
+    with open(destino + '.tmp', 'w', encoding='utf-8') as f:
         json.dump(indice, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(destino + '.tmp', destino)
+    sem_descricao = [a['caminho'] for a in arquivos
+                     if a['caminho'] not in DESCRICOES_ARQUIVO]
     print(f'indice-dados.json: {len(arquivos)} arquivos, '
-          f'{indice["total_bytes"]} bytes')
+          f'{indice["total_bytes"]} bytes'
+          + (f'; SEM descrição própria: {sem_descricao}'
+             if sem_descricao else '; todos com descrição própria'))
 
 
 if __name__ == '__main__':

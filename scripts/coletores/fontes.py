@@ -19,9 +19,11 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date, timedelta
 
-from comum import (METEOROLOGIA, agora_brt, agora_iso, arredondar, baixar,
-                   baixar_json, carregar_historico, dentro, gravar_historico,
-                   gravar_json, merge_dicts, merge_linhas, numero)
+from comum import (BRT, METEOROLOGIA, agora_brt, agora_iso, arredondar,
+                   baixar, baixar_json, carregar_historico,
+                   detectar_saltos_datum, dentro, gravar_historico,
+                   gravar_json, merge_dicts, merge_linhas, numero,
+                   parse_dt_brt)
 
 GEOCODE = 3518404
 LAT, LON = -22.8167, -45.1928
@@ -85,14 +87,25 @@ def coletar_inmet_avisos():
         hist['avisos'], abrangem, lambda r: r['codigo'])
     hist['avisos'].sort(key=lambda r: (r['inicio'], r['codigo']))
     gravar_historico('inmet-avisos.json', hist)
-    # snapshot que o site já consome (mesmas chaves + codigo/cor)
-    vigentes = [{'codigo': r['codigo'], 'descricao': r['descricao'],
-                 'severidade': r['severidade'], 'cor': r['cor'],
-                 'inicio': r['inicio'], 'fim': r['fim'],
-                 'riscos': r['riscos'], 'instrucoes': r['instrucoes']}
-                for r in abrangem]
+    # Snapshot que o site consome: vigentes E futuros já conhecidos
+    # (fim >= agora), montado do histórico mesclado — não só dos ativos
+    # deste instante. Quem decide o que está vigente é o navegador,
+    # filtrando inicio/fim (BRT) na hora de exibir; assim um aviso que
+    # entra em vigência amanhã aparece amanhã mesmo sem coleta nova, e
+    # um vencido some da tela mesmo com snapshot velho (auditoria 1/2).
+    agora = agora_brt()
+    vigentes_e_futuros = [
+        {'codigo': r['codigo'], 'descricao': r['descricao'],
+         'severidade': r['severidade'], 'cor': r['cor'],
+         'inicio': r['inicio'], 'fim': r['fim'],
+         'riscos': r['riscos'], 'instrucoes': r['instrucoes']}
+        for r in hist['avisos']
+        if parse_dt_brt(r['fim']) and parse_dt_brt(r['fim']) >= agora]
     gravar_json(os.path.join(METEOROLOGIA, 'avisos-inmet.json'),
-                {'gerado_em': agora_iso(), 'geocode': GEOCODE, 'avisos': vigentes})
+                {'gerado_em': agora_iso(), 'geocode': GEOCODE,
+                 'criterio': 'vigentes e futuros conhecidos (fim >= geração); '
+                             'o navegador filtra inicio/fim em BRT ao exibir',
+                 'avisos': vigentes_e_futuros})
     return {'detalhe': f'{len(vistos)} avisos ativos no Brasil, {len(abrangem)} '
                        f'abrangem Guaratinguetá',
             'novos': novos, 'atualizados': atualizados, 'descartados': descartados}
@@ -198,46 +211,114 @@ def coletar_cemaden():
             'descartados': descartados}
 
 
-def derivar_cemaden_diario():
-    """Fecha o diário CEMADEN a partir dos acc1h horários guardados.
+def _diario_cemaden_de_acumulados(acumulados, hoje):
+    """Dias fechados deriváveis dos acumulados correntes guardados.
 
-    Sem API pública de histórico, o dia local (UTC-3) é a soma dos
-    acumulados de 1h dos instantes que caem nele, um por hora (o mais
-    recente da hora), só com cobertura >= 20 das 24 horas. Abaixo disso
-    não grava: dia incompleto não vira total. origem='acc1h'."""
-    hist = carregar_historico('cemaden.json')
+    Método (auditoria 15): o acc1h da fonte vem nulo e o coletor rápido
+    roda a cada 4–7 h, então somar acc1h nunca fecha o dia. O que a
+    fonte sempre entrega é acc24h/48h/72h/96h no instante da amostra:
+    acc24h(t) é a chuva das 24 h até t, e as diferenças acc48−acc24,
+    acc72−acc48, acc96−acc72 são os três blocos de 24 h anteriores.
+    Cada amostra gera, portanto, 4 janelas de 24 h; para cada dia local
+    (BRT) escolhe-se a janela mais próxima da fronteira do dia
+    (00h BRT), aceita se o deslocamento for <= 6 h — com coleta a cada
+    4–7 h quase sempre há amostra a <= 3,5 h da fronteira. O total é
+    estimativa da janela deslocada, rotulada origem='acc24h_janela';
+    'leituras' guarda as horas da janela dentro do dia (24 − desloc.).
+    Se um dia o acc1h voltar a vir preenchido, a soma horária com
+    cobertura >= 20 h (origem='acc1h') tem qualidade maior e substitui.
+
+    acumulados: linhas [id, nome, 'AAAA-MM-DD HH:MM UTC', ultimo,
+    acc1h, acc3h, acc6h, acc12h, acc24h, acc48h, acc72h, acc96h, coleta].
+    Devolve {(nome, dia_iso): [dia, mm, leituras, origem]} só de dias
+    fechados (< hoje BRT)."""
+    from datetime import datetime, time, timedelta as td
+    candidatos = {}   # (nome, dia) -> (qualidade, linha)
     por_estacao_hora = {}
-    for l in hist['acumulados']['dados']:
-        # l: id, nome, 'AAAA-MM-DD HH:MM UTC', ultimo, acc1h, ...
-        if l[4] is None:
+    for l in acumulados:
+        instante = parse_dt_brt(l[2])  # '... UTC' -> BRT
+        if instante is None:
             continue
-        instante_utc = l[2][:16]
-        from datetime import datetime, timezone
-        dt = datetime.strptime(instante_utc, '%Y-%m-%d %H:%M').replace(
-            tzinfo=timezone.utc).astimezone(agora_brt().tzinfo)
-        por_estacao_hora[(l[1], dt.strftime('%Y-%m-%d %H'))] = (dt, l[4])
-    dias = defaultdict(list)
-    for (nome, _hora), (dt, acc1h) in por_estacao_hora.items():
-        # acc1h cobre a hora anterior ao instante; atribui ao dia do fim da hora
-        dias[(nome, dt.strftime('%Y-%m-%d'))].append(acc1h)
+        nome = l[1]
+        if l[4] is not None:
+            por_estacao_hora[(nome, instante.strftime('%Y-%m-%d %H'))] = \
+                (instante, l[4])
+        # janelas de 24 h terminando em t, t-24h, t-48h, t-72h
+        acc = [l[8], l[9], l[10], l[11]]  # 24/48/72/96 h
+        blocos = []
+        if acc[0] is not None:
+            blocos.append((instante, acc[0]))
+        for i in (1, 2, 3):
+            if acc[i] is not None and acc[i - 1] is not None:
+                blocos.append((instante - td(hours=24 * i),
+                               acc[i] - acc[i - 1]))
+        for fim_janela, total in blocos:
+            if total is None or total < -0.1 or total > 1000:
+                continue  # diferença negativa além de arredondamento
+            total = max(0.0, total)
+            # dia local cuja fronteira final (00h BRT do dia seguinte)
+            # está mais perto do fim da janela
+            dia = (fim_janela - td(hours=12)).date()
+            fronteira = datetime.combine(dia + td(days=1), time.min,
+                                         tzinfo=BRT)
+            desloc_h = abs((fim_janela - fronteira).total_seconds()) / 3600
+            if desloc_h > 6 or dia.isoformat() >= hoje:
+                continue
+            leituras = round(24 - desloc_h)
+            linha = [dia.isoformat(), arredondar(total), leituras,
+                     'acc24h_janela']
+            chave = (nome, dia.isoformat())
+            qualidade = 100 + leituras
+            if chave not in candidatos or qualidade > candidatos[chave][0]:
+                candidatos[chave] = (qualidade, linha)
+    # acc1h horário, quando existir, vence a janela deslocada
+    dias_acc1h = defaultdict(list)
+    for (nome, _hora), (instante, acc1h) in por_estacao_hora.items():
+        dias_acc1h[(nome, instante.strftime('%Y-%m-%d'))].append(acc1h)
+    for (nome, dia), valores in dias_acc1h.items():
+        if dia >= hoje or len(valores) < 20:
+            continue
+        candidatos[(nome, dia)] = (
+            500 + len(valores),
+            [dia, arredondar(sum(valores)), len(valores), 'acc1h'])
+    return {chave: linha for chave, (_q, linha) in candidatos.items()}
+
+
+def _qualidade_diario_cemaden(linha):
+    """csv (retroativo oficial) > acc1h somado > janela acc24h deslocada."""
+    origem = linha[3] if len(linha) > 3 else ''
+    if origem == 'csv':
+        return 1000
+    if origem == 'acc1h':
+        return 500 + (linha[2] or 0)
+    return 100 + (linha[2] or 0)
+
+
+def derivar_cemaden_diario():
+    """Fecha o diário CEMADEN a partir dos acumulados correntes.
+
+    Ver _diario_cemaden_de_acumulados: janela de 24 h mais próxima da
+    fronteira do dia local (deslocamento <= 6 h), viável com a cadência
+    real de 4–7 h do coletor rápido. Dia sem janela aceitável não é
+    gravado (fica buraco declarado, nunca zero)."""
+    hist = carregar_historico('cemaden.json')
     hoje = agora_brt().date().isoformat()
-    novos = atualizados = incompletos = 0
-    for (nome, dia), valores in sorted(dias.items()):
-        if dia >= hoje or nome not in hist['estacoes']:
+    derivados = _diario_cemaden_de_acumulados(
+        hist['acumulados']['dados'], hoje)
+    novos = atualizados = 0
+    for (nome, _dia), linha in sorted(derivados.items()):
+        if nome not in hist['estacoes']:
             continue
-        if len(valores) < 20:
-            incompletos += 1
-            continue
-        linha = [dia, arredondar(sum(valores)), len(valores), 'acc1h']
         est = hist['estacoes'][nome]
         est['dados_diario'], n, a = merge_linhas(
             est['dados_diario'], [linha], lambda l: l[0],
-            qualidade=lambda l: 1000 if l[3] == 'csv' else l[2])
+            qualidade=_qualidade_diario_cemaden)
         novos += n
         atualizados += a
     gravar_historico('cemaden.json', hist)
-    return {'detalhe': f'diário derivado de acc1h; {incompletos} dias-estação '
-                       f'com cobertura <20h não gravados',
+    return {'detalhe': f'diário CEMADEN derivado de acc24h/48h/72h/96h '
+                       f'(janela <=6h da fronteira do dia); '
+                       f'{len(derivados)} dias-estação deriváveis',
             'novos': novos, 'atualizados': atualizados, 'descartados': 0}
 
 
@@ -369,8 +450,19 @@ def coletar_ana():
     serie_p['dados'], n3, a3 = merge_linhas(
         serie_p['dados'], piagui_linhas, lambda l: l[0], qualidade=lambda l: l[7] or 0)
     gravar_historico('rios-ana.json', hist_rios)
-    return {'detalhe': f'ANA janela 14d: chuva {len(chuva_linhas)} dias, '
-                       f'Paraíba {len(rio_linhas)}, Piagui {len(piagui_linhas)}',
+    # salto de datum (troca de régua/sensor) não reprova a coleta, mas
+    # fica nomeado no log/status; o snapshot marca a qualidade suspeita
+    detalhe = (f'ANA janela 14d: chuva {len(chuva_linhas)} dias, '
+               f'Paraíba {len(rio_linhas)}, Piagui {len(piagui_linhas)}')
+    for rotulo, dados, idx_vazao in (('Paraíba', serie['dados'], 4),
+                                     ('Piagui', serie_p['dados'], 4)):
+        saltos = detectar_saltos_datum(
+            [(l[0], l[1], l[idx_vazao]) for l in dados[-30:]])
+        for s in saltos:
+            detalhe += (f'; SALTO DE DATUM SUSPEITO {rotulo}: '
+                        f"{s['de_cm']} cm em {s['de_data']} → {s['para_cm']} cm "
+                        f"em {s['para_data']} sem vazão correspondente")
+    return {'detalhe': detalhe,
             'novos': n1 + n2 + n3, 'atualizados': a1 + a2 + a3, 'descartados': 0}
 
 

@@ -1,153 +1,273 @@
-:root{--petroleo:#0d3b4c;--fundo:#f2f5f7;--borda:#d8e1e7;--texto:#1c2b33;--muted:#5b6f7a;--alerta:#b3261e;--verde:#1e7a34}
-*{box-sizing:border-box}body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-.navbar-obs{background:var(--petroleo)}.navbar-obs .navbar-brand{font-weight:700;font-size:1rem;max-width:340px;white-space:normal;line-height:1.25}
-.navbar-obs .nav-link{color:#cfe3ec!important;font-size:.92rem;padding:.35rem .55rem}.navbar-obs .nav-link.active{color:#fff!important;font-weight:700;border-bottom:3px solid #f2b705}
+/* Observatório de Guaratinguetá — folha única do site (v1.5 Beta).
+   Padrão visual único: card-obs e painel têm o mesmo raio, sombra e
+   respiro; a diferença é só o contexto (grade Bootstrap x mosaico).
+   Cores de severidade escurecidas para contraste >= 4,5:1 com texto
+   branco (âmbar/amarelo #7a5c00 = 6,25:1; laranja #a84300 = 6,06:1).
+   Fonte mínima de leitura: .8rem (fonte/critério, rótulos, badges). */
+:root{
+  --petroleo:#0d3b4c; --petroleo-claro:#14607a;
+  --fundo:#f2f5f7; --borda:#d8e1e7; --texto:#1c2b33; --muted:#4a5d68;
+  --verde:#1e7a34; --ambar:#7a5c00; --laranja:#a84300; --alerta:#b3261e;
+  --destaque:#f2b705;
+  --raio:.8rem; --sombra:0 2px 8px rgba(13,59,76,.07);
+  /* Link e botão primário mais escuros que o padrão do Bootstrap:
+     contraste >= 4,5:1 também sobre o fundo cinza-azulado da página. */
+  --bs-primary:#0b5cad; --bs-primary-rgb:11,92,173;
+  --bs-link-color:#0b5cad; --bs-link-color-rgb:11,92,173;
+  --bs-link-hover-color:#084a8a; --bs-link-hover-color-rgb:8,74,138;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{background:var(--fundo);color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums}
+.text-muted{color:var(--muted)!important}
+
+/* Foco visível próprio (teclado): anel petróleo; nos botões escuros,
+   anel duplo branco + petróleo para não sumir no fundo do botão. */
+:focus-visible{outline:3px solid var(--petroleo-claro);outline-offset:2px}
+.btn-hoje:focus-visible,.chat-botao:focus-visible,.btn-primary:focus-visible{
+  outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px var(--petroleo)}
+
+/* ===== Cabeçalho e menu ===== */
+.navbar-obs{background:linear-gradient(90deg,#ffffff,#e3f0f7);border-bottom:3px solid var(--petroleo)}
+.navbar-obs .navbar-brand{font-weight:700;font-size:1rem;line-height:1.25;padding-block:.35rem}
+.logo-header{height:58px;width:auto;max-width:min(430px,78vw)}
+.navbar-obs .nav-link{color:var(--petroleo)!important;font-size:.8rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.03em;padding:.35rem .55rem}
+.navbar-obs .nav-link:hover{color:var(--petroleo-claro)!important;text-decoration:underline}
+.navbar-obs .nav-link.active{color:var(--petroleo)!important;font-weight:800;border-bottom:3px solid var(--destaque)}
+.navbar-obs .navbar-toggler{border-color:var(--petroleo)}
+.navbar-obs .dropdown-menu{border:1px solid var(--borda);box-shadow:0 4px 14px rgba(13,59,76,.15)}
+.navbar-obs .dropdown-item{color:var(--petroleo);font-weight:600}
+.navbar-obs .dropdown-item.active{background:var(--petroleo);color:#fff}
+.btn-hoje{background:var(--petroleo);color:#fff!important;font-weight:800;letter-spacing:.08em;
+  font-size:1rem;padding:.55rem 1.4rem;border-radius:.6rem;margin-right:.6rem}
+.btn-hoje:hover,.btn-hoje.active{background:var(--petroleo-claro);color:#fff!important}
+/* Tela estreita (360px): logo menor sem distorcer, hambúrguer ao lado. */
+@media (max-width:575px){
+  .navbar-obs .container-fluid{padding-inline:.6rem;flex-wrap:nowrap}
+  .navbar-obs .navbar-brand{margin-right:.4rem;min-width:0}
+  .logo-header{height:auto;width:min(280px,72vw);max-width:72vw}
+  .navbar-obs .navbar-toggler{padding:.3rem .45rem;flex:none}
+  .btn-hoje{padding:.45rem .9rem;font-size:.95rem;margin:.3rem .6rem .3rem 0}
+}
+
+/* ===== Estrutura e títulos ===== */
 main{max-width:1440px;margin:0 auto;padding:1.2rem 1rem 2.5rem}
-h1{font-size:1.65rem;font-weight:750;margin-bottom:.25rem}h2{font-size:1.15rem;font-weight:700;margin:1.4rem 0 .6rem}h3{font-size:1rem;font-weight:700}
+h1{font-size:1.65rem;font-weight:750;margin-bottom:.25rem}
+h2{font-size:1.15rem;font-weight:700;margin:1.4rem 0 .6rem}
+h3{font-size:1rem;font-weight:700}
 .subtitulo{color:var(--muted);max-width:980px}
-.card-obs{background:#fff;border:1px solid var(--borda);border-radius:.6rem;padding:.9rem 1rem;height:100%;box-shadow:0 1px 2px rgba(13,59,76,.05)}
-.card-obs .rotulo{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* Respiro entre blocos: filhos diretos da página e blocos aninhados
+   irmãos (card dentro de card/div), sem depender de mt-* caso a caso. */
+#conteudo>.card-obs,#conteudo>.alert,#conteudo>.row,#conteudo>div[id],
+#conteudo>.mosaico,#conteudo>.table-responsive{margin-bottom:1.25rem}
+#conteudo>h2{margin-top:1.8rem}
+#conteudo :is(.card-obs,.painel,.alert)+:is(.card-obs,.painel,.alert){margin-top:1.25rem}
+#conteudo .mosaico>.painel{margin-top:0;margin-bottom:0}
+.barra-citar{max-width:1440px;margin:0 auto;padding:.7rem 1rem 0;text-align:right}
+.barra-citar .citar-status{display:block;margin-top:.3rem;word-break:break-word}
+
+/* ===== Cards e painéis: um padrão só ===== */
+.card-obs,.painel{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);
+  padding:1rem 1.1rem;height:100%;box-shadow:var(--sombra)}
+.card-obs .rotulo,.painel .rotulo{font-size:.8rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted)}
 .card-obs .valor{font-size:1.55rem;font-weight:750;line-height:1.15}
-.card-obs .leitura{font-size:.86rem;color:#33454f;margin-top:.35rem}
-.fonte{font-size:.72rem;color:var(--muted);margin-top:.5rem;border-top:1px dashed var(--borda);padding-top:.4rem}
-.grafico{position:relative;height:190px}.grafico-alto{position:relative;height:320px}.grafico-medio{position:relative;height:250px}
-table.tabela{font-size:.86rem;background:#fff}table.tabela th{background:#e9f0f4}
-.badge-estagio{font-size:.72rem;font-weight:700;padding:.2rem .5rem;border-radius:1rem;color:#fff}
-.est-normal{background:var(--verde)}.est-atencao{background:#d9930d}.est-alerta{background:#d35400}.est-critico{background:var(--alerta)}
-.mapa{height:640px;border:1px solid var(--borda);border-radius:.6rem;background:#e8eef1}.mapa-menor{height:520px}
-.legenda-item{display:flex;align-items:center;gap:.45rem;font-size:.83rem;margin:.2rem 0}
-.legenda-cor{width:16px;height:12px;border:1px solid #888;display:inline-block}
-.camada{border-bottom:1px solid var(--borda);padding:.55rem 0}.camada .desc{font-size:.78rem;color:var(--muted);margin-left:2.4rem}
-.relatorio{background:#fff;border:1px solid var(--borda);border-radius:.4rem;padding:2rem 2.2rem;max-width:980px;margin:0 auto}
-.relatorio h2{border-bottom:2px solid var(--petroleo);padding-bottom:.3rem}
-.carimbo{font-size:.78rem;color:var(--muted);border-top:1px solid var(--borda);margin-top:1.5rem;padding-top:.6rem}
-footer.rodape{background:#fff;border-top:1px solid var(--borda);color:var(--muted);font-size:.8rem;padding:1rem}
-.kpi-linha{display:flex;justify-content:space-between;border-bottom:1px dotted var(--borda);padding:.28rem 0;font-size:.88rem}
-@media print{body{background:#fff}.navbar-obs,footer.rodape,.nao-imprimir{display:none!important}main{padding:0}.relatorio{border:none;padding:0;max-width:none}.card-obs{box-shadow:none;break-inside:avoid}h2{break-after:avoid}table{break-inside:avoid}}
-.navbar-obs .nav-link{text-transform:uppercase;letter-spacing:.03em}
+.card-obs .leitura,.painel .leitura{font-size:.9rem;color:#33454f;margin-top:.4rem}
+.fonte{font-size:.8rem;color:var(--muted);margin-top:.5rem;border-top:1px dashed var(--borda);padding-top:.4rem}
+.idade-dado{display:inline-block;background:#e9f0f4;border:1px solid var(--borda);border-radius:1rem;
+  padding:.1rem .6rem;font-size:.8rem;color:#33454f;margin:.2rem 0}
+.indice-dia{border-top:6px solid var(--petroleo)}
+.kpi-linha{display:flex;justify-content:space-between;border-bottom:1px dotted var(--borda);
+  padding:.28rem 0;font-size:.9rem}
+table.tabela{font-size:.88rem;background:#fff}
+table.tabela th{background:#e9f0f4}
+.grafico{position:relative;height:190px}
+.grafico-medio{position:relative;height:250px}
+.grafico-alto{position:relative;height:320px}
+
+/* Mosaico de tamanhos variados (grade de 12 colunas). No tablet os
+   tamanhos intermediários (p3/p5/p7/p9) também têm regra: nada cai
+   para largura total sem querer entre 768px e 1199px. */
+.mosaico{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.25rem}
+.mosaico>.painel{grid-column:span 12}
+@media (min-width:768px){
+  .mosaico>.p3,.mosaico>.p5{grid-column:span 6}
+  .mosaico>.p4{grid-column:span 4}
+  .mosaico>.p6{grid-column:span 6}
+  .mosaico>.p8{grid-column:span 8}
+}
+@media (min-width:992px){
+  .mosaico>.p3{grid-column:span 3}.mosaico>.p4{grid-column:span 4}
+  .mosaico>.p5{grid-column:span 5}.mosaico>.p6{grid-column:span 6}
+  .mosaico>.p7{grid-column:span 7}.mosaico>.p8{grid-column:span 8}
+  .mosaico>.p9{grid-column:span 9}
+}
+.painel-heroi{background:linear-gradient(135deg,var(--petroleo),#124f66 60%,var(--petroleo-claro));
+  color:#fff;border:none}
+.painel-heroi .rotulo{color:#cfeaf6}
+.painel-heroi .leitura{color:#e6f3f8}
+.painel-heroi .fonte{color:#cfeaf6;border-top-color:rgba(255,255,255,.35)}
+.numero-gigante{font-size:3.2rem;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.numero-grande{font-size:2.1rem;font-weight:800;line-height:1.1;color:var(--petroleo)}
+.painel-heroi .numero-gigante{color:#fff}
+.barra-progresso{height:.65rem;background:#e3edf2;border-radius:1rem;overflow:hidden;margin:.5rem 0}
+.barra-progresso>div{height:100%;border-radius:1rem;background:linear-gradient(90deg,var(--petroleo-claro),#2b8cbe)}
+.painel-heroi .barra-progresso{background:rgba(255,255,255,.25)}
+.painel-heroi .barra-progresso>div{background:var(--destaque)}
+/* Medidor decorativo (sem texto sobre a faixa): gradiente de severidade. */
+.medidor{position:relative;height:.8rem;border-radius:1rem;margin:.6rem 0 .3rem;
+  background:linear-gradient(90deg,var(--verde),#c98a12 55%,#d35400 80%,var(--alerta))}
+.medidor-marca{position:absolute;top:-.25rem;width:4px;height:1.3rem;background:var(--petroleo);
+  border-radius:2px;transform:translateX(-50%)}
+.lista-barras .kpi-linha{align-items:center}
+.mini-barra{flex:1;height:.55rem;background:#e3edf2;border-radius:1rem;margin:0 .6rem;overflow:hidden}
+.mini-barra>div{height:100%;background:var(--petroleo-claro);border-radius:1rem}
+
+/* ===== Badges e severidade (contraste >= 4,5:1 com texto branco) ===== */
+.badge-estagio{display:inline-block;font-size:.8rem;font-weight:700;line-height:1.3;
+  padding:.22rem .6rem;border-radius:1rem;color:#fff}
+.est-normal{background:var(--verde)}
+.est-atencao{background:var(--ambar)}
+.est-alerta{background:var(--laranja)}
+.est-critico{background:var(--alerta)}
+.selo-estatica{background:var(--muted)}
+/* O app.js ainda pinta alguns badges/faixas com a cor antiga inline
+   (#d9930d, #b8860b, #d35400): o CSS corrige para a cor com contraste
+   sem precisar tocar no JS. */
+.badge-estagio[style*="#d9930d" i],.badge-estagio[style*="#b8860b" i],
+.regua-faixa[style*="#d9930d" i],.regua-faixa[style*="#b8860b" i],
+.sem-icone[style*="#d9930d" i],.sem-icone[style*="#b8860b" i]{background:var(--ambar)!important}
+.badge-estagio[style*="#d35400" i],.regua-faixa[style*="#d35400" i],
+.sem-icone[style*="#d35400" i]{background:var(--laranja)!important}
+.sev-card{border-left:6px solid var(--muted)}
+.sev-grande{border-left-color:var(--alerta);background:#fdf0ef}
+.sev-perigo{border-left-color:var(--laranja);background:#fdf3ec}
+.sev-potencial{border-left-color:var(--ambar);background:#fdf8e8}
+.frente-card{border-top:5px solid var(--muted)}
+.frente-veredito{font-weight:800}
+.sem-icones{display:flex;gap:.3rem;justify-content:center;margin-top:.45rem}
+.sem-icone{display:inline-flex;align-items:center;justify-content:center;width:1.7rem;height:1.7rem;
+  border-radius:50%;color:#fff;font-size:.9rem}
+.prev-detalhe .sem-icones{justify-content:flex-end}
 .prev-dia{background:#fff;color:var(--texto);cursor:pointer;font:inherit}
 .prev-dia:hover{border-color:var(--petroleo)!important;box-shadow:0 1px 4px rgba(13,59,76,.15)}
 .prev-dia-ativo{border:2px solid var(--petroleo)!important;background:#e9f0f4}
-.sem-icones{display:flex;gap:.3rem;justify-content:center;margin-top:.45rem}
-.sem-icone{display:inline-flex;align-items:center;justify-content:center;width:1.7rem;height:1.7rem;border-radius:50%;color:#fff;font-size:.9rem}
-.prev-detalhe .sem-icones{justify-content:flex-end}
-.rel-secao{margin:1.2rem 0 .5rem;color:var(--petroleo)}
-.rel-bloco{border:1px solid var(--borda);border-left:5px solid var(--petroleo);border-radius:.4rem;background:#f7fafc;padding:.7rem .9rem;margin:1rem 0}
-.rel-bloco-vermelho{border-left-color:#b3261e;background:#fdf0ef}
-.rel-bloco-ambar{border-left-color:#d9930d;background:#fdf6e8}
-.rel-bloco-verde{border-left-color:var(--verde);background:#eff7f1}
-/* v1.0 — header claro, logo visível, menu azul escuro */
-.navbar-obs{background:linear-gradient(90deg,#ffffff,#e3f0f7);border-bottom:3px solid #0d3b4c}
-.navbar-obs .navbar-brand{max-width:none}
-.logo-header{height:58px;width:auto;max-width:min(430px,78vw)}
-.navbar-obs .nav-link{color:#0d3b4c!important;font-size:.8rem;font-weight:600}
-.navbar-obs .nav-link:hover{color:#14607a!important;text-decoration:underline}
-.navbar-obs .nav-link.active{color:#0d3b4c!important;font-weight:800;border-bottom:3px solid #f2b705}
-.navbar-obs .navbar-toggler{border-color:#0d3b4c}
-footer.rodape .rodape-versao{font-size:1rem;color:#0d3b4c;margin-bottom:.3rem}
-footer.rodape .rodape-versao strong{background:#0d3b4c;color:#fff;border-radius:.3rem;padding:.05rem .45rem}
-.idade-dado{display:inline-block;background:#e9f0f4;border:1px solid var(--borda);border-radius:1rem;padding:.1rem .6rem;font-size:.75rem;color:#33454f;margin:.2rem 0}
-.logo-relatorio{display:block;margin:0 auto 1rem;max-width:min(460px,90%);height:auto}
-.indice-dia{border-top:6px solid var(--petroleo)}
-@media print{.logo-relatorio{max-width:420px}}
 
-/* ===== v1.1 Beta — menu por categorias, chat flutuante, citação, log =====
-   Convenção: cor e espaçamento vêm das variáveis do topo do arquivo;
-   classe nova entra aqui no fim, com comentário da versão que a criou. */
-.btn-hoje{background:#0d3b4c;color:#fff!important;font-weight:800;letter-spacing:.08em;
-  font-size:1rem;padding:.55rem 1.4rem;border-radius:.6rem;margin-right:.6rem}
-.btn-hoje:hover,.btn-hoje.active{background:#14607a;color:#fff!important}
-.navbar-obs .dropdown-menu{border:1px solid var(--borda);box-shadow:0 4px 14px rgba(13,59,76,.15)}
-.navbar-obs .dropdown-item{color:#0d3b4c;font-weight:600}
-.navbar-obs .dropdown-item.active{background:#0d3b4c;color:#fff}
-.barra-citar{max-width:1440px;margin:0 auto;padding:.7rem 1rem 0;text-align:right}
-.barra-citar .citar-status{display:block;margin-top:.3rem;word-break:break-word}
-.selo-estatica{background:#5b6f7a}
+/* ===== Régua visual de risco =====
+   Faixas proporcionais com rótulo e critério; em tela estreita a
+   proporção cede um pouco (largura mínima por faixa) para o rótulo
+   caber sem cortar, e a régua ganha respiro lateral para o marcador
+   não vazar da página perto das bordas. */
+.regua-risco{margin:.8rem 0 .4rem}
+.regua-faixas{position:relative;display:flex;min-height:2.4rem;border-radius:.5rem;border:1px solid var(--borda)}
+.regua-faixa{min-width:0;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:.8rem;font-weight:700;line-height:1.15;text-align:center;
+  padding:.3rem .25rem;overflow-wrap:break-word}
+.regua-faixa:first-child{border-radius:.5rem 0 0 .5rem}
+.regua-faixa:last-child{border-radius:0 .5rem .5rem 0}
+.regua-marca{position:absolute;top:-.55rem;transform:translateX(-50%);text-align:center;z-index:2}
+.regua-marca .seta{width:0;height:0;margin:0 auto;border-left:7px solid transparent;
+  border-right:7px solid transparent;border-top:10px solid var(--petroleo)}
+.regua-marca .rotulo-marca{display:block;background:var(--petroleo);color:#fff;font-size:.8rem;
+  font-weight:700;line-height:1.2;border-radius:.3rem;padding:.1rem .45rem;
+  max-width:min(12rem,72vw);white-space:normal}
+.regua-escala{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.2rem .75rem;
+  font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.regua-escala span:last-child{text-align:right}
+@media (max-width:640px){
+  .regua-risco{margin-inline:1.3rem}
+  .regua-faixa{min-width:3.8rem;padding-inline:.15rem}
+  .regua-marca .rotulo-marca{max-width:7rem}
+}
+.alerta-risco{border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0;
+  border-left:6px solid var(--muted);background:#f7fafc}
+.alerta-risco .titulo{font-weight:800}
+.alerta-risco.nivel-0{border-left-color:var(--verde);background:#eff7f1}
+.alerta-risco.nivel-1{border-left-color:var(--ambar);background:#fdf8e8}
+.alerta-risco.nivel-2{border-left-color:var(--laranja);background:#fdf3ec}
+.alerta-risco.nivel-3{border-left-color:var(--alerta);background:#fdf0ef}
+details.estudo{border:1px solid var(--borda);border-radius:.5rem;padding:.6rem .9rem;margin:.5rem 0;background:#fff}
+details.estudo summary{cursor:pointer;font-weight:600}
+details.estudo .achados{font-size:.9rem;margin-top:.5rem}
+
+/* ===== Mapas: altura que cabe na tela do celular ===== */
+.mapa{height:min(640px,72vh);height:min(640px,72dvh);min-height:340px;
+  border:1px solid var(--borda);border-radius:var(--raio);background:#e8eef1}
+.mapa-menor{height:min(520px,62vh);height:min(520px,62dvh);min-height:300px}
+@media (max-width:767px){
+  .mapa{height:min(480px,62vh);height:min(480px,62dvh);min-height:320px}
+  .mapa-menor{height:min(420px,55vh);height:min(420px,55dvh);min-height:300px}
+}
+.legenda-item{display:flex;align-items:center;gap:.45rem;font-size:.85rem;margin:.2rem 0}
+.legenda-cor{width:16px;height:12px;border:1px solid #888;display:inline-block;flex:none}
+.camada{border-bottom:1px solid var(--borda);padding:.55rem 0}
+.camada .desc{font-size:.8rem;color:var(--muted);margin-left:2.4rem}
+
+/* ===== Relatórios ===== */
+.relatorio{background:#fff;border:1px solid var(--borda);border-radius:.4rem;
+  padding:2rem 2.2rem;max-width:980px;margin:0 auto}
+.relatorio h2{border-bottom:2px solid var(--petroleo);padding-bottom:.3rem}
+.rel-secao{margin:1.2rem 0 .5rem;color:var(--petroleo)}
+.rel-bloco{border:1px solid var(--borda);border-left:5px solid var(--petroleo);
+  border-radius:.4rem;background:#f7fafc;padding:.7rem .9rem;margin:1rem 0}
+.rel-bloco-vermelho{border-left-color:var(--alerta);background:#fdf0ef}
+.rel-bloco-ambar{border-left-color:var(--ambar);background:#fdf6e8}
+.rel-bloco-verde{border-left-color:var(--verde);background:#eff7f1}
+.carimbo{font-size:.8rem;color:var(--muted);border-top:1px solid var(--borda);
+  margin-top:1.5rem;padding-top:.6rem}
+.logo-relatorio{display:block;margin:0 auto 1rem;max-width:min(460px,90%);height:auto}
+
+/* ===== Rodapé, chat flutuante e modal de correção =====
+   O rodapé tem respiro inferior para o botão flutuante da IA nunca
+   cobrir o texto nem o botão de correção ao rolar até o fim. */
+footer.rodape{background:#fff;border-top:1px solid var(--borda);color:var(--muted);
+  font-size:.85rem;padding:1rem 1rem 6rem}
+footer.rodape .rodape-versao{font-size:1rem;color:var(--petroleo);margin-bottom:.3rem}
+footer.rodape .rodape-versao strong{background:var(--petroleo);color:#fff;
+  border-radius:.3rem;padding:.05rem .45rem}
+.btn-correcao{font-size:.85rem}
+.modal-correcao .modal-title{margin:0}
+.modal-correcao .form-label{font-weight:600;font-size:.9rem}
+#conteudo:focus{outline:none}
+.visually-hidden-focusable:focus{display:inline-block;background:var(--petroleo);color:#fff;
+  font-weight:700;padding:.6rem 1rem}
 .chat-flutuante{position:fixed;right:1rem;bottom:1rem;z-index:1050}
 .chat-botao{border-radius:2rem;padding:.7rem 1.2rem;font-weight:700;
   box-shadow:0 4px 16px rgba(13,59,76,.35)}
 .chat-caixa{position:absolute;right:0;bottom:4.2rem;width:min(430px,calc(100vw - 2rem));
   max-height:min(640px,calc(100vh - 6rem));display:flex;flex-direction:column;
-  background:#fff;border:1px solid var(--borda);border-radius:.8rem;
+  background:#fff;border:1px solid var(--borda);border-radius:var(--raio);
   box-shadow:0 10px 32px rgba(13,59,76,.3);overflow:hidden}
 .chat-cabecalho{display:flex;justify-content:space-between;align-items:center;
-  background:linear-gradient(90deg,#ffffff,#e3f0f7);border-bottom:2px solid #0d3b4c;
-  padding:.6rem .9rem;color:#0d3b4c}
+  background:linear-gradient(90deg,#ffffff,#e3f0f7);border-bottom:2px solid var(--petroleo);
+  padding:.6rem .9rem;color:var(--petroleo)}
 .chat-conversa{overflow-y:auto;padding:.8rem;flex:1}
 .chat-conversa .ia-bolha{box-shadow:none}
 .chat-entrada{border-top:1px solid var(--borda);padding:.7rem .8rem;background:#f7fafc}
-@media (max-width:575px){.chat-botao-texto{display:none}
-  .chat-botao{border-radius:50%;width:3.4rem;height:3.4rem;padding:0;font-size:1.3rem}}
-@media print{.chat-flutuante,.barra-citar{display:none!important}}
+@media (max-width:575px){
+  .chat-botao-texto{display:none}
+  .chat-botao{border-radius:50%;width:3.4rem;height:3.4rem;padding:0;font-size:1.3rem}
+}
+/* Prompt copiável da página Conecte sua IA. */
+.prompt-ia{white-space:pre-wrap;word-break:break-word;background:#f4f8fa;
+  border:1px solid #d7e5ec;border-radius:.5rem;padding:1rem;
+  font-size:.92rem;line-height:1.55;max-height:420px;overflow:auto}
 
-/* Prompt copiável da página Conecte sua IA: texto pré-formatado legível. */
-.prompt-ia { white-space: pre-wrap; word-break: break-word; background: #f4f8fa;
-  border: 1px solid #d7e5ec; border-radius: .5rem; padding: 1rem;
-  font-size: .92rem; line-height: 1.55; max-height: 420px; overflow: auto; }
-
-/* ===== v1.3 Beta — padrão visual dos painéis (dashboard, alertas, cronograma)
-   Mosaico de cards de tamanhos variados sobre grade de 12 colunas; o
-   dashboard define o padrão e as outras páginas reutilizam as classes.
-   Cor de destaque de cada painel entra inline (border-top) como antes. */
-/* Respiro entre blocos diretos da página (item 1 da fila de 24/12):
-   nenhum card/alert encosta no bloco de cima. */
-#conteudo>.card-obs,#conteudo>.alert,#conteudo>.row,#conteudo>div[id]{margin-bottom:1.25rem}
-#conteudo>h2{margin-top:1.8rem}
-.mosaico{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.25rem}
-.mosaico>.painel{grid-column:span 12}
-@media(min-width:768px){.mosaico>.p4{grid-column:span 4}.mosaico>.p6{grid-column:span 6}.mosaico>.p8{grid-column:span 8}}
-@media(min-width:1200px){.mosaico>.p3{grid-column:span 3}.mosaico>.p4{grid-column:span 4}.mosaico>.p5{grid-column:span 5}.mosaico>.p6{grid-column:span 6}.mosaico>.p7{grid-column:span 7}.mosaico>.p8{grid-column:span 8}.mosaico>.p9{grid-column:span 9}}
-.painel{background:#fff;border:1px solid var(--borda);border-radius:.8rem;padding:1rem 1.1rem;
-  box-shadow:0 2px 8px rgba(13,59,76,.07);height:100%}
-.painel .rotulo{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.painel .leitura{font-size:.88rem;color:#33454f;margin-top:.4rem}
-.painel-heroi{background:linear-gradient(135deg,#0d3b4c,#14607a 60%,#1e7a8c);color:#fff;border:none}
-.painel-heroi .rotulo{color:#bfe0ee}.painel-heroi .leitura{color:#e6f3f8}
-.painel-heroi .fonte{color:#bfe0ee;border-top-color:rgba(255,255,255,.35)}
-.numero-gigante{font-size:3.2rem;font-weight:800;line-height:1.05;letter-spacing:-.02em}
-.numero-grande{font-size:2.1rem;font-weight:800;line-height:1.1;color:var(--petroleo)}
-.painel-heroi .numero-gigante{color:#fff}
-.barra-progresso{height:.65rem;background:#e3edf2;border-radius:1rem;overflow:hidden;margin:.5rem 0}
-.barra-progresso>div{height:100%;border-radius:1rem;background:linear-gradient(90deg,#14607a,#2b8cbe)}
-.painel-heroi .barra-progresso{background:rgba(255,255,255,.25)}
-.painel-heroi .barra-progresso>div{background:#f2b705}
-.medidor{position:relative;height:.8rem;border-radius:1rem;margin:.6rem 0 .3rem;
-  background:linear-gradient(90deg,#1e7a34,#d9930d 55%,#d35400 80%,#b3261e)}
-.medidor-marca{position:absolute;top:-.25rem;width:4px;height:1.3rem;background:#0d3b4c;border-radius:2px;transform:translateX(-50%)}
-.lista-barras .kpi-linha{align-items:center}
-.mini-barra{flex:1;height:.55rem;background:#e3edf2;border-radius:1rem;margin:0 .6rem;overflow:hidden}
-.mini-barra>div{height:100%;background:#14607a;border-radius:1rem}
-.sev-card{border-left:6px solid var(--muted)}
-.sev-grande{border-left-color:#b3261e;background:#fdf0ef}
-.sev-perigo{border-left-color:#d35400;background:#fdf3ec}
-.sev-potencial{border-left-color:#b8860b;background:#fdf8e8}
-.frente-card{border-top:5px solid var(--muted)}
-.frente-veredito{font-weight:800}
-.btn-correcao{font-size:.85rem}
-.modal-correcao .form-label{font-weight:600;font-size:.88rem}
-@media print{.mosaico{display:block}.painel{break-inside:avoid;margin-bottom:1rem;box-shadow:none}}
-
-/* ===== v1.4 Beta — régua visual de risco (Mottas e rio Paraíba)
-   Faixas coloridas proporcionais com marcador da leitura atual; a cor
-   nunca vai sozinha: cada faixa tem rótulo e critério escritos. */
-.regua-risco{margin:.8rem 0 .4rem}
-.regua-faixas{position:relative;display:flex;height:2.1rem;border-radius:.5rem;overflow:visible;border:1px solid var(--borda)}
-.regua-faixa{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;
-  font-size:.72rem;font-weight:700;text-align:center;padding:0 .2rem;overflow:hidden}
-.regua-faixa:first-child{border-radius:.5rem 0 0 .5rem}.regua-faixa:last-child{border-radius:0 .5rem .5rem 0}
-.regua-marca{position:absolute;top:-.55rem;transform:translateX(-50%);text-align:center;z-index:2}
-.regua-marca .seta{width:0;height:0;margin:0 auto;border-left:7px solid transparent;
-  border-right:7px solid transparent;border-top:10px solid #0d3b4c}
-.regua-marca .rotulo-marca{background:#0d3b4c;color:#fff;font-size:.72rem;font-weight:700;
-  border-radius:.3rem;padding:.08rem .4rem;white-space:nowrap}
-.regua-escala{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.25rem}
-.alerta-risco{border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0;border-left:6px solid var(--muted);background:#f7fafc}
-.alerta-risco .titulo{font-weight:800}
-.alerta-risco.nivel-0{border-left-color:#1e7a34;background:#eff7f1}
-.alerta-risco.nivel-1{border-left-color:#b8860b;background:#fdf8e8}
-.alerta-risco.nivel-2{border-left-color:#d35400;background:#fdf3ec}
-.alerta-risco.nivel-3{border-left-color:#b3261e;background:#fdf0ef}
-details.estudo{border:1px solid var(--borda);border-radius:.5rem;padding:.6rem .9rem;margin:.5rem 0;background:#fff}
-details.estudo summary{cursor:pointer;font-weight:600}
-details.estudo .achados{font-size:.88rem;margin-top:.5rem}
-@media print{.regua-marca .rotulo-marca{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ===== Impressão ===== */
+@media print{
+  body{background:#fff}
+  .navbar-obs,footer.rodape,.nao-imprimir,.chat-flutuante,.barra-citar{display:none!important}
+  main{padding:0}
+  .relatorio{border:none;padding:0;max-width:none}
+  .logo-relatorio{max-width:420px}
+  .card-obs,.painel{box-shadow:none;break-inside:avoid}
+  .mosaico{display:block}
+  .painel{margin-bottom:1rem}
+  h2{break-after:avoid}
+  table{break-inside:avoid}
+  .regua-marca .rotulo-marca,.badge-estagio,.regua-faixa{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

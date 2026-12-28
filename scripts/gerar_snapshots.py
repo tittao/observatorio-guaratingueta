@@ -23,16 +23,31 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, 'scripts', 'coletores'))
+from comum import (VERSAO, RegressaoError, detectar_saltos_datum,  # noqa: E402
+                   parse_dt_brt, verificar_monotonicidade)
+
 AGORA = datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec='seconds')
+RECUSAS = []  # snapshots recusados pela trava de monotonicidade
 
 
 def meta(fonte, periodo, cobertura, ressalvas):
     return {'fonte': fonte, 'periodo': periodo, 'cobertura': cobertura,
-            'ressalvas': ressalvas, 'gerado_em': AGORA}
+            'ressalvas': ressalvas, 'gerado_em': AGORA,
+            'versao_ferramenta': VERSAO}
 
 
 def gravar(saida, nome, obj):
     caminho = os.path.join(saida, nome)
+    try:
+        # Trava de monotonicidade: snapshot gerado de histórico velho
+        # (rollback) não sobrescreve snapshot mais novo já gravado.
+        verificar_monotonicidade(caminho, obj)
+    except RegressaoError:
+        RECUSAS.append(nome)
+        print(nome, 'RECUSADO pela trava de monotonicidade (mantido o '
+                    'arquivo existente)')
+        return
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     texto = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
     if os.path.exists(caminho):
@@ -97,7 +112,11 @@ def main():
 
     # ---------- CHUVA ANA ----------
     h_chuva = hist('chuva-ana.json')
-    chuva = [{'data': l[0], 'mm': l[1], 'leituras': l[2]} for l in h_chuva['dados']]
+    # Dia parcial: total somado de menos de 96 leituras (15 min) subestima
+    # o dia; marcado parcial=true em vez de passar por dia fechado.
+    chuva = [{'data': l[0], 'mm': l[1], 'leituras': l[2],
+              'parcial': l[1] is not None and (l[2] or 0) < 96}
+             for l in h_chuva['dados']]
     normais = h_chuva['normais']
     normal_mes = {r['mes']: r['precipitacao_mm'] for r in normais}
     por_ano, por_mes = defaultdict(list), defaultdict(list)
@@ -112,6 +131,7 @@ def main():
         anos.append({'ano': ano, 'total_mm': round(sum(r['mm'] for r in validos), 1),
                      'dias_com_leitura': len(validos),
                      'dias_sem_leitura': len(rs) - len(validos),
+                     'dias_parciais': sum(1 for r in rs if r['parcial']),
                      'dias_chuva': sum(1 for r in validos if r['mm'] >= 0.2),
                      'dias_10mm': sum(1 for r in validos if r['mm'] >= 10),
                      'dias_25mm': sum(1 for r in validos if r['mm'] >= 25),
@@ -128,6 +148,7 @@ def main():
                       'pct_normal': round(100 * total / normal_mes[mes], 1)
                       if normal_mes[mes] else None,
                       'dias_com_leitura': len(validos), 'dias_no_mes': len(rs),
+                      'dias_parciais': sum(1 for r in rs if r['parcial']),
                       'dias_chuva': sum(1 for r in validos if r['mm'] >= 0.2),
                       'maior_dia_mm': max((r['mm'] for r in validos), default=None)})
 
@@ -202,10 +223,13 @@ def main():
                      f"{chuva[0]['data']} a {ult['data']}",
                      f"{sum(1 for r in chuva if r['mm'] is not None)} dias com leitura "
                      f"de {len(chuva)}",
-                     'Dia sem leitura é null, nunca zero. 2021 e 2022 têm falhas longas e '
-                     'não são comparáveis como ano completo. Normal é referência '
-                     'modelada, não medição.'),
+                     'Dia sem leitura é null, nunca zero. Dia com menos de 96 '
+                     'leituras é parcial (parcial=true): o total subestima o dia. '
+                     '2021 e 2022 têm falhas longas e não são comparáveis como ano '
+                     'completo. Normal é referência modelada, não medição.'),
         'atual': {'data': ult['data'], 'ultimo_dia_mm': ult['mm'],
+                  'ultimo_dia_parcial': ult['parcial'],
+                  'ultimo_dia_leituras': ult['leituras'],
                   'acumulados': {f'{n}d': acumulado(n) for n in (1, 3, 7, 15, 30, 60, 90)},
                   'mes': mes_atual, 'ano': ano_atual,
                   'pct_normal_anual': round(
@@ -216,6 +240,7 @@ def main():
         'sequencia_chuvosa': sequencias(lambda mm: mm >= 0.2),
         'sequencia_seca': sequencias(lambda mm: mm < 0.2),
         'distribuicao_diaria': resumo([r['mm'] for r in chuva if r['mm'] and r['mm'] >= 0.2]),
+        'dias_parciais': [r['data'] for r in chuva if r['parcial']],
         'serie_diaria': [[r['data'], r['mm']] for r in chuva]})
 
     # ---------- CEMADEN ----------
@@ -252,14 +277,18 @@ def main():
                      f'{total_cem} dias-estação',
                      'Cobertura varia por estação e ano; soma anual só comparável junto '
                      'com a contagem de leituras. Horários correntes em UTC na fonte. '
-                     'Diário derivado de acc1h (origem no histórico) só com cobertura '
-                     '>= 20h do dia.'),
+                     'Diário de dez/2026 em diante derivado das janelas acc24h/48h/'
+                     '72h/96h dos acumulados correntes (origem acc24h_janela no '
+                     'histórico): janela de 24h mais próxima da fronteira do dia '
+                     'local, deslocamento <= 6h — estimativa rotulada, não medição '
+                     'horária somada.'),
         'estacoes': cem_out, 'coordenadas': coords, 'acumulados_atuais': atuais})
 
     # ---------- RIOS ----------
     h_rios = hist('rios-ana.json')
 
-    def serie_rio(chave, nome, fonte, ressalva, tem_chuva=False):
+    def serie_rio(chave, nome, fonte, ressalva, tem_chuva=False,
+                  leituras_esperadas=96):
         serie = h_rios['series'][chave]
         rs = []
         for l in serie['dados']:
@@ -270,20 +299,54 @@ def main():
                 r['leituras'] = l[7]
             else:
                 r['leituras'] = l[6]
+            r['parcial'] = (r['leituras'] or 0) < leituras_esperadas
             rs.append(r)
         niveis = [r['nivel_medio'] for r in rs]
         vazoes = [r['vazao_media'] for r in rs]
         ult_r = rs[-1]
         mesmo_mes = [r['vazao_media'] for r in rs
                      if int(r['data'][5:7]) == int(ult_r['data'][5:7])]
+        # Salto de datum: patamar novo sem vazão correspondente não é
+        # rio secando/cheia — é troca provável de régua/sensor. Enquanto
+        # o nível atual estiver no patamar pós-salto, a qualidade é
+        # suspeita, a ressalva vai no snapshot e o percentil de nível
+        # NÃO sai limpo (null; o valor cru fica rotulado em qualidade).
+        saltos = detectar_saltos_datum(
+            [(r['data'], r['nivel_medio'], r['vazao_media']) for r in rs])
+        salto_ativo = None
+        for salto in saltos:
+            if ult_r['nivel_medio'] is not None and abs(
+                    ult_r['nivel_medio'] - salto['de_cm']) >= 100:
+                salto_ativo = salto
+        percentil_nivel = percentil_de(ult_r['nivel_medio'], niveis)
+        if salto_ativo:
+            qualidade = {
+                'status': 'suspeita_salto_datum',
+                'saltos_detectados': saltos,
+                'ressalva': (f"Nível mudou de {salto_ativo['de_cm']} cm em "
+                             f"{salto_ativo['de_data']} para "
+                             f"{salto_ativo['para_cm']} cm em "
+                             f"{salto_ativo['para_data']} sem vazão "
+                             f"correspondente: provável troca de régua/sensor "
+                             f"(datum), não variação do rio. Percentil de "
+                             f"nível suspenso até a fonte confirmar o datum."),
+                'nivel_percentil_sem_ressalva': percentil_nivel}
+            ressalva = ressalva + ' ' + qualidade['ressalva']
+            ult_r = {**ult_r, 'qualidade_suspeita': True,
+                     'ressalva_qualidade': qualidade['ressalva']}
+            percentil_nivel = None
+        else:
+            qualidade = {'status': 'ok', 'saltos_detectados': saltos}
+            ult_r = {**ult_r, 'qualidade_suspeita': False}
         return {'nome': nome,
                 'meta': meta(fonte, f"{rs[0]['data']} a {ult_r['data']}",
                              f'{len(rs)} dias', ressalva),
                 'atual': ult_r,
+                'qualidade': qualidade,
                 'nivel_cm': resumo(niveis), 'vazao_m3s': resumo(vazoes),
                 'vazao_percentil_geral': percentil_de(ult_r['vazao_media'], vazoes),
                 'vazao_percentil_mes': percentil_de(ult_r['vazao_media'], mesmo_mes),
-                'nivel_percentil_geral': percentil_de(ult_r['nivel_medio'], niveis),
+                'nivel_percentil_geral': percentil_nivel,
                 'maiores_vazoes': sorted(rs, key=lambda r: -(r['vazao_media'] or 0))[:15],
                 'serie': [[r['data'],
                            round(r['nivel_medio'], 1) if r['nivel_medio'] is not None else None,
@@ -296,7 +359,7 @@ def main():
     piagui = serie_rio('piagui', 'Rio Piagui — ANA 58212150 (PCH Lavrinhas)',
                        'ANA, estação telemétrica 58212150',
                        'Série desde 2024; conferir buracos antes de comparar anos.',
-                       tem_chuva=True)
+                       tem_chuva=True, leituras_esperadas=48)
     h_sibh = hist('sibh.json')
     sibh = {}
     for pref, nome, extra in [
@@ -416,16 +479,14 @@ def main():
               'riscos': r['riscos'], 'instrucoes': r['instrucoes'],
               'emitido_em': r['emitido_em']}
              for r in sorted(h_inmet['avisos'], key=lambda r: r['inicio'])]
-    agora = datetime.now(timezone(timedelta(hours=-3))).replace(tzinfo=None)
-
-    def parse_dt(s):
-        try:
-            return datetime.fromisoformat(str(s).replace('Z', ''))
-        except Exception:
-            return None
-
-    vigentes = [r for r in inmet if parse_dt(r['inicio']) and parse_dt(r['fim'])
-                and parse_dt(r['inicio']) <= agora <= parse_dt(r['fim'])]
+    agora = datetime.now(timezone(timedelta(hours=-3)))
+    # Vigentes E futuros conhecidos (fim >= agora): quem filtra o que
+    # está vigente no instante da exibição é o navegador, por
+    # inicio/fim. parse_dt_brt converte UTC de verdade (Z/offset) para
+    # BRT e lê inicio/fim sem fuso como horário local — remover o Z sem
+    # converter deslocava a janela em 3 h (auditoria 1/2).
+    vigentes = [r for r in inmet
+                if parse_dt_brt(r['fim']) and parse_dt_brt(r['fim']) >= agora]
     celular = h_ref['defesa_civil']
     atlas = h_ref['atlas']
     gravar(a.saida, 'alertas.json', {
@@ -439,7 +500,12 @@ def main():
                      'é amostra de snapshots, não total do período. SMS só desde '
                      '22/10/2026. Registro no Atlas depende de informe/decreto '
                      'municipal; ausência não prova ausência de evento.'),
-        'inmet_vigentes': vigentes, 'inmet_todos': inmet,
+        'inmet_vigentes': vigentes,
+        'inmet_criterio': 'vigentes e futuros conhecidos (fim >= geração '
+                          'do snapshot); o navegador filtra inicio/fim em '
+                          'BRT ao exibir — aviso vencido não é vigente e '
+                          'aviso futuro entra quando a vigência começa',
+        'inmet_todos': inmet,
         'inmet_por_fenomeno_severidade': [
             {'fenomeno': k[0], 'severidade': k[1], 'n': v} for k, v in
             Counter((r['descricao'], r['severidade']) for r in inmet).most_common()],
@@ -545,6 +611,17 @@ def main():
         {'tabela': 'desastres_atlas', 'registros': len(atlas)},
         {'tabela': 'alertas_defesa_civil_sms', 'registros': len(celular)},
     ]
+    for arquivo, rotulo, chave_lista in (
+            ('bcb.json', 'bcb_ipca_selic', None),
+            ('siconfi.json', 'siconfi_financas_municipais', 'registros')):
+        caminho_hist = os.path.join(a.historico, arquivo)
+        if os.path.exists(caminho_hist):
+            with open(caminho_hist, encoding='utf-8') as f:
+                conteudo = json.load(f)
+            registros = (len(conteudo.get(chave_lista, [])) if chave_lista
+                         else sum(len(s.get('dados', []))
+                                  for s in conteudo.get('series', {}).values()))
+            tabelas.append({'tabela': rotulo, 'registros': registros})
     gravar(a.saida, 'catalogo.json', {
         'meta': meta('Inventário do histórico canônico (data/historico/*.json)',
                      'gerado na data acima', f'{len(tabelas)} séries',
@@ -553,6 +630,10 @@ def main():
                      'publicado.'),
         'tabelas': tabelas})
     print('snapshots gerados em', a.saida)
+    if RECUSAS:
+        print('RECUSADOS pela trava de monotonicidade:', ', '.join(RECUSAS))
+        return 2
+    return 0
 
 
 if __name__ == '__main__':

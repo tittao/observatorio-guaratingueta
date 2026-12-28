@@ -7,7 +7,9 @@ Uso LOCAL, uma vez (e quando uma série nova entrar no banco):
 Não roda no GitHub Actions e o banco nunca é commitado. Depois da
 semeadura, quem mantém o histórico são os coletores (rapido.py/diario.py)
 com merge idempotente — rodar a semeadura de novo sobrescreve o histórico
-com o estado do banco, então só rode sabendo disso.
+com o estado do banco, então só rode sabendo disso. A trava de
+monotonicidade (comum.py) recusa semear por cima de histórico mais novo
+que o banco: se recusar, o banco está velho, não force.
 Sem dados pessoais: alertas de celular entram só com data/tipo/texto do
 SMS público da Defesa Civil (sem aparelho/remetente).
 """
@@ -152,10 +154,11 @@ def main():
         'meta': meta('CEMADEN — pluviômetros automáticos de Guaratinguetá e painel de alertas',
                      'chuva em mm; horários dos acumulados em UTC (como a fonte publica)',
                      'Diário até nov/2026: soma dos CSVs retroativos do Mapa Interativo '
-                     '(origem=csv, dia local UTC-3). Depois: derivado dos acumulados de 1h '
-                     'coletados de hora em hora (origem=acc1h, só com cobertura >= 20h do '
-                     'dia) — não há API pública de histórico. "-" na fonte é null, nunca '
-                     'zero. Acumulados correntes guardados por 120 dias.'),
+                     '(origem=csv, dia local UTC-3). Depois: derivado das janelas '
+                     'acc24h/48h/72h/96h dos acumulados correntes (origem=acc24h_janela, '
+                     'janela de 24h a <= 6h da fronteira do dia; o acc1h da fonte vem '
+                     'nulo) — não há API pública de histórico. "-" na fonte é null, '
+                     'nunca zero. Acumulados correntes guardados por 120 dias.'),
         'estacoes': estacoes,
         'acumulados': {'colunas': ['id_estacao', 'nome_estacao', 'data_hora_ultimo_valor_utc',
                                    'ultimo_valor_mm', 'acc_1h_mm', 'acc_3h_mm', 'acc_6h_mm',

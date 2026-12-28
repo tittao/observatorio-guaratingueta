@@ -1,8 +1,10 @@
-name: Coletor rápido (horário)
+name: Coletor rápido (cron horário, real 4–7 h)
 
-# De hora em hora (minuto 7, fora do pico): INMET avisos, CEMADEN
-# alertas/acumulados e Open-Meteo previsão. Substitui o antigo
-# atualizar-dados.yml (06h/11h/16h). Fontes públicas, nenhum segredo.
+# Cron de hora em hora (minuto 7, fora do pico), MAS a execução real
+# atrasa: o schedule do GitHub roda este coletor a cada 4–7 h
+# (observado em dez/2026). Cadência anunciada no site/docs é a real.
+# INMET avisos, CEMADEN alertas/acumulados e Open-Meteo previsão.
+# Fontes públicas, nenhum segredo.
 # Site estático sem build: o commit dos JSON já atualiza o GitHub Pages.
 on:
   schedule:

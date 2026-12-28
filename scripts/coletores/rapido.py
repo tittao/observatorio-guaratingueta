@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Coletor rápido (horário): INMET avisos, CEMADEN alertas/acumulados e
+"""Coletor rápido (cron horário; execução real a cada 4–7 h pelo
+atraso do schedule do GitHub): INMET avisos, CEMADEN alertas/acumulados e
 Open-Meteo previsão. Isolamento por fonte, status em data/status.json,
 snapshots regenerados ao fim. Sai 0 mesmo com fonte falhando (a falha
 fica no status e vira issue após 3 seguidas); só falha de verdade se o
@@ -19,7 +20,7 @@ def main():
         ('inmet_avisos', fontes.coletar_inmet_avisos),
         ('cemaden', fontes.coletar_cemaden),
         ('openmeteo', fontes.coletar_openmeteo),
-    ], status, coletor='rápido (horário)')
+    ], status, coletor='rápido (cron horário, real 4–7 h)')
     status.gravar()
     # snapshots derivados (alertas/cemaden mudam com a coleta rápida)
     subprocess.run([sys.executable,

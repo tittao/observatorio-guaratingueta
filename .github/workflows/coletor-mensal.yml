@@ -1,0 +1,34 @@
+name: Coletor mensal (Siconfi, cron dia 12)
+
+# Finanças municipais do Siconfi/Tesouro: RREO é bimestral, RGF
+# quadrimestral e DCA anual — coleta mensal no dia 12 basta e não
+# martela a API. O schedule do GitHub atrasa horas; a data exata da
+# rodada fica no data/status.json. Fontes públicas, nenhum segredo.
+# Site estático sem build: o commit dos JSON já atualiza o GitHub Pages.
+on:
+  schedule:
+    - cron: "23 9 12 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: coletores
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Coletar Siconfi (RREO/RGF/DCA)
+        run: python3 scripts/coletores/mensal.py
+      - uses: ./.github/actions/commitar-dados
+        with:
+          mensagem: "chore: coleta mensal Siconfi (finanças municipais)"

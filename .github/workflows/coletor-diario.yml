@@ -1,8 +1,12 @@
-name: Coletor diário (05h40 BRT)
+name: Coletor diário (cron 05h40 BRT, real ~12h40)
 
-# 05h40 em Brasília (UTC-3) = 08h40 UTC: ANA chuva/rios (janela 14 dias),
-# SIBH, ONS diário, CPTEC, previsão INMET, CETESB, INPE focos, ERA5, ONI,
-# SAEG mensal e fechamento do diário CEMADEN. Fontes públicas, nenhum
+# Cron 05h40 em Brasília (UTC-3) = 08h40 UTC, MAS a execução real tem
+# caído ~12h40 BRT (12h14–12h56 em 25–27/12/2026) pelo atraso do
+# schedule do GitHub. Cadência anunciada no site/docs é a real; por
+# isso a ANA exibida costuma ser de anteontem.
+# ANA chuva/rios (janela 14 dias), SIBH, ONS diário, CPTEC, previsão
+# INMET, CETESB, INPE focos, ERA5, ONI, SAEG mensal, BCB IPCA/Selic e
+# fechamento do diário CEMADEN (janelas acc24h). Fontes públicas, nenhum
 # segredo de coleta. Merge idempotente no histórico canônico
 # (data/historico/*.json) e regeneração dos snapshots data/*.json.
 on:
@@ -31,4 +35,4 @@ jobs:
         run: python3 scripts/coletores/diario.py
       - uses: ./.github/actions/commitar-dados
         with:
-          mensagem: "chore: coleta diária (ANA/SIBH/ONS/CPTEC/CETESB/INPE/ERA5/ONI/SAEG)"
+          mensagem: "chore: coleta diária (ANA/SIBH/ONS/CPTEC/CETESB/INPE/ERA5/ONI/SAEG/BCB)"

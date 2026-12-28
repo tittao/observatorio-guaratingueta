@@ -3,7 +3,7 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.4 Beta, de 28/12/2026.** Página exclusiva da Barragem dos Mottas (Plano de Segurança da Barragem, 2022), réguas visuais de risco dos Mottas e do rio Paraíba, conteúdo dos 24 estudos acadêmicos dentro dos painéis e logos fora do corpo das páginas. Indicadores municipais (educação, saúde, assistência, segurança,
+**Versão v1.5 Beta, de 28/12/2026.** Correção integral da auditoria interna de 28/12/2026 (47 achados): avisos INMET com vigência calculada no navegador, faixa de defasagem, trava de monotonicidade nos coletores, limiares únicos, dados limpos, acessibilidade, performance e finanças municipais (Siconfi, BCB/IPCA, IBGE).
 emprego, infraestrutura e ambiente) cruzados com risco, estudos acadêmicos rotulados, revisão geral e de
 relatórios, manual único para IAs com quatro portas (página Conecte sua IA, prompt copiável, `llms.txt`,
 comentário no código), correção do timeout da IA com contexto em camadas, botão de correção, história e
@@ -72,6 +72,12 @@ tabelas, conclusão, limitações, referências ABNT em lista e carimbo de emiss
 
 ## Atualização automática
 
-`.github/workflows/atualizar-dados.yml` roda às 06h, 11h e 16h (America/Sao_Paulo) coletando Open-Meteo e
-avisos INMET para `data/meteorologia/`. Os snapshots ricos dependem do banco local e são regenerados por
-`scripts/gerar_snapshots.py` antes de cada publicação.
+Coleta autônoma no GitHub Actions, sem banco local: os robôs gravam o histórico canônico em
+`data/historico/` e regeneram os snapshots `data/*.json` a cada rodada. Cadência **real** (o schedule do
+GitHub atrasa; vale a observada, não a do cron): coletor rápido (INMET, CEMADEN, Open-Meteo) com cron
+horário e execução a cada **4–7 h**; coletor diário (ANA, SIBH, ONS, CPTEC/INMET, CETESB, INPE, ERA5,
+ONI, SAEG, BCB) com cron 05h40 BRT e execução **~12h40 BRT**; coletor mensal (Siconfi) no dia 12.
+Detalhe, regras de qualidade e trava de monotonicidade em `docs/coletores.md`.
+
+Publicação manual por zip **nunca leva `data/` volátil** (os dados são dos robôs; sobrescrever com a
+cópia local já causou rollback em 28/12/2026). Checklist completo em `docs/coletores.md`.

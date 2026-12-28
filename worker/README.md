@@ -34,11 +34,13 @@ dados pessoais; as perguntas são sobre dados públicos de chuva, rios e alertas
 6. Copie a URL do Worker, algo como
    `https://observatorio-ia.SEU-SUBDOMINIO.workers.dev`.
 
-Opcional: para o limite de 20 perguntas por pessoa por dia valer de forma
-persistente, crie um namespace KV (**Storage & Databases** → **KV** → criar,
-nome livre) e vincule ao Worker em **Settings** → **Bindings** → **Add** →
-**KV namespace**, com o nome de variável `LIMITE`. Sem isso, o Worker usa um
-limite por minuto em memória, que já segura abuso grosseiro.
+Opcional, mas é o que faz o teto diário existir: para o limite de 20
+perguntas por pessoa por dia valer, crie um namespace KV (**Storage &
+Databases** → **KV** → criar, nome livre) e vincule ao Worker em
+**Settings** → **Bindings** → **Add** → **KV namespace**, com o nome de
+variável `LIMITE`. **Sem o KV não há teto diário**: vale só o limite de 5
+perguntas por minuto por IP, em memória — o site não deve anunciar
+"20 por dia" enquanto o KV não estiver vinculado.
 
 ## 3. Ligar o site ao Worker
 
@@ -53,13 +55,17 @@ limite por minuto em memória, que já segura abuso grosseiro.
 
 - Só aceita perguntas vindas do site (`https://tittao.github.io`) e de
   `localhost:8000` para teste local.
-- Pergunta de até 2.000 caracteres; histórico limitado; 20 perguntas por IP
-  por dia (com KV) ou 5 por minuto (sem KV).
+- Pergunta de até 2.000 caracteres; histórico limitado. Limite por IP:
+  20 perguntas por dia **somente com o KV `LIMITE` vinculado**; sem KV,
+  5 por minuto em memória e nenhum teto diário.
 - Os dados vêm dos JSONs públicos do próprio site, com cache de 30 minutos:
   quando o site atualiza os dados, o assistente acompanha em até meia hora.
 - A IA é instruída a responder só com os dados da ferramenta, citar fonte e
   período e declarar quando o dado não existe. Mesmo assim, confira números
   importantes nas telas da ferramenta.
-- Para trocar o modelo, adicione a variável `GEMINI_MODEL` nas configurações
-  do Worker (padrão: `gemini-3.8-flash`). Para trocar de provedor no futuro,
-  só o Worker muda; o site continua igual.
+- Modelo: o Worker tenta uma lista de fallback de modelos rápidos do
+  Gemini (foi o que corrigiu o timeout HTTP 524). A variável opcional
+  `GEMINI_MODEL` só define um modelo preferido, tentado primeiro — o
+  fallback continua depois dele. Não fixe um modelo único no
+  `wrangler.toml`. Para trocar de provedor no futuro, só o Worker muda;
+  o site continua igual.
