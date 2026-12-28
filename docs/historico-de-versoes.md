@@ -82,6 +82,16 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT.
   checklist de publicação com conferência automática
   (`scripts/conferir_publicacao.py`): zip nunca leva nem apaga `data/`.
 
+- **v1.7.1 Beta (28/12/2026)** — varredura visual completa (24 páginas,
+  desktop e celular, navegador headless): cards Queimada/Qualidade da
+  água da página inicial deixam de renderizar em colunas estreitas
+  (col-lg-6 dentro do mosaico), trava no CSS contra filho de mosaico
+  sem span, tabela de valores do gráfico fora do contêiner de altura
+  fixa (sobrepunha a leitura), tabelas largas com largura mínima e
+  rolagem no celular, mapa da mancha C1 na página dos Mottas
+  inicializado de fato (era só o retângulo) e mancha em laranja a
+  vermelho forte por profundidade, com legenda.
+
 - **v1.7 Beta (28/12/2026)** — reestruturação pedida pelo autor ("temos
   muitos dados"): páginas Piagui/arroz e Jardim Rony/pôlder urbano
   separadas (bacias e finalidades distintas), bombas de drenagem com

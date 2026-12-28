@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.7 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.7.1 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -252,12 +252,14 @@ function grafico(id, tipo, rotulos, conjuntos, opcoes = {}) {
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', `Gráfico (${tipo}): ${conjuntos.map(c => c.label).join(', ')}${opcoes.unidade ? ', em ' + opcoes.unidade : ''}. Valores na tabela equivalente logo após o gráfico.`);
   if (typeof Chart === 'undefined') return;
-  if (!el.nextElementSibling?.classList?.contains('grafico-tabela')) {
+  if (!el.parentElement?.nextElementSibling?.classList?.contains('grafico-tabela')) {
     const linhas = rotulos.slice(0, 80).map((r, i) =>
       `<tr><th scope="row">${esc(r)}</th>${conjuntos.map(c => `<td>${Array.isArray(c.data) ? nf(c.data[i], 2) : '—'}</td>`).join('')}</tr>`).join('');
     const truncada = rotulos.length > 80
       ? `<div class="leitura">Tabela truncada para leitura: primeiras 80 de ${ni(rotulos.length)} linhas; a série completa está nos dados brutos.</div>` : '';
-    el.insertAdjacentHTML('afterend', `<details class="grafico-tabela small"><summary>Valores do gráfico em tabela${rotulos.length > 80 ? ' (primeiras 80 linhas)' : ''}</summary>
+    /* Fora do contêiner de altura fixa do gráfico: dentro, a tabela
+       sobrepunha a leitura abaixo (v1.7.1). */
+    (el.parentElement || el).insertAdjacentHTML('afterend', `<details class="grafico-tabela small"><summary>Valores do gráfico em tabela${rotulos.length > 80 ? ' (primeiras 80 linhas)' : ''}</summary>
       ${truncada}<div class="table-responsive"><table class="table table-sm tabela"><thead><tr><th scope="col">Rótulo</th>${conjuntos.map(c => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></div></details>`);
   }
   /* Rosca e radar não têm eixos x/y: legenda própria e escala radial. */
@@ -279,7 +281,10 @@ const barra = (rotulo, dadosArr, cor, extra = {}) => ({label: rotulo, data: dado
 function tabela(cabecalho, linhas) {
   if (!Array.isArray(linhas) || !linhas.length)
     return blocoIndisponivel('tabela sem linhas no snapshot');
-  return `<div class="table-responsive"><table class="table table-sm tabela"><thead><tr>${cabecalho.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+  /* Tabela larga ganha largura mínima e rola na horizontal no celular,
+     em vez de espremer colunas até cortar texto (v1.7.1). */
+  const minW = cabecalho.length >= 5 ? 640 : cabecalho.length === 4 ? 520 : 0;
+  return `<div class="table-responsive"><table class="table table-sm tabela"${minW ? ` style="min-width:${minW}px"` : ''}><thead><tr>${cabecalho.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${linhas.map(l => `<tr>${(Array.isArray(l) ? l : [l]).map(c => `<td>${c === null || c === undefined || ehVazio(c) ? '—' : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function estagioChuva(pctNormal) {
@@ -612,7 +617,7 @@ async function paginaHoje() {
     </div>
     ${blocoRecorde(chuva)}
     ${blocoTamandare(planos, rios, cem, chuva, fontes)}
-    <div class="mosaico">
+    <div class="row g-3">
       <div class="col-lg-6">${blocoQueimadaUmidade()}</div>
       <div class="col-lg-6">${blocoQualidadeMes(fontes)}</div>
     </div>
@@ -1784,6 +1789,15 @@ const BASES = () => ({
   'Satélite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'})
 });
+/* Mancha dos Mottas: laranja a vermelho forte por profundidade, para
+   o risco saltar aos olhos sobre a base (pedido do autor, v1.7.1). */
+const CORES_MANCHA_MOTTAS = {'0 - 0,50': '#ffb703', '0,51 - 1,0': '#fb8500',
+  '1,1 - 2,0': '#f4630a', '2,1 - 3,0': '#e63900', '3,1 - 4,0': '#c1121f',
+  '> 4': '#780000', 'nao discriminada (trecho de canal)': '#e63900'};
+const estiloManchaMottas = f => {
+  const cor = CORES_MANCHA_MOTTAS[f.properties.classe_profundidade_m] || '#e63900';
+  return {color: '#7f1d1d', weight: 1, fillColor: cor, fillOpacity: .72};
+};
 function novoMapa(id) {
   const bases = BASES();
   const mapa = L.map(id, {preferCanvas: true}).setView([-22.8167, -45.1928], 11);
@@ -1860,7 +1874,7 @@ async function paginaMapas() {
      legenda: [['Estação SNIRH', '#6a4c93']]},
     {id: 'mottas-mancha', nome: 'Mancha hipotética dos Mottas — cenário C1 (ruptura em dia seco)', arquivo: 'data/geografia/mottas-mancha-c1.geojson', ligada: false,
      desc: 'Cenário hipotético de planejamento do PAE 2022 (COBE), profundidade da água se a barragem rompesse em dia seco. NÃO é previsão nem área de risco oficial para imóvel individual. Extraído da prancha C1-005 com erro de borda de dezenas de metros; não inclui a cauda a jusante pelo Paraíba além da prancha.',
-     legenda: [['0–0,5 m', '#bcd9ea'], ['0,51–1,0 m', '#7fb3d5'], ['1,1–2,0 m', '#3d7ea6'], ['2,1–3,0 m', '#1a5276'], ['> 4 m', '#0b2c4a']]},
+     legenda: [['0–0,5 m', '#ffb703'], ['0,51–1,0 m', '#fb8500'], ['1,1–2,0 m', '#f4630a'], ['2,1–3,0 m', '#e63900'], ['3,1–4,0 m', '#c1121f'], ['> 4 m', '#780000']]},
     {id: 'plano-diretor', nome: 'Plano Diretor — macrozonas e zonas geográficas (Anexos I e VI)', arquivo: 'data/geografia/plano-diretor-zonas.geojson', ligada: false,
      desc: 'LC 56/2022: área urbana atual, expansão proposta e zonas geográficas Norte/Sul/Leste/Oeste/Centro. NÃO é o zoneamento legal (ZEIS/ZEPAM seguem sem polígono oficial). Vetorizado das pranchas 1:20.000, erro prático de ±10–20 m.',
      legenda: [['Área urbana atual', '#a84300'], ['Expansão proposta', '#f2b705'], ['Zona geográfica', '#6a4c93']]},
@@ -2002,10 +2016,7 @@ async function paginaMapas() {
           L.circleMarker(ll, {radius: 6, color: '#fff', weight: 1.5, fillColor: '#6a4c93', fillOpacity: .9});
         else if (def.id === 'bombas') opcoes.pointToLayer = (f, ll) =>
           L.circleMarker(ll, {radius: 8, color: '#fff', weight: 2, fillColor: '#a84300', fillOpacity: .95});
-        else if (def.id === 'mottas-mancha') opcoes.style = f => {
-          const cor = {'0 - 0,50': '#bcd9ea', '0,51 - 1,0': '#7fb3d5', '1,1 - 2,0': '#3d7ea6',
-            '2,1 - 3,0': '#1a5276', '3,1 - 4,0': '#123f63', '> 4': '#0b2c4a'}[f.properties.classe_profundidade_m] || '#14607a';
-          return {color: cor, weight: .6, fillColor: cor, fillOpacity: .55}; };
+        else if (def.id === 'mottas-mancha') opcoes.style = estiloManchaMottas;
         else if (def.id === 'plano-diretor') opcoes.style = f => {
           const cor = (f.properties.nome || '').includes('Expansao') || (f.properties.nome || '').includes('Expansão') ? '#f2b705'
             : (f.properties.camada || '').includes('divisao') ? '#6a4c93' : '#a84300';
@@ -4320,6 +4331,11 @@ async function paginaMottas() {
       não previsão</strong>: serve para a cidade se preparar, não para decidir sobre um imóvel. A cauda a
       jusante pelo Paraíba além da prancha não está nesta camada.</p>
       <div id="mapa-mottas" class="mapa mapa-menor"></div>
+      <div class="d-flex flex-wrap gap-3 mt-2" aria-label="Legenda de profundidade da mancha">
+        ${[['0–0,5 m', '#ffb703'], ['0,51–1,0 m', '#fb8500'], ['1,1–2,0 m', '#f4630a'], ['2,1–3,0 m', '#e63900'], ['3,1–4,0 m', '#c1121f'], ['> 4 m', '#780000']]
+          .map(([n, c]) => `<span class="legenda-item"><span class="legenda-cor" style="background:${c}"></span>${n}</span>`).join('')}
+      </div>
+      <div id="mapa-mottas-erro" class="leitura text-danger" role="alert"></div>
       <div class="fonte">Fonte: COBE Engenharia, PAE 2022, pranchas MP-C1-001/005; extração e erro declarados em data/geografia/mottas-mancha-c1.geojson. Camada também nos <a href="mapas.html">Mapas Temáticos</a>.</div>
     </div>
     ${blocoTamandare(planos, rios, cem, chuva, null, true, true)}
@@ -4354,6 +4370,23 @@ async function paginaMottas() {
     {unidade: 'm', maxTicks: 14});
   grafico('g-mottas-curva', 'line', m.curva_cota_volume.map(x => nf(x[0], x[0] % 1 ? 2 : 0)),
     [linha('Volume (hm³)', m.curva_cota_volume.map(x => x[1]), CORES.azul)], {unidade: 'hm³'});
+  /* Mapa da mancha C1: inicializa de fato (antes era só o div, v1.7.1). */
+  (async () => {
+    try {
+      if (typeof L === 'undefined') throw new Error('Leaflet não carregou');
+      const mapaMottas = novoMapa('mapa-mottas');
+      const geo = await (await fetch('data/geografia/mottas-mancha-c1.geojson')).json();
+      const camada = L.geoJSON(geo, {style: estiloManchaMottas,
+        onEachFeature: (f, l) => l.bindPopup(
+          `<strong>Profundidade hipotética: ${esc(f.properties.classe_profundidade_m)} m</strong><br>` +
+          'Cenário C1 do PAE 2022 (ruptura em dia seco) — planejamento, não previsão.')}).addTo(mapaMottas);
+      mapaMottas.fitBounds(camada.getBounds(), {padding: [12, 12]});
+      setTimeout(() => mapaMottas.invalidateSize(), 200);
+    } catch (e) {
+      const el = document.getElementById('mapa-mottas-erro');
+      if (el) el.textContent = 'O mapa da mancha não carregou agora (' + e.message + '). A camada também está nos Mapas Temáticos.';
+    }
+  })();
   grafico('g-mottas-tr', 'bar', m.hidrologia.tr_vazao.map(x => 'TR ' + ni(x[0])),
     [barra('Cheia afluente (m³/s)', m.hidrologia.tr_vazao.map(x => x[1]),
       m.hidrologia.tr_vazao.map(x => x[1] > m.hidrologia.capacidade.total_m3s ? CORES.vermelho : CORES.azul)),

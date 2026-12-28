@@ -82,6 +82,9 @@ h3{font-size:1rem;font-weight:700}
 .indice-dia{border-top:6px solid var(--petroleo)}
 .kpi-linha{display:flex;justify-content:space-between;border-bottom:1px dotted var(--borda);
   padding:.28rem 0;font-size:.9rem}
+.grafico-tabela{margin-top:.45rem}
+.grafico-tabela summary{cursor:pointer;color:var(--muted)}
+.table-responsive{max-width:100%}
 table.tabela{font-size:.88rem;background:#fff}
 table.tabela th{background:#e9f0f4}
 .grafico{position:relative;height:190px}
@@ -93,6 +96,16 @@ table.tabela th{background:#e9f0f4}
    para largura total sem querer entre 768px e 1199px. */
 .mosaico{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.25rem}
 .mosaico>.painel{grid-column:span 12}
+/* Trava anti-coluna-estreita (v1.7.1): filho do mosaico sem classe pN
+   ocupa a largura toda, nunca 1 de 12 colunas; col-* do Bootstrap
+   dentro do mosaico vale pelo span equivalente. */
+.mosaico>*{grid-column:span 12;min-width:0}
+@media (min-width:992px){
+  .mosaico>.col-lg-6{grid-column:span 6}
+  .mosaico>.col-lg-4{grid-column:span 4}
+  .mosaico>.col-lg-8{grid-column:span 8}
+}
+.card-obs,.painel{min-width:0;overflow-wrap:break-word}
 @media (min-width:768px){
   .mosaico>.p3,.mosaico>.p5{grid-column:span 6}
   .mosaico>.p4{grid-column:span 4}
