@@ -1,6 +1,6 @@
-# Indicadores municipais e cruzamentos (v1.8 Beta)
+# Indicadores municipais e cruzamentos (v1.9 Beta)
 
-Versão documentada: **v1.8 Beta, 28/12/2026**. A base de indicadores entrou na
+Versão documentada: **v1.9 Beta, 28/12/2026**. A base de indicadores entrou na
 v1.2 Beta (capturas com proveniência de 24/12/2026); a v1.8 (frente A) não muda
 número nem fórmula — registra neste documento a metodologia do semáforo
 condicional da leitura cruzada e as limitações abaixo, para a regra não viver
@@ -59,36 +59,84 @@ Relatório: "Relatório de indicadores municipais" na Central de Relatórios.
    (modelo, grade larga), dossel urbano não obtido e saúde sem coordenada.
    Método Landsat registrado como rota, sem mapa inventado.
 
-## Semáforo condicional (leitura cruzada, página Hoje)
+## Motor único de decisão operacional (Hoje, Cronograma e Boletim)
 
-O semáforo não é indicador municipal nem índice composto: são quatro níveis de
-atenção (verde/amarelo/laranja/vermelho) calculados no navegador, cada um com
-regra condicional declarada na tela ("Como calculamos"). Cor é nível de
-atenção pela regra, não certeza de evento.
+Semáforo, frentes de trabalho e aptidão do Boletim não são três regras:
+são três leituras da mesma função, `decisaoOperacional(ctx)` em
+`assets/js/app.js`, com limiares declarados em `LIMIARES_OPERACIONAIS`
+e parâmetros por frente em `FRENTES_OPERACIONAIS` (gatilhos, vento de
+adiamento da altura, temperatura mínima da pavimentação). Mudar um
+limiar muda as três páginas juntas. Cor é nível de atenção pela regra,
+não certeza de evento; cada tela declara a regra em linguagem comum.
 
-- **Chuva forte 48 h** (dia escolhido + dia seguinte previstos): < 10 mm
-  verde; 10–<30 amarelo; 30–<60 laranja; ≥ 60 vermelho. Condição que eleva:
-  um único dia ≥ 50 mm eleva no mínimo a laranja.
-- **Alagamento/enxurrada**: parte do nível da chuva e eleva um nível se o solo
-  estiver saturado (ANA > 300 mm em 30 dias ou > 150 mm em 15 dias) e mais um
-  se algum pluviômetro CEMADEN tiver ≥ 30 mm em 72 h, até o vermelho.
-  Suscetibilidade IPT/CPRM entra como contexto de onde olhar, não como
-  previsão de mancha.
-- **Rio Paraíba e Mottas**: Paraíba pelo percentil de nível/vazão na série
-  desde 2018 (< 75 verde; 75–<90 amarelo; 90–<97 laranja; ≥ 97 vermelho);
-  Mottas pela distância ao extravasamento (> 3 m verde; 1,5–3 m amarelo;
-  0,5–<1,5 m laranja; < 0,5 m vermelho). Vale o maior dos dois. A série dos
-  Mottas é curta (desde mai/2025), por isso a distância pesa mais que o
-  percentil — e percentil não é cota de inundação nem de alerta oficial.
-- **Calor**: maior máxima prevista em 48 h (< 32 °C verde; 32–<35 amarelo;
-  35–<38 laranja; ≥ 38 vermelho).
-- **Piso por aviso**: aviso INMET na janela de 48 h eleva o semáforo do tema
-  no mínimo à severidade do aviso (Perigo Potencial = amarelo; Perigo =
-  laranja; Grande Perigo = vermelho). Aviso é alerta emitido, não evento.
-- **Degradação declarada**: sem Open-Meteo, usa-se a reserva CPTEC/INPE +
-  INMET, sem mm previstos — a chuva parte da condição descrita e a confiança
-  cai para baixa. Sem previsão de hoje, os semáforos de 48 h não são
-  calculados a partir de reserva antiga.
+- **Chuva forte 48 h** (dia escolhido + dia seguinte previstos):
+  < 10 mm verde; 10–<30 amarelo; 30–<60 laranja; ≥ 60 vermelho.
+  Reserva sem mm: condição descrita com chuva/tempestade/pancada parte
+  de amarelo.
+- **Alagamento/enxurrada**: parte do nível da chuva e só eleva com solo
+  saturado (ANA > 300 mm em 30 dias **ou** > 150 mm em 15 dias) e/ou
+  CEMADEN ≥ 30 mm em 72 h **se houver chuva prevista relevante**
+  (chuva48 ≥ 10 mm ou intensidade horária máxima ≥ 10 mm/h). Em dia
+  seco, saturação passada não eleva o nível. Suscetibilidade IPT/CPRM
+  é contexto de onde olhar, não previsão de mancha.
+- **Rio Paraíba**: percentil de nível/vazão na série desde 2018
+  (< 75 verde; 75–<90 amarelo; 90–<97 laranja; ≥ 97 vermelho).
+  **Mottas não entra na cor**: distância bruta ao extravasamento da
+  telemetria e taxa de elevação vão no texto, sem classe por metro fixo
+  enquanto o datum divergir do PSB. Percentil não é cota de inundação
+  nem de alerta oficial. Solo/CEMADEN/rio medidos hoje só valem para
+  hoje e amanhã; de D+2 em diante o rio não é projetado (ícone cinza).
+- **Calor**: maior máxima prevista em 48 h (< 32 °C verde; 32–<35
+  amarelo; 35–<38 laranja; ≥ 38 vermelho). Nas frentes, a mesma régua
+  vale para a máxima do dia, como triagem — não substitui o IBUTG da
+  NR-15, Anexo 3.
+- **Piso por aviso**: aviso INMET na janela eleva o tema no mínimo à
+  severidade do aviso (Perigo Potencial = amarelo; Perigo = laranja;
+  Grande Perigo = vermelho), em todas as páginas: para as frentes,
+  aviso de chuva torna a chuva "provável" (≥ Perigo Potencial) ou
+  "forte" (≥ Perigo) mesmo com mm previsto baixo. Vendaval/granizo
+  fora do tema chuva. Aviso é alerta emitido, não evento.
+- **Frentes do Cronograma**: chuva provável = ≥ 2 mm previstos, ou
+  probabilidade ≥ 60%, ou piso de aviso; chuva forte = ≥ 10 mm, ou
+  aviso ≥ Perigo; solo saturado pela régua única acima (antes o
+  Cronograma só olhava 30 dias — regra contraditória eliminada).
+- **Aptidão do Boletim**: não decide mais só pelo acumulado de 72 h.
+  Restrita com aviso de Perigo/Grande Perigo, ou ≥ 50 mm medidos em
+  72 h, ou ≥ 25 mm em 72 h sobre solo saturado/CEMADEN ≥ 30 mm/72 h;
+  condicionada com ≥ 25 mm em 72 h, qualquer aviso vigente, solo
+  saturado ou CEMADEN ≥ 30 mm/72 h; sem acumulado medido, não libera
+  no escuro. Os motivos vão escritos no boletim.
+- **Degradação declarada**: sem Open-Meteo, usa-se a reserva
+  CPTEC/INPE + INMET, sem mm previstos — a chuva parte da condição
+  descrita e a confiança cai para baixa. Sem previsão de hoje, os
+  semáforos de 48 h não são calculados a partir de reserva antiga.
+
+## Validação das regras e QC (interface)
+
+A página Metodologia carrega `data/validacao.json` (opcional) e mostra,
+em linguagem comum primeiro: hindcast (regra testada no passado),
+modelos comparados, correlação entre estações, QC com antes/depois e
+sensibilidade dos limiares a ±15%, com POD/FAR/CSI explicados e
+limitações declaradas. A página Chuva mostra o card de QC
+antes/depois (sequência seca, climatologia) e os trechos suspeitos de
+`validacao.json` e/ou do campo de qualidade de `chuva.json`
+(`qualidade.suspeito/suspeitos`). Divergência grande entre estações
+não prova chuva localizada: a estação divergente é tratada primeiro
+como suspeita.
+
+O leitor de `validacao.json` é defensivo quanto ao schema. Schema
+publicado: `meta` (com `limitacoes`), `hindcast_semaforo` (matriz de
+confusão do nível ≥ 2, frequência por cor, `sensibilidade_limiares`
+−15%/base/+15%), `era5_x_ana` (diário/mensal/categórico),
+`openmeteo_x_ana` (status dos pares previsão×observado),
+`defluencia_x_vazao` (`por_defasagem`, bruta e pré-branqueada), `qc`
+(`periodos_suspeitos_razao_mensal`, `sequencias_secas_longas`,
+`impactos_antes_depois` com sequência seca e climatologia) e
+`conclusoes`. Também aceita os formatos genéricos `hindcast`,
+`modelos`, `correlacao`, `qc.antes`/`qc.depois` e `sensibilidade`;
+métrica como fração 0–1 ou percentual; chaves em português ou inglês.
+Arquivo ausente ou parte faltante degrada para "ainda não publicado",
+sem faixa de erro e sem número inventado.
 
 ## Limitações (frente A, v1.8)
 

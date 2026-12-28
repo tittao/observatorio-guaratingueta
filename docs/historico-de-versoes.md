@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.8 Beta, 28/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.9 Beta, 28/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -106,6 +106,7 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.8 
   municipal, CRI/DPA da Piagui, capacidade das bombas, zoneamento
   legal sem polígono.
 
+- **v1.9 Beta (28/12/2026)** — frente B de validação: QC pluviométrico automatizado (suspeitos excluídos de sequência seca/climatologia/recordes, antes/depois), hindcast 2019–2026 com POD/FAR/CSI e sensibilidade ±15%, validação ERA5/Open-Meteo × ANA, correlação montante com pré-branqueamento e estratificação por vertimento, motor único de decisão Hoje×Cronograma×Boletim, `scripts/validacao.py` + `data/validacao.json`.
 - **v1.8 Beta (28/12/2026)** — frente A a partir do cruzamento da auditoria
   externa de 28/12/2026 (fila v1.7.2, itens 1 e 6): conteúdo estático mínimo
   por página (meta description, Open Graph/Twitter, canonical, JSON-LD e

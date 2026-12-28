@@ -1,6 +1,6 @@
 # Coletores autônomos
 
-Versão documentada: **v1.8 Beta, 28/12/2026**.
+Versão documentada: **v1.9 Beta, 28/12/2026**.
 
 A ferramenta se atualiza sozinha no GitHub Actions, sem depender de máquina
 local. Nenhum segredo de coleta: todas as fontes são públicas.
@@ -34,7 +34,8 @@ Código em `scripts/coletores/` (só biblioteca padrão do Python):
 `rapido.py`, `diario.py`, `mensal.py`, `comum.py` (validação, status,
 registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
 `siconfi.py`, `mobilidade.py`, `saneamento.py`, `barragens.py`,
-`internet.py`, `inpe.py`, `semear_historico.py` e `verificar_falhas.py`.
+`internet.py`, `inpe.py`, `semear_historico.py`, `verificar_falhas.py` e
+`qc.py` (QC pluviométrico, ver Regras de qualidade).
 
 ## Regras de qualidade
 
@@ -88,6 +89,27 @@ registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
   percentil de nível (null, com o valor cru rotulado em `qualidade`) e
   carrega a ressalva até a fonte confirmar o datum. Caso real: Piagui,
   325,9 cm em 21/12/2026 → 138,8 cm em 23/12, vazão null.
+- **QC pluviométrico automatizado** (`scripts/coletores/qc.py`, rodado por
+  `gerar_snapshots.py` sobre ANA + CEMADEN): consistência temporal/espacial
+  no espírito do controle de qualidade OMM (WMO-No. 8)/ANA, com limiares
+  locais declarados no código e publicados no snapshot — sequência zero
+  (>30 dias < 0,2 mm/dia, maioria na estação chuvosa out–mar) divergindo
+  das vizinhas, gotejamento contínuo (>10 dias entre 0,2 e 3,0 mm/dia) e
+  desvio mensal >50% da mediana das vizinhas (mês com ≥25 dias de leitura,
+  mediana de referência ≥50 mm e vizinhas coerentes entre si, para duas
+  estações falhando juntas não marcarem as boas) — mais a lista fixa
+  auditada de períodos conhecidos com motivo (ANA set–nov/2019; Santa Luzia
+  dez/2021–10/mar/2022; São Benedito fev/2024 e nov/2026; Esperança 2026).
+  Dia/mês/ano suspeito sai `qualidade='suspeito'` em `chuva.json`/
+  `cemaden.json` com regra, motivo e evidência no bloco `qc`; o bruto
+  (`serie_diaria`, totais) é preservado, e o trecho suspeito fica fora de
+  sequência seca/chuvosa, climatologia mensal, recordes (extremos/janelas)
+  e distribuição diária, com antes/depois em `qc.efeito_antes_depois`.
+  Efeito na ANA: a "sequência seca recorde" de 81 dias (set–nov/2019, falha
+  do pluviômetro) sai e a maior sequência seca passa a 35 dias
+  (23/jun–27/jul/2021); medianas climatológicas de set/out/nov sobem de
+  30,2/154,5/160,2 para 34,6/192,0/178,9 mm. Auditoria offline:
+  `python3 scripts/coletores/qc.py`.
 - **Diário CEMADEN derivado das janelas de 24 h**: o `acc1h` da fonte vem
   nulo e o rápido roda a cada 4–7 h, então somar acc1h nunca fecha o dia.
   O diário é derivado de `acc24h/48h/72h/96h` dos acumulados correntes:

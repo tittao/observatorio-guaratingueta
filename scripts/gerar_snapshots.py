@@ -16,6 +16,12 @@ autonomia não depender da máquina de ninguém. A semeadura do histórico a
 partir do banco é scripts/coletores/semear_historico.py (uso local).
 Regras: campo vazio é sem leitura (null), nunca zero; chuva oficial
 ANA/CEMADEN; ERA5/Open-Meteo é modelo e vai rotulado como tal.
+QC pluviométrico (scripts/coletores/qc.py): dias/meses suspeitos
+(consistência temporal/espacial + lista fixa auditada) saem marcados
+qualidade='suspeito' em chuva.json/cemaden.json e excluídos de
+sequência seca/chuvosa, climatologia mensal, recordes (extremos e
+janelas) e distribuição diária, com antes/depois em qc.efeito; o
+dado bruto (serie_diaria, totais mensais/anuais) é preservado.
 planos.json e data/geografia/* são manuais/anuais e não são tocados aqui.
 """
 import argparse
@@ -33,6 +39,7 @@ sys.path.insert(0, os.path.join(RAIZ, 'scripts', 'coletores'))
 from comum import (VERSAO, RegressaoError, detectar_saltos_datum,  # noqa: E402
                    parse_dt_brt, quantil_tipo7, verificar_monotonicidade)
 import financas as financas_mod  # noqa: E402
+import qc as qc_mod  # noqa: E402
 
 AGORA = datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec='seconds')
 RECUSAS = []  # snapshots recusados pela trava de monotonicidade
@@ -241,18 +248,94 @@ def main():
                   flush=True)
             raise
 
+    # ---------- QC PLUVIOMÉTRICO (pré-passe) ----------
+    # Roda uma vez sobre ANA + CEMADEN (a divergência é entre
+    # estações) e alimenta os blocos CHUVA ANA e CEMADEN. Histórico
+    # ausente aqui não derruba nada: a estação some do QC (regras
+    # espaciais sem referência se calam) e o bloco dono do histórico
+    # falha isolado como antes, com o log próprio.
+    def hist_qc(nome):
+        try:
+            with open(os.path.join(a.historico, nome),
+                      encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            return None
+
+    h_chuva_qc = hist_qc('chuva-ana.json')
+    h_cem_qc = hist_qc('cemaden.json')
+    series_qc = {}
+    if h_chuva_qc:
+        series_qc[qc_mod.ESTACAO_ANA] = h_chuva_qc['dados']
+    if h_cem_qc:
+        for nome_est, est_qc in h_cem_qc.get('estacoes', {}).items():
+            series_qc[nome_est] = est_qc['dados_diario']
+    qc_resultado = qc_mod.avaliar(series_qc) if series_qc else None
+    if qc_resultado:
+        print('[QC] dias/meses suspeitos por estação: ' + '; '.join(
+            f"{nome}: {resumo_qc['dias_suspeitos']}d/"
+            f"{resumo_qc['meses_suspeitos']}m"
+            for nome, resumo_qc in qc_resultado['resumo'].items()),
+            flush=True)
+
+    def bloco_qc(estacao, efeito=None, periodos_todos=False):
+        """Bloco qc publicado no snapshot da estação: método, regras,
+        ocorrências dela, dias/meses suspeitos e resumo da rede.
+        Enxuto de propósito (snapshot é baixado pela página): o
+        motivo completo vai uma vez em ocorrencias e em
+        meses[].motivos_qc; dia suspeito só aponta as regras."""
+        if not qc_resultado:
+            return None
+        bloco = {
+            'metodo': qc_resultado['metodo'],
+            'regras': qc_resultado['regras'],
+            'periodos_suspeitos_conhecidos': [
+                p for p in qc_resultado['periodos_suspeitos_conhecidos']
+                if periodos_todos or p['estacao'] == estacao],
+            'ocorrencias': [o for o in qc_resultado['ocorrencias']
+                            if o['estacao'] == estacao],
+            'dias_suspeitos': [
+                {'data': dia['data'], 'qualidade': dia['qualidade'],
+                 'regras': dia['regras']}
+                for dia in qc_resultado['dias_suspeitos'].get(
+                    estacao, [])],
+            'meses_suspeitos': [
+                {chave: mes[chave] for chave in
+                 ('ano', 'mes', 'qualidade', 'dias_suspeitos',
+                  'dias_com_leitura', 'regras')}
+                for mes in qc_resultado['meses_suspeitos'].get(
+                    estacao, [])],
+            'resumo_todas_estacoes': qc_resultado['resumo'],
+        }
+        if efeito is not None:
+            bloco['efeito_antes_depois'] = efeito
+        return bloco
+
     # ---------- CHUVA ANA ----------
     try:
-        h_chuva = hist('chuva-ana.json')
+        h_chuva = h_chuva_qc or hist('chuva-ana.json')
+        qc_dias_ana = qc_mod.dias_suspeitos_set(qc_resultado,
+                                                qc_mod.ESTACAO_ANA)
+        qc_meses_ana = qc_mod.meses_suspeitos_set(qc_resultado,
+                                                  qc_mod.ESTACAO_ANA)
+        qc_mes_info_ana = {
+            (m['ano'], m['mes']): m for m in
+            (qc_resultado or {}).get('meses_suspeitos', {}).get(
+                qc_mod.ESTACAO_ANA, [])}
         # Dia parcial: total somado de menos de 96 leituras (15 min) subestima
         # o dia; marcado parcial=true em vez de passar por dia fechado.
         # Abaixo do limiar mínimo declarado (77 leituras ≈ 80% do dia):
         # abaixo_limiar_minimo=true (cobertura insuficiente).
+        # qualidade='suspeito' é marca do QC (qc.py), não correção:
+        # mm bruto fica como medido; a exclusão é só das estatísticas
+        # declaradas (sequências, climatologia, recordes).
         chuva = [{'data': l[0], 'mm': l[1], 'leituras': l[2],
                   'parcial': l[1] is not None
                   and (l[2] or 0) < LEITURAS_ESPERADAS_DIA_ANA,
                   'abaixo_limiar_minimo': l[1] is not None
-                  and (l[2] or 0) < LIMIAR_MIN_LEITURAS_DIA_ANA}
+                  and (l[2] or 0) < LIMIAR_MIN_LEITURAS_DIA_ANA,
+                  'qualidade': ('suspeito' if l[0] in qc_dias_ana
+                                else 'ok')}
                  for l in h_chuva['dados']]
         normais = h_chuva['normais']
         normal_mes = {r['mes']: r['precipitacao_mm'] for r in normais}
@@ -287,6 +370,29 @@ def main():
                          'dias_25mm': sum(1 for r in validos if r['mm'] >= 25),
                          'dias_50mm': sum(1 for r in validos if r['mm'] >= 50),
                          'maior_dia_mm': max((r['mm'] for r in validos), default=None),
+                         # QC: total_mm/maior_dia_mm acima são o bruto
+                         # medido; ano com mês suspeito sai marcado e
+                         # ganha as variantes sem os meses/dias
+                         # suspeitos (antes/depois calculável, sem
+                         # apagar o bruto).
+                         'qualidade': ('suspeito' if any(
+                             a_qc == ano for a_qc, _ in qc_meses_ana)
+                             else 'ok'),
+                         'dias_suspeitos': sum(
+                             1 for r in rs
+                             if r['qualidade'] == 'suspeito'),
+                         'meses_suspeitos': [
+                             f'{a_qc:04d}-{m_qc:02d}'
+                             for a_qc, m_qc in sorted(qc_meses_ana)
+                             if a_qc == ano],
+                         'total_excluindo_meses_suspeitos_mm': round(sum(
+                             r['mm'] for r in validos
+                             if (ano, d(r['data']).month)
+                             not in qc_meses_ana), 1),
+                         'maior_dia_sem_suspeitos_mm': max(
+                             (r['mm'] for r in validos
+                              if r['qualidade'] != 'suspeito'),
+                             default=None),
                          'completo': len(validos) >= 360})
         meses = []
         for (ano, mes) in sorted(por_mes):
@@ -321,15 +427,33 @@ def main():
                           'dias_abaixo_limiar_minimo': sum(
                               1 for r in rs if r['abaixo_limiar_minimo']),
                           'dias_chuva': sum(1 for r in validos if r['mm'] >= 0.2),
-                          'maior_dia_mm': max((r['mm'] for r in validos), default=None)})
+                          'maior_dia_mm': max((r['mm'] for r in validos), default=None),
+                          # QC: total_mm segue o bruto medido, mas mês
+                          # suspeito sai marcado e fora da
+                          # climatologia mensal (ver clim_mes).
+                          'qualidade': ('suspeito' if (ano, mes)
+                                        in qc_meses_ana else 'ok'),
+                          'dias_suspeitos': qc_mes_info_ana.get(
+                              (ano, mes), {}).get('dias_suspeitos', 0),
+                          'regras_qc': qc_mes_info_ana.get(
+                              (ano, mes), {}).get('regras', []),
+                          'motivos_qc': qc_mes_info_ana.get(
+                              (ano, mes), {}).get('motivos', [])})
 
-        def sequencias(pred):
+        def sequencias(pred, excluir_suspeitos=True):
+            # Dia suspeito quebra a sequência (não conta como dia
+            # seco nem chuvoso): a sequência de 81 dias de 2019 era
+            # falha do pluviômetro, não seca. excluir_suspeitos=False
+            # reproduz o cálculo antigo, para o antes/depois do QC.
             melhor = atual = 0
             ini = fim = ini_atual = None
             anterior = None
             for r in chuva:
                 dt = d(r['data'])
-                ok = (r['mm'] is not None and pred(r['mm'])
+                vale = (r['mm'] is not None and pred(r['mm'])
+                        and not (excluir_suspeitos
+                                 and r['qualidade'] == 'suspeito'))
+                ok = (vale
                       and (anterior is None or (dt - anterior).days == 1))
                 if ok:
                     if atual == 0:
@@ -338,27 +462,39 @@ def main():
                     if atual > melhor:
                         melhor, ini, fim = atual, ini_atual, dt
                 else:
-                    atual = 1 if (r['mm'] is not None and pred(r['mm'])) else 0
+                    atual = 1 if vale else 0
                     ini_atual = dt if atual else None
                     if atual > melhor:
                         melhor, ini, fim = atual, ini_atual, dt
                 anterior = dt
             return {'dias': melhor, 'inicio': str(ini), 'fim': str(fim)}
 
-        janelas = {}
-        for tam in (3, 7, 15, 30, 60, 90):
-            melhor = None
-            for i in range(len(chuva) - tam + 1):
-                trecho = chuva[i:i + tam]
-                if any(r['mm'] is None for r in trecho):
-                    continue
-                if (d(trecho[-1]['data']) - d(trecho[0]['data'])).days != tam - 1:
-                    continue
-                soma = sum(r['mm'] for r in trecho)
-                if melhor is None or soma > melhor['total_mm']:
-                    melhor = {'total_mm': round(soma, 1),
-                              'inicio': trecho[0]['data'], 'fim': trecho[-1]['data']}
-            janelas[f'{tam}d'] = melhor
+        def janelas_recordes(excluir_suspeitos=True):
+            # Janela com dia suspeito não é recorde: total de período
+            # com sub-registro não compete com período íntegro.
+            janelas = {}
+            for tam in (3, 7, 15, 30, 60, 90):
+                melhor = None
+                for i in range(len(chuva) - tam + 1):
+                    trecho = chuva[i:i + tam]
+                    if any(r['mm'] is None for r in trecho):
+                        continue
+                    if excluir_suspeitos and any(
+                            r['qualidade'] == 'suspeito' for r in trecho):
+                        continue
+                    if (d(trecho[-1]['data'])
+                            - d(trecho[0]['data'])).days != tam - 1:
+                        continue
+                    soma = sum(r['mm'] for r in trecho)
+                    if melhor is None or soma > melhor['total_mm']:
+                        melhor = {'total_mm': round(soma, 1),
+                                  'inicio': trecho[0]['data'],
+                                  'fim': trecho[-1]['data']}
+                janelas[f'{tam}d'] = melhor
+            return janelas
+
+        janelas = janelas_recordes()
+        janelas_antes_qc = janelas_recordes(excluir_suspeitos=False)
         ult = chuva[-1]
         ult_dt = d(ult['data'])
 
@@ -378,17 +514,78 @@ def main():
 
         comparativo_ano = [{'ano': ano,
                             'acumulado_mm': acum_ate(ano, ult_dt.month, ult_dt.day)[0],
-                            'dias_com_leitura': acum_ate(ano, ult_dt.month, ult_dt.day)[1]}
+                            'dias_com_leitura': acum_ate(ano, ult_dt.month, ult_dt.day)[1],
+                            # Acumulado bruto; ano com mês suspeito até
+                            # a data sai marcado (não comparável limpo).
+                            'qualidade': ('suspeito' if any(
+                                a_qc == ano and m_qc <= ult_dt.month
+                                for a_qc, m_qc in qc_meses_ana)
+                                else 'ok')}
                            for ano in sorted(por_ano)]
-        extremos = sorted([r for r in chuva if r['mm'] is not None],
+        # Recordes diários sem dia suspeito; o bruto segue em
+        # serie_diaria/meses, e o maior dia de antes fica no efeito.
+        extremos = sorted([r for r in chuva if r['mm'] is not None
+                           and r['qualidade'] != 'suspeito'],
                           key=lambda r: -r['mm'])[:30]
+        extremos_antes_qc = sorted(
+            [r for r in chuva if r['mm'] is not None],
+            key=lambda r: -r['mm'])[:30]
         clim_mes = []
+        clim_efeito_qc = []
         for mes in range(1, 13):
-            totais = [m['total_mm'] for m in meses
-                      if m['mes'] == mes and m['total_mm'] is not None
-                      and m['dias_com_leitura'] >= MIN_DIAS_LEITURA_MES]
+            validos_mes = [m for m in meses
+                           if m['mes'] == mes
+                           and m['total_mm'] is not None
+                           and m['dias_com_leitura']
+                           >= MIN_DIAS_LEITURA_MES]
+            # Mês suspeito fora da climatologia: total contaminado
+            # (ex.: out/2019 = 0,0 mm) derrubava a mediana do mês.
+            totais = [m['total_mm'] for m in validos_mes
+                      if m['qualidade'] != 'suspeito']
+            totais_antes = [m['total_mm'] for m in validos_mes]
+            excluidos = [f"{m['ano']:04d}-{mes:02d}"
+                         for m in validos_mes
+                         if m['qualidade'] == 'suspeito']
             clim_mes.append({'mes': mes, 'normal_modelo_mm': normal_mes[mes],
-                             'serie': resumo(totais, climatologia=True)})
+                             'serie': resumo(totais, climatologia=True),
+                             'meses_excluidos_qc': excluidos,
+                             'n_antes_qc': len(totais_antes)})
+            if excluidos:
+                clim_efeito_qc.append({
+                    'mes': mes, 'meses_excluidos_qc': excluidos,
+                    'n_antes': len(totais_antes), 'n_depois': len(totais),
+                    'mediana_antes_mm': resumo(
+                        totais_antes, climatologia=True)['mediana'],
+                    'mediana_depois_mm': resumo(
+                        totais, climatologia=True)['mediana']})
+        distribuicao = resumo([r['mm'] for r in chuva
+                               if r['mm'] and r['mm'] >= 0.2
+                               and r['qualidade'] != 'suspeito'])
+        distribuicao_antes_qc = resumo(
+            [r['mm'] for r in chuva if r['mm'] and r['mm'] >= 0.2])
+        # Antes/depois calculável do QC: o que cada estatística
+        # publicada era sem a exclusão e o que passou a ser.
+        qc_efeito_ana = {
+            'sequencia_seca_antes': sequencias(
+                lambda mm: mm < 0.2, excluir_suspeitos=False),
+            'sequencia_seca_depois': sequencias(lambda mm: mm < 0.2),
+            'sequencia_chuvosa_antes': sequencias(
+                lambda mm: mm >= 0.2, excluir_suspeitos=False),
+            'sequencia_chuvosa_depois': sequencias(
+                lambda mm: mm >= 0.2),
+            'janelas_recordes_antes': janelas_antes_qc,
+            'janelas_recordes_depois': janelas,
+            'maior_dia_antes': (extremos_antes_qc[0]
+                                if extremos_antes_qc else None),
+            'maior_dia_depois': extremos[0] if extremos else None,
+            'climatologia_mensal_afetada': clim_efeito_qc,
+            'distribuicao_diaria_antes': {
+                'n': distribuicao_antes_qc['n'],
+                'mediana': distribuicao_antes_qc.get('mediana')},
+            'distribuicao_diaria_depois': {
+                'n': distribuicao['n'],
+                'mediana': distribuicao.get('mediana')},
+        }
         gravar(a.saida, 'chuva.json', {
             'meta': meta('ANA, estação telemétrica 58204000 (Paraíba do Sul em Guaratinguetá); '
                          'normais Climate-Data.org 1991–2021 (modelo)',
@@ -406,7 +603,15 @@ def main():
                          'Climatologia mensal (n<30 anos) suprime p10/p90/p95/p99; '
                          'quantil tipo 7 em todo o repositório. 2021 e 2022 têm '
                          'falhas longas e não são comparáveis como ano completo. '
-                         'Normal é referência modelada, não medição.'),
+                         'Normal é referência modelada, não medição. '
+                         'QC pluviométrico (bloco qc): dia/mês/ano com '
+                         "qualidade='suspeito' (consistência temporal/espacial "
+                         '+ lista fixa auditada, ex.: set–nov/2019) mantém o '
+                         'valor bruto em serie_diaria/meses/anos, mas fica '
+                         'fora de sequencia_seca/chuvosa, climatologia_mensal, '
+                         'extremos_diarios, janelas_recordes e '
+                         'distribuicao_diaria; antes/depois em '
+                         'qc.efeito_antes_depois.'),
             'atual': {'data': ult['data'], 'ultimo_dia_mm': ult['mm'],
                       'ultimo_dia_parcial': ult['parcial'],
                       'ultimo_dia_abaixo_limiar_minimo':
@@ -419,9 +624,11 @@ def main():
             'anos': anos, 'meses': meses, 'comparativo_ano_ate_data': comparativo_ano,
             'climatologia_mensal': clim_mes, 'normais': normais,
             'extremos_diarios': extremos, 'janelas_recordes': janelas,
-            'sequencia_chuvosa': sequencias(lambda mm: mm >= 0.2),
-            'sequencia_seca': sequencias(lambda mm: mm < 0.2),
-            'distribuicao_diaria': resumo([r['mm'] for r in chuva if r['mm'] and r['mm'] >= 0.2]),
+            'sequencia_chuvosa': qc_efeito_ana['sequencia_chuvosa_depois'],
+            'sequencia_seca': qc_efeito_ana['sequencia_seca_depois'],
+            'distribuicao_diaria': distribuicao,
+            'qc': bloco_qc(qc_mod.ESTACAO_ANA, efeito=qc_efeito_ana,
+                           periodos_todos=True),
             'dias_parciais': [r['data'] for r in chuva if r['parcial']],
             'dias_abaixo_limiar_minimo': [r['data'] for r in chuva
                                           if r['abaixo_limiar_minimo']],
@@ -436,7 +643,7 @@ def main():
 
     # ---------- CEMADEN ----------
     try:
-        h_cem = hist('cemaden.json')
+        h_cem = h_cem_qc or hist('cemaden.json')
         cem_out, coords = {}, {}
         total_cem = 0
         for nome, est in h_cem['estacoes'].items():
@@ -446,11 +653,45 @@ def main():
             serie = [[l[0], l[1], l[2], l[3] if len(l) > 3 else None]
                      for l in est['dados_diario']]
             total_cem += len(serie)
+            # QC da estação: bruto preservado em serie_diaria/totais;
+            # mês/ano suspeito marcado qualidade='suspeito', com
+            # variantes sem meses/dias suspeitos (antes/depois).
+            qc_dias_est = qc_mod.dias_suspeitos_set(qc_resultado, nome)
+            qc_meses_est = qc_mod.meses_suspeitos_set(qc_resultado, nome)
+            qc_mes_info_est = {
+                (m['ano'], m['mes']): m for m in
+                (qc_resultado or {}).get('meses_suspeitos', {}).get(
+                    nome, [])}
             por_ano_cem = defaultdict(list)
+            por_mes_cem = defaultdict(list)
             for l in est['dados_diario']:
                 por_ano_cem[int(l[0][:4])].append(l)
+                por_mes_cem[(int(l[0][:4]), int(l[0][5:7]))].append(l)
+            meses_cem = []
+            for (ano, mes), rs in sorted(por_mes_cem.items()):
+                validos = [x for x in rs if x[1] is not None]
+                meses_cem.append({
+                    'ano': ano, 'mes': mes,
+                    'total_mm': (round(sum(x[1] for x in validos), 1)
+                                 if validos else None),
+                    'dias_com_leitura': len(validos),
+                    'dias_sem_leitura': len(rs) - len(validos),
+                    'mes_valido': len(validos) >= MIN_DIAS_LEITURA_MES,
+                    'maior_dia_mm': max((x[1] for x in validos),
+                                        default=None),
+                    'qualidade': ('suspeito' if (ano, mes) in qc_meses_est
+                                  else 'ok'),
+                    'dias_suspeitos': qc_mes_info_est.get(
+                        (ano, mes), {}).get('dias_suspeitos', 0),
+                    'regras_qc': qc_mes_info_est.get(
+                        (ano, mes), {}).get('regras', []),
+                    'motivos_qc': qc_mes_info_est.get(
+                        (ano, mes), {}).get('motivos', [])})
             cem_out[nome] = {
                 'cod': est['cod_estacao'], 'serie_diaria': serie,
+                'qualidade': ('suspeito' if qc_meses_est else 'ok'),
+                'meses': meses_cem,
+                'qc': bloco_qc(nome),
                 # null é sem leitura, nunca zero: soma/máximo só dos
                 # dias com leitura, com a contagem de dias sem leitura
                 'anos': [{'ano': ano,
@@ -464,6 +705,23 @@ def main():
                           'leituras': sum(x[2] or 0 for x in rs),
                           'maior_dia_mm': max(
                               (x[1] for x in rs if x[1] is not None),
+                              default=None),
+                          'qualidade': ('suspeito' if any(
+                              a_qc == ano for a_qc, _ in qc_meses_est)
+                              else 'ok'),
+                          'dias_suspeitos': sum(
+                              1 for x in rs if x[0] in qc_dias_est),
+                          'meses_suspeitos': [
+                              f'{a_qc:04d}-{m_qc:02d}'
+                              for a_qc, m_qc in sorted(qc_meses_est)
+                              if a_qc == ano],
+                          'total_excluindo_meses_suspeitos_mm': round(
+                              sum(x[1] for x in rs if x[1] is not None
+                                  and (ano, int(x[0][5:7]))
+                                  not in qc_meses_est), 1),
+                          'maior_dia_sem_suspeitos_mm': max(
+                              (x[1] for x in rs if x[1] is not None
+                               and x[0] not in qc_dias_est),
                               default=None)}
                          for ano, rs in sorted(por_ano_cem.items())]}
         acumulados = h_cem['acumulados']['dados']
@@ -487,7 +745,12 @@ def main():
                          'histórico e preservada em serie_diaria[3]): janela de 24h '
                          'mais próxima da fronteira do dia '
                          'local, deslocamento <= 6h — estimativa rotulada, não medição '
-                         'horária somada.'),
+                         'horária somada. QC pluviométrico (bloco qc de cada '
+                         "estação): mês/ano com qualidade='suspeito' mantém o "
+                         'bruto em serie_diaria/meses/anos, com '
+                         'total_excluindo_meses_suspeitos_mm e '
+                         'maior_dia_sem_suspeitos_mm como variantes sem o '
+                         'trecho suspeito.'),
             'estacoes': cem_out, 'coordenadas': coords, 'acumulados_atuais': atuais})
     except Exception as e:  # bloco isolado: segue a rodada
         FALHAS.append('CEMADEN')

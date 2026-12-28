@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.8 Beta, 28/12/2026.
+> Versão 1.9 Beta, 28/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 

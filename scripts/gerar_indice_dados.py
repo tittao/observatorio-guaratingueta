@@ -59,6 +59,7 @@ DESCRICOES_ARQUIVO = {
     'data/internet.json': 'Cobertura de internet e telefonia móvel ANATEL por tecnologia.',
     'data/inpe.json': 'INPE: PRODES/DETER, BDQueimadas, SISAM, Brazil Data Cube e CPTEC sazonal.',
     'data/financas.json': 'Finanças e índices gerados do histórico: Siconfi (receita, despesa, pessoal, dívida), BCB IPCA/Selic e IBGE população/PIB.',
+    'data/validacao.json': 'Validação metodológica: QC pluviométrico, hindcast do semáforo (POD/FAR/CSI), ERA5/Open-Meteo × ANA e correlação montante pré-branqueada.',
     'data/catalogo.json': 'Inventário das séries do histórico canônico e contagem de registros.',
     'data/status.json': 'Estado dos coletores: última coleta OK/erro por fonte e log das rodadas.',
     'data/indice-dados.json': 'Este índice (tamanho/data são os da geração anterior).',

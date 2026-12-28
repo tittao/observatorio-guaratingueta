@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.8 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.9 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -123,6 +123,17 @@ async function dados(nome) {
     catch (e) { FALHAS_DADOS[nome] = e.message; cache[nome] = VAZIO; }
   }
   return cache[nome];
+}
+/* Arquivo opcional (ex.: data/validacao.json, ainda não publicado):
+   ausência é estado esperado e degrada no bloco, sem faixa de falha
+   no topo da página nem número inventado. Devolve null se faltar. */
+const cacheOpcional = {};
+async function dadosOpcional(nome) {
+  if (!(nome in cacheOpcional)) {
+    try { cacheOpcional[nome] = await buscarJSON(`data/${nome}.json`); }
+    catch (e) { cacheOpcional[nome] = null; }
+  }
+  return cacheOpcional[nome];
 }
 /* GeoJSON faltante vira coleção vazia registrada, não página morta. */
 async function dadosGeo(caminho) {
@@ -704,7 +715,7 @@ async function paginaHoje() {
       <div class="col"><div class="card-obs"><div class="rotulo">Pluviômetros CEMADEN — acumulados correntes (mm)</div>
         ${tabela(['Estação', '12 h', '24 h', '48 h', '72 h', '96 h', 'Coletado em'],
           acumuladosCemaden(cem).map(e => [esc(e.nome_estacao), nf(e.acc_12h), nf(e.acc_24h), nf(e.acc_48h), nf(e.acc_72h), nf(e.acc_96h), esc(coletadoCemaden(e))]))}
-        <div class="leitura">A coluna de 12 h vem vazia da fonte nas três estações (“—” é sem dado, não zero). Cada estação mostra o próprio horário de coleta em Brasília: estação coletada em instante diferente das outras continua na tabela, com a idade declarada. Divergência entre estações no mesmo período indica chuva localizada; a decisão de campo deve olhar a estação do bairro, não a média.</div>
+        <div class="leitura">A coluna de 12 h vem vazia da fonte nas três estações (“—” é sem dado, não zero). Cada estação mostra o próprio horário de coleta em Brasília: estação coletada em instante diferente das outras continua na tabela, com a idade declarada. Divergência grande entre estações no mesmo período <strong>não prova chuva localizada</strong>: pode ser chuva de bairro, mas também <strong>estação suspeita</strong> (sensor entupido, falha de coleta ou horário diferente). Antes de decidir, confira o horário de cada estação e compare com a ANA: estação zerada enquanto as vizinhas e a ANA registram chuva deve ser tratada como suspeita, não como bairro seco. A decisão de campo olha a estação do bairro, sem descartar esse alerta — e não usa a média das três.</div>
         ${fonte(cem.meta)}</div></div>
       <div class="col"><div class="card-obs"><div class="rotulo">Previsão guardada — CPTEC/INPE e INMET</div>
         ${tabela(['Data', 'CPTEC condição', 'Mín–Máx CPTEC', 'INMET (tarde)'],
@@ -908,7 +919,8 @@ async function paginaDashboard() {
 
 /* ================= CHUVA ================= */
 async function paginaChuva() {
-  const [chuva, cem, clima] = await Promise.all(['chuva', 'cemaden', 'clima'].map(dados));
+  const [chuva, cem, clima, validacao] = await Promise.all(
+    [...['chuva', 'cemaden', 'clima'].map(dados), dadosOpcional('validacao')]);
   const a = chuva.atual;
   /* Leitura do momento dinâmica: cada frase é condicionada aos números e
      ao mês — texto fixo de dezembro mentiria em janeiro seco. Comparável
@@ -927,7 +939,10 @@ async function paginaChuva() {
   const mesmoMesAnt = (Array.isArray(chuva.meses) ? chuva.meses : [])
     .filter(m => m.mes === a.mes.mes && m.ano < a.mes.ano && m.dias_com_leitura >= 25);
   const solo30 = a.acumulados['30d'].total_mm, solo90 = a.acumulados['90d'].total_mm;
-  const soloSaturado = solo30 > 300;
+  /* Solo saturado pela régua única do motor de decisão
+     (> 300 mm/30 dias ou > 150 mm/15 dias), igual a Hoje,
+     Cronograma e Boletim. */
+  const soloSaturado = decisaoOperacional({chuva}).soloSaturado;
   const cem96max = acumuladosCemaden(cem)
     .reduce((m, e) => (e.acc_96h ?? -1) > (m?.acc_96h ?? -1) ? e : m, null);
   const fraseAno = posAno === 1
@@ -993,7 +1008,7 @@ async function paginaChuva() {
           <div class="rotulo"><i class="bi bi-exclamation-triangle"></i> Alertas para ler estes números</div>
           <ul class="leitura mb-2">
             <li><strong>${soloSaturado ? 'Solo encharcado' : solo30 > 200 ? 'Solo úmido' : 'Solo sem saturação'}:</strong> ${nf(solo30, 0)} mm em 30 dias e ${nf(solo90, 0)} mm em 90 dias. Acima de 300 mm em 30 dias
-            tratamos como solo saturado: a água não infiltra e vira enxurrada e cheia de córrego mais depressa.</li>
+            (ou de 150 mm em 15 dias, a mesma régua de Hoje, Cronograma e Boletim) tratamos como solo saturado: a água não infiltra e vira enxurrada e cheia de córrego mais depressa.</li>
             ${cem96max && cem96max.acc_96h !== null && cem96max.acc_96h !== undefined ? `<li><strong>Chuva por bairro:</strong> maior acumulado CEMADEN em 96 h foi no ${esc(cem96max.nome_estacao)},
             ${nf(cem96max.acc_96h)} mm (coletado em ${esc(coletadoCemaden(cem96max))}). Chuva localizada pode alagar um bairro sem aparecer igual na estação ANA.</li>` : ''}
             <li><strong>Comparação honesta:</strong> anos com falha longa na estação não entram em recorde; dia sem leitura não é dia sem chuva.</li>
@@ -1011,6 +1026,7 @@ async function paginaChuva() {
     Normal climatológica é do Climate-Data.org 1991–2021 (modelo), usada só como referência de percentual.</p>
     ${faixaDefasagem(chuva.meta, 72, 'a chuva medida')}
     ${leituraMomento}
+    ${blocoQCChuva(validacao, chuva)}
     <h2>Dados históricos</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
       ${card('Acumulado do ano', `${nf(a.ano.total_mm)} mm`, `${nf(a.pct_normal_anual, 0)}% da normal anual; ${a.ano.dias_chuva} dias com chuva (≥ 0,2 mm) em ${a.ano.dias_com_leitura} dias com leitura.`, chuva.meta)}
@@ -1465,6 +1481,181 @@ async function paginaCronograma() {
 
 
 
+/* ===== Motor único de decisão operacional =====
+   Fonte única das regras que antes viviam separadas (e divergiam) em
+   três lugares: Hoje (niveisDoDia/leitura cruzada, janela de 48 h),
+   Cronograma (avaliarFrentes/carregarCondicoesHoje, dia da frente) e
+   Boletim (aptidao em paginaRelatorios, medido). Quem decide nível,
+   gatilho e aptidão é decisaoOperacional(ctx); cada página só monta o
+   ctx com o que tem e traduz o resultado em texto leigo próprio.
+   Limiares são os da v1.8, declarados em LIMIARES_OPERACIONAIS;
+   parâmetros por frente, em FRENTES_OPERACIONAIS. Mudar limiar aqui
+   muda as três páginas juntas — é esse o ponto.
+   Unificações (regra contraditória eliminada, limiar preservado):
+   - solo saturado vale igual nas três: ANA > 300 mm/30 dias OU
+     > 150 mm/15 dias (o Cronograma só olhava 30 dias);
+   - aviso INMET é piso em todo lugar: chuva de tema chuva com
+     severidade >= 1 torna a chuva "provável" e >= 2 torna "forte"
+     para as frentes, mesmo com mm previsto baixo (antes, com mm
+     presente, o Cronograma ignorava o aviso; Hoje já aplicava piso);
+   - o Boletim não decide mais só pelo acumulado de 72 h: solo
+     saturado e CEMADEN >= 30 mm/72 h (limiares já usados no
+     alagamento) também condicionam/restringem a aptidão.
+   ctx: {dias: [{data, chuva, prob, tmax, vento, trovoada, descricao,
+   intensidade_max_mm_h, horas}], indiceDia, janelaAvisosDias (padrão
+   2; frente passa 1), avisos (lista explícita, ex.: vigentes agora;
+   sem ela, avisos que cruzam a janela a partir de dias[indiceDia]),
+   chuva/cem/alertas/rios (snapshots) ou valores explícitos
+   solo30Mm/solo15Mm/acc72MedidoMm/cem72MaxMm/pctRio,
+   condicaoMedidaVale (padrão: indiceDia <= 1 — medido hoje não se
+   projeta para D+2 em diante)}.
+   Devolve níveis 0–3 [chuva, alagamento, rio, calor] (rio null =
+   não projetado), os números da janela, gatilhos do dia da frente
+   (chuvaProvavel/chuvaForte/nCalorDia), solo/CEMADEN e a aptidão do
+   Boletim {nivel 0 liberada/1 condicionada/2 restrita, rotulo,
+   motivos}. Sem dado é null, nunca zero. */
+const numeroFinitoOuNull = v => (v === null || v === undefined || v === ''
+    || typeof v === 'boolean' || typeof v === 'object') ? null
+  : (Number.isFinite(Number(v)) ? Number(v) : null);
+const LIMIARES_OPERACIONAIS = Object.freeze({
+  chuva48Mm: [10, 30, 60],          // semáforo de chuva, 48 h
+  calorC: [32, 35, 38],             // semáforo de calor e triagem da frente
+  rioPercentil: [75, 90, 97],       // percentil do Paraíba na própria série
+  soloSaturado30dMm: 300, soloSaturado15dMm: 150,
+  cemaden72hMm: 30,                 // bônus de alagamento e aptidão
+  chuvaRelevante48Mm: 10, intensidadeRelevanteMmH: 10,
+  frenteChuvaProvavelMm: 2, frenteChuvaProvavelProb: 60,
+  frenteChuvaForteMm: 10,
+  aptidaoAcc72CondicionadaMm: 25, aptidaoAcc72RestritaMm: 50});
+/* Parâmetros por frente: gatilhos nomeiam o que a frente teme; os
+   limiares numéricos próprios (vento, frio) ficam declarados aqui,
+   não escondidos no texto do card. */
+const FRENTES_OPERACIONAIS = Object.freeze([
+  {id: 'ceu-aberto', icone: 'bi-sun', titulo: 'Trabalho a céu aberto em geral', cls: 'p4',
+   gatilhos: ['trovoada', 'chuvaForte', 'calor']},
+  {id: 'altura', icone: 'bi-person-arms-up', titulo: 'Trabalho em altura', cls: 'p4',
+   gatilhos: ['trovoada', 'vento', 'chuvaProvavel', 'calor'], ventoAdiarKmh: 40, ventoCriticoKmh: 60},
+  {id: 'terra', icone: 'bi-truck', titulo: 'Movimentação de terra', cls: 'p4',
+   gatilhos: ['chuvaForte', 'chuvaProvavel', 'soloSaturado']},
+  {id: 'escavacao', icone: 'bi-cone-striped', titulo: 'Escavações e valas', cls: 'p4',
+   gatilhos: ['chuvaForte', 'chuvaProvavel', 'soloSaturado']},
+  {id: 'pavimentacao', icone: 'bi-signpost-split', titulo: 'Pavimentação e cura da massa asfáltica', cls: 'p6',
+   gatilhos: ['chuvaProvavel', 'soloSaturado', 'frio', 'calor'], tmaxMinC: 10},
+  {id: 'concretagem', icone: 'bi-bricks', titulo: 'Concretagem e cura do concreto', cls: 'p6',
+   gatilhos: ['chuvaForte', 'chuvaProvavel', 'calor']},
+  {id: 'pintura', icone: 'bi-paint-bucket', titulo: 'Pintura e sinalização viária', cls: 'p4',
+   gatilhos: ['chuvaProvavel', 'calor']},
+  {id: 'drenagem', icone: 'bi-water', titulo: 'Drenagem e zeladoria', cls: 'p4',
+   gatilhos: ['trovoada']},
+].map(Object.freeze));
+function decisaoOperacional(ctx = {}) {
+  const L = LIMIARES_OPERACIONAIS;
+  const dias = (Array.isArray(ctx.dias) ? ctx.dias : [])
+    .filter(d => d && typeof d === 'object' && !ehVazio(d));
+  const indiceDia = Number.isInteger(ctx.indiceDia) ? ctx.indiceDia : 0;
+  const janela = dias.slice(indiceDia, indiceDia + 2);
+  const dia = janela[0] || null;
+  const soma = vals => !vals.length || vals.some(v => v === null) ? null
+    : vals.reduce((t, v) => t + v, 0);
+  const maximo = vals => vals.reduce((m, v) => v === null ? m
+    : Math.max(m ?? -Infinity, v), null);
+  const campo = (lista, nome) => lista.map(d => numeroFinitoOuNull(d[nome]));
+  const chuva48 = soma(campo(janela, 'chuva'));
+  const chuva72 = soma(campo(dias.slice(indiceDia, indiceDia + 3), 'chuva'));
+  const prob48 = maximo(campo(janela, 'prob'));
+  const maiorDia48 = maximo(campo(janela, 'chuva'));
+  const tmax48 = maximo(campo(janela, 'tmax'));
+  const tmax72 = maximo(campo(dias.slice(indiceDia, indiceDia + 3), 'tmax'));
+  const intensidade48 = maximo(janela.map(d => numeroFinitoOuNull(d.intensidade_max_mm_h)
+    ?? (Array.isArray(d.horas) ? maximo(d.horas.map(h => numeroFinitoOuNull(h?.chuva))) : null)));
+  const avisos = (Array.isArray(ctx.avisos) ? ctx.avisos
+      : dia?.data ? avisosNaJanela(ctx.alertas, dia.data, ctx.janelaAvisosDias ?? 2) : [])
+    .filter(v => v && typeof v === 'object' && !ehVazio(v));
+  const avChuvaSev = maxSev(avisosPorTema(avisos, 'chuva'));
+  const avCalorSev = maxSev(avisosPorTema(avisos, 'calor'));
+  const sevMaxGeral = maxSev(avisos);
+  const acumulado = janelaAna => numeroFinitoOuNull(
+    ctx.chuva?.atual?.acumulados?.[janelaAna]?.total_mm);
+  const solo30 = numeroFinitoOuNull(ctx.solo30Mm) ?? acumulado('30d');
+  const solo15 = numeroFinitoOuNull(ctx.solo15Mm) ?? acumulado('15d');
+  const acc72Medido = numeroFinitoOuNull(ctx.acc72MedidoMm) ?? acumulado('3d');
+  const cem72Max = numeroFinitoOuNull(ctx.cem72MaxMm)
+    ?? (ctx.cem ? maximo(acumuladosCemaden(ctx.cem)
+      .map(e => numeroFinitoOuNull(e.acc_72h))) : null);
+  const soloSaturado = (solo30 !== null && solo30 > L.soloSaturado30dMm)
+    || (solo15 !== null && solo15 > L.soloSaturado15dMm);
+  const condicaoMedidaVale = ctx.condicaoMedidaVale ?? (indiceDia <= 1);
+  /* Semáforos de 48 h (Hoje). Reserva sem mm: a condição descrita
+     parte de amarelo se fala em chuva/tempestade/pancada. */
+  let nChuva = nivelPorLimiares(chuva48, L.chuva48Mm);
+  if (nChuva === null) nChuva = janela.some(d =>
+    /chuva|tempestade|pancada/i.test(d.descricao || '')) ? 1 : 0;
+  nChuva = Math.max(nChuva, avChuvaSev);
+  const chuvaRelevante = (chuva48 !== null && chuva48 >= L.chuvaRelevante48Mm)
+    || (intensidade48 !== null && intensidade48 >= L.intensidadeRelevanteMmH);
+  let nAlag = nChuva;
+  if (condicaoMedidaVale && chuvaRelevante) {
+    if (soloSaturado && nAlag < 3) nAlag += 1;
+    if (cem72Max !== null && cem72Max >= L.cemaden72hMm && nAlag < 3) nAlag += 1;
+  }
+  nAlag = Math.min(3, Math.max(nAlag, avChuvaSev));
+  const par = ctx.rios?.paraiba;
+  const pctRio = numeroFinitoOuNull(ctx.pctRio) ?? (par && !ehVazio(par)
+    ? maximo([numeroFinitoOuNull(par.nivel_percentil_geral),
+              numeroFinitoOuNull(par.vazao_percentil_geral)]) : null);
+  const nRio = condicaoMedidaVale && pctRio !== null
+    ? nivelPorLimiares(pctRio, L.rioPercentil) : null;
+  const nCalor = Math.max(nivelPorLimiares(tmax48, L.calorC) ?? 0, avCalorSev);
+  /* Gatilhos do dia da frente (Cronograma), com piso de aviso. */
+  const chuvaDia = numeroFinitoOuNull(dia?.chuva);
+  const probDia = numeroFinitoOuNull(dia?.prob);
+  const tmaxDia = numeroFinitoOuNull(dia?.tmax);
+  const ventoDia = numeroFinitoOuNull(dia?.vento);
+  const semMm = chuvaDia === null;
+  const chuvaProvavel = avChuvaSev >= 1 || (!semMm
+    && (chuvaDia >= L.frenteChuvaProvavelMm
+      || (probDia !== null && probDia >= L.frenteChuvaProvavelProb)));
+  const chuvaForte = avChuvaSev >= 2
+    || (!semMm && chuvaDia >= L.frenteChuvaForteMm);
+  const nCalorDia = Math.max(nivelPorLimiares(tmaxDia, L.calorC) ?? 0, avCalorSev);
+  /* Aptidão do Boletim: medido + aviso + solo/CEMADEN, mesmos
+     limiares; motivos em linguagem comum para a página citar. */
+  const cemAlto = cem72Max !== null && cem72Max >= L.cemaden72hMm;
+  const motivos = [];
+  if (sevMaxGeral >= 2) motivos.push('aviso do INMET de Perigo ou Grande Perigo vigente');
+  if (acc72Medido !== null && acc72Medido >= L.aptidaoAcc72RestritaMm)
+    motivos.push(`acumulado medido de 72 h de ${nf(acc72Medido, 0)} mm (≥ ${L.aptidaoAcc72RestritaMm} mm)`);
+  const restrita = sevMaxGeral >= 2
+    || (acc72Medido !== null && acc72Medido >= L.aptidaoAcc72RestritaMm)
+    || (acc72Medido !== null && acc72Medido >= L.aptidaoAcc72CondicionadaMm
+      && (soloSaturado || cemAlto));
+  if (restrita && acc72Medido !== null
+      && acc72Medido >= L.aptidaoAcc72CondicionadaMm
+      && acc72Medido < L.aptidaoAcc72RestritaMm)
+    motivos.push(`chuva recente de ${nf(acc72Medido, 0)} mm em 72 h sobre `
+      + (soloSaturado ? 'solo saturado' : `bairro já com ${nf(cem72Max, 0)} mm em 72 h no CEMADEN`));
+  if (!restrita) {
+    if (acc72Medido !== null && acc72Medido >= L.aptidaoAcc72CondicionadaMm)
+      motivos.push(`chuva recente relevante (${nf(acc72Medido, 0)} mm medidos em 72 h)`);
+    if (avisos.length) motivos.push('aviso do INMET vigente');
+    if (soloSaturado) motivos.push('solo saturado (chuva medida de 15/30 dias acima do limiar)');
+    if (cemAlto) motivos.push(`pluviômetro CEMADEN com ${nf(cem72Max, 0)} mm em 72 h (≥ ${L.cemaden72hMm} mm)`);
+    if (acc72Medido === null) motivos.push('sem acumulado medido de 72 h no snapshot para confirmar a liberação');
+  }
+  const aptidao = restrita
+    ? {nivel: 2, rotulo: 'Restrita', motivos}
+    : motivos.length
+      ? {nivel: 1, rotulo: 'Condicionada', motivos}
+      : {nivel: 0, rotulo: 'Liberada com monitoramento', motivos};
+  return {niveis: [nChuva, nAlag, nRio, nCalor], nChuva, nAlag, nRio, nCalor,
+    chuva48, chuva72, prob48, maiorDia48, intensidade48, tmax48, tmax72,
+    chuvaRelevante, condicaoMedidaVale, solo30, solo15, soloSaturado,
+    acc72Medido, cem72Max, pctRio, avisos, avChuvaSev, avCalorSev,
+    sevMaxGeral, dia, chuvaDia, probDia, tmaxDia, ventoDia,
+    trovoada: !!dia?.trovoada, semMm, chuvaProvavel, chuvaForte,
+    nCalorDia, aptidao};
+}
+
 /* ===== Frentes de trabalho × clima (v1.3 Beta) =====
    Cada frente de intervenção urbana recebe veredito do dia (liberado,
    condicionado, adiar) a partir da previsão (chuva, probabilidade,
@@ -1472,76 +1663,77 @@ async function paginaCronograma() {
    (chuva ANA acumulada). Regras declaradas no texto de cada card;
    orientação de planejamento, decisão final do responsável pela obra. */
 function avaliarFrentes(dia, ctx) {
-  const chuvaMm = dia.chuva, prob = dia.prob ?? 0, tmax = dia.tmax, vento = dia.vento ?? 0;
-  const solo30 = ctx.chuva.atual.acumulados['30d'].total_mm;
-  const soloSaturado = solo30 > 300;
-  const avChuva = maxSev(avisosPorTema(avisosNaData(ctx.alertas, dia.data), 'chuva'));
-  const avCalor = maxSev(avisosPorTema(avisosNaData(ctx.alertas, dia.data), 'calor'));
-  const semMm = chuvaMm === null || chuvaMm === undefined;
-  const chuvaProvavel = semMm ? avChuva >= 1 : (chuvaMm >= 2 || prob >= 60);
-  const chuvaForte = semMm ? avChuva >= 2 : chuvaMm >= 10;
-  const calor = Math.max(nivelPorLimiares(tmax, [32, 35, 38]) ?? 0, avCalor);
+  /* Gatilhos e solo vêm do motor único (decisaoOperacional), com os
+     avisos do dia da frente; aqui só o veredito e o texto de cada
+     frente, com título/ícone/classe de FRENTES_OPERACIONAIS. */
+  const dec = decisaoOperacional({dias: [dia], indiceDia: 0,
+    janelaAvisosDias: 1, chuva: ctx.chuva, alertas: ctx.alertas});
+  const {chuvaDia: chuvaMm, probDia: prob, tmaxDia: tmax, ventoDia: vento,
+    solo30, soloSaturado, semMm, chuvaProvavel, chuvaForte,
+    nCalorDia: calor} = dec;
+  const [pCeu, pAltura, pTerra, pEscavacao, pPavimento, pConcreto,
+    pPintura, pDrenagem] = FRENTES_OPERACIONAIS;
   const V = (nivel, frase) => [nivel, frase];
   return [
-    ['bi-sun', 'Trabalho a céu aberto em geral',
+    [pCeu.icone, pCeu.titulo,
       dia.trovoada ? V(3, 'Adiar no período da trovoada')
         : chuvaForte ? V(2, 'Condicionado: reduzir frente e proteger material')
         : calor >= 2 ? V(2, 'Condicionado pelo calor: jornada reorganizada')
         : V(0, 'Liberado'),
       `Chuva, raio e calor são os três freios do serviço externo. ${rotuloDia(dia.data)} (${dataBR(dia.data)}): ${esc(dia.descricao)},
        máxima de ${nf(tmax, 0)} °C${semMm ? '' : `, chuva prevista de ${nf(chuvaMm)} mm (${nf(prob, 0)}%)`}.
-       Solo com ${nf(solo30, 0)} mm em 30 dias${soloSaturado ? ' — saturado, a água nova escoa em vez de infiltrar' : ''}.
-       NR-9 e NR-18.`, 'p4'],
-    ['bi-person-arms-up', 'Trabalho em altura',
-      dia.trovoada || vento >= 40 ? V(3, 'Adiar: raio ou vento forte')
+       Solo com ${nf(solo30, 0)} mm em 30 dias (${nf(dec.solo15, 0)} mm em 15 dias)${soloSaturado ? ' — saturado pela régua única (> 300 mm/30 dias ou > 150 mm/15 dias), a água nova escoa em vez de infiltrar' : ''}.
+       NR-9 e NR-18.`, pCeu.cls],
+    [pAltura.icone, pAltura.titulo,
+      dia.trovoada || (vento !== null && vento >= pAltura.ventoAdiarKmh) ? V(3, 'Adiar: raio ou vento forte')
         : chuvaProvavel ? V(2, 'Condicionado: superfície molhada escorrega')
         : calor >= 3 ? V(2, 'Condicionado: calor extremo em altura')
         : V(0, 'Liberado com rotina NR-35'),
       `Andaime, telhado e poste param com trovoada, rajada forte ou piso molhado.
        Rajada prevista: ${dia.vento === null ? 'sem dado na reserva' : nf(vento, 0) + ' km/h'}.
-       NR-35 (altura) e NR-10 quando há rede elétrica.`, 'p4'],
-    ['bi-truck', 'Movimentação de terra',
+       NR-35 (altura) e NR-10 quando há rede elétrica.`, pAltura.cls],
+    [pTerra.icone, pTerra.titulo,
       chuvaForte || soloSaturado && chuvaProvavel ? V(3, 'Adiar: solo saturado não compacta')
         : chuvaProvavel || soloSaturado ? V(2, 'Condicionado: solo saturado, só com janela seca confirmada e drenagem da frente')
         : V(0, 'Liberado'),
-      `Terra molhada não atinge compactação e vira lama no transporte. Com ${nf(solo30, 0)} mm em 30 dias,
+      `Terra molhada não atinge compactação e vira lama no transporte. Com ${nf(solo30, 0)} mm em 30 dias (${nf(dec.solo15, 0)} mm em 15 dias),
        ${soloSaturado ? 'o solo já está saturado: qualquer chuva nova atrapalha' : 'o solo ainda absorve chuva leve'}.
-       NR-18.`, 'p4'],
-    ['bi-cone-striped', 'Escavações e valas',
+       NR-18.`, pTerra.cls],
+    [pEscavacao.icone, pEscavacao.titulo,
       chuvaForte ? V(3, 'Adiar e proteger a vala aberta')
         : chuvaProvavel || soloSaturado ? V(2, 'Condicionado: escoramento e bomba revisados')
         : V(0, 'Liberado com escoramento'),
       `Vala em solo encharcado desmorona e enche de água. ${soloSaturado
         ? 'Solo saturado pede escoramento reforçado e motobomba de prontidão mesmo sem chuva no dia.'
-        : 'Manter escoramento, acesso seguro e material afastado da borda.'} NR-18.`, 'p4'],
-    ['bi-signpost-split', 'Pavimentação e cura da massa asfáltica',
+        : 'Manter escoramento, acesso seguro e material afastado da borda.'} NR-18.`, pEscavacao.cls],
+    [pPavimento.icone, pPavimento.titulo,
       chuvaProvavel ? V(3, 'Adiar: asfalto não pega em base molhada')
         : soloSaturado ? V(2, 'Condicionado: base sobre solo saturado, conferir umidade e drenagem antes de usinar')
-        : tmax < 10 ? V(2, 'Condicionado: massa esfria rápido demais')
+        : tmax !== null && tmax < pPavimento.tmaxMinC ? V(2, 'Condicionado: massa esfria rápido demais')
         : calor >= 3 ? V(1, 'Liberado com atenção ao calor da equipe')
         : V(0, 'Liberado: janela boa de pavimentação'),
       `A massa asfáltica precisa de base seca e tempo para compactar e curar antes da chuva;
        água na base gera buraco precoce. ${semMm ? 'Sem mm previsto na reserva: confirmar na previsão antes de usinar.'
-        : `Chuva prevista de ${nf(chuvaMm)} mm com ${nf(prob, 0)}% de probabilidade.`}`, 'p6'],
-    ['bi-bricks', 'Concretagem e cura do concreto',
+        : `Chuva prevista de ${nf(chuvaMm)} mm com ${nf(prob, 0)}% de probabilidade.`}`, pPavimento.cls],
+    [pConcreto.icone, pConcreto.titulo,
       chuvaForte ? V(3, 'Adiar ou cobrir: chuva lava o concreto fresco')
         : calor >= 3 ? V(2, 'Condicionado: cura úmida reforçada contra fissura')
         : chuvaProvavel ? V(2, 'Condicionado: lona e janela confirmada')
         : V(0, 'Liberado'),
       `Concreto fresco perde resistência com chuva direta e fissura com calor e vento secando rápido demais.
-       Máxima de ${nf(tmax, 0)} °C no dia${calor >= 2 ? ': molhar a cura e evitar o pico do meio-dia' : ''}. NR-18.`, 'p6'],
-    ['bi-paint-bucket', 'Pintura e sinalização viária',
+       Máxima de ${nf(tmax, 0)} °C no dia${calor >= 2 ? ': molhar a cura e evitar o pico do meio-dia' : ''}. NR-18.`, pConcreto.cls],
+    [pPintura.icone, pPintura.titulo,
       chuvaProvavel ? V(3, 'Adiar: tinta não adere em piso úmido')
         : calor >= 3 ? V(1, 'Liberado cedo: calor acelera a secagem')
         : V(0, 'Liberado'),
       `Sinalização horizontal exige pavimento seco e algumas horas sem chuva para curar.
-       ${chuvaProvavel ? 'A probabilidade de chuva fecha a janela neste dia.' : 'Janela aberta, preferindo a manhã.'}`, 'p4'],
-    ['bi-water', 'Drenagem e zeladoria',
+       ${chuvaProvavel ? 'A probabilidade de chuva fecha a janela neste dia.' : 'Janela aberta, preferindo a manhã.'}`, pPintura.cls],
+    [pDrenagem.icone, pDrenagem.titulo,
       dia.trovoada ? V(2, 'Condicionado: equipe fora de córrego na trovoada')
         : V(0, 'Liberado — e prioritário antes da chuva'),
       `Limpeza de boca de lobo, desassoreamento e poda preventiva rendem mais antes da chuva forte.
        ${soloSaturado ? 'Com solo saturado, drenagem limpa é a diferença entre escoar e alagar.' : ''}
-       Nunca entrar em galeria ou córrego com chuva a montante. NR-18 e NR-33 quando houver espaço confinado.`, 'p4'],
+       Nunca entrar em galeria ou córrego com chuva a montante. NR-18 e NR-33 quando houver espaço confinado.`, pDrenagem.cls],
   ];
 }
 function blocoFrentes(dias, ctx) {
@@ -1557,7 +1749,8 @@ function blocoFrentes(dias, ctx) {
   return `<h2><i class="bi bi-clipboard2-check"></i> O que o tempo permite em cada frente</h2>
     <p class="subtitulo">Escolha o dia e veja, frente a frente, o que está liberado, condicionado ou para adiar —
     e o porquê, em linguagem comum. Cruzamento da previsão do dia com os avisos do INMET e com a chuva já medida
-    no solo. Calor aqui é triagem pela máxima prevista, não medição de IBUTG da NR-15, Anexo 3.
+    no solo, pelos mesmos limiares da leitura cruzada da página Hoje e da aptidão do Boletim — um motor único
+    de decisão, sem regra paralela por página. Calor aqui é triagem pela máxima prevista, não medição de IBUTG da NR-15, Anexo 3.
     Orientação de planejamento: a decisão final é do responsável pela obra, com avaliação no local.</p>
     <div class="d-flex flex-wrap gap-2 mb-3">${botoes}</div>
     <div id="frentes-grade">${grade(dias[0])}</div>`;
@@ -1644,7 +1837,12 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
           + 0.00085282 * T * R * R - 0.00000199 * T * T * R * R;
         return (hi - 32) * 5 / 9; })();
   const icHoje = indiceCalor(hoje.tmax, hoje.umidade);
-  const nCalor = Math.max(nivelPorLimiares(hoje.tmax, [32, 35, 38]) ?? 0, maxSev(avCalor));
+  /* Níveis/gatilhos do motor único, com os avisos vigentes agora
+     como lista explícita (é o "hoje" desta página, não a janela
+     de 48 h da leitura cruzada). */
+  const decHoje = decisaoOperacional({dias: [hoje], indiceDia: 0,
+    avisos: vig, chuva});
+  const nCalor = decHoje.nCalorDia;
   const txtTriagemCalor = `Triagem de calor da ferramenta: máxima prevista de ${nf(hoje.tmax, 0)} °C`
     + (icHoje !== null ? ` e índice de calor estimado de ${nf(icHoje, 0)} °C (umidade média prevista de ${nf(hoje.umidade, 0)}%)` : '')
     + '. Isto não substitui a medição de IBUTG exigida pela NR-15, Anexo 3, no local de trabalho.';
@@ -1654,7 +1852,7 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
     'se a frente for pesada ou prolongada, medir o IBUTG no local antes de decidir jornada. NR-9 (controle das exposições ocupacionais).']);
   else if (nCalor === 1) recs.push(['bi-thermometer-sun', 1, 'Calor — hidratação e pausas',
     `${txtTriagemCalor} Hidratação frequente, sombra nas pausas e EPI adequado ao sol. NR-6 (EPI).`]);
-  const chuvaForte = (hoje.chuva !== null && hoje.chuva >= 10) || maxSev(avChuva) >= 2;
+  const chuvaForte = decHoje.chuvaForte;
   if (hoje.trovoada || maxSev(avChuva) >= 1) recs.push(['bi-cloud-lightning-rain', Math.max(2, maxSev(avChuva)),
     'Raios e tempestade — suspender altura e eletricidade',
     `${esc(hoje.descricao)}${avChuva.length ? '; aviso INMET vigente: ' + avChuva.map(v => esc(v.descricao) + ' (' + esc(v.severidade) + ')').join('; ') : ''}. ` +
@@ -1663,7 +1861,8 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
   else if (chuvaForte) recs.push(['bi-cloud-rain-heavy', 2, 'Chuva forte — frente sensível suspensa',
     `Chuva prevista de ${nf(hoje.chuva)} mm no dia. Suspender pavimentação, terraplanagem, pintura e concretagem sem cobertura; ` +
     'redobrar atenção a vala, encosta e margem de córrego. Base: NR-18 (construção) e NR-9 (riscos ocupacionais).']);
-  if (hoje.vento !== null && hoje.vento >= 40) recs.push(['bi-wind', hoje.vento >= 60 ? 3 : 2, 'Vento forte — içamento e altura',
+  const pAlturaHoje = FRENTES_OPERACIONAIS.find(f => f.id === 'altura');
+  if (hoje.vento !== null && hoje.vento >= pAlturaHoje.ventoAdiarKmh) recs.push(['bi-wind', hoje.vento >= pAlturaHoje.ventoCriticoKmh ? 3 : 2, 'Vento forte — içamento e altura',
     `Rajada máxima prevista de ${nf(hoje.vento, 0)} km/h. Suspender içamento de carga, trabalho em andaime e telhado e fixar material solto. ` +
     'Base: NR-35 (trabalho em altura) e NR-18 (construção).']);
   recs.push(['bi-shield-check', 0, 'EPI e rotina de sempre',
@@ -1760,9 +1959,508 @@ function blocoLogAtualizacoes(status) {
     É aqui que você, eu e qualquer leitor vemos se algum dado está desatualizado: fonte com erro mantém o último dado bom
     e aparece marcada na tabela de fontes abaixo.</p>${blocos}`;
 }
+/* ===== Validação das regras (data/validacao.json, opcional) =====
+   Schema flexível e defensivo, porque o arquivo é gerado fora da
+   tela e pode evoluir: aceita hindcast (objeto, lista ou
+   por_limiar/limiares/resultados), modelos (lista ou mapa
+   nome→métricas), correlacao (valor único, pares ou lista), qc com
+   antes/depois (objetos planos, temas aninhados como
+   sequencia_seca/climatologia, e lista de suspeitos) e
+   sensibilidade (±15%). Chave em português ou inglês, métrica como
+   fração 0–1 ou percentual. O que faltar vira "ainda não publicado
+   neste arquivo", nunca número inventado; arquivo ausente degrada
+   para a explicação leiga, sem faixa de erro. */
+const ehObjetoPlano = v => !!v && typeof v === 'object'
+  && !Array.isArray(v) && !ehVazio(v);
+const primeiroValorVal = (obj, chaves) => {
+  if (!ehObjetoPlano(obj)) return undefined;
+  for (const c of chaves)
+    if (obj[c] !== undefined && obj[c] !== null && obj[c] !== '') return obj[c];
+  return undefined;
+};
+const primeiroNumeroVal = (obj, chaves) =>
+  numeroFinitoOuNull(primeiroValorVal(obj, chaves));
+const listaRegistrosVal = x => Array.isArray(x) ? x.filter(ehObjetoPlano)
+  : ehObjetoPlano(x) ? Object.entries(x)
+      .filter(([, v]) => ehObjetoPlano(v))
+      .map(([nome, v]) => ({nome, ...v})) : [];
+const metricaVal = (obj, chaves) => primeiroNumeroVal(obj, chaves)
+  ?? primeiroNumeroVal(obj?.metricas, chaves)
+  ?? primeiroNumeroVal(obj?.scores, chaves)
+  ?? primeiroNumeroVal(obj?.resultado, chaves)
+  ?? primeiroNumeroVal(obj?.matriz_nivel_maior_igual_2, chaves)
+  ?? primeiroNumeroVal(obj?.matriz_confusao_nivel_maior_igual_2, chaves);
+const fmtFracaoVal = v => { if (v === null || v === undefined) return '—';
+  const pct = v <= 1 ? v * 100 : v;
+  return nf(pct, Number.isInteger(pct) ? 0 : 1) + '%'; };
+const fmtNumeroVal = (v, dec = 2) => {
+  const n = numeroFinitoOuNull(v); return n === null ? '—' : nf(n, dec); };
+const humanizarChaveVal = c => String(c).replace(/_/g, ' ')
+  .replace(/\bmm\b/g, '(mm)').replace(/\bdias\b/g, '(dias)')
+  .replace(/^./, letra => letra.toUpperCase());
+const CHAVES_POD = ['pod', 'POD', 'pod_probabilidade_deteccao', 'probabilidade_deteccao', 'taxa_deteccao', 'deteccao'];
+const CHAVES_FAR = ['far', 'FAR', 'far_razao_falso_alarme', 'taxa_alarme_falso', 'false_alarm_ratio', 'alarmes_falsos_pct'];
+const CHAVES_CSI = ['csi', 'CSI', 'csi_indice_sucesso_critico', 'indice_sucesso_critico', 'critical_success_index'];
+const CHAVES_N = ['n', 'n_dias', 'dias_avaliaveis', 'dias', 'casos', 'n_casos', 'amostra'];
+const textoPeriodoVal = obj => {
+  const p = primeiroValorVal(obj, ['periodo', 'período', 'janela']);
+  if (typeof p === 'string' && p) return p;
+  const ini = primeiroValorVal(obj, ['inicio', 'data_inicio', 'de']);
+  const fim = primeiroValorVal(obj, ['fim', 'data_fim', 'ate', 'até']);
+  return ini || fim ? `${dataBR(ini)} a ${dataBR(fim)}` : '';
+};
+/* Linhas antes/depois do QC, de qualquer dos formatos aceitos.
+   Devolve [{rotulo, antes, depois}] só com valor escalar. */
+function linhasQCVal(qc) {
+  if (!ehObjetoPlano(qc)) return [];
+  const linhas = [], vistos = new Set();
+  const escalar = v => v === null || v === undefined ? null
+    : (typeof v === 'number' || typeof v === 'string'
+      || typeof v === 'boolean') ? v : null;
+  const adicionar = (rotulo, antes, depois) => {
+    antes = escalar(antes); depois = escalar(depois);
+    if (antes === null && depois === null) return;
+    const chave = `${rotulo}|${antes}|${depois}`;
+    if (vistos.has(chave)) return;
+    vistos.add(chave); linhas.push({rotulo, antes, depois});
+  };
+  const achatar = (prefixo, antesObj, depoisObj) => {
+    const chaves = new Set([...Object.keys(ehObjetoPlano(antesObj) ? antesObj : {}),
+      ...Object.keys(ehObjetoPlano(depoisObj) ? depoisObj : {})]);
+    for (const c of chaves) {
+      const a = antesObj?.[c], d = depoisObj?.[c];
+      if (ehObjetoPlano(a) || ehObjetoPlano(d))
+        achatar(`${prefixo} — ${humanizarChaveVal(c)}`, a, d);
+      else adicionar(`${prefixo} — ${humanizarChaveVal(c)}`, a, d);
+    }
+  };
+  /* Temas aninhados: qc.sequencia_seca {antes, depois} etc. */
+  for (const [chave, rotulo] of [['sequencia_seca', 'Sequência seca'],
+      ['climatologia', 'Climatologia'], ['total', 'Total'],
+      ['media', 'Média'], ['mediana', 'Mediana']]) {
+    const tema = qc[chave];
+    if (!ehObjetoPlano(tema)) continue;
+    const antes = primeiroValorVal(tema,
+      ['antes', 'antes_dias', 'antes_mm', 'valor_antes', 'bruto']);
+    const depois = primeiroValorVal(tema,
+      ['depois', 'depois_dias', 'depois_mm', 'valor_depois', 'corrigido', 'limpo']);
+    if (ehObjetoPlano(antes) || ehObjetoPlano(depois))
+      achatar(rotulo, antes, depois);
+    else adicionar(rotulo, antes, depois);
+  }
+  /* Objetos planos: qc.antes {...} × qc.depois {...}. */
+  if (ehObjetoPlano(qc.antes) || ehObjetoPlano(qc.depois))
+    achatar('Série', qc.antes, qc.depois);
+  /* Schema publicado: qc.impactos_antes_depois com sequência seca,
+     climatologia out–nov e ERA5×ANA com/sem o período suspeito. */
+  const impactos = qc.impactos_antes_depois;
+  if (ehObjetoPlano(impactos)) {
+    const seq = impactos.sequencia_seca_ana;
+    const fmtSeq = x => ehObjetoPlano(x) && numeroFinitoOuNull(x.dias) !== null
+      ? `${ni(x.dias)} dias (${dataBR(x.inicio)} a ${dataBR(x.fim)})` : null;
+    if (ehObjetoPlano(seq)) adicionar('Sequência seca mais longa — ANA',
+      fmtSeq(seq.publicada_snapshot_chuva ?? seq.recalculada_com_periodo_suspeito),
+      fmtSeq(seq.recalculada_sem_periodo_suspeito));
+    const clim = impactos.climatologia_out_nov_ana;
+    if (ehObjetoPlano(clim)) {
+      adicionar('Climatologia out+nov ANA — média (mm)',
+        clim.media_com_2019_mm, clim.media_sem_2019_mm);
+      adicionar('Climatologia out+nov ANA — mediana (mm)',
+        clim.mediana_com_2019_mm, clim.mediana_sem_2019_mm);
+    }
+    const era5QC = impactos.era5_x_ana_antes_depois;
+    if (ehObjetoPlano(era5QC))
+      achatar('ERA5 × ANA diário', era5QC.com_periodo_suspeito,
+        era5QC.sem_periodo_suspeito);
+  }
+  return linhas.map(l => ({...l,
+    rotulo: l.rotulo.replace(/^Série — /, '')}));
+}
+const fmtValorQCVal = v => v === null || v === undefined ? '—'
+  : typeof v === 'boolean' ? (v ? 'sim' : 'não')
+  : typeof v === 'number' ? nf(v, Number.isInteger(v) ? 0 : 2)
+  : esc(v);
+function tabelaQCVal(qc, limite = 14) {
+  const linhas = linhasQCVal(qc);
+  if (!linhas.length) return '';
+  return tabela(['Indicador conferido', 'Antes (como veio)', 'Depois do QC'],
+    linhas.slice(0, limite).map(l =>
+      [esc(l.rotulo), fmtValorQCVal(l.antes), fmtValorQCVal(l.depois)]))
+    + (linhas.length > limite
+      ? `<div class="leitura">Mostrando ${limite} de ${linhas.length} indicadores do arquivo; o restante está em <code>data/validacao.json</code> (dados brutos).</div>` : '');
+}
+/* Períodos suspeitos: chuva.json (qualidade.suspeito/suspeitos) e/ou
+   validacao.json (qc.suspeito/suspeitos), item texto ou objeto. */
+function listaSuspeitosVal(validacao, chuva) {
+  const fontesSuspeito = [chuva?.qualidade, validacao?.qc,
+    validacao?.qualidade, validacao];
+  const itens = [], vistos = new Set();
+  for (const fonteSuspeito of fontesSuspeito) {
+    if (!ehObjetoPlano(fonteSuspeito)) continue;
+    for (const chave of ['suspeito', 'suspeitos', 'dias_suspeitos',
+        'periodos_suspeitos', 'periodos_suspeitos_razao_mensal',
+        'trechos_suspeitos', 'suspeitos_qc']) {
+      const bruto = fonteSuspeito[chave];
+      const lista = Array.isArray(bruto) ? bruto
+        : (bruto === null || bruto === undefined ? [] : [bruto]);
+      for (const item of lista) {
+        if (item === null || item === undefined || item === '') continue;
+        const chaveItem = typeof item === 'object'
+          ? JSON.stringify(item) : String(item);
+        if (vistos.has(chaveItem)) continue;
+        vistos.add(chaveItem); itens.push(item);
+      }
+    }
+  }
+  const seqSuspeitas = validacao?.qc?.sequencias_secas_longas;
+  if (Array.isArray(seqSuspeitas))
+    for (const item of seqSuspeitas)
+      if (ehObjetoPlano(item) && item.suspeita === true) {
+        const chaveItem = JSON.stringify(item);
+        if (!vistos.has(chaveItem)) { vistos.add(chaveItem); itens.push(item); }
+      }
+  return itens;
+}
+function textoSuspeitoVal(item) {
+  if (!ehObjetoPlano(item)) return esc(item);
+  const ini = primeiroValorVal(item, ['data', 'inicio', 'data_inicio', 'de']);
+  const fim = primeiroValorVal(item, ['fim', 'data_fim', 'ate', 'até']);
+  const mesIni = primeiroValorVal(item, ['mes_inicio']);
+  const mesFim = primeiroValorVal(item, ['mes_fim']);
+  const fmtMes = m => /^\d{4}-\d{2}$/.test(String(m ?? ''))
+    ? `${String(m).slice(5, 7)}/${String(m).slice(0, 4)}` : esc(m);
+  const motivo = primeiroValorVal(item, ['motivo', 'razao', 'razão', 'descricao', 'tipo', 'direcao', 'critério', 'criterio']);
+  const estacao = primeiroValorVal(item, ['estacao', 'estação', 'nome_estacao', 'fonte']);
+  const duracao = primeiroNumeroVal(item,
+    ['sequencia_dias', 'dias_zero_consecutivos', 'duracao_dias', 'dias', 'n_dias']);
+  const valor = primeiroNumeroVal(item,
+    ['total_estacao_mm', 'valor_mm', 'mm', 'total_mm', 'valor']);
+  const referencia = primeiroNumeroVal(item, ['total_referencia_mm']);
+  return [ini ? `<strong>${dataBR(ini)}${fim && fim !== ini ? ' a ' + dataBR(fim) : ''}</strong>`
+      : mesIni ? `<strong>${fmtMes(mesIni)}${mesFim && mesFim !== mesIni ? ' a ' + fmtMes(mesFim) : ''}</strong>` : '',
+    estacao ? esc(estacao) : '',
+    duracao !== null ? `${ni(duracao)} dias` : '',
+    valor !== null ? `${nf(valor)} mm na estação${referencia !== null ? ` contra ${nf(referencia)} mm de referência das outras` : ''}` : '',
+    motivo ? esc(motivo) : ''].filter(Boolean).join(' · ')
+    || esc(JSON.stringify(item));
+}
+const glossarioMetricasVal = () => `
+  <div class="row g-3">
+    <div class="col-md-4"><div class="border rounded p-3 h-100">
+      <div class="fw-semibold">POD — quantos eventos reais a regra pegou</div>
+      <div class="leitura">De cada 100 dias em que o evento aconteceu de verdade
+      (por exemplo, chuva acima do limiar), quantos a regra sinalizou antes.
+      POD de 80% = pegou 80, deixou escapar 20. Quanto maior, melhor —
+      mas regra que alarma todo dia também tem POD alto.</div></div></div>
+    <div class="col-md-4"><div class="border rounded p-3 h-100">
+      <div class="fw-semibold">FAR — quantos alarmes eram falsos</div>
+      <div class="leitura">De cada 100 vezes em que a regra alarmou, quantas
+      não se confirmaram. FAR de 30% = 30 alarmes à toa em 100.
+      Quanto menor, melhor. É o preço de alarmar cedo: alarme falso
+      repetido faz a equipe parar de acreditar no semáforo.</div></div></div>
+    <div class="col-md-4"><div class="border rounded p-3 h-100">
+      <div class="fw-semibold">CSI — o placar geral, sem contar o óbvio</div>
+      <div class="leitura">Junta acertos, alarmes falsos e eventos perdidos
+      num número só, sem premiar os dias tranquilos em que nada aconteceu
+      e nada foi alarmado. CSI de 50% é um placar honesto para chuva;
+      perto de 100% seria perfeição, que previsão de chuva não tem.</div></div></div>
+  </div>`;
+const textoSensibilidadeVal = () => `
+  <p class="leitura"><strong>Sensibilidade de ±15%:</strong> repetimos a conta
+  com os limiares 15% menores e 15% maiores (por exemplo, o limiar de
+  30 mm em 48 h vira 25,5 mm e 34,5 mm). Se POD, FAR e CSI mudam pouco,
+  a conclusão não depende de um número mágico; se mudam muito, o limiar
+  é frágil e o semáforo deve ser lido com cautela perto da fronteira.</p>`;
+const limitacoesValidacaoVal = validacao => {
+  const doArquivo = validacao?.limitacoes ?? validacao?.limitações
+    ?? validacao?.meta?.limitacoes;
+  const listaArquivo = (Array.isArray(doArquivo) ? doArquivo
+    : typeof doArquivo === 'string' && doArquivo ? [doArquivo] : [])
+    .filter(x => typeof x === 'string' && x.trim());
+  return [...listaArquivo,
+    'Hindcast é teste no passado: bom desempenho atrás não garante o próximo evento, principalmente fora do período testado.',
+    'A previsão histórica guardada é curta (arquivo de previsões desde dez/2026; INMET/CPTEC não publicam o histórico), então parte da validação usa a chuva medida como referência do evento, não a previsão que existia no dia.',
+    'Uma estação (ANA 58204000) e três pluviômetros não enxergam todo bairro: evento localizado pode escapar da validação e do semáforo.',
+    'Dia sem leitura não é zero e sai das contas; anos com falha longa (2021/2022) pesam menos ou ficam fora, o que encurta a amostra.',
+    'POD/FAR/CSI dependem do limiar que define "evento": mudar a definição muda o placar, por isso o limiar vai declarado em cada linha.'];
+};
+function blocoValidacao(validacao) {
+  const cabecalho = `
+    <h2>Validação das regras — teste no passado e conferência de qualidade</h2>
+    <p class="subtitulo">Em linguagem simples: antes de confiar no semáforo,
+    a gente testa a regra em dias que já aconteceram e confere se a série
+    medida tem trecho suspeito. É o mesmo motor de decisão da página Hoje,
+    das frentes do Cronograma e da aptidão do Boletim — um limiar só,
+    validado num lugar só.</p>`;
+  if (!ehObjetoPlano(validacao) || !Object.keys(validacao).length) {
+    return `${cabecalho}
+    <div class="card-obs mb-3" style="border-top:5px solid #a86e00">
+      <div class="rotulo"><i class="bi bi-clipboard2-pulse"></i> Validação ainda não publicada</div>
+      <p class="leitura">O arquivo de validação (<code>data/validacao.json</code>)
+      ainda não foi publicado nesta versão, então <strong>não mostramos
+      placar nenhum</strong> — número de validação inventado seria pior que
+      a ausência dele. Quando o arquivo entrar, este bloco mostra sozinho:
+      o teste no passado (<em>hindcast</em>: aplicar os limiares atuais a dias
+      já medidos e contar acertos, alarmes falsos e eventos perdidos), a
+      comparação entre modelos, a correlação entre estações e a conferência
+      de qualidade da série (QC), com o antes e o depois.</p>
+      ${glossarioMetricasVal()}
+      ${textoSensibilidadeVal()}
+      <p class="leitura">O resultado de ±15% também entra com o arquivo;
+      até lá, trate os limiares como regra declarada e auditável, não como
+      regra já comprovada no passado.</p>
+      <div class="fw-semibold mt-2">Limitações desta validação</div>
+      <ul class="leitura mb-0">${limitacoesValidacaoVal(null)
+        .map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>`;
+  }
+  const hind = validacao.hindcast ?? validacao.hindcast_semaforo;
+  let linhasHind = listaRegistrosVal(
+    hind?.por_limiar ?? hind?.limiares ?? hind?.resultados ?? hind);
+  if (!linhasHind.length && ehObjetoPlano(hind)
+      && metricaVal(hind, CHAVES_POD) !== null) linhasHind = [hind];
+  /* Schema publicado: matriz de confusão do nível ≥ 2 (laranja ou
+     mais) contra os eventos datados registrados. */
+  if (!linhasHind.length && ehObjetoPlano(hind?.matriz_confusao_nivel_maior_igual_2))
+    linhasHind = [{nome: 'Semáforo laranja ou mais (nível ≥ 2)',
+      n: hind.dias_avaliaveis, ...hind.matriz_confusao_nivel_maior_igual_2}];
+  const freqCores = ehObjetoPlano(hind?.alagamento_pct_por_cor)
+    ? tabela(['Cor do semáforo de alagamento no hindcast', 'Dias', '% dos dias avaliáveis'],
+        ['verde', 'amarelo', 'laranja', 'vermelho']
+          .filter(cor => ehObjetoPlano(hind.alagamento_pct_por_cor[cor]))
+          .map(cor => [cor, ni(hind.alagamento_pct_por_cor[cor].dias),
+            nf(hind.alagamento_pct_por_cor[cor].pct) + '%'])) : '';
+  const leituraArquivo = obj => typeof obj?.leitura === 'string' && obj.leitura
+    ? `<p class="leitura"><strong>Leitura do arquivo de validação:</strong> ${esc(obj.leitura)}</p>` : '';
+  const temContagens = linhasHind.some(r =>
+    metricaVal(r, ['acertos', 'hits', 'verdadeiros_positivos', 'tp']) !== null
+    || metricaVal(r, ['alarmes_falsos', 'falsos_positivos', 'fp']) !== null
+    || metricaVal(r, ['eventos_perdidos', 'perdidos', 'falsos_negativos', 'fn']) !== null);
+  const periodoHind = textoPeriodoVal(hind) || textoPeriodoVal(validacao);
+  const blocoHind = linhasHind.length ? `
+    <h3 class="rel-secao"><i class="bi bi-clock-history"></i> Hindcast — a regra testada no passado${periodoHind ? ` (${esc(periodoHind)})` : ''}</h3>
+    <p class="leitura">Aplicamos os limiares de hoje a dias já medidos e
+    contamos o placar${primeiroNumeroVal(hind, ['dias_avaliaveis']) !== null
+      ? ` (${ni(hind.dias_avaliaveis)} dias avaliáveis${primeiroNumeroVal(hind, ['dias_excluidos_sem_cobertura']) !== null ? `, ${ni(hind.dias_excluidos_sem_cobertura)} excluídos sem cobertura` : ''})` : ''}.
+    Leia assim: POD alto com FAR também alto é regra
+    nervosa; POD baixo é regra que deixa evento escapar — e, com poucos
+    eventos registrados, o placar tem margem larga: a frequência com que
+    o semáforo alarma é o número mais acionável.</p>
+    ${freqCores}
+    ${tabela(['Limiar do evento', 'Dias testados (n)', 'POD — pegou', 'FAR — alarme falso', 'CSI — placar geral',
+        ...(temContagens ? ['Acertos', 'Alarmes falsos', 'Eventos perdidos'] : [])],
+      linhasHind.map(r => [
+        (() => { const lim = metricaVal(r, ['limiar_mm', 'limiar', 'threshold_mm', 'evento_mm']);
+          const rot = primeiroValorVal(r, ['nome', 'rotulo', 'evento', 'descricao']);
+          return lim !== null ? `${nf(lim, lim % 1 ? 1 : 0)} mm` : esc(rot ?? '—'); })(),
+        fmtNumeroVal(metricaVal(r, CHAVES_N), 0),
+        fmtFracaoVal(metricaVal(r, CHAVES_POD)),
+        fmtFracaoVal(metricaVal(r, CHAVES_FAR)),
+        fmtFracaoVal(metricaVal(r, CHAVES_CSI)),
+        ...(temContagens ? [
+          fmtNumeroVal(metricaVal(r, ['acertos', 'hits', 'verdadeiros_positivos', 'tp']), 0),
+          fmtNumeroVal(metricaVal(r, ['alarmes_falsos', 'falsos_positivos', 'fp']), 0),
+          fmtNumeroVal(metricaVal(r, ['eventos_perdidos', 'perdidos', 'falsos_negativos', 'fn']), 0)] : [])]))}
+    ${leituraArquivo(hind)}`
+    : '<p class="leitura">Hindcast ainda não publicado neste arquivo.</p>';
+  const modelos = listaRegistrosVal(
+    validacao.modelos ?? validacao.modelos_comparados);
+  /* Schema publicado: ERA5 × ANA (diário e mensal) como modelo
+     comparado; Open-Meteo entra com o status do arquivo (pares
+     previsão×observado ainda insuficientes, se for o caso). */
+  const era5 = validacao.era5_x_ana;
+  if (ehObjetoPlano(era5?.diario))
+    modelos.push({nome: 'ERA5 (modelo) × ANA — diário', ...era5.diario});
+  if (ehObjetoPlano(era5?.mensal))
+    modelos.push({nome: 'ERA5 (modelo) × ANA — mensal', ...era5.mensal});
+  const categoricoERA5 = Array.isArray(era5?.diario_categorico)
+    ? era5.diario_categorico.filter(ehObjetoPlano) : [];
+  const colunasModelo = [
+    ['POD — pegou', r => fmtFracaoVal(metricaVal(r, CHAVES_POD))],
+    ['FAR — alarme falso', r => fmtFracaoVal(metricaVal(r, CHAVES_FAR))],
+    ['CSI — placar geral', r => fmtFracaoVal(metricaVal(r, CHAVES_CSI))],
+    ['Viés (mm)', r => fmtNumeroVal(metricaVal(r, ['vies_mm', 'bias_mm', 'vies_modelo_menos_observado', 'vies', 'bias']))],
+    ['Erro médio absoluto (mm)', r => fmtNumeroVal(metricaVal(r, ['mae_mm', 'mae', 'erro_medio_absoluto_mm']))],
+    ['RMSE (mm)', r => fmtNumeroVal(metricaVal(r, ['rmse_mm', 'rmse']))],
+    ['Correlação (r)', r => fmtNumeroVal(metricaVal(r, ['correlacao', 'correlacao_pearson', 'r', 'pearson']), 3)],
+    ['Dias (n)', r => fmtNumeroVal(metricaVal(r, CHAVES_N), 0)],
+  ].filter(([, fn]) => modelos.some(r => fn(r) !== '—'));
+  const blocoModelos = modelos.length ? `
+    <h3 class="rel-secao"><i class="bi bi-bar-chart"></i> Modelos comparados no mesmo período</h3>
+    <p class="leitura">Mesma régua para todo modelo: quem acerta mais
+    alarmando menos. Viés positivo é modelo que chove demais no papel;
+    negativo, de menos.</p>
+    ${tabela(['Modelo', ...colunasModelo.map(([rotulo]) => rotulo)],
+      modelos.map(r => [esc(primeiroValorVal(r, ['nome', 'modelo', 'name']) ?? '—'),
+        ...colunasModelo.map(([, fn]) => fn(r))]))}
+    ${categoricoERA5.length ? `<p class="leitura">ERA5 por limiar de chuva
+      diária (o modelo acerta melhor o "choveu algo" do que o "choveu muito"):</p>
+      ${tabela(['Limiar diário', 'POD — pegou', 'FAR — alarme falso', 'CSI — placar geral'],
+        categoricoERA5.map(r => [`${fmtNumeroVal(metricaVal(r, ['limiar_mm', 'limiar']), 0)} mm`,
+          fmtFracaoVal(metricaVal(r, CHAVES_POD)),
+          fmtFracaoVal(metricaVal(r, CHAVES_FAR)),
+          fmtFracaoVal(metricaVal(r, CHAVES_CSI))]))}` : ''}
+    ${leituraArquivo(era5)}
+    ${ehObjetoPlano(validacao.openmeteo_x_ana)
+      ? `<p class="leitura"><strong>Previsão Open-Meteo × ANA:</strong>
+        ${esc(validacao.openmeteo_x_ana.status ?? 'status não declarado')}
+        (${ni(validacao.openmeteo_x_ana.pares_validos_previsao_x_ana)} pares
+        previsão×observado válidos).</p>${leituraArquivo(validacao.openmeteo_x_ana)}` : ''}`
+    : '<p class="leitura">Comparação de modelos ainda não publicada neste arquivo.</p>';
+  const corr = validacao.correlacao ?? validacao.correlação;
+  const defluencia = validacao.defluencia_x_vazao;
+  const linhasDefluencia = (Array.isArray(defluencia?.por_defasagem)
+      ? defluencia.por_defasagem.filter(ehObjetoPlano) : [])
+    .flatMap(r => [
+      {nome: `Defluência de montante × vazão em Guaratinguetá — defasagem de ${ni(r.defasagem_dias)} dia(s), bruta`,
+       r: r.bruta?.r, n: r.bruta?.n},
+      {nome: `Defluência de montante × vazão — defasagem de ${ni(r.defasagem_dias)} dia(s), pré-branqueada (desconta a autocorrelação)`,
+       r: r.pre_branqueada_ar1?.r, n: r.pre_branqueada_ar1?.n}])
+    .filter(r => numeroFinitoOuNull(r.r) !== null);
+  const linhasCorr = listaRegistrosVal(corr?.pares ?? corr?.comparacoes ?? corr)
+    .filter(r => metricaVal(r, ['r', 'coeficiente', 'correlacao', 'pearson', 'spearman']) !== null);
+  const rUnico = ehObjetoPlano(corr)
+    ? primeiroNumeroVal(corr, ['r', 'coeficiente', 'correlacao', 'pearson', 'spearman']) : null;
+  const blocoCorr = (linhasCorr.length || linhasDefluencia.length || rUnico !== null) ? `
+    <h3 class="rel-secao"><i class="bi bi-link-45deg"></i> Correlação — as estações contam a mesma história?</h3>
+    <p class="leitura">Correlação (r) vai de −1 a 1: perto de 1, as duas
+    séries sobem e descem juntas; perto de 0, uma não diz nada da outra.
+    Correlação alta não prova que uma causa a outra — só que medem
+    fenômenos parecidos no mesmo período${textoPeriodoVal(corr) ? ` (${esc(textoPeriodoVal(corr))})` : ''}.</p>
+    ${(linhasCorr.length || linhasDefluencia.length)
+      ? tabela(['Par comparado', 'Correlação (r)', 'Dias (n)'],
+          [...linhasCorr, ...linhasDefluencia].map(r => [
+            esc(primeiroValorVal(r, ['nome', 'par', 'descricao', 'rotulo']) ?? '—'),
+            fmtNumeroVal(metricaVal(r, ['r', 'coeficiente', 'correlacao', 'correlacao_pearson', 'pearson', 'spearman']), 3),
+            fmtNumeroVal(metricaVal(r, CHAVES_N), 0)]))
+      : `<p class="leitura">Correlação do período: <strong>r = ${fmtNumeroVal(rUnico, 3)}</strong>${primeiroNumeroVal(corr, CHAVES_N) !== null ? ` em ${ni(primeiroNumeroVal(corr, CHAVES_N))} dias` : ''}.</p>`}
+    ${leituraArquivo(defluencia)}`
+    : '<p class="leitura">Correlação entre estações ainda não publicada neste arquivo.</p>';
+  const qc = validacao.qc ?? validacao.qualidade;
+  const tabelaQC = tabelaQCVal(qc);
+  const suspeitos = listaSuspeitosVal(validacao, null);
+  const blocoQC = (tabelaQC || suspeitos.length) ? `
+    <h3 class="rel-secao"><i class="bi bi-search"></i> Conferência de qualidade da série (QC) — antes e depois</h3>
+    <p class="leitura">QC é a revisão da série medida à procura de trecho
+    suspeito — por exemplo, sequência seca longa demais para a época ou
+    valor fora da climatologia, que pode ser sensor entupido e não clima.
+    "Antes" é a série como veio da fonte; "depois", com o trecho suspeito
+    marcado ou retirado da conta. A diferença entre as colunas mostra
+    quanto o suspeito mexia nos números publicados.</p>
+    ${tabelaQC}
+    ${suspeitos.length ? `<div class="fw-semibold mt-2">Trechos marcados como suspeitos (${suspeitos.length})</div>
+      <ul class="leitura">${suspeitos.slice(0, 20)
+        .map(item => `<li>${textoSuspeitoVal(item)}</li>`).join('')}</ul>
+      ${suspeitos.length > 20 ? `<div class="leitura">Mostrando 20 de ${suspeitos.length}; lista completa no arquivo de dados brutos.</div>` : ''}` : ''}`
+    : '<p class="leitura">Conferência de qualidade (QC) ainda não publicada neste arquivo.</p>';
+  const sens = validacao.sensibilidade ?? hind?.sensibilidade
+    ?? hind?.sensibilidade_limiares;
+  const rotuloCenario = nome => ({base: 'Limiar atual (base)',
+    limiares_v18: 'Limiar atual (base)',
+    menos_15: 'Limiar −15%', limiares_menos_15pct: 'Limiar −15%',
+    mais_15: 'Limiar +15%', limiares_mais_15pct: 'Limiar +15%',
+    '-15%': 'Limiar −15%', '+15%': 'Limiar +15%'}[nome] ?? humanizarChaveVal(nome));
+  const linhasSens = listaRegistrosVal(sens?.resultados ?? sens?.cenarios ?? sens);
+  const blocoSens = `
+    <h3 class="rel-secao"><i class="bi bi-sliders"></i> Sensibilidade dos limiares (±15%)</h3>
+    ${textoSensibilidadeVal()}
+    ${linhasSens.length
+      ? tabela(['Cenário', 'Limiares chuva48 (mm)', 'POD — pegou', 'FAR — alarme falso', 'CSI — placar geral', 'Dias laranja ou mais'],
+          linhasSens.map(r => [
+            esc(rotuloCenario(String(primeiroValorVal(r,
+              ['nome', 'cenario', 'cenário', 'rotulo']) ?? '—'))),
+            Array.isArray(r.limiares_chuva48_mm)
+              ? r.limiares_chuva48_mm.map(v => nf(v, 1)).join(' / ')
+              : fmtNumeroVal(metricaVal(r, ['limiar_mm', 'limiar', 'threshold_mm']), 1),
+            fmtFracaoVal(metricaVal(r, CHAVES_POD)),
+            fmtFracaoVal(metricaVal(r, CHAVES_FAR)),
+            fmtFracaoVal(metricaVal(r, CHAVES_CSI)),
+            (() => { const cores = r.alagamento_pct_por_cor;
+              const pct = ehObjetoPlano(cores)
+                ? (numeroFinitoOuNull(cores.laranja?.pct) ?? 0)
+                  + (numeroFinitoOuNull(cores.vermelho?.pct) ?? 0) : null;
+              return pct === null ? '—' : nf(pct) + '%'; })()]))
+      : '<p class="leitura">Resultado de ±15% ainda não publicado neste arquivo — não inventamos esse número aqui.</p>'}`;
+  const metaVal = ehObjetoPlano(validacao.meta) ? validacao.meta : null;
+  const geradoEm = primeiroValorVal(validacao, ['gerado_em', 'atualizado_em'])
+    ?? metaVal?.gerado_em;
+  return `${cabecalho}
+  <div class="card-obs mb-3" style="border-top:5px solid #14607a">
+    <div class="rotulo"><i class="bi bi-clipboard2-pulse"></i> O placar, em linguagem comum primeiro</div>
+    ${Array.isArray(validacao.conclusoes) && validacao.conclusoes.length
+      ? `<div class="fw-semibold">Conclusões do arquivo de validação</div>
+         <ul class="leitura">${validacao.conclusoes
+           .filter(x => typeof x === 'string').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${glossarioMetricasVal()}
+    ${blocoHind}
+    ${blocoModelos}
+    ${blocoCorr}
+    ${blocoQC}
+    ${blocoSens}
+    <div class="fw-semibold mt-2">Limitações desta validação</div>
+    <ul class="leitura mb-0">${limitacoesValidacaoVal(validacao)
+      .map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="fonte">Fonte: ${metaVal?.fonte ? esc(metaVal.fonte) : 'data/validacao.json (validação das regras desta ferramenta)'}${geradoEm ? ` · gerado em ${dataHoraBR(geradoEm)} (Brasília)` : ''}. Arquivo aberto em <a href="dados-brutos.html">Dados brutos</a>.</div>
+  </div>`;
+}
+/* Card QC da página Chuva: antes/depois (sequência seca, climatologia)
+   de validacao.json e/ou suspeitos de chuva.json (qualidade.suspeito).
+   Sem arquivo, mostra o valor atual publicado e diz que o
+   antes/depois ainda não existe — sem inventar correção. */
+function blocoQCChuva(validacao, chuva) {
+  const qc = validacao?.qc ?? validacao?.qualidade
+    ?? chuva?.qualidade?.qc ?? null;
+  const tabelaQC = tabelaQCVal(qc, 10);
+  const suspeitos = listaSuspeitosVal(validacao, chuva);
+  const seqSeca = chuva?.sequencia_seca;
+  const mesAtual = chuva?.atual?.mes;
+  const climMes = Array.isArray(chuva?.climatologia_mensal) && mesAtual
+    ? chuva.climatologia_mensal[mesAtual.mes - 1] : null;
+  const atualTxt = seqSeca?.dias !== undefined || climMes
+    ? `<p class="leitura">Valor atual publicado, ainda sem antes/depois:
+      maior sequência seca da série de <strong>${ni(seqSeca?.dias)} dias</strong>
+      (${dataBR(seqSeca?.inicio)} a ${dataBR(seqSeca?.fim)})${climMes
+        ? ` e mediana de ${(MESES_L[mesAtual.mes - 1] || '—')} na série de
+      <strong>${nf(climMes.serie?.mediana, 0)} mm</strong> (climatologia medida, n=${ni(climMes.serie?.n)} anos)` : ''}.
+      Se um trecho suspeito for confirmado, esses números podem mudar —
+      e a mudança aparece aqui, lado a lado.</p>` : '';
+  return `
+    <h2>Qualidade da série (QC) — o que pode ser falha do sensor, não clima</h2>
+    <div class="card-obs mb-3" style="border-top:5px solid #a86e00">
+      <div class="rotulo"><i class="bi bi-search"></i> Conferência de qualidade: antes e depois</div>
+      <p class="leitura">Em linguagem simples: a gente revisa a série à
+      procura de trecho suspeito — sequência seca longa demais para a época,
+      valor fora da climatologia, estação zerada enquanto as vizinhas
+      registram chuva. Isso pode ser sensor entupido ou falha de coleta,
+      não tempo seco. <strong>Divergência grande entre estações não prova
+      chuva localizada: primeiro trate a estação divergente como suspeita</strong>,
+      confira o horário de coleta e compare com a ANA antes de concluir
+      que choveu só num bairro.</p>
+      ${tabelaQC || `<p class="leitura">O antes/depois do QC (sequência seca,
+        climatologia e demais indicadores) ainda não foi publicado em
+        <code>data/validacao.json</code>; quando entrar, aparece nesta tabela
+        sem mudar a página.</p>${atualTxt}`}
+      ${suspeitos.length
+        ? `<div class="fw-semibold mt-2">Trechos marcados como suspeitos (${suspeitos.length})</div>
+           <ul class="leitura">${suspeitos.slice(0, 20)
+             .map(item => `<li>${textoSuspeitoVal(item)}</li>`).join('')}</ul>
+           ${suspeitos.length > 20 ? `<div class="leitura">Mostrando 20 de ${suspeitos.length}; lista completa nos dados brutos.</div>` : ''}
+           <p class="leitura">Suspeito não é condenado: é trecho que pede
+           confirmação na fonte antes de entrar em recorde, média ou decisão.</p>`
+        : `<p class="leitura">Nenhum trecho suspeito publicado até aqui
+           (nem em <code>chuva.json</code>, campo de qualidade, nem no arquivo
+           de validação). Ausência de marca não é garantia de série perfeita:
+           é só o estado atual da conferência.</p>`}
+      <div class="fonte">Fontes: ANA 58204000 e pluviômetros CEMADEN (série medida);
+      conferência de qualidade em <code>data/validacao.json</code> e no campo de
+      qualidade de <code>data/chuva.json</code>, quando publicados. Método e
+      limitações na página <a href="metodologia.html">Metodologia e fontes</a>.</div>
+    </div>`;
+}
 async function paginaMetodologia() {
-  const [catalogo, fontes, status, registro] = await Promise.all(
-    ['catalogo', 'fontes', 'status', 'fontes-registro'].map(dados));
+  const [catalogo, fontes, status, registro, validacao] = await Promise.all(
+    [...['catalogo', 'fontes', 'status', 'fontes-registro'].map(dados),
+     dadosOpcional('validacao')]);
   /* Tabela de fontes: data da última atualização na frente de cada fonte.
      Nas dinâmicas vale o carimbo mais recente entre registro e status. */
   const linhasFontes = (registro.fontes || []).map(f => {
@@ -1824,7 +2522,9 @@ async function paginaMetodologia() {
       <li><strong>Normal climatológica é modelo</strong> (Climate-Data.org 1991–2021), referência de percentual, nunca substituto da medição.</li>
       <li><strong>Aviso não é evento.</strong> INMET e Defesa Civil registram alerta emitido; Atlas registra desastre informado pelo município. As três coisas são diferentes e ficam separadas.</li>
       <li><strong>Simulação é triagem</strong>, não previsão: proximidade de setor censitário ao curso d’água, sem modelo hidráulico.</li>
+      <li><strong>Decisão tem motor único</strong>: semáforos da página Hoje, frentes do Cronograma e aptidão do Boletim usam a mesma função e os mesmos limiares declarados; a validação deles está no bloco abaixo.</li>
     </ul></div>
+    ${blocoValidacao(validacao)}
     <h2>Inventário do banco</h2>
     ${tabela(['Tabela', 'Registros'], catalogo.tabelas.map(t => [`<code>${esc(t.tabela)}</code>`, ni(t.registros)]))}
     ${fonte(catalogo.meta)}
@@ -2361,12 +3061,22 @@ async function paginaRelatorios() {
     Secretaria de Obras e Serviços Municipais | ${VERSAO} (${VERSAO_DATA}) | Autor: Cristoferson Vila Nova Fontes | Licença MIT | Dados tratados pelo motor analítico local (sem IA externa).
     Subsídio técnico: não substitui alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</div>`;
   const refs = () => `<h2>Referências</h2><ul>${REFERENCIAS.map(r => `<li>${esc(r.replace('{data}', dataABNT()))}</li>`).join('')}</ul>`;
+  /* Aptidão pelo motor único de decisão (decisaoOperacional), com o
+     medido de agora: acumulado de 72 h, avisos vigentes, solo
+     saturado e CEMADEN — não mais só o acumulado de 72 h. Mesmos
+     limiares da leitura cruzada (Hoje) e das frentes (Cronograma). */
   const aptidao = () => {
-    const acc72 = a.acumulados['3d'].total_mm, vig = avisosVigentes(alertas);
-    const grave = vig.some(v => v.severidade === 'Grande Perigo' || v.severidade === 'Perigo');
-    if (grave || acc72 >= 50) return ['Restrita', 'Aviso de Perigo/Grande Perigo vigente ou acumulado de 72 h ≥ 50 mm: suspender frente sensível a chuva, priorizar drenagem, contenção e resposta.'];
-    if (acc72 >= 25 || vig.length) return ['Condicionada', 'Chuva recente relevante ou aviso vigente: serviço sensível só com janela confirmada e contingência; reforçar limpeza de boca de lobo nos trechos críticos.'];
-    return ['Liberada com monitoramento', 'Sem aviso grave e acumulado de 72 h baixo: frente normal, mantendo leitura diária de rio e pluviômetro.'];
+    const dec = decisaoOperacional({avisos: avisosVigentes(alertas),
+      chuva, cem, condicaoMedidaVale: true});
+    const {nivel, rotulo, motivos} = dec.aptidao;
+    const porque = motivos.length
+      ? `Motivo: ${motivos.join('; ')}. ` : '';
+    const texto = nivel === 2
+      ? `${porque}Suspender frente sensível a chuva, priorizar drenagem, contenção e resposta.`
+      : nivel === 1
+        ? `${porque}Serviço sensível só com janela confirmada e contingência; reforçar limpeza de boca de lobo nos trechos críticos.`
+        : 'Sem aviso vigente, acumulado de 72 h baixo, solo sem saturação e CEMADEN abaixo do limiar: frente normal, mantendo leitura diária de rio e pluviômetro.';
+    return [rotulo, texto];
   };
   const tabelaAlertas = () => { const vigAgora = avisosVigentes(alertas); return vigAgora.length
     ? tabela(['Alerta INMET', 'Severidade', 'Início', 'Fim'],
@@ -2394,7 +3104,8 @@ async function paginaRelatorios() {
       <h2>Boletim técnico diário — ${dataBR(a.data)}</h2>
       ${blocoRel('bi-info-circle', 'Como ler este boletim',
         'Cada linha da tabela de situação traz o número medido e, na última coluna, o que ele significa em risco, ' +
-        'pelos mesmos limiares dos semáforos da página Guaratinguetá Hoje. Percentil é posição na série histórica: ' +
+        'pelos mesmos limiares dos semáforos da página Guaratinguetá Hoje e das frentes do Cronograma — um motor ' +
+        'único de decisão para as três páginas, inclusive a aptidão no fim deste boletim. Percentil é posição na série histórica: ' +
         'percentil 94 quer dizer que o rio está mais alto que em 94% dos dias medidos desde 2018. Normal é a média ' +
         'climatológica de referência (modelo), não uma promessa para o mês.')}
       ${secaoRel('bi-clipboard-data', 'Situação', tabela(['Indicador', 'Valor', 'Significa risco?'],
@@ -2406,9 +3117,10 @@ async function paginaRelatorios() {
          [`<i class="bi bi-calendar3"></i> Chuva acumulada no ano`, `${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada); ${a.ano.dias_25mm} dias ≥ 25 mm`,
           seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual >= 100 ? 1 : 0,
             a.pct_normal_anual >= 100 ? 'ano já acima da normal de um ano inteiro: solo e rios respondem mais rápido' : 'ano ainda abaixo da normal anual')],
-         [`<i class="bi bi-moisture"></i> Solo — chuva de 30 dias`, `${nf(a.acumulados['30d'].total_mm, 0)} mm em 30 dias (ANA)`,
-          seloRisco(a.acumulados['30d'].total_mm > 300 ? 2 : a.acumulados['30d'].total_mm > 200 ? 1 : 0,
-            a.acumulados['30d'].total_mm > 300 ? 'solo saturado: enxurrada e encosta merecem atenção' : 'sem saturação crítica')],
+         [`<i class="bi bi-moisture"></i> Solo — chuva de 30 dias`, `${nf(a.acumulados['30d'].total_mm, 0)} mm em 30 dias (ANA); ${nf(a.acumulados['15d'].total_mm, 0)} mm em 15 dias`,
+          (() => { const saturado = decisaoOperacional({chuva}).soloSaturado;
+            return seloRisco(saturado ? 2 : a.acumulados['30d'].total_mm > 200 ? 1 : 0,
+              saturado ? 'solo saturado pela régua única (> 300 mm/30 dias ou > 150 mm/15 dias): enxurrada e encosta merecem atenção' : 'sem saturação crítica'); })()],
          [`<i class="bi bi-tsunami"></i> Rio Paraíba do Sul`, `${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026)`,
           seloRisco(par.vazao_percentil_geral >= 97 ? 3 : par.vazao_percentil_geral >= 90 ? 2 : par.vazao_percentil_geral >= 75 ? 1 : 0,
             par.vazao_percentil_geral >= 90 ? 'rio alto para o histórico: atenção a margens e áreas baixas' : 'rio em condição habitual')],
@@ -2997,61 +3709,31 @@ function cardSemaforo(icone, titulo, nivel, frase, numeros, fonteTxt) {
     <div class="leitura">${numeros}</div>
     <div class="fonte">${fonteTxt}</div></div></div>`;
 }
-/* Ícones por dia com EXATAMENTE o critério da leitura cruzada/índice:
-   janela de 48 h a partir daquele dia (chuva somada, intensidade
-   horária máxima, maior máxima, avisos que cruzam a janela).
-   v1.8: bônus de solo/CEMADEN só com chuva prevista relevante
+/* Ícones por dia, leitura cruzada e índice: todos leem os níveis do
+   motor único (decisaoOperacional), janela de 48 h a partir daquele
+   dia. v1.8: bônus de solo/CEMADEN só com chuva prevista relevante
    (chuva48 ≥ 10 mm ou intensidade ≥ 10 mm/h) — solo saturado em dia
    seco não pinta laranja; e solo/CEMADEN/rio medidos hoje só valem
    para hoje e amanhã (i ≤ 1): de D+2 em diante não são reusados
    (alagamento sem bônus, rio null = não projetado, ícone cinza). */
 function niveisDoDia(d, ctx, dias = [d], i = 0) {
-  const {chuva, cem, alertas, rios} = ctx;
-  const a = chuva.atual, par = rios.paraiba;
-  const janela = dias.slice(i, i + 2);
-  const vig = avisosNaJanela(alertas, d.data, 2);
-  const avChuva = avisosPorTema(vig, 'chuva'), avCalor = avisosPorTema(vig, 'calor');
-  const soma = arr => arr.some(v => v === null || v === undefined) ? null : arr.reduce((t, v) => t + v, 0);
-  const chuva48 = soma(janela.map(x => x.chuva));
-  const intensidade48 = janela.reduce((m, x) => {
-    const v = x.intensidade_max_mm_h ?? (Array.isArray(x.horas)
-      ? x.horas.reduce((h, y) => y.chuva === null || y.chuva === undefined ? h : Math.max(h ?? 0, y.chuva), null) : null);
-    return v === null || v === undefined ? m : Math.max(m ?? 0, v); }, null);
-  let nChuva = nivelPorLimiares(chuva48, [10, 30, 60]);
-  if (nChuva === null) nChuva = janela.some(x => /chuva|tempestade|pancada/i.test(x.descricao || '')) ? 1 : 0;
-  nChuva = Math.max(nChuva, maxSev(avChuva));
-  let nAlag = nChuva;
-  const condicaoDeHojeVale = i <= 1;
-  const chuvaRelevante = (chuva48 !== null && chuva48 >= 10)
-    || (intensidade48 !== null && intensidade48 >= 10);
-  if (condicaoDeHojeVale && chuvaRelevante) {
-    if ((a.acumulados['30d'].total_mm > 300 || a.acumulados['15d'].total_mm > 150) && nAlag < 3) nAlag += 1;
-    const cem72max = acumuladosCemaden(cem).reduce((m, e) => Math.max(m, e.acc_72h ?? 0), 0);
-    if (cem72max >= 30 && nAlag < 3) nAlag += 1;
-  }
-  nAlag = Math.min(3, Math.max(nAlag, maxSev(avChuva)));
-  const pctRio = Math.max(par.nivel_percentil_geral ?? 0, par.vazao_percentil_geral ?? 0);
-  /* Cor do rio só pelo percentil do Paraíba; Mottas entra como distância
-     bruta + taxa no texto, sem classe por metro fixo (datum divergente). */
-  const nRio = condicaoDeHojeVale ? (nivelPorLimiares(pctRio, [75, 90, 97]) ?? 0) : null;
-  const tmax48 = janela.reduce((m, x) => x.tmax === null || x.tmax === undefined ? m : Math.max(m ?? -99, x.tmax), null);
-  const nCalor = Math.max(nivelPorLimiares(tmax48, [32, 35, 38]) ?? 0, maxSev(avCalor));
-  return [nChuva, nAlag, nRio, nCalor];
+  return decisaoOperacional({dias, indiceDia: i, janelaAvisosDias: 2,
+    chuva: ctx.chuva, cem: ctx.cem, alertas: ctx.alertas,
+    rios: ctx.rios}).niveis;
 }
 function blocoLeituraCruzada(dias, reserva, ctx) {
   const {chuva, cem, alertas, rios} = ctx;
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
-  const vig = dias.length ? avisosNaJanela(alertas, dias[0].data, 2) : [];
-  const avChuva = avisosPorTema(vig, 'chuva'), avCalor = avisosPorTema(vig, 'calor');
-  const soma = arr => arr.some(v => v === null || v === undefined) ? null : arr.reduce((s, v) => s + v, 0);
-  const chuva48 = soma(dias.slice(0, 2).map(d => d.chuva));
-  const chuva72 = soma(dias.slice(0, 3).map(d => d.chuva));
-  const prob48 = dias.slice(0, 2).reduce((m, d) => d.prob === null || d.prob === undefined ? m : Math.max(m ?? 0, d.prob), null);
-  const maiorDia48 = dias.slice(0, 2).reduce((m, d) => d.chuva === null || d.chuva === undefined ? m : Math.max(m ?? 0, d.chuva), null);
-  const tmax48 = dias.slice(0, 2).reduce((m, d) => d.tmax === null || d.tmax === undefined ? m : Math.max(m ?? -99, d.tmax), null);
-  const tmax72 = dias.slice(0, 3).reduce((m, d) => d.tmax === null || d.tmax === undefined ? m : Math.max(m ?? -99, d.tmax), null);
-  const solo30 = a.acumulados['30d'].total_mm, solo15 = a.acumulados['15d'].total_mm, solo7 = a.acumulados['7d'].total_mm;
-  const soloSaturado = solo30 > 300 || solo15 > 150;
+  /* Números e níveis do motor único (decisaoOperacional): ícone do
+     dia, leitura cruzada, índice, frentes e Boletim não divergem.
+     Aqui ficam só os nomes das estações CEMADEN para o texto. */
+  const dec = decisaoOperacional({dias, indiceDia: 0, janelaAvisosDias: 2,
+    chuva, cem, alertas, rios});
+  const avChuva = avisosPorTema(dec.avisos, 'chuva');
+  const avCalor = avisosPorTema(dec.avisos, 'calor');
+  const {chuva48, chuva72, prob48, tmax48, tmax72, solo30, solo15,
+    soloSaturado} = dec;
+  const solo7 = a.acumulados['7d'].total_mm;
   const cemMax = campo => acumuladosCemaden(cem).reduce((melhor, e) =>
     e[campo] === null || e[campo] === undefined || (melhor && melhor[campo] >= e[campo]) ? melhor : e, null);
   const cem24 = cemMax('acc_24h'), cem72 = cemMax('acc_72h'), cem96 = cemMax('acc_96h');
@@ -3061,9 +3743,7 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     `chuva ANA até ${dataBR(a.data)}${coletadoCem ? `; CEMADEN coletado em ${dataHoraBR(coletadoCem)} (Brasília)` : ''}. ` +
     `Confiança da leitura: <strong>${reserva ? 'baixa (previsão reserva, sem mm previstos)' : 'média (previsão de modelo + medições do snapshot)'}</strong>.`;
 
-  // Níveis da fonte única (niveisDoDia): ícone do dia, cruzada e índice
-  // não podem divergir no mesmo card.
-  const [nChuva, nAlag, nRio, nCalor] = dias.length ? niveisDoDia(dias[0], ctx, dias, 0) : [0, 0, 0, 0];
+  const [nChuva, nAlag, nRio, nCalor] = dias.length ? dec.niveis : [0, 0, 0, 0];
   const frasesChuva = ['Sem chuva forte prevista nas 48 h da janela; rotina normal.',
     'Chuva moderada possível: acompanhar a atualização e evitar obra em vala/córrego sem checar o céu.',
     'Chuva forte prevista: preparar equipes e drenagem, evitar intervenções em encosta e margem de córrego.',
@@ -3075,9 +3755,8 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
   const fonteChuva = `Fonte: ${reserva ? 'CPTEC/INPE + INMET (reserva)' : 'Open-Meteo (modelo)'}` +
     (avChuva.length ? `; aviso INMET na janela de 48 h eleva o nível: ${avChuva.map(fmtAviso).join('; ')}.` : '; sem aviso INMET de chuva/tempestade na janela de 48 h no snapshot.');
 
-  // 2) Alagamento e enxurrada (nível já calculado acima)
-  const intensidade48 = dias.slice(0, 2).reduce((m, d) => d.intensidade_max_mm_h === null || d.intensidade_max_mm_h === undefined ? m : Math.max(m ?? 0, d.intensidade_max_mm_h), null);
-  const chuvaRelevante = (chuva48 !== null && chuva48 >= 10) || (intensidade48 !== null && intensidade48 >= 10);
+  // 2) Alagamento e enxurrada (nível e gatilhos do motor, acima)
+  const {chuvaRelevante} = dec;
   const elevacoes = [];
   if (chuvaRelevante && soloSaturado && nAlag > nChuva) elevacoes.push('solo saturado eleva um nível (só porque há chuva prevista relevante)');
   if (chuvaRelevante && cem72 && cem72.acc_72h >= 30 && nAlag > nChuva) elevacoes.push('CEMADEN ≥ 30 mm/72 h eleva um nível (só porque há chuva prevista relevante)');
@@ -3098,7 +3777,7 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     `Contexto: há áreas de suscetibilidade alta a inundação/enxurrada mapeadas pela carta IPT/CPRM 2015 — ver <a href="mapas.html">Mapas temáticos</a>. Sem mancha por tempo de retorno, não se afirma onde alaga.`;
 
   // 3) Rio Paraíba e Mottas
-  const pctRio = Math.max(par.nivel_percentil_geral ?? 0, par.vazao_percentil_geral ?? 0);
+  const pctRio = dec.pctRio;
   const distMot = mot.distancia_extravasamento_m;
   const frasesRio = ['Rios em condição normal; monitoramento de rotina.',
     'Rio acima do habitual: acompanhar a evolução diária, sem providência imediata.',
@@ -3133,6 +3812,7 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     </div>
     <details class="mt-3"><summary class="fw-semibold">Como calculamos (limiares)</summary>
       <ul class="leitura mb-0">
+        <li><strong>Motor único de decisão:</strong> estes semáforos, os ícones por dia, as frentes do Cronograma e a aptidão do Boletim saem da mesma função e dos mesmos limiares — não há regra paralela por página. A validação dessas regras (teste no passado e conferência de qualidade) fica na página <a href="metodologia.html">Metodologia e fontes</a>.</li>
         <li><strong>Chuva 48 h</strong> (dia escolhido + dia seguinte previstos; é o mesmo critério dos ícones por dia e do índice): &lt; 10 mm verde; 10–&lt;30 amarelo; 30–&lt;60 laranja; ≥ 60 vermelho.</li>
         <li><strong>Alagamento/enxurrada</strong>: parte do nível da chuva e só eleva com solo saturado (ANA &gt; 300 mm em 30 dias ou &gt; 150 mm em 15 dias) e/ou CEMADEN ≥ 30 mm em 72 h <strong>se houver chuva prevista relevante</strong> (chuva48 ≥ 10 mm ou intensidade horária máxima ≥ 10 mm/h, do hourly do modelo) — em dia seco, saturação passada não eleva o nível. Suscetibilidade IPT/CPRM entra como contexto de onde olhar, não como previsão de mancha.</li>
         <li><strong>Rio Paraíba</strong>: percentil do nível/vazão na série desde 2018 — &lt; 75 verde; 75–&lt;90 amarelo; 90–&lt;97 laranja; ≥ 97 vermelho. <strong>Mottas</strong> não entra na cor: distância bruta ao extravasamento da telemetria e taxa de elevação vão no texto, sem classe por metro fixo enquanto o datum divergir do PSB.</li>
