@@ -1,6 +1,6 @@
 # Dados e fontes
 
-Versão documentada: **v1.9 Beta, 28/12/2026**.
+Versão documentada: **v1.10 Beta, 28/12/2026**.
 
 O inventário vivo é `data/fontes-registro.json`: cada fonte com órgão, o que
 fornece, frequência esperada, link e **data da última atualização**, exibido

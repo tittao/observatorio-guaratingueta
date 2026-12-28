@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.9 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.10 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];

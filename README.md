@@ -3,7 +3,11 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.9 Beta, de 28/12/2026.** Frente A (conteúdo estático e documentação, a partir do
+**Versão v1.10 Beta, de 28/12/2026.** Frente C (artigo e reprodutibilidade): `CITATION.cff`, `DATA_LICENSE.md` separando MIT do código das licenças dos dados por fonte, `scripts/reproduzir_artigo.py` regenerando tabelas/figuras do artigo a partir dos JSON versionados com manifesto SHA-256 e conferência automática, `docs/artigo-roteiro.md`, `docs/reprodutibilidade.md` com pacote congelado e passo a passo Zenodo/DOI (a executar pelo autor), proveniência versionada de Mottas/Piagui/Jardim Rony/Plano Diretor (`scripts/proveniencia_tematicos.py`, `docs/proveniencia-tematicos.md`) e links na Metodologia.
+
+Versão v1.9 Beta, de 28/12/2026. Frente B de validação: QC, hindcast, ERA5/Open-Meteo × ANA, correlação pré-branqueada e motor único de decisão.
+
+Versão v1.8 Beta, de 28/12/2026. Frente A (conteúdo estático e documentação, a partir do
 cruzamento da auditoria externa de 28/12/2026): cada página gerada traz meta description,
 Open Graph/Twitter, canonical, JSON-LD e resumo estático `<noscript>` (título, descrição,
 principais temas e aviso de conteúdo dinâmico), tudo gerado por `scripts/gerar_paginas.py`

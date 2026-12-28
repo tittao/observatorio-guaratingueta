@@ -16,7 +16,7 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.9 Beta'
+VERSAO = 'v1.10 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
@@ -188,14 +188,21 @@ def bloco_metodologia_html():
         '<section class="container py-3" id="governanca">\n'
         '<h2 class="h4">Governança</h2>\n'
         f'<p class="leitura">O Observatório de Guaratinguetá ({VERSAO}, {DATA_VERSAO}) '
-        'é mantido por Cristoferson Vila Nova Fontes, com código e dados sob licença MIT. '
+        'é mantido por Cristoferson Vila Nova Fontes; código sob licença MIT e dados de terceiros nas licenças das fontes (ver DATA_LICENSE.md). '
         'A coleta é autônoma (GitHub Actions, rotinas rápida, diária e mensal; o '
         'agendamento pode atrasar) e o estado real de cada fonte está em '
         '<a href="data/status.json">data/status.json</a> e '
         '<a href="data/fontes-registro.json">data/fontes-registro.json</a> — confira a '
         'data do dado antes de usar. Achou erro ou conhece fonte melhor? Use o botão de '
         'correção no rodapé desta página. Histórico de versões e documentação em '
-        '<a href="docs/README.md">docs/</a>.</p>\n'
+        '<a href="docs/README.md">docs/</a>. Artigo e reprodutibilidade: '
+        '<a href="docs/artigo-roteiro.md">roteiro do artigo</a>, '
+        '<a href="docs/reprodutibilidade.md">reprodutibilidade e Zenodo/DOI</a>, '
+        '<a href="docs/proveniencia-tematicos.md">proveniência dos temas</a>, '
+        '<a href="CITATION.cff">CITATION.cff</a> e '
+        '<a href="DATA_LICENSE.md">licenças dos dados</a>; figuras e tabelas do artigo '
+        'são regeneradas por <code>scripts/reproduzir_artigo.py</code> a partir dos '
+        'JSON versionados, com manifesto SHA-256.</p>\n'
         '<h2 class="h4" id="limitacoes">Limitações (resumo)</h2>\n'
         '<ul class="leitura">\n'
         '<li>Sem leitura não é zero: campo vazio é ausência de medição; 2021/2022 têm '

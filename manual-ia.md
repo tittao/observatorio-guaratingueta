@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.9 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.10 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -114,7 +114,7 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.9 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.10 Beta, 28 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em

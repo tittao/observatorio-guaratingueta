@@ -26,3 +26,6 @@ Thumbs.db
 *.tmp
 *.zip
 node_modules/
+
+# Saída gerada do artigo (regenerável por scripts/reproduzir_artigo.py)
+saida-artigo/

@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.9 Beta, 28/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.10 Beta, 28/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -107,6 +107,7 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.9 
   legal sem polígono.
 
 - **v1.9 Beta (28/12/2026)** — frente B de validação: QC pluviométrico automatizado (suspeitos excluídos de sequência seca/climatologia/recordes, antes/depois), hindcast 2019–2026 com POD/FAR/CSI e sensibilidade ±15%, validação ERA5/Open-Meteo × ANA, correlação montante com pré-branqueamento e estratificação por vertimento, motor único de decisão Hoje×Cronograma×Boletim, `scripts/validacao.py` + `data/validacao.json`.
+- **v1.10 Beta (28/12/2026)** — frente C, artigo e reprodutibilidade: `CITATION.cff` (autoria Cristoferson Vila Nova Fontes, sem ORCID inventado), `DATA_LICENSE.md` (MIT código × licenças dados por fonte, cautela onde não confirmada, Mottas uso oficial não republicar), `scripts/reproduzir_artigo.py` (tabelas/figuras CSV+SVG, manifesto SHA-256, conferência 131 itens 0 divergências contra `data/validacao.json`), `docs/artigo-roteiro.md` (recorte hidrometeorológico, números reais v1.9, limitações, periódicos candidatos a conferir), `docs/reprodutibilidade.md` (pacote congelado, hashes, Zenodo/DOI passo a passo para o autor, nenhuma conta criada), proveniência Mottas/Piagui/Rony/Plano Diretor versionada com lacunas declaradas, links na Metodologia. Governança: autor mantém, coleta autônoma, correção pelo botão, changelog neste arquivo.
 - **v1.8 Beta (28/12/2026)** — frente A a partir do cruzamento da auditoria
   externa de 28/12/2026 (fila v1.7.2, itens 1 e 6): conteúdo estático mínimo
   por página (meta description, Open Graph/Twitter, canonical, JSON-LD e

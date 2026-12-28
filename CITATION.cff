@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Se você usar este software, cite-o conforme abaixo."
+type: software
+authors:
+  - given-names: Cristoferson Vila Nova
+    family-names: Fontes
+title: "Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá"
+abstract: >-
+  Aplicação web estática de inteligência territorial, climática e
+  hidrometeorológica do município de Guaratinguetá (SP), para uso operacional
+  da Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta
+  cidadã. Integra séries e indicadores de fontes públicas oficiais (ANA,
+  CEMADEN, INMET, ONS, IBGE, entre outras) com proveniência, controle de
+  qualidade pluviométrico, semáforos de risco validados por hindcast e
+  documentação de método e limitações. O código é licenciado sob MIT; os dados
+  de terceiros mantêm as condições de suas fontes de origem (ver
+  DATA_LICENSE.md).
+version: "v1.10 Beta"
+date-released: 2026-12-28
+license: MIT
+url: "https://tittao.github.io/observatorio-guaratingueta/"
+repository-code: "https://github.com/tittao/observatorio-guaratingueta"
+keywords:
+  - Guaratinguetá
+  - dados abertos
+  - hidrometeorologia
+  - chuva
+  - alagamento
+  - gestão municipal
+  - observatório territorial
+  - validação
