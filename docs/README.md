@@ -1,7 +1,7 @@
 # Documentação do Observatório de Guaratinguetá
 
 Documentação técnica e acadêmica da ferramenta, nos padrões de
-desenvolvimento de software. Versão documentada: **v1.2 Beta, 24/12/2026**.
+desenvolvimento de software. Versão documentada: **v1.3 Beta, 28/12/2026**.
 Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
 | Documento | Conteúdo |

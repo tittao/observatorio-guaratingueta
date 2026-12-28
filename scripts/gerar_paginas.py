@@ -14,8 +14,8 @@ Uso: python3 scripts/gerar_paginas.py
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.2 Beta'
-DATA_VERSAO = '24/12/2026'
+VERSAO = 'v1.3 Beta'
+DATA_VERSAO = '28/12/2026'
 
 # (data-pagina, arquivo, título da aba)
 PAGINAS = [
@@ -122,7 +122,32 @@ Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, S
 DataGEO SP, CNUC/MMA, CETESB, SAEG, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
 Autor: Cristoferson Vila Nova Fontes
-<div class="mt-2 nao-imprimir"><a class="btn btn-outline-primary btn-sm" href="mailto:cristoferson@guaratingueta.sp.gov.br?subject=Observat%C3%B3rio%20de%20Guaratinguet%C3%A1%20%E2%80%94%20corre%C3%A7%C3%A3o%20ou%20nova%20fonte%20de%20dado&body=P%C3%A1gina%3A%20%0ADado%20ou%20informa%C3%A7%C3%A3o%3A%20%0ACorre%C3%A7%C3%A3o%20proposta%20ou%20nova%20fonte%3A%20%0AFonte%20que%20sustenta%20(link)%3A%20%0A"><i class="bi bi-pencil-square"></i> Algum dado ou informação está errado? Clique aqui para enviar uma mensagem propondo a correção ou uma nova fonte de dado</a></div></footer>
+<div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square"></i> Algum dado está errado? Proponha a correção</button></div></footer>
+<!-- Janela flutuante de correção (v1.3): redige e envia na própria página,
+     pelo Worker; nunca abre o aplicativo de e-mail do visitante. -->
+<div class="modal fade modal-correcao nao-imprimir" id="modal-correcao" tabindex="-1" aria-labelledby="modal-correcao-titulo" aria-hidden="true">
+<div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modal-correcao-titulo"><i class="bi bi-pencil-square"></i> Propor correção ou nova fonte</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+<div class="modal-body">
+<p class="small text-muted">Achou dado errado, desatualizado ou conhece uma fonte melhor? Conte aqui.
+A mensagem vai direto para o autor, sem abrir seu aplicativo de e-mail.</p>
+<label class="form-label" for="corr-pagina">Página</label>
+<input class="form-control mb-2" id="corr-pagina" maxlength="200">
+<label class="form-label" for="corr-dado">Dado ou informação</label>
+<input class="form-control mb-2" id="corr-dado" maxlength="300" placeholder="Ex.: chuva de dezembro, cota dos Mottas…">
+<label class="form-label" for="corr-texto">Correção proposta ou nova fonte</label>
+<textarea class="form-control mb-2" id="corr-texto" rows="5" maxlength="3000" placeholder="O que está errado, qual é o valor certo e por quê."></textarea>
+<label class="form-label" for="corr-fonte">Fonte que sustenta (link)</label>
+<input class="form-control mb-2" id="corr-fonte" maxlength="500" placeholder="https://…">
+<label class="form-label" for="corr-contato">Seu e-mail (opcional, só para resposta)</label>
+<input class="form-control" id="corr-contato" type="email" maxlength="200">
+<div class="small mt-2" id="corr-status" role="status"></div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+<button type="button" class="btn btn-primary" id="corr-enviar"><i class="bi bi-send"></i> Enviar</button>
+</div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

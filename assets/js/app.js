@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.2 Beta (24/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.3 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -70,12 +70,18 @@ function cardGrafico(id, rotulo, leitura, meta, link, altura = 'grafico') {
 const CORES = {azul: '#14607a', azulClaro: '#5b9bb5', verde: '#1e7a34', ambar: '#d9930d', vermelho: '#b3261e', cinza: '#8aa0ab', roxo: '#6a4c93'};
 function grafico(id, tipo, rotulos, conjuntos, opcoes = {}) {
   const el = document.getElementById(id); if (!el || typeof Chart === 'undefined') return;
+  /* Rosca e radar não têm eixos x/y: legenda própria e escala radial. */
+  const radial = tipo === 'doughnut' || tipo === 'radar' || tipo === 'polarArea';
   new Chart(el, {type: tipo, data: {labels: rotulos, datasets: conjuntos},
-    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
-      plugins: {legend: {display: conjuntos.length > 1, labels: {boxWidth: 12, font: {size: 11}}}},
-      scales: {x: {ticks: {maxTicksLimit: opcoes.maxTicks || 12, font: {size: 10}}},
+    options: {responsive: true, maintainAspectRatio: false,
+      interaction: {mode: radial ? 'nearest' : 'index', intersect: false},
+      plugins: {legend: {display: radial || conjuntos.length > 1,
+        position: tipo === 'doughnut' ? 'right' : 'top',
+        labels: {boxWidth: 12, font: {size: 11}}}},
+      ...(radial ? {scales: tipo === 'radar' ? {r: {beginAtZero: true, ticks: {font: {size: 10}}}} : {}}
+        : {scales: {x: {ticks: {maxTicksLimit: opcoes.maxTicks || 12, font: {size: 10}}},
                y: {title: {display: !!opcoes.unidade, text: opcoes.unidade || ''}, ticks: {font: {size: 10}},
-                   ...(opcoes.yMin !== undefined ? {min: opcoes.yMin} : {}), ...(opcoes.yMax !== undefined ? {max: opcoes.yMax} : {})}}}});
+                   ...(opcoes.yMin !== undefined ? {min: opcoes.yMin} : {}), ...(opcoes.yMax !== undefined ? {max: opcoes.yMax} : {})}}})}});
 }
 const linha = (rotulo, dadosArr, cor, extra = {}) => ({label: rotulo, data: dadosArr, borderColor: cor,
   backgroundColor: cor + '33', borderWidth: 1.8, pointRadius: 0, tension: .25, spanGaps: false, ...extra});
@@ -118,7 +124,7 @@ const seloRisco = (nivel, frase) => { const [nome, cor, ic] = RISCO_SELO[Math.ma
 
 
 /* ================= PLANOS MUNICIPAIS ================= */
-function blocoTamandare(planos, rios, cem, chuva) {
+function blocoTamandare(planos, rios, cem, chuva, fontes) {
   const t = planos.tamandare, mot = rios.sibh['2D-067'];
   const maiorCem = cem.acumulados_atuais.slice().sort((x, y) => (y.acc_96h || 0) - (x.acc_96h || 0))[0];
   return `<div class="card-obs mb-3" style="border-top:5px solid #b3261e">
@@ -147,6 +153,8 @@ function blocoTamandare(planos, rios, cem, chuva) {
     ${esc(t.ressalva_regua)}</div>
     ${tabela(['Trecho mapeado', 'Classe', 'Residências', 'Rotas de fuga'],
       t.trechos.map(x => [`<strong>${esc(x.local)}</strong> (p.${x.pagina})`, esc(x.classe), esc(x.residencias), esc(x.rotas.join('; '))]))}
+    ${fontes ? secaoRel('bi-clock-history', 'Histórico — a chuva da época da última inundação (fev/2024)',
+      conteudoTamandareHistorico(fontes)) : ''}
     <div class="fonte">Fonte: ${esc(t.documento)}; cota SP Águas/SIBH 2D-067; chuva ANA 58204000 e CEMADEN. Trechos também na camada
     “PLANCON Tamandaré” dos <a href="mapas.html">Mapas Temáticos</a> (geocodificação por rua, não shapefile oficial).</div></div>`;
 }
@@ -285,11 +293,11 @@ async function paginaHoje() {
         mot.meta, 'rios.html')}
     </div>
     ${blocoRecorde(chuva)}
-    ${blocoTamandare(planos, rios, cem, chuva)}
-    ${blocoTamandareHistorico(fontes)}
-    ${blocoQueimadaUmidade()}
-    ${blocoQualidadeMes(fontes)}
-    ${blocoMetadeProtegida(fontes)}
+    ${blocoTamandare(planos, rios, cem, chuva, fontes)}
+    <div class="row g-3">
+      <div class="col-lg-6">${blocoQueimadaUmidade()}</div>
+      <div class="col-lg-6">${blocoQualidadeMes(fontes)}</div>
+    </div>
     <h2>Acumulados e previsão</h2>
     <div class="row row-cols-1 row-cols-lg-2 g-3">
       <div class="col"><div class="card-obs"><div class="rotulo">Chuva ANA por janela (mm)</div>
@@ -322,93 +330,157 @@ async function paginaHoje() {
       ${card('ENSO — Oceanic Niño Index', nf(clima.oni_atual.oni, 2),
         `Temporada ${esc(clima.oni_atual.temporada)}/${clima.oni_atual.ano}: ${esc(clima.oni_atual.fase)}. Contexto climático de fundo, não previsão local.`,
         clima.meta, 'chuva.html')}
-    </div>`;
+    </div>
+    ${blocoMetadeProtegida(fontes)}`;
   carregarPrevisaoTopo(clima, {chuva, cem, alertas, rios});
   carregarQueimadaUmidade(planos, clima);
 }
 
-/* ================= DASHBOARD ================= */
+/* ================= DASHBOARD (v1.3 Beta) =================
+   Vitrine da ferramenta: mosaico de painéis de tamanhos variados com os
+   números grandes da cidade e cruzamentos entre bases. Não repete as
+   páginas temáticas — cada painel resume e linka para o detalhe.
+   Gráficos diferenciados: barras, linhas, rosca (IPVS) e radar
+   (climatologia mensal). Todo número sai dos snapshots; nada calculado
+   à mão no texto. */
 async function paginaDashboard() {
-  const [chuva, rios, reserv, alertas, clima, terr, fontes] = await Promise.all(
-    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'fontes'].map(dados));
+  const [chuva, rios, reserv, alertas, clima, terr, fontes, ind] = await Promise.all(
+    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'fontes', 'indicadores'].map(dados));
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const mesesAno = chuva.meses.filter(m => m.ano === a.ano.ano);
   const ipvsAlta = terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0);
   const ipvsTotal = terr.ipvs_2022.reduce((s, g) => s + g.n_pessoas, 0);
-  const urbana = terr.mapbiomas['24'].serie;
+  const urbana = terr.mapbiomas['24'].serie, floresta = terr.mapbiomas['3'].serie;
+  const pop = terr.contexto_municipal.filter(r => r.populacao_estimada_ibge).at(-1);
+  const pib = terr.contexto_municipal.filter(r => r.pib_mil_reais_ibge).at(-1);
+  const maiorDia = chuva.extremos_diarios[0];
+  const janela30 = chuva.janelas_recordes['30d'];
+  const seg = (ind.resumo_ia.seguranca_serie_anual || []).slice(-6);
+  const painel = (cls, rotulo, corpo, meta, link, cor) => `<div class="painel ${cls}"${cor ? ` style="border-top:5px solid ${cor}"` : ''}>
+    <div class="rotulo">${rotulo}</div>${corpo}${meta ? fonte(meta) : ''}
+    ${link ? `<div class="mt-2"><a href="${link}">Detalhe →</a></div>` : ''}</div>`;
+  const graficoPainel = (cls, id, rotulo, leitura, meta, link, altura = 'grafico') =>
+    painel(cls, rotulo, `<div class="${altura}"><canvas id="${id}"></canvas></div><div class="leitura">${leitura}</div>`, meta, link);
   $('#conteudo').innerHTML = `
-    <h1>Dashboard</h1>
-    <p class="subtitulo">Blocos independentes, um indicador por bloco, sempre com referência histórica ou normal, fonte, período e cobertura.
-    Clique em Detalhe para a série completa. Último dia fechado: <strong>${dataBR(a.data)}</strong>.</p>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-      ${cardGrafico('g-mes-normal', 'Chuva do mês × normal',
-        `${MESES_L[a.mes.mes - 1]}: ${nf(a.mes.total_mm)} mm de ${nf(a.mes.normal_mm, 0)} mm normais (${nf(a.mes.pct_normal, 0)}%).`,
-        chuva.meta, 'chuva.html')}
-      ${cardGrafico('g-acum-anos', 'Acumulado do ano até a data, por ano',
-        `${a.ano.ano} soma ${nf(a.ano.total_mm)} mm até ${dataBR(a.data).slice(0, 5)}; 2021/2022 incompletos não entram na comparação de recorde.`,
-        chuva.meta, 'chuva.html')}
-      ${cardGrafico('g-paraiba', 'Vazão do Paraíba — últimos 180 dias',
-        `Atual ${nf(par.atual.vazao_media, 0)} m³/s, percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026 (mediana ${nf(par.vazao_m3s.mediana, 0)}, p90 ${nf(par.vazao_m3s.p90, 0)} m³/s).`,
-        par.meta, 'rios.html')}
-      ${cardGrafico('g-mottas', 'Cota da Barragem dos Mottas — 180 dias',
-        `Atual ${nf(mot.atual.valor_convertido, 2)} m; extravasamento em 582,14 m.`,
-        mot.meta, 'rios.html')}
-      ${cardGrafico('g-reserv', 'Volume útil dos reservatórios (%)',
+    <h1>Dashboard — Guaratinguetá em números</h1>
+    <p class="subtitulo">A vitrine do Observatório: os números que resumem a cidade e o que só aparece quando
+    cruzamos as bases. Cada painel mostra fonte e período; o detalhe fica na página temática.
+    Último dia fechado de chuva e rio: <strong>${dataBR(a.data)}</strong>.</p>
+    <div class="mosaico">
+      <div class="painel painel-heroi p8">
+        <div class="rotulo"><i class="bi bi-cloud-rain-heavy"></i> O ano mais chuvoso da série</div>
+        <div class="numero-gigante">${nf(a.ano.total_mm, 0)} mm <span style="font-size:1.2rem;font-weight:600">em ${a.ano.ano} até ${dataBR(a.data).slice(0, 5)}</span></div>
+        <div class="barra-progresso"><div style="width:${Math.min(100, a.pct_normal_anual)}%"></div></div>
+        <div class="leitura">${nf(a.pct_normal_anual, 0)}% da normal anual modelada (1.709 mm), com o ano ainda aberto:
+        ${a.ano.dias_chuva} dias com chuva, ${a.ano.dias_25mm} dias ≥ 25 mm e maior dia de ${nf(a.ano.maior_dia_mm)} mm.
+        ${MESES_L[a.mes.mes - 1]} soma ${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% do normal do mês).</div>
+        ${fonte(chuva.meta)}<div class="mt-2"><a class="link-light" href="chuva.html">Detalhe →</a></div>
+      </div>
+      ${painel('p4', '<i class="bi bi-people"></i> A cidade',
+        `<div class="numero-grande">${ni(pop.populacao_estimada_ibge)}</div>
+         <div class="leitura">habitantes estimados em ${pop.ano} (IBGE); Censo 2022 contou ${ni(ind.censo.populacao_total)}
+         em ${ind.censo.bairros.length} bairros. PIB de R$ ${nf(pib.pib_mil_reais_ibge / 1e6, 2)} bilhões em ${pib.ano} (preços correntes).</div>`,
+        terr.meta, 'indicadores.html', CORES.azul)}
+      ${graficoPainel('p8', 'g-acum-anos', 'Chuva acumulada até a data, ano a ano (mm)',
+        '2021/2022 incompletos ficam fora da comparação de recorde: sem leitura não é zero.', chuva.meta, 'chuva.html', 'grafico-medio')}
+      ${painel('p4', '<i class="bi bi-trophy"></i> Extremos da série desde 2018',
+        `<div class="lista-barras">
+          <div class="kpi-linha"><span>Maior dia</span><strong>${nf(maiorDia.mm)} mm</strong></div>
+          <div class="leitura mb-1">em ${dataBR(maiorDia.data)} — o mês da inundação do Tamandaré.</div>
+          <div class="kpi-linha"><span>30 dias mais chuvosos</span><strong>${nf(janela30.total_mm, 0)} mm</strong></div>
+          <div class="leitura mb-1">de ${dataBR(janela30.inicio)} a ${dataBR(janela30.fim)}.</div>
+          <div class="kpi-linha"><span>Sequência chuvosa recorde</span><strong>${chuva.sequencia_chuvosa.dias} dias</strong></div>
+          <div class="kpi-linha"><span>Sequência seca recorde</span><strong>${chuva.sequencia_seca.dias} dias</strong></div>
+        </div>`, chuva.meta, 'chuva.html', CORES.roxo)}
+      ${painel('p4', '<i class="bi bi-water"></i> Rio Paraíba do Sul agora',
+        `<div class="numero-grande">${nf(par.atual.vazao_media, 0)} m³/s</div>
+         <div class="medidor"><div class="medidor-marca" style="left:${Math.min(100, Math.max(0, par.vazao_percentil_geral))}%"></div></div>
+         <div class="leitura">Percentil ${nf(par.vazao_percentil_geral, 0)} da série 2018–2026: só ${nf(100 - par.vazao_percentil_geral, 0)}% dos dias
+         tiveram vazão maior. Nível médio ${nf(par.atual.nivel_medio / 100, 2)} m em ${dataBR(par.atual.data)}.
+         Percentil é da própria série, não cota de alerta.</div>`, par.meta, 'rios.html', CORES.azul)}
+      ${painel('p4', '<i class="bi bi-droplet-half"></i> Barragem dos Mottas',
+        `<div class="numero-grande">${nf(mot.atual.valor_convertido, 2)} m</div>
+         <div class="leitura">A <strong>${nf(mot.distancia_extravasamento_m, 2)} m</strong> do extravasamento (582,14 m),
+         percentil ${nf(mot.percentil_atual, 0)} desde mai/2025. É a barragem do ribeirão que inunda o Jardim Tamandaré.</div>`,
+        mot.meta, 'rios.html', CORES.verde)}
+      ${painel('p4', '<i class="bi bi-exclamation-triangle"></i> Avisos e desastres',
+        `<div class="numero-grande">${alertas.inmet_vigentes.length} aviso(s) vigente(s)</div>
+         <div class="leitura">${alertas.inmet_vigentes.length
+           ? 'Mais grave: ' + esc(alertas.inmet_vigentes.slice().sort((x, y) => sevINMET(y.severidade) - sevINMET(x.severidade))[0].descricao)
+             + ' (' + esc(alertas.inmet_vigentes.slice().sort((x, y) => sevINMET(y.severidade) - sevINMET(x.severidade))[0].severidade) + ').'
+           : 'Nenhum aviso do INMET no snapshot.'}
+         No Atlas de Desastres são ${alertas.atlas_totais.registros} registros (2006–2024), com
+         ${ni(alertas.atlas_totais.desabrigados)} desabrigados somados.</div>`,
+        alertas.meta, 'alertas.html', CORES.vermelho)}
+      ${graficoPainel('p7', 'g-paraiba', 'Vazão do Paraíba — últimos 180 dias (m³/s)',
+        `Mediana da série ${nf(par.vazao_m3s.mediana, 0)} m³/s; p90 ${nf(par.vazao_m3s.p90, 0)} m³/s.`, par.meta, 'rios.html', 'grafico-medio')}
+      ${graficoPainel('p5', 'g-reserv', 'Reservatórios da bacia — volume útil (%)',
         'Paraibuna, Santa Branca e Jaguari são montante; Funil é jusante e não alimenta Guaratinguetá.',
-        reserv.meta, 'rios.html')}
-      ${cardGrafico('g-alertas', 'Avisos INMET por mês (2026)',
-        'Nov–dez completos; abr–out é amostra de snapshots e subestima o período.',
-        alertas.meta, 'alertas.html')}
-      ${cardGrafico('g-temp', 'Temperatura máxima ERA5 — 90 dias (modelo)',
+        reserv.meta, 'rios.html', 'grafico-medio')}
+      ${graficoPainel('p5', 'g-ipvs', 'Vulnerabilidade social — IPVS 2022',
+        `<strong>${ni(ipvsAlta)} pessoas</strong> (${nf(100 * ipvsAlta / ipvsTotal)}%) em alta ou muito alta vulnerabilidade:
+        o contingente prioritário para cruzar com risco de inundação.`, terr.meta, 'territorio.html', 'grafico-medio')}
+      ${graficoPainel('p7', 'g-terra', 'Cidade que cresce, mata que volta (ha, 1985–2025)',
+        `Área urbana de ${ni(urbana[0][1])} para ${ni(urbana.at(-1)[1])} ha sobre a mesma drenagem;
+        floresta de ${ni(floresta[0][1])} para ${ni(floresta.at(-1)[1])} ha (MapBiomas).`, terr.meta, 'territorio.html', 'grafico-medio')}
+      ${graficoPainel('p4', 'g-clima-radar', 'O ano climático típico (radar)',
+        'Normal modelada de chuva por mês: verão concentra a água, inverno é a janela de obra.',
+        chuva.meta, 'cronograma.html', 'grafico-medio')}
+      ${graficoPainel('p4', 'g-mes-normal', `Chuva de ${a.ano.ano} mês a mês × normal (mm)`,
+        `${MESES_L[a.mes.mes - 1]}: ${nf(a.mes.total_mm)} mm de ${nf(a.mes.normal_mm, 0)} mm normais.`, chuva.meta, 'chuva.html', 'grafico-medio')}
+      ${graficoPainel('p4', 'g-temp', 'Temperatura máxima — 90 dias (ERA5, modelo)',
         `Máxima do período ${nf(Math.max(...clima.era5_ultimos_90d.map(r => r.temp_max || 0)))} °C. Reanálise, não estação.`,
-        clima.meta, 'cronograma.html')}
-      ${cardGrafico('g-urbana', 'Área urbana 1985–2025 (ha)',
-        `De ${ni(urbana[0][1])} ha em ${urbana[0][0]} para ${ni(urbana.at(-1)[1])} ha em ${urbana.at(-1)[0]}: mais área impermeabilizada sobre a mesma rede de drenagem.`,
-        terr.meta, 'territorio.html')}
-      ${card('Dias de chuva forte no ano', `${a.ano.dias_25mm} dias ≥ 25 mm`,
-        `${a.ano.dias_10mm} dias ≥ 10 mm e ${a.ano.dias_50mm} dias ≥ 50 mm em ${a.ano.ano} (${a.ano.dias_com_leitura} dias com leitura). Limiar de 25 mm/dia é o que historicamente pressiona microdrenagem e encostas no município.`,
-        chuva.meta, 'chuva.html')}
-      ${card('População em alta vulnerabilidade', `${ni(ipvsAlta)} pessoas`,
-        `${nf(100 * ipvsAlta / ipvsTotal)}% da população em domicílios particulares (IPVS 2022, alta + muito alta). É o contingente prioritário para cruzar com mancha de inundação e suscetibilidade.`,
-        terr.meta, 'territorio.html')}
-      ${card('Desastres registrados (Atlas)', `${alertas.atlas_totais.registros} registros`,
-        `2006–2024: ${ni(alertas.atlas_totais.desabrigados)} desabrigados e ${ni(alertas.atlas_totais.desalojados)} desalojados somados. Registro depende de informe municipal.`,
-        alertas.meta, 'alertas.html')}
-      ${card('Metade protegida em APA', `${nf(fontes.unidades_conservacao.pct_municipio_em_apa)}% do município`,
-        `${ni(fontes.unidades_conservacao.total_apa_ha)} ha em APA federal (Mantiqueira + Mananciais do Paraíba). APA não é parque fechado: tem regra própria para obra e desmate.`,
-        fontes.unidades_conservacao.meta, 'mata-restauracao.html')}
-      ${card('Qualidade da água do mês', `${MESES_L[fontes.saeg.qualidade_mensal.at(-1).mes - 1]}/${fontes.saeg.qualidade_mensal.at(-1).ano}`,
-        `SAEG: coliformes ausentes em ${fontes.saeg.qualidade_mensal.at(-1).coliformes_totais_ausencia} de ${fontes.saeg.qualidade_mensal.at(-1).sistemas} sistemas. Rio na captação: IQA ${nf(fontes.qualidade_cetesb.iqa_2024_2025.filter(x => x.ponto === 'GUAT 02800').at(-1).iqa, 0)} (${esc(fontes.qualidade_cetesb.iqa_2024_2025.filter(x => x.ponto === 'GUAT 02800').at(-1).classe)}) em ${fontes.qualidade_cetesb.iqa_2024_2025.filter(x => x.ponto === 'GUAT 02800').at(-1).ano}.`,
-        fontes.saeg.meta, 'agua-da-cidade.html')}
-      ${card('Focos de queimada 2026', `${clima.queimadas.length} focos`,
-        'Pixel quente de satélite, não área queimada; vários satélites veem o mesmo incêndio. Série comparável pede satélite de referência.',
-        clima.meta, 'alertas.html')}
+        clima.meta, 'cronograma.html', 'grafico-medio')}
+      ${painel('p4', '<i class="bi bi-shield-check"></i> Metade protegida',
+        `<div class="numero-grande">${nf(fontes.unidades_conservacao.pct_municipio_em_apa)}%</div>
+         <div class="leitura">do município está em APA federal (${ni(fontes.unidades_conservacao.total_apa_ha)} ha).
+         APA não é parque fechado: tem regra própria para obra e desmate.</div>`,
+        fontes.unidades_conservacao.meta, 'mata-restauracao.html', CORES.verde)}
+      ${painel('p4', '<i class="bi bi-mortarboard"></i> Educação e saúde',
+        `<div class="lista-barras">
+          <div class="kpi-linha"><span>Escolas municipais</span><strong>${ind.resumo_ia.educacao.escolas_municipais}</strong></div>
+          <div class="kpi-linha"><span>IDEB anos iniciais 2025</span><strong>${nf(ind.resumo_ia.educacao.ideb['2025'].anos_iniciais)}</strong></div>
+          <div class="kpi-linha"><span>Unidades de saúde listadas</span><strong>${ind.resumo_ia.saude.unidades.unidades_listadas}</strong></div>
+          <div class="kpi-linha"><span>Equipamentos de assistência</span><strong>${ind.resumo_ia.assistencia.equipamentos.equipamentos}</strong></div>
+        </div>
+        <div class="leitura">Nenhum equipamento de assistência dentro do polígono de risco de inundação do IG
+        (13 fora, 2 sem coordenada).</div>`, ind.meta, 'indicadores.html', CORES.azul)}
+      ${graficoPainel('p4', 'g-seguranca', 'Segurança — furtos e roubos por ano',
+        'Série SSP-SP; sem recorte público por bairro. Homicídios no detalhe.', ind.meta, 'indicadores.html', 'grafico-medio')}
     </div>`;
-  grafico('g-mes-normal', 'bar', mesesAno.map(m => MESES[m.mes - 1]),
-    [barra('Medido (ANA)', mesesAno.map(m => m.total_mm), CORES.azul),
-     linha('Normal (modelo)', mesesAno.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'});
   const comp = chuva.comparativo_ano_ate_data.filter(x => x.dias_com_leitura > 300 || x.ano === a.ano.ano);
   grafico('g-acum-anos', 'bar', comp.map(x => x.ano),
-    [barra('Acumulado até a data (mm)', comp.map(x => x.acumulado_mm), comp.map(x => x.ano === a.ano.ano ? CORES.vermelho : CORES.azulClaro))], {unidade: 'mm'});
+    [barra('Acumulado até a data (mm)', comp.map(x => x.acumulado_mm),
+      comp.map(x => x.ano === a.ano.ano ? CORES.vermelho : CORES.azulClaro))], {unidade: 'mm'});
   const ult180 = par.serie.slice(-180);
   grafico('g-paraiba', 'line', ult180.map(r => dataBR(r[0]).slice(0, 5)),
     [linha('Vazão m³/s', ult180.map(r => r[2]), CORES.azul),
      linha('Mediana da série', ult180.map(() => par.vazao_m3s.mediana), CORES.cinza, {borderDash: [5, 4]}),
      linha('p90 da série', ult180.map(() => par.vazao_m3s.p90), CORES.ambar, {borderDash: [5, 4]})], {unidade: 'm³/s'});
-  const mot180 = serieMottasLimpa(mot.serie).slice(-180);
-  grafico('g-mottas', 'line', mot180.map(r => dataBR(r[0]).slice(0, 5)),
-    [linha('Cota média (m)', mot180.map(r => r[1]), CORES.verde),
-     linha('Extravasamento', mot180.map(() => 582.14), CORES.vermelho, {borderDash: [5, 4]})], {unidade: 'm'});
   grafico('g-reserv', 'bar', ['Paraibuna', 'Santa Branca', 'Jaguari', 'Funil'],
     [barra('Volume útil %', ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map(n => reserv.reservatorios[n].atual.volume_util_pct),
       [CORES.azul, CORES.azul, CORES.azul, CORES.cinza])], {unidade: '%', yMax: 110});
-  grafico('g-alertas', 'bar', alertas.inmet_por_mes.map(m => m.mes.slice(5) + '/' + m.mes.slice(2, 4)),
-    [barra('Avisos', alertas.inmet_por_mes.map(m => m.n), CORES.ambar)], {unidade: 'avisos'});
+  grafico('g-ipvs', 'doughnut', terr.ipvs_2022.map(g => g.grupo.replace(' Vulnerabilidade', '')),
+    [{label: 'Pessoas', data: terr.ipvs_2022.map(g => g.n_pessoas),
+      backgroundColor: ['#1e7a34', '#5b9bb5', '#f2b705', '#d9930d', '#d35400', '#b3261e'], borderWidth: 1}], {unidade: 'pessoas'});
+  grafico('g-terra', 'line', urbana.map(x => x[0]),
+    [linha('Área urbana (ha)', urbana.map(x => x[1]), CORES.vermelho, {fill: true}),
+     linha('Floresta (ha)', floresta.map(x => x[1]), CORES.verde, {fill: true})], {unidade: 'ha', maxTicks: 9});
+  grafico('g-clima-radar', 'radar', MESES,
+    [{label: 'Normal de chuva (mm)', data: chuva.normais.map(n => n.precipitacao_mm),
+      borderColor: CORES.azul, backgroundColor: 'rgba(20,96,122,.18)', pointBackgroundColor: CORES.azul},
+     {label: 'Mediana medida ANA (mm)', data: chuva.climatologia_mensal.map(m => m.serie.mediana),
+      borderColor: CORES.vermelho, backgroundColor: 'rgba(179,38,30,.12)', pointBackgroundColor: CORES.vermelho}],
+    {unidade: 'mm'});
+  grafico('g-mes-normal', 'bar', mesesAno.map(m => MESES[m.mes - 1]),
+    [barra('Medido (ANA)', mesesAno.map(m => m.total_mm), CORES.azul),
+     linha('Normal (modelo)', mesesAno.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'});
   grafico('g-temp', 'line', clima.era5_ultimos_90d.map(r => dataBR(r.data).slice(0, 5)),
     [linha('Máxima °C', clima.era5_ultimos_90d.map(r => r.temp_max), CORES.vermelho),
      linha('Mínima °C', clima.era5_ultimos_90d.map(r => r.temp_min), CORES.azulClaro)], {unidade: '°C'});
-  grafico('g-urbana', 'line', urbana.map(x => x[0]),
-    [linha('Área urbana (ha)', urbana.map(x => x[1]), CORES.roxo, {fill: true})], {unidade: 'ha', maxTicks: 9});
+  grafico('g-seguranca', 'bar', seg.map(s => s.ano),
+    [barra('Furtos', seg.map(s => s.furto), CORES.ambar),
+     barra('Roubos', seg.map(s => s.roubo), CORES.vermelho)], {unidade: 'ocorrências'});
 }
 
 /* ================= CHUVA ================= */
@@ -653,47 +725,77 @@ async function paginaRios() {
       [CORES.azul, CORES.verde, CORES.ambar, CORES.cinza][i])), {unidade: '%', maxTicks: 14});
 }
 
-/* ================= ALERTAS E DESASTRES ================= */
+/* ================= ALERTAS E DESASTRES (v1.3 Beta) =================
+   Rediagramada no padrão do dashboard: avisos vigentes em cards com
+   severidade colorida, mosaico de tamanhos variados, fontes separadas
+   do conteúdo. Cobertura desigual por fonte, ressalva em cada bloco. */
 async function paginaAlertas() {
   const [alertas, chuva, planos, rios, cem, clima, fontes] = await Promise.all(['alertas', 'chuva', 'planos', 'rios', 'cemaden', 'clima', 'fontes'].map(dados));
   const chuvaPorData = Object.fromEntries(chuva.serie_diaria);
+  const vig = alertas.inmet_vigentes.slice().sort((x, y) => sevINMET(y.severidade) - sevINMET(x.severidade));
+  const classeSev = sev => sev === 'Grande Perigo' ? 'sev-grande' : sev === 'Perigo' ? 'sev-perigo' : 'sev-potencial';
+  const cardAviso = v => `<div class="painel sev-card ${classeSev(v.severidade)} ${vig.length === 1 ? 'p12' : 'p6'}">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span style="font-size:1.6rem;line-height:1"><i class="bi ${iconeAlerta(v.descricao)}"></i></span>
+      <strong>${esc(v.descricao)}</strong> ${sevBadge(v.severidade)}
+    </div>
+    <div class="leitura"><i class="bi bi-clock"></i> De ${fmtDataHora(v.inicio)} até <strong>${fmtDataHora(v.fim)}</strong></div>
+    <div class="leitura">${esc(v.riscos || 'Riscos não detalhados no aviso.')}</div>
+    <div class="leitura">Emergência: <strong>199</strong> (Defesa Civil) · <strong>193</strong> (Bombeiros).</div>
+  </div>`;
   $('#conteudo').innerHTML = `
     <h1>Alertas e desastres</h1>
-    <p class="subtitulo">Avisos do INMET que abrangem Guaratinguetá, SMS da Defesa Civil recebidos no aparelho, alertas CEMADEN e o registro
-    histórico de desastres do Atlas (S2iD). Cobertura desigual por fonte: ver ressalvas em cada bloco.</p>
-    <h2>Vigentes agora (snapshot)</h2>
-    ${alertas.inmet_vigentes.length ? tabela(['Fenômeno', 'Severidade', 'Início', 'Fim', 'Riscos'],
-      alertas.inmet_vigentes.map(v => [esc(v.descricao), esc(v.severidade), fmtDataHora(v.inicio), fmtDataHora(v.fim), esc(v.riscos || '—')]))
-      : '<div class="alert alert-success">Nenhum aviso vigente no snapshot.</div>'}
-    <div class="row g-3">
-      <div class="col-lg-6">${cardGrafico('g-fen', 'Avisos INMET 2026 por fenômeno e severidade',
-        'Contagem de avisos, não de dias: avisos renovados contam de novo. Nov–dez completos; abr–out amostra.', alertas.meta, null, 'grafico-medio')}</div>
-      <div class="col-lg-6"><div class="card-obs"><div class="rotulo">Defesa Civil — SMS 40199 por tipo</div>
+    <p class="subtitulo">Avisos do INMET que abrangem Guaratinguetá, SMS da Defesa Civil recebidos no aparelho,
+    alertas CEMADEN e o registro histórico de desastres do Atlas (S2iD). Cobertura desigual por fonte:
+    ver a ressalva em cada bloco.</p>
+    <h2><i class="bi bi-broadcast"></i> Vigentes agora</h2>
+    ${vig.length ? `<div class="mosaico">${vig.map(cardAviso).join('')}</div>`
+      : '<div class="alert alert-success">Nenhum aviso do INMET vigente para Guaratinguetá no snapshot. Isso não é garantia de tempo bom: confira a previsão na página Hoje.</div>'}
+    <div class="fonte mb-4">Fonte: INMET, avisos que abrangem o geocódigo 3518404 (Guaratinguetá), snapshot da ferramenta.
+    Aviso é previsão de risco, não confirmação de que o fenômeno aconteceu.</div>
+    <div class="mosaico">
+      <div class="painel p7"><div class="rotulo">Avisos INMET 2026 por fenômeno e severidade</div>
+        <div class="grafico-medio"><canvas id="g-fen"></canvas></div>
+        <div class="leitura">Contagem de avisos, não de dias: aviso renovado conta de novo.
+        Novembro e dezembro completos; abril a outubro é amostra de snapshots e subestima o período.</div>
+        ${fonte(alertas.meta)}</div>
+      <div class="painel p5"><div class="rotulo">Defesa Civil — SMS 40199 por tipo</div>
         ${tabela(['Tipo', 'Mensagens'], alertas.defesa_civil_por_tipo.map(t => [esc(t.tipo), t.n]))}
         <div class="leitura">${alertas.defesa_civil.length} mensagens de ${dataBR(alertas.defesa_civil[0]?.data_hora)} a ${dataBR(alertas.defesa_civil.at(-1)?.data_hora)}.
-        Alertas CEMADEN registrados para o município até o snapshot: ${alertas.cemaden_alertas_registrados} (coleta horária ativa; zero registrado não é zero risco).</div>
-        ${fonte(alertas.meta)}</div></div>
+        Alertas CEMADEN registrados para o município até o snapshot: ${alertas.cemaden_alertas_registrados}
+        (coleta horária ativa; zero registrado não é zero risco).</div>
+        ${fonte(alertas.meta)}</div>
     </div>
-    ${blocoTamandare(planos, rios, cem, chuva)}
-    ${blocoTamandareHistorico(fontes)}
-    ${blocoQueimadaUmidade()}
-    ${blocoQueimadas(planos, clima)}
-    <h2>Atlas de Desastres — registros de Guaratinguetá</h2>
-    ${tabela(['Data', 'Tipo (COBRADE)', 'Óbitos', 'Desabrigados', 'Desalojados', 'Danos materiais (R$)', 'Chuva ANA no dia (mm)'],
-      alertas.atlas.map(r => [dataBR(r.data_iso), `${esc(r.tipo_desastre)} (${esc(r.cod_cobrade)})`, ni(r.obitos), ni(r.desabrigados),
-        ni(r.desalojados), r.danos_materiais ? ni(Math.round(r.danos_materiais)) : '—',
-        chuvaPorData[r.data_iso] !== undefined && chuvaPorData[r.data_iso] !== null ? nf(chuvaPorData[r.data_iso]) : 'sem série']))}
-    <div class="leitura">Totais: ${alertas.atlas_totais.registros} registros, ${ni(alertas.atlas_totais.obitos)} óbitos,
-    ${ni(alertas.atlas_totais.desabrigados)} desabrigados, ${ni(alertas.atlas_totais.desalojados)} desalojados.
-    Valores monetários nominais da época, sem correção. Chuva do dia só existe na série ANA a partir de dez/2018.</div>
-    ${fonte(alertas.meta)}
-    <h2>Histórico de avisos INMET</h2>
-    ${tabela(['Início', 'Fenômeno', 'Severidade', 'Fim'],
-      alertas.inmet_todos.slice().reverse().slice(0, 60).map(v => [fmtDataHora(v.inicio),
-        esc(v.descricao), esc(v.severidade), fmtDataHora(v.fim)]))}`;
+    ${blocoTamandare(planos, rios, cem, chuva, fontes)}
+    <div class="row g-3">
+      <div class="col-lg-6">${blocoQueimadaUmidade()}</div>
+      <div class="col-lg-6">${blocoQueimadas(planos, clima)}</div>
+    </div>
+    <h2><i class="bi bi-journal-text"></i> Atlas de Desastres — o que já aconteceu</h2>
+    <div class="painel">
+      <div class="numero-grande">${alertas.atlas_totais.registros} registros <span style="font-size:1rem;font-weight:600">de 2006 a 2024</span></div>
+      <div class="leitura">${ni(alertas.atlas_totais.obitos)} óbitos, ${ni(alertas.atlas_totais.desabrigados)} desabrigados e
+      ${ni(alertas.atlas_totais.desalojados)} desalojados somados. Registro depende de informe/decreto municipal:
+      ausência no Atlas não prova ausência de desastre. Valores monetários nominais da época, sem correção.
+      Chuva do dia só existe na série ANA a partir de dez/2018.</div>
+      ${tabela(['Data', 'Tipo (COBRADE)', 'Óbitos', 'Desabrigados', 'Desalojados', 'Danos materiais (R$)', 'Chuva ANA no dia (mm)'],
+        alertas.atlas.map(r => [dataBR(r.data_iso), `${esc(r.tipo_desastre)} (${esc(r.cod_cobrade)})`, ni(r.obitos), ni(r.desabrigados),
+          ni(r.desalojados), r.danos_materiais ? ni(Math.round(r.danos_materiais)) : '—',
+          chuvaPorData[r.data_iso] !== undefined && chuvaPorData[r.data_iso] !== null ? nf(chuvaPorData[r.data_iso]) : 'sem série']))}
+      ${fonte(alertas.meta)}
+    </div>
+    <h2><i class="bi bi-clock-history"></i> Histórico de avisos INMET</h2>
+    <div class="painel">
+      ${tabela(['Início', 'Fenômeno', 'Severidade', 'Fim'],
+        alertas.inmet_todos.slice().reverse().slice(0, 60).map(v => [fmtDataHora(v.inicio),
+          esc(v.descricao), sevBadge(v.severidade), fmtDataHora(v.fim)]))}
+      <div class="fonte">Últimos 60 avisos guardados. Abril a outubro de 2026 é amostra; novembro em diante, coleta contínua.</div>
+    </div>`;
   carregarQueimadaUmidade(planos, clima);
   grafico('g-fen', 'bar', alertas.inmet_por_fenomeno_severidade.map(x => `${x.fenomeno} · ${x.severidade}`),
-    [barra('Avisos', alertas.inmet_por_fenomeno_severidade.map(x => x.n), CORES.ambar)], {unidade: 'avisos'});
+    [barra('Avisos', alertas.inmet_por_fenomeno_severidade.map(x => x.n),
+      alertas.inmet_por_fenomeno_severidade.map(x => x.severidade === 'Grande Perigo' ? CORES.vermelho
+        : x.severidade === 'Perigo' ? '#d35400' : CORES.ambar))], {unidade: 'avisos'});
 }
 
 /* ================= TERRITÓRIO ================= */
@@ -787,7 +889,7 @@ async function paginaCronograma() {
     </ul>
     <p class="leitura mt-2 mb-0">As recomendações do card são orientação geral de planejamento a partir da previsão e dos avisos.
     A decisão de parar ou liberar uma frente é do responsável pela obra, com avaliação no local, conforme as normas citadas.</p></div>`;
-  carregarCondicoesHoje(clima, alertas);
+  carregarCondicoesHoje(clima, alertas, chuva);
   grafico('g-cron', 'bar', MESES, [barra('Normal modelada', chuva.normais.map(n => n.precipitacao_mm), CORES.cinza),
     barra('Mediana série ANA', chuva.climatologia_mensal.map(m => m.serie.mediana), CORES.azul)], {unidade: 'mm'});
   grafico('g-era5clim', 'line', MESES, [linha('Temp. máxima média °C', clima.era5_climatologia_mensal.map(m => m.temp_max_media), CORES.vermelho),
@@ -795,26 +897,147 @@ async function paginaCronograma() {
 }
 
 
+
+/* ===== Frentes de trabalho × clima (v1.3 Beta) =====
+   Cada frente de intervenção urbana recebe veredito do dia (liberado,
+   condicionado, adiar) a partir da previsão (chuva, probabilidade,
+   temperatura, vento, trovoada), dos avisos INMET e do solo medido
+   (chuva ANA acumulada). Regras declaradas no texto de cada card;
+   orientação de planejamento, decisão final do responsável pela obra. */
+function avaliarFrentes(dia, ctx) {
+  const chuvaMm = dia.chuva, prob = dia.prob ?? 0, tmax = dia.tmax, vento = dia.vento ?? 0;
+  const solo30 = ctx.chuva.atual.acumulados['30d'].total_mm;
+  const soloSaturado = solo30 > 300;
+  const avChuva = maxSev(avisosPorTema(ctx.alertas.inmet_vigentes || [], 'chuva'));
+  const avCalor = maxSev(avisosPorTema(ctx.alertas.inmet_vigentes || [], 'calor'));
+  const semMm = chuvaMm === null || chuvaMm === undefined;
+  const chuvaProvavel = semMm ? avChuva >= 1 : (chuvaMm >= 2 || prob >= 60);
+  const chuvaForte = semMm ? avChuva >= 2 : chuvaMm >= 10;
+  const calor = Math.max(nivelPorLimiares(tmax, [32, 35, 38]) ?? 0, avCalor);
+  const V = (nivel, frase) => [nivel, frase];
+  return [
+    ['bi-sun', 'Trabalho a céu aberto em geral',
+      dia.trovoada ? V(3, 'Adiar no período da trovoada')
+        : chuvaForte ? V(2, 'Condicionado: reduzir frente e proteger material')
+        : calor >= 2 ? V(2, 'Condicionado pelo calor: jornada reorganizada')
+        : V(0, 'Liberado'),
+      `Chuva, raio e calor são os três freios do serviço externo. Hoje: ${esc(dia.descricao)},
+       máxima de ${nf(tmax, 0)} °C${semMm ? '' : `, chuva prevista de ${nf(chuvaMm)} mm (${nf(prob, 0)}%)`}.
+       Solo com ${nf(solo30, 0)} mm em 30 dias${soloSaturado ? ' — saturado, a água nova escoa em vez de infiltrar' : ''}.
+       NR-9 e NR-18.`, 'p4'],
+    ['bi-person-arms-up', 'Trabalho em altura',
+      dia.trovoada || vento >= 40 ? V(3, 'Adiar: raio ou vento forte')
+        : chuvaProvavel ? V(2, 'Condicionado: superfície molhada escorrega')
+        : calor >= 3 ? V(2, 'Condicionado: calor extremo em altura')
+        : V(0, 'Liberado com rotina NR-35'),
+      `Andaime, telhado e poste param com trovoada, rajada forte ou piso molhado.
+       Rajada prevista: ${dia.vento === null ? 'sem dado na reserva' : nf(vento, 0) + ' km/h'}.
+       NR-35 (altura) e NR-10 quando há rede elétrica.`, 'p4'],
+    ['bi-truck', 'Movimentação de terra',
+      chuvaForte || soloSaturado && chuvaProvavel ? V(3, 'Adiar: solo saturado não compacta')
+        : chuvaProvavel ? V(2, 'Condicionado: janela curta e drenagem da frente')
+        : V(0, 'Liberado'),
+      `Terra molhada não atinge compactação e vira lama no transporte. Com ${nf(solo30, 0)} mm em 30 dias,
+       ${soloSaturado ? 'o solo já está saturado: qualquer chuva nova atrapalha' : 'o solo ainda absorve chuva leve'}.
+       NR-18.`, 'p4'],
+    ['bi-cone-striped', 'Escavações e valas',
+      chuvaForte ? V(3, 'Adiar e proteger a vala aberta')
+        : chuvaProvavel || soloSaturado ? V(2, 'Condicionado: escoramento e bomba revisados')
+        : V(0, 'Liberado com escoramento'),
+      `Vala em solo encharcado desmorona e enche de água. ${soloSaturado
+        ? 'Solo saturado pede escoramento reforçado e motobomba de prontidão mesmo sem chuva no dia.'
+        : 'Manter escoramento, acesso seguro e material afastado da borda.'} NR-18.`, 'p4'],
+    ['bi-signpost-split', 'Pavimentação e cura da massa asfáltica',
+      chuvaProvavel ? V(3, 'Adiar: asfalto não pega em base molhada')
+        : tmax < 10 ? V(2, 'Condicionado: massa esfria rápido demais')
+        : calor >= 3 ? V(1, 'Liberado com atenção ao calor da equipe')
+        : V(0, 'Liberado: janela boa de pavimentação'),
+      `A massa asfáltica precisa de base seca e tempo para compactar e curar antes da chuva;
+       água na base gera buraco precoce. ${semMm ? 'Sem mm previsto na reserva: confirmar na previsão antes de usinar.'
+        : `Chuva prevista de ${nf(chuvaMm)} mm com ${nf(prob, 0)}% de probabilidade.`}`, 'p6'],
+    ['bi-bricks', 'Concretagem e cura do concreto',
+      chuvaForte ? V(3, 'Adiar ou cobrir: chuva lava o concreto fresco')
+        : calor >= 3 ? V(2, 'Condicionado: cura úmida reforçada contra fissura')
+        : chuvaProvavel ? V(2, 'Condicionado: lona e janela confirmada')
+        : V(0, 'Liberado'),
+      `Concreto fresco perde resistência com chuva direta e fissura com calor e vento secando rápido demais.
+       Máxima de ${nf(tmax, 0)} °C hoje${calor >= 2 ? ': molhar a cura e evitar o pico do meio-dia' : ''}. NR-18.`, 'p6'],
+    ['bi-paint-bucket', 'Pintura e sinalização viária',
+      chuvaProvavel ? V(3, 'Adiar: tinta não adere em piso úmido')
+        : calor >= 3 ? V(1, 'Liberado cedo: calor acelera a secagem')
+        : V(0, 'Liberado'),
+      `Sinalização horizontal exige pavimento seco e algumas horas sem chuva para curar.
+       ${chuvaProvavel ? 'Hoje a probabilidade de chuva fecha a janela.' : 'Janela aberta, preferindo a manhã.'}`, 'p4'],
+    ['bi-water', 'Drenagem e zeladoria',
+      dia.trovoada ? V(2, 'Condicionado: equipe fora de córrego na trovoada')
+        : V(0, 'Liberado — e prioritário antes da chuva'),
+      `Limpeza de boca de lobo, desassoreamento e poda preventiva rendem mais antes da chuva forte.
+       ${soloSaturado ? 'Com solo saturado, drenagem limpa é a diferença entre escoar e alagar.' : ''}
+       Nunca entrar em galeria ou córrego com chuva a montante. NR-18 e NR-33 quando houver espaço confinado.`, 'p4'],
+  ];
+}
+function blocoFrentes(dias, ctx) {
+  const botoes = dias.map((d, i) => `<button type="button" class="btn btn-sm ${i === 0 ? 'btn-primary' : 'btn-outline-primary'} frente-dia" data-dia="${i}">
+    ${i === 0 ? 'Hoje' : rotuloDia(d.data, i)} · ${dataBR(d.data).slice(0, 5)}</button>`).join(' ');
+  const grade = dia => `<div class="mosaico">${avaliarFrentes(dia, ctx).map(([ic, titulo, [nivel, veredito], texto, cls]) => `
+    <div class="painel frente-card ${cls}" style="border-top-color:${NIVEIS_SEM[nivel].cor}">
+      <div class="rotulo"><i class="bi ${ic}"></i> ${esc(titulo)}</div>
+      <div class="frente-veredito" style="color:${NIVEIS_SEM[nivel].cor}">
+        <i class="bi ${NIVEIS_SEM[nivel].icone}"></i> ${esc(veredito)}</div>
+      <div class="leitura">${texto}</div>
+    </div>`).join('')}</div>`;
+  return `<h2><i class="bi bi-clipboard2-check"></i> O que o tempo permite em cada frente</h2>
+    <p class="subtitulo">Escolha o dia e veja, frente a frente, o que está liberado, condicionado ou para adiar —
+    e o porquê, em linguagem comum. Cruzamento da previsão do dia com os avisos do INMET e com a chuva já medida
+    no solo. Orientação de planejamento: a decisão final é do responsável pela obra, com avaliação no local.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">${botoes}</div>
+    <div id="frentes-grade">${grade(dias[0])}</div>`;
+}
+function ligarFrentes(dias, ctx) {
+  document.querySelectorAll('.frente-dia').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.frente-dia').forEach(b => b.className = 'btn btn-sm btn-outline-primary frente-dia');
+    btn.className = 'btn btn-sm btn-primary frente-dia';
+    const el = document.getElementById('frentes-grade');
+    if (el) el.innerHTML = blocoFrentesGrade(dias[Number(btn.dataset.dia)], ctx);
+  }));
+}
+function blocoFrentesGrade(dia, ctx) {
+  return `<div class="mosaico">${avaliarFrentes(dia, ctx).map(([ic, titulo, [nivel, veredito], texto, cls]) => `
+    <div class="painel frente-card ${cls}" style="border-top-color:${NIVEIS_SEM[nivel].cor}">
+      <div class="rotulo"><i class="bi ${ic}"></i> ${esc(titulo)}</div>
+      <div class="frente-veredito" style="color:${NIVEIS_SEM[nivel].cor}">
+        <i class="bi ${NIVEIS_SEM[nivel].icone}"></i> ${esc(veredito)}</div>
+      <div class="leitura">${texto}</div>
+    </div>`).join('')}</div>`;
+}
+
 /* Condições de trabalho hoje: previsão do dia + avisos INMET -> recomendações NR. */
-async function carregarCondicoesHoje(clima, alertas) {
+async function carregarCondicoesHoje(clima, alertas, chuva) {
   const el = document.getElementById('condicoes-hoje'); if (!el) return;
-  let hoje = null, fontePrev = '';
+  let hoje = null, fontePrev = '', diasFrentes = null;
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
-      + '&timezone=America%2FSao_Paulo&forecast_days=1';
+      + '&timezone=America%2FSao_Paulo&forecast_days=7';
     const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = (await r.json()).daily;
     const [icone, descricao] = WMO[d.weather_code[0]] || ['bi-cloud', ''];
     hoje = {data: d.time[0], icone, descricao, tmin: d.temperature_2m_min[0], tmax: d.temperature_2m_max[0],
       chuva: d.precipitation_sum[0], prob: d.precipitation_probability_max[0], vento: d.wind_speed_10m_max[0],
       trovoada: d.weather_code[0] >= 95};
+    diasFrentes = d.time.map((data, i) => { const [ic, desc] = WMO[d.weather_code[i]] || ['bi-cloud', ''];
+      return {data, icone: ic, descricao: desc, tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i],
+        chuva: d.precipitation_sum[i], prob: d.precipitation_probability_max[i],
+        vento: d.wind_speed_10m_max[i], trovoada: d.weather_code[i] >= 95}; });
     fontePrev = 'Open-Meteo (modelo), consultado agora no navegador';
   } catch (e) {
     const p = (clima.previsao_cptec || [])[0];
     if (p) { const [icone, descricao] = COND_CPTEC[p.condicao] || ['bi-cloud', p.condicao];
       hoje = {data: p.data_previsao, icone, descricao, tmin: p.minima, tmax: p.maxima, chuva: null, prob: null, vento: null,
         trovoada: /tempestade|trovoada/i.test(descricao)};
+      diasFrentes = (clima.previsao_cptec || []).map(q => { const [ic, desc] = COND_CPTEC[q.condicao] || ['bi-cloud', q.condicao];
+        return {data: q.data_previsao, icone: ic, descricao: desc, tmin: q.minima, tmax: q.maxima,
+          chuva: null, prob: null, vento: null, trovoada: /tempestade|trovoada/i.test(desc)}; });
       fontePrev = `reserva do snapshot: CPTEC/INPE coletada em ${dataBR(p.data_coleta)} (sem mm, probabilidade e vento)`; }
   }
   const vig = alertas.inmet_vigentes || [];
@@ -865,7 +1088,9 @@ async function carregarCondicoesHoje(clima, alertas) {
     </div>
     <div class="fonte">Fonte da previsão: ${fontePrev}; avisos: INMET (snapshot). Recomendações fundamentadas nas Normas
     Regulamentadoras do Ministério do Trabalho e Emprego citadas ao final desta página. Orientação de planejamento:
-    a decisão de parar ou liberar a frente é do responsável pela obra, com avaliação no local.</div></div>`;
+    a decisão de parar ou liberar a frente é do responsável pela obra, com avaliação no local.</div></div>
+    ${diasFrentes && chuva ? blocoFrentes(diasFrentes, {chuva, alertas}) : ''}`;
+  if (diasFrentes && chuva) ligarFrentes(diasFrentes, {chuva, alertas});
 }
 
 /* ================= METODOLOGIA E FONTES =================
@@ -957,9 +1182,9 @@ async function paginaMetodologia() {
       ${tabela(['Item', 'Detalhe'],
         [['Autor', '<strong>Cristoferson Vila Nova Fontes</strong>'],
          ['Aplicação', 'Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — ferramenta pública de dados do município: chuva, rios, alertas, território, mata, água e planos, sempre com fonte, período e limitação declarados.'],
-         ['Versão', '<strong>v1.2 Beta</strong>, de 24/12/2026'],
+         ['Versão', '<strong>v1.3 Beta</strong>, de 28/12/2026'],
          ['Licença', 'MIT — código aberto; os dados são das fontes públicas citadas em cada bloco.'],
-         ['Como citar', 'FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão 1.2 Beta, 24 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ' + dataABNT() + '.'],
+         ['Como citar', 'FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão 1.3 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ' + dataABNT() + '.'],
          ['Atualização automática', 'Coletores no GitHub Actions: horário (INMET, CEMADEN, previsão) e diário às 5h40 (ANA, Mottas, reservatórios, CPTEC, CETESB, queimadas, ERA5, El Niño, SAEG mensal). Cada rodada fica no log abaixo e carimba a data de cada fonte na tabela. Previsão e umidade também são consultadas ao vivo no navegador (Open-Meteo, modelo).']])}
     </div>
 
@@ -1024,7 +1249,7 @@ async function paginaMetodologia() {
       <ul class="small mb-0">${REFERENCIAS.slice(0, 8).map(r => `<li>${esc(r.replace('{data}', dataABNT()))}</li>`).join('')}</ul>
     </div>
 <p class="mt-3 text-muted">Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — Prefeitura de Guaratinguetá,
-    Secretaria de Obras e Serviços Municipais. Autor: Cristoferson Vila Nova Fontes. Versão v1.2 Beta, 24/12/2026. Licença MIT.
+    Secretaria de Obras e Serviços Municipais. Autor: Cristoferson Vila Nova Fontes. Versão v1.3 Beta, 28/12/2026. Licença MIT.
     Os dados têm caráter de subsídio técnico e não substituem alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</p>`;
 }
 
@@ -1460,7 +1685,7 @@ async function paginaRelatorios() {
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const carimbo = () => `<div class="carimbo">Emitido em ${new Date().toLocaleString('pt-BR')} |
     Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — Prefeitura de Guaratinguetá,
-    Secretaria de Obras e Serviços Municipais | v1.2 Beta (24/12/2026) | Autor: Cristoferson Vila Nova Fontes | Licença MIT | Dados tratados pelo motor analítico local (sem IA externa).
+    Secretaria de Obras e Serviços Municipais | v1.3 Beta (28/12/2026) | Autor: Cristoferson Vila Nova Fontes | Licença MIT | Dados tratados pelo motor analítico local (sem IA externa).
     Subsídio técnico: não substitui alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</div>`;
   const refs = () => `<h2>Referências</h2><ul>${REFERENCIAS.map(r => `<li>${esc(r.replace('{data}', dataABNT()))}</li>`).join('')}</ul>`;
   const aptidao = () => {
@@ -2544,11 +2769,9 @@ function blocoQualidadeMes(fontes) {
     Detalhe na página <a href="agua-da-cidade.html">Água da cidade</a>.</div></div>`;
 }
 
-function blocoTamandareHistorico(fontes) {
+function conteudoTamandareHistorico(fontes) {
   const t = fontes.tamandare_fev2024;
-  return `<div class="card-obs mb-3" style="border-top:5px solid #b3261e">
-    <div class="rotulo"><i class="bi bi-house-exclamation"></i> Tamandaré histórico — a chuva da época da última inundação (fev/2024)</div>
-    <p class="leitura">${esc(t.evento)} Naquele mês choveu <strong>${nf(t.chuva_fev2024_mm, 0)} mm</strong> na estação ANA,
+  return `<p class="leitura">${esc(t.evento)} Naquele mês choveu <strong>${nf(t.chuva_fev2024_mm, 0)} mm</strong> na estação ANA,
     contra ${nf(t.normal_fev_mm, 0)} mm normais de fevereiro (modelo) — ou seja, cerca de
     ${nf(100 * t.chuva_fev2024_mm / t.normal_fev_mm, 0)}% do normal. Só entre 15 e 29 de fevereiro foram
     ${nf(t.chuva_15a29_fev_mm, 0)} mm, com o maior dia da série inteira em ${dataBR(t.maior_dia[0])}:
@@ -2562,7 +2785,12 @@ function blocoTamandareHistorico(fontes) {
     que é exatamente o mecanismo descrito no plano de contingência do bairro. O plano registra o mês,
     não o dia exato da inundação; por isso não afirmamos em que dia as casas foram atingidas.</p>
     ${idadeDado('evento de fev/2024; chuva e vazão medidas na época')}
-    ${fonte(t.meta)}</div>`;
+    ${fonte(t.meta)}`;
+}
+function blocoTamandareHistorico(fontes) {
+  return `<div class="card-obs mb-3" style="border-top:5px solid #b3261e">
+    <div class="rotulo"><i class="bi bi-house-exclamation"></i> Tamandaré histórico — a chuva da época da última inundação (fev/2024)</div>
+    ${conteudoTamandareHistorico(fontes)}</div>`;
 }
 
 function blocoRecorde(chuva) {
@@ -3169,7 +3397,7 @@ async function paginaConecteIA() {
 1. Leia primeiro o manual de conexão e interpretação: https://tittao.github.io/observatorio-guaratingueta/manual-ia.md (resumo em llms.txt, na mesma raiz).
 2. Baixe uma cópia dos dados em https://tittao.github.io/observatorio-guaratingueta/dados-brutos.html — índice legível por máquina em data/indice-dados.json; fontes e última atualização em data/fontes-registro.json; log das coletas em data/status.json.
 3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; OSM é piso colaborativo.
-4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão 1.2 Beta, 24 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
+4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão 1.3 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
 5. Se encontrar erro, inconsistência ou dado desatualizado, ou tiver sugestão de melhoria, gere um log claro (onde está, o que foi encontrado x esperado, valores, fonte da correção) e envie para cristoferson@guaratingueta.sp.gov.br com o assunto "Observatório de Guaratinguetá — log de inconsistências/sugestões".`;
   $('#conteudo').innerHTML = `
     <h1>Conecte sua IA pessoal à nossa base de dados</h1>
@@ -3216,6 +3444,38 @@ async function paginaConecteIA() {
   });
 }
 
+
+/* ===== Correção pela janela flutuante (v1.3 Beta) =====
+   Envia para o endpoint /correcao do mesmo Worker da IA. Se o envio
+   ainda não estiver configurado no Worker, a pessoa recebe mensagem
+   clara e o texto digitado não se perde (fica no formulário). */
+function montarCorrecao() {
+  const btn = document.getElementById('corr-enviar'); if (!btn) return;
+  const campo = id => document.getElementById(id);
+  campo('corr-pagina').value = document.title + ' — ' + location.pathname.split('/').pop();
+  btn.addEventListener('click', async () => {
+    const status = campo('corr-status');
+    const corpo = {pagina: campo('corr-pagina').value.trim(), dado: campo('corr-dado').value.trim(),
+      texto: campo('corr-texto').value.trim(), fonte: campo('corr-fonte').value.trim(),
+      contato: campo('corr-contato').value.trim()};
+    if (!corpo.texto) { status.textContent = 'Escreva a correção proposta antes de enviar.'; return; }
+    btn.disabled = true; status.textContent = 'Enviando…';
+    try {
+      const r = await fetch(IA_ENDPOINT + '/correcao', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo)});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Mensagem enviada. Obrigado por ajudar a manter o dado público honesto.</span>';
+        campo('corr-dado').value = ''; campo('corr-texto').value = ''; campo('corr-fonte').value = '';
+      } else {
+        status.textContent = j.erro || 'Não consegui enviar agora. Tente de novo em alguns minutos; seu texto continua aqui.';
+      }
+    } catch (e) {
+      status.textContent = 'Sem conexão com o serviço de envio agora. Tente de novo em alguns minutos; seu texto continua aqui.';
+    } finally { btn.disabled = false; }
+  });
+}
+
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
   chuva: paginaChuva, rios: paginaRios, 'rio-paraiba-vivo': paginaRioParaibaVivo,
@@ -3231,6 +3491,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   montarBotaoCitar();
   montarChatFlutuante();
+  montarCorrecao();
   try {
     await PAGINAS[pagina]();
   } catch (e) {

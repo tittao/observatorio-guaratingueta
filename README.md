@@ -3,7 +3,7 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.2 Beta, de 24/12/2026.** Indicadores municipais (educação, saúde, assistência, segurança,
+**Versão v1.3 Beta, de 28/12/2026.** Indicadores municipais (educação, saúde, assistência, segurança,
 emprego, infraestrutura e ambiente) cruzados com risco, estudos acadêmicos rotulados, revisão geral e de
 relatórios, manual único para IAs com quatro portas (página Conecte sua IA, prompt copiável, `llms.txt`,
 comentário no código), correção do timeout da IA com contexto em camadas, botão de correção, história e

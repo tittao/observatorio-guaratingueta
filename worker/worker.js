@@ -1,6 +1,6 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.2 Beta (24/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.3 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Cloudflare Worker: guarda a chave do Gemini em segredo (GEMINI_API_KEY),
  * monta contexto factual EM CAMADAS a partir dos JSON públicos do site e
@@ -15,6 +15,16 @@
  *
  * Variáveis opcionais: GEMINI_MODEL, SITE_BASE.
  * Segredo obrigatório: GEMINI_API_KEY. KV opcional LIMITE (20/IP/dia).
+ *
+ * POST /correcao (v1.3): janela flutuante "proponha a correção" do site.
+ * Envia e-mail ao autor via Resend. Segredo: RESEND_API_KEY.
+ * Variáveis: CORRECAO_DESTINO (e-mail que recebe) e CORRECAO_REMETENTE
+ * (remetente verificado no Resend; sem domínio próprio, usar
+ * onboarding@resend.dev só entrega para o e-mail dono da conta Resend).
+ * Sem segredo configurado, responde 503 com mensagem clara e o site
+ * mantém o texto da pessoa no formulário. Anti-spam: origem permitida,
+ * tamanho máximo por campo e limite de 5 envios/IP/dia (KV) ou
+ * 2/minuto em memória.
  */
 const ORIGENS_PERMITIDAS = [
   'https://tittao.github.io',
@@ -92,6 +102,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(origem)});
     if (request.method !== 'POST')
       return jsonResposta({erro: 'Use POST com {pergunta, historico}.'}, 405, origem);
+    if (new URL(request.url).pathname === '/correcao')
+      return receberCorrecao(request, env, origem);
     if (!env.GEMINI_API_KEY)
       return jsonResposta({erro: 'Assistente ainda não configurado: falta o segredo GEMINI_API_KEY no Worker.'}, 503, origem);
 
@@ -161,6 +173,58 @@ export default {
     }
   }
 };
+
+
+/* ===== Correção proposta pelo visitante (v1.3) ===== */
+const MAX_CORRECAO = {pagina: 200, dado: 300, texto: 3000, fonte: 500, contato: 200};
+async function receberCorrecao(request, env, origem) {
+  if (!env.RESEND_API_KEY || !env.CORRECAO_DESTINO)
+    return jsonResposta({erro: 'O envio de correções ainda está sendo configurado. '
+      + 'Guarde seu texto e tente de novo em alguns dias — ou envie para cristoferson@guaratingueta.sp.gov.br.'}, 503, origem);
+  let corpo;
+  try { corpo = await request.json(); }
+  catch { return jsonResposta({erro: 'Mensagem inválida.'}, 400, origem); }
+  const campo = (nome) => String(corpo[nome] || '').trim().slice(0, MAX_CORRECAO[nome]);
+  const dados = Object.fromEntries(Object.keys(MAX_CORRECAO).map(n => [n, campo(n)]));
+  if (!dados.texto) return jsonResposta({erro: 'Escreva a correção proposta antes de enviar.'}, 400, origem);
+  if (dados.contato && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dados.contato))
+    return jsonResposta({erro: 'E-mail de contato inválido; corrija ou deixe em branco.'}, 400, origem);
+  const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
+  const hoje = new Date().toISOString().slice(0, 10);
+  if (env.LIMITE) {
+    const chave = `correcao:${hoje}:${ip}`;
+    const atual = parseInt(await env.LIMITE.get(chave) || '0', 10);
+    if (atual >= 5) return jsonResposta({erro: 'Limite de envios de hoje atingido. Obrigado pelas contribuições; tente amanhã.'}, 429, origem);
+    await env.LIMITE.put(chave, String(atual + 1), {expirationTtl: 36 * 3600});
+  } else {
+    const agora = Date.now();
+    const lista = (memoriaMinuto.get('correcao:' + ip) || []).filter(t => agora - t < 60000);
+    if (lista.length >= 2) return jsonResposta({erro: 'Muitos envios em pouco tempo. Aguarde um minuto.'}, 429, origem);
+    lista.push(agora); memoriaMinuto.set('correcao:' + ip, lista);
+  }
+  const texto = [
+    'Correção proposta pelo site do Observatório de Guaratinguetá', '',
+    'Página: ' + (dados.pagina || 'não informada'),
+    'Dado ou informação: ' + (dados.dado || 'não informado'), '',
+    dados.texto, '',
+    'Fonte que sustenta: ' + (dados.fonte || 'não informada'),
+    'Contato para resposta: ' + (dados.contato || 'não informado'),
+  ].join('\n');
+  try {
+    const r = await fetch('https://api.resend.com/emails', {method: 'POST',
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + env.RESEND_API_KEY},
+      body: JSON.stringify({
+        from: env.CORRECAO_REMETENTE || 'Observatório de Guaratinguetá <onboarding@resend.dev>',
+        to: [env.CORRECAO_DESTINO],
+        ...(dados.contato ? {reply_to: dados.contato} : {}),
+        subject: 'Observatório — correção proposta: ' + (dados.dado || dados.pagina || 'sem título').slice(0, 80),
+        text: texto})});
+    if (!r.ok) return jsonResposta({erro: 'O serviço de envio recusou a mensagem agora. Tente de novo em alguns minutos.'}, 502, origem);
+    return jsonResposta({ok: true}, 200, origem);
+  } catch (e) {
+    return jsonResposta({erro: 'Não consegui enviar agora. Tente de novo em alguns minutos.'}, 502, origem);
+  }
+}
 
 /* ===== Contexto em camadas =====
    Núcleo sempre presente; blocos temáticos só quando a pergunta pede.

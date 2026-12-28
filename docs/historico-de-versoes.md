@@ -35,6 +35,15 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT.
   `llms.txt`, comentário no código); correção do timeout da IA com contexto
   em camadas; botão de correção; história e conclusão na página Sobre/
   Metodologia; documentação acadêmica em `docs/`.
+- **v1.3 Beta (28/12/2026)** — fila de correções de 24/12 aplicada: respiro
+  entre blocos, Tamandaré hoje+histórico num bloco só, queimada e qualidade
+  da água lado a lado, APA fechando a página inicial, botão de correção com
+  janela flutuante e envio pelo Worker (endpoint `/correcao`, Resend por
+  segredo), dashboard refeito em mosaico de painéis de tamanhos variados
+  (padrão visual novo), Alertas rediagramada com cards de severidade e
+  Cronograma como dashboard interativo por frente de trabalho (céu aberto,
+  altura, terra, escavação, pavimentação/cura do asfalto, concreto,
+  pintura/sinalização, drenagem), com seletor de dia.
 
 Decisões estruturantes registradas: site estático mantido (ver
 [arquitetura.md](arquitetura.md)); histórico canônico versionado no

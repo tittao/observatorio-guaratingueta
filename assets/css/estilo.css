@@ -84,3 +84,45 @@ footer.rodape .rodape-versao strong{background:#0d3b4c;color:#fff;border-radius:
 .prompt-ia { white-space: pre-wrap; word-break: break-word; background: #f4f8fa;
   border: 1px solid #d7e5ec; border-radius: .5rem; padding: 1rem;
   font-size: .92rem; line-height: 1.55; max-height: 420px; overflow: auto; }
+
+/* ===== v1.3 Beta — padrão visual dos painéis (dashboard, alertas, cronograma)
+   Mosaico de cards de tamanhos variados sobre grade de 12 colunas; o
+   dashboard define o padrão e as outras páginas reutilizam as classes.
+   Cor de destaque de cada painel entra inline (border-top) como antes. */
+/* Respiro entre blocos diretos da página (item 1 da fila de 24/12):
+   nenhum card/alert encosta no bloco de cima. */
+#conteudo>.card-obs,#conteudo>.alert,#conteudo>.row,#conteudo>div[id]{margin-bottom:1.25rem}
+#conteudo>h2{margin-top:1.8rem}
+.mosaico{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-bottom:1.25rem}
+.mosaico>.painel{grid-column:span 12}
+@media(min-width:768px){.mosaico>.p4{grid-column:span 4}.mosaico>.p6{grid-column:span 6}.mosaico>.p8{grid-column:span 8}}
+@media(min-width:1200px){.mosaico>.p3{grid-column:span 3}.mosaico>.p4{grid-column:span 4}.mosaico>.p5{grid-column:span 5}.mosaico>.p6{grid-column:span 6}.mosaico>.p7{grid-column:span 7}.mosaico>.p8{grid-column:span 8}.mosaico>.p9{grid-column:span 9}}
+.painel{background:#fff;border:1px solid var(--borda);border-radius:.8rem;padding:1rem 1.1rem;
+  box-shadow:0 2px 8px rgba(13,59,76,.07);height:100%}
+.painel .rotulo{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.painel .leitura{font-size:.88rem;color:#33454f;margin-top:.4rem}
+.painel-heroi{background:linear-gradient(135deg,#0d3b4c,#14607a 60%,#1e7a8c);color:#fff;border:none}
+.painel-heroi .rotulo{color:#bfe0ee}.painel-heroi .leitura{color:#e6f3f8}
+.painel-heroi .fonte{color:#bfe0ee;border-top-color:rgba(255,255,255,.35)}
+.numero-gigante{font-size:3.2rem;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.numero-grande{font-size:2.1rem;font-weight:800;line-height:1.1;color:var(--petroleo)}
+.painel-heroi .numero-gigante{color:#fff}
+.barra-progresso{height:.65rem;background:#e3edf2;border-radius:1rem;overflow:hidden;margin:.5rem 0}
+.barra-progresso>div{height:100%;border-radius:1rem;background:linear-gradient(90deg,#14607a,#2b8cbe)}
+.painel-heroi .barra-progresso{background:rgba(255,255,255,.25)}
+.painel-heroi .barra-progresso>div{background:#f2b705}
+.medidor{position:relative;height:.8rem;border-radius:1rem;margin:.6rem 0 .3rem;
+  background:linear-gradient(90deg,#1e7a34,#d9930d 55%,#d35400 80%,#b3261e)}
+.medidor-marca{position:absolute;top:-.25rem;width:4px;height:1.3rem;background:#0d3b4c;border-radius:2px;transform:translateX(-50%)}
+.lista-barras .kpi-linha{align-items:center}
+.mini-barra{flex:1;height:.55rem;background:#e3edf2;border-radius:1rem;margin:0 .6rem;overflow:hidden}
+.mini-barra>div{height:100%;background:#14607a;border-radius:1rem}
+.sev-card{border-left:6px solid var(--muted)}
+.sev-grande{border-left-color:#b3261e;background:#fdf0ef}
+.sev-perigo{border-left-color:#d35400;background:#fdf3ec}
+.sev-potencial{border-left-color:#b8860b;background:#fdf8e8}
+.frente-card{border-top:5px solid var(--muted)}
+.frente-veredito{font-weight:800}
+.btn-correcao{font-size:.85rem}
+.modal-correcao .form-label{font-weight:600;font-size:.88rem}
+@media print{.mosaico{display:block}.painel{break-inside:avoid;margin-bottom:1rem;box-shadow:none}}
