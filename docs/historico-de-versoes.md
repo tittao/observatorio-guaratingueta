@@ -45,6 +45,18 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT.
   altura, terra, escavação, pavimentação/cura do asfalto, concreto,
   pintura/sinalização, drenagem), com seletor de dia.
 
+- **v1.4 Beta (28/12/2026)** — página exclusiva da Barragem dos Mottas a
+  partir dos quatro volumes do Plano de Segurança da Barragem (2022):
+  dashboard, régua visual de risco (cota atual × extravasamento e limiares
+  documentados), estrutura, histórico, risco para Guaratinguetá em
+  linguagem comum, planejamento urbano e medidas contra enchentes;
+  régua/alerta colorido de risco também nos trechos de comportas e vazão
+  do rio Paraíba (Rios e Represas e Rio Paraíba vivo); conteúdo dos 24
+  estudos acadêmicos dentro dos painéis (achados e números em síntese
+  própria, com citação ABNT, acesso/DOI quando houver), não só links;
+  logos removidos do corpo das páginas (ficam no header e nos relatórios
+  impressos).
+
 Decisões estruturantes registradas: site estático mantido (ver
 [arquitetura.md](arquitetura.md)); histórico canônico versionado no
 repositório; dado sem leitura nunca é zero; modelo sempre rotulado; estudo

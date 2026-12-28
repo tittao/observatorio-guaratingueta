@@ -14,7 +14,7 @@ Uso: python3 scripts/gerar_paginas.py
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.3 Beta'
+VERSAO = 'v1.4 Beta'
 DATA_VERSAO = '28/12/2026'
 
 # (data-pagina, arquivo, título da aba)
@@ -25,6 +25,7 @@ PAGINAS = [
     ('mapas', 'mapas.html', 'Mapas Temáticos'),
     ('chuva', 'chuva.html', 'Chuva'),
     ('rios', 'rios.html', 'Rios e Represas'),
+    ('mottas', 'mottas.html', 'Barragem dos Mottas'),
     ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo'),
     ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade'),
     ('alertas', 'alertas.html', 'Alertas e Desastres'),
@@ -55,6 +56,7 @@ MENU = [
     ]),
     ('Água e rios', 'bi-droplet-half', [
         ('rios', 'rios.html', 'Rios e Represas', 'bi-tsunami'),
+        ('mottas', 'mottas.html', 'Barragem dos Mottas', 'bi-bricks'),
         ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo', 'bi-activity'),
         ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-faucet'),
     ]),
@@ -123,7 +125,7 @@ DataGEO SP, CNUC/MMA, CETESB, SAEG, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
 Autor: Cristoferson Vila Nova Fontes
 <div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square"></i> Algum dado está errado? Proponha a correção</button></div></footer>
-<!-- Janela flutuante de correção (v1.3): redige e envia na própria página,
+<!-- Janela flutuante de correção (v1.3, mantida na v1.4): redige e envia na própria página,
      pelo Worker; nunca abre o aplicativo de e-mail do visitante. -->
 <div class="modal fade modal-correcao nao-imprimir" id="modal-correcao" tabindex="-1" aria-labelledby="modal-correcao-titulo" aria-hidden="true">
 <div class="modal-dialog"><div class="modal-content">

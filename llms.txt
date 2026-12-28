@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.3 Beta, 28/12/2026.
+> Versão 1.4 Beta, 28/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 
@@ -31,6 +31,7 @@
 - [Indicadores municipais](indicadores.html): educação, saúde, infraestrutura
   e cruzamentos com risco.
 - [Chuva](chuva.html), [Rios e Represas](rios.html),
+  [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
   [Alertas e Desastres](alertas.html), [Território](territorio.html),
   [Água da cidade](agua-da-cidade.html), [Mapas](mapas.html),
   [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html).

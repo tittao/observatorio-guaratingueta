@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.3 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.4 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -120,8 +120,117 @@ const RISCO_SELO = [['Sem risco', '#1e7a34', 'bi-check-circle-fill'], ['Atençã
   ['Risco', '#d35400', 'bi-exclamation-triangle-fill'], ['Risco alto', '#b3261e', 'bi-exclamation-octagon-fill']];
 const seloRisco = (nivel, frase) => { const [nome, cor, ic] = RISCO_SELO[Math.max(0, Math.min(3, nivel))];
   return `<span class="badge-estagio" style="background:${cor}"><i class="bi ${ic}"></i> ${nome}</span> <span class="small">${esc(frase)}</span>`; };
+/* ===== Régua visual de risco e alerta colorido (v1.4 Beta) =====
+   Pedido do autor (28/12/2026): nos trechos de comportas/vazão do
+   Paraíba e na barragem dos Mottas, risco objetivo para Guaratinguetá
+   com régua colorida. A cor nunca vai sozinha: faixa tem rótulo,
+   critério escrito e marcador com o valor medido. Limiares são os
+   mesmos dos semáforos da página Hoje (não criar regra paralela). */
+function reguaRisco(faixas, marcaPct, marcaRotulo, escalaEsq, escalaDir) {
+  const pct = Math.max(0, Math.min(100, marcaPct));
+  return `<div class="regua-risco" role="img" aria-label="Régua de risco: ${esc(marcaRotulo)}">
+    <div class="regua-faixas" style="margin-top:1.6rem">
+      ${faixas.map(f => `<div class="regua-faixa" style="width:${f.largura}%;background:${f.cor}" title="${esc(f.criterio || f.rotulo)}">${esc(f.rotulo)}</div>`).join('')}
+      <div class="regua-marca" style="left:${pct}%"><span class="rotulo-marca">${esc(marcaRotulo)}</span><div class="seta"></div></div>
+    </div>
+    <div class="regua-escala"><span>${esc(escalaEsq)}</span><span>${esc(escalaDir)}</span></div></div>`;
+}
+function alertaRisco(nivel, titulo, texto) {
+  const [nome, , ic] = RISCO_SELO[Math.max(0, Math.min(3, nivel))];
+  return `<div class="alerta-risco nivel-${nivel}"><span class="titulo"><i class="bi ${ic}"></i> ${esc(nome)} — ${esc(titulo)}</span>
+    <div class="leitura">${texto}</div></div>`;
+}
+/* Nível de risco do Paraíba pela vazão: percentil da própria série
+   (não há cota oficial de alerta publicada para a régua ANA 58204000).
+   <75 verde, 75–90 amarelo, 90–97 laranja, ≥97 vermelho. */
+const nivelRiscoPercentil = p => p === null || p === undefined ? 1 : p < 75 ? 0 : p < 90 ? 1 : p < 97 ? 2 : 3;
+/* Nível de risco dos Mottas pela distância ao extravasamento (582,14 m):
+   >3 m verde, 1,5–3 m amarelo, 0,5–1,5 m laranja, <0,5 m vermelho. */
+const nivelRiscoMottas = dist => dist === null || dist === undefined ? 1 : dist > 3 ? 0 : dist > 1.5 ? 1 : dist > 0.5 ? 2 : 3;
+/* Bloco de risco do Paraíba: vazão atual na régua da própria série,
+   o que as comportas de montante significam (e o que não significam),
+   e como isso entra no planejamento urbano e contra enchentes.
+   Usado em Rios e Represas e Rio Paraíba vivo (v1.4 Beta). */
+function blocoRiscoParaiba(rios, reserv) {
+  const par = rios.paraiba, v = par.vazao_m3s, atual = par.atual.vazao_media;
+  const nivel = nivelRiscoPercentil(par.vazao_percentil_geral);
+  const montante = ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI'];
+  const defl = montante.reduce((t, n) => t + (reserv.reservatorios[n].atual.vazao_defluente || 0), 0);
+  const vert = montante.reduce((t, n) => t + (reserv.reservatorios[n].atual.vazao_vertida || 0), 0);
+  const faixa = (rotulo, cor, ate, criterio) => ({rotulo, cor, largura: 0, ate, criterio});
+  const faixas = [faixa('Normal', '#1e7a34', v.p75, `Até ${nf(v.p75, 0)} m³/s (percentil 75 da série)`),
+    faixa('Atenção', '#b8860b', v.p90, `${nf(v.p75, 0)}–${nf(v.p90, 0)} m³/s (percentil 75–90)`),
+    faixa('Risco', '#d35400', v.p95, `${nf(v.p90, 0)}–${nf(v.p95, 0)} m³/s (percentil 90–95)`),
+    faixa('Risco alto', '#b3261e', v.max, `Acima de ${nf(v.p95, 0)} m³/s (percentil 95+); máxima da série ${nf(v.max, 0)} m³/s`)];
+  let ant = 0;
+  for (const f of faixas) { f.largura = 100 * (f.ate - ant) / v.max; ant = f.ate; }
+  const motivo = [
+    'Rio dentro do comportamento comum da série: a margem e os afluentes dão conta da vazão, sem pressão sobre os bairros baixos.',
+    'Rio acima do comum: a água de drenagem da cidade escoa mais devagar para o Paraíba e os ribeirões sobem mais fácil com chuva local.',
+    'Rio alto: o Paraíba elevado trava a saída dos afluentes — é o mecanismo que inunda o Jardim Tamandaré pelo Ribeirão dos Mottas (PLANCON 2025, p.4) — e qualquer chuva forte perto da cidade vira alagamento rápido.',
+    'Rio em faixa rara da série: afluentes sem para onde escoar, bairros baixos sob pressão e margem ocupada em risco direto. É cenário de Defesa Civil, não de rotina.'][nivel];
+  return `<div class="card-obs mb-3" style="border-top:5px solid ${RISCO_SELO[nivel][1]}">
+    <div class="rotulo"><i class="bi bi-tsunami"></i> Risco do rio Paraíba para Guaratinguetá — régua da vazão</div>
+    ${alertaRisco(nivel, `vazão de ${nf(atual, 0)} m³/s em ${dataBR(par.atual.data)} (percentil ${nf(par.vazao_percentil_geral, 0)} da série desde dez/2018)`, motivo)}
+    ${reguaRisco(faixas, 100 * atual / v.max, `hoje: ${nf(atual, 0)} m³/s`, '0 m³/s', `máxima da série: ${nf(v.max, 0)} m³/s`)}
+    <div class="leitura"><strong>Como ler:</strong> não existe cota oficial de alerta publicada para esta régua; a régua acima
+    compara a vazão de hoje com a própria história medida (mediana ${nf(v.mediana, 0)} m³/s, n=${ni(v.n)} dias).
+    Percentil 90 quer dizer: só 10% dos dias foram mais altos. É referência honesta de raridade, não promessa de inundação.</div>
+    <div class="leitura"><strong>E as comportas de montante?</strong> Paraibuna, Santa Branca e Jaguari estão liberando
+    somados ${nf(defl, 0)} m³/s${vert > 0 ? `, dos quais ${nf(vert, 0)} m³/s vertidos (água que passa sem gerar energia)` : ', sem vertimento no momento'}.
+    Essa água leva <strong>3 a 4 dias</strong> para chegar a Guaratinguetá e chega amortecida: a correlação medida entre
+    defluência de montante e vazão aqui é fraca (r≈0,29), porque quem manda na subida rápida é a <strong>chuva perto da
+    cidade</strong> e os afluentes (Piagui, Guaratinguetá, Mottas). Comporta aberta ontem não explica rio subindo hoje;
+    vertimento grande e sustentado, sim, eleva a base do rio dias depois.</div>
+    <div class="leitura"><strong>No planejamento urbano:</strong> a faixa laranja/vermelha é o rio dizendo onde não construir
+    nem impermeabilizar — planície de inundação e margem de afluente são o espaço que a água usa; ocupar esse espaço
+    transfere a enchente para a casa do vizinho. É também o gatilho prático de obra: macrodrenagem, desassoreamento e
+    contenção se dimensionam para a vazão rara (percentil 95+, acima de ${nf(v.p95, 0)} m³/s nesta série), não para a mediana, e frente de obra em margem só com
+    rio em faixa verde e previsão seca. <strong>Contra enchentes:</strong> acompanhar esta régua junto com a chuva de
+    48 h e os avisos do INMET (página Hoje), manter a saída dos afluentes desobstruída e tratar rio alto + chuva forte
+    local como combinação de alerta para os bairros baixos, mesmo sem aviso oficial novo.</div>
+    ${fonte(par.meta)}${fonte(reserv.meta)}</div>`;
+}
 
 
+
+
+
+/* ===== Estudos acadêmicos dentro dos painéis (v1.4 Beta) =====
+   Pedido do autor (28/12/2026): não só o link — o conteúdo relevante
+   (achados e números, em síntese própria, com citação ABNT) entra no
+   painel. Estudo continua rotulado como estudo, separado de dado
+   oficial; acesso/DOI/dados abertos vêm de data/indicadores.json. */
+function blocoEstudo(e) {
+  const achados = (e.achados && e.achados.length) ? e.achados : [e.resumo];
+  return `<details class="estudo"><summary>${esc(e.titulo)} <span class="small text-muted">(${e.ano} · ${esc(e.instituicao)})</span></summary>
+    <div class="achados">
+      <p class="leitura"><strong>O que o estudo encontrou:</strong></p>
+      <ul>${achados.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+      ${e.aproveitamento ? `<p class="leitura"><strong>Como entra nesta ferramenta:</strong> ${esc(e.aproveitamento)}</p>` : ''}
+      ${e.acesso ? `<p class="leitura"><strong>Acesso:</strong> ${esc(e.acesso)}${e.doi ? ` DOI: <a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>.` : ''}</p>` : ''}
+      <p class="small text-muted mb-1">${esc(e.citacao_abnt || '')}</p>
+      ${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Texto completo / fonte do estudo</a>` : '<span class="small text-muted">Sem link público localizado.</span>'}
+    </div></details>`;
+}
+function blocoEstudos(lista, titulo, intro) {
+  if (!lista || !lista.length) return '';
+  return `<div class="card-obs mb-3" style="border-top:5px solid #6a4c93">
+    <div class="rotulo"><i class="bi bi-journal-text"></i> ${esc(titulo)}</div>
+    <p class="leitura">${intro}</p>
+    ${lista.map(blocoEstudo).join('')}
+    <div class="fonte">Síntese própria dos achados, com citação; estudo acadêmico não é dado oficial e vale para o período e o método de cada trabalho.</div></div>`;
+}
+/* Injeta estudos temáticos num placeholder da página (busca o catálogo
+   uma vez, via cache de dados()). ids = chaves de indicadores.json. */
+async function carregarEstudos(ids, elId, titulo, intro) {
+  const el = document.getElementById(elId); if (!el) return;
+  try {
+    const ind = await dados('indicadores');
+    const lista = ids.map(id => ind.estudos.lista.find(e => e.id === id)).filter(Boolean);
+    el.innerHTML = blocoEstudos(lista, titulo, intro);
+  } catch (e) { el.innerHTML = ''; }
+}
 
 /* ================= PLANOS MUNICIPAIS ================= */
 function blocoTamandare(planos, rios, cem, chuva, fontes) {
@@ -156,7 +265,8 @@ function blocoTamandare(planos, rios, cem, chuva, fontes) {
     ${fontes ? secaoRel('bi-clock-history', 'Histórico — a chuva da época da última inundação (fev/2024)',
       conteudoTamandareHistorico(fontes)) : ''}
     <div class="fonte">Fonte: ${esc(t.documento)}; cota SP Águas/SIBH 2D-067; chuva ANA 58204000 e CEMADEN. Trechos também na camada
-    “PLANCON Tamandaré” dos <a href="mapas.html">Mapas Temáticos</a> (geocodificação por rua, não shapefile oficial).</div></div>`;
+    “PLANCON Tamandaré” dos <a href="mapas.html">Mapas Temáticos</a> (geocodificação por rua, não shapefile oficial).
+    Estrutura, segurança e régua de risco na <a href="mottas.html">página exclusiva da barragem</a>.</div></div>`;
 }
 function blocoQueimadas(planos, clima) {
   const e = planos.estiagem, oc = e.ocorrencias_2025;
@@ -620,9 +730,11 @@ async function paginaChuva() {
         Para decisão, valem a previsão de 7 dias, os avisos do INMET e a chuva medida, na página Guaratinguetá Hoje.</p>
         ${fonte(clima.meta)}
       </div></div>
-    </div>`;
+    </div>
+    <div id="estudos-chuva"></div>`;
 
   const ult24 = chuva.meses.slice(-24);
+  carregarEstudos(['brandao-fisch-2008-zcas','soares-2008-infiltracao'], 'estudos-chuva', 'O que a pesquisa diz da chuva que vira enchente', 'ZCAS, os bairros que alagam repetidamente e onde a água infiltra no solo do vale — achados dos estudos, com números e citação.');
   grafico('g-mensal', 'bar', ult24.map(m => `${MESES[m.mes - 1]}/${String(m.ano).slice(2)}`),
     [barra('Medido', ult24.map(m => m.total_mm), CORES.azul), linha('Normal', ult24.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'});
   grafico('g-clim', 'bar', MESES,
@@ -681,6 +793,7 @@ async function paginaRios() {
     <h1>Rios e represas</h1>
     <p class="subtitulo">Nível e vazão medidos, situação em percentil da própria série (sem cota de alerta oficial publicada para estas réguas,
     o percentil é a referência honesta), e a operação dos reservatórios de montante com a defasagem até Guaratinguetá.</p>
+    ${blocoRiscoParaiba(rios, reserv)}
     <div class="row g-3">
       <div class="col-lg-6">${blocoRio(par, 'g-par')}</div>
       <div class="col-lg-6">${blocoRio(pia, 'g-pia')}</div>
@@ -688,7 +801,8 @@ async function paginaRios() {
         <div class="valor">${nf(mot.atual.valor_convertido, 2)} m</div>
         <div class="leitura">Máxima do dia ${nf(mot.atual.max_convertido, 2)} m em ${dataBR(mot.atual.data)}, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (582,14 m).
         Percentil ${nf(mot.percentil_atual, 0)} desde mai/2025 (n=${ni(mot.resumo.n)} dias); máxima da série ${nf(mot.resumo.max, 2)} m. ${NOTA_MOTTAS_UNIDADE}</div>
-        <div class="grafico-medio"><canvas id="g-mot"></canvas></div>${fonte(mot.meta)}</div></div>
+        <div class="grafico-medio"><canvas id="g-mot"></canvas></div>${fonte(mot.meta)}
+        <div class="mt-2"><a href="mottas.html">Página exclusiva da Barragem dos Mottas →</a></div></div></div>
       <div class="col-lg-6"><div class="card-obs"><div class="rotulo">${esc(comp.nome)} — SIBH 2D-006</div>
         <div class="valor">${nf(comp.atual.valor_convertido, 0)} cm</div>
         <div class="leitura">Segunda régua do Paraíba no município, independente da ANA, desde 2015. Percentil atual ${nf(comp.percentil_atual, 0)}
@@ -790,7 +904,9 @@ async function paginaAlertas() {
         alertas.inmet_todos.slice().reverse().slice(0, 60).map(v => [fmtDataHora(v.inicio),
           esc(v.descricao), sevBadge(v.severidade), fmtDataHora(v.fim)]))}
       <div class="fonte">Últimos 60 avisos guardados. Abril a outubro de 2026 é amostra; novembro em diante, coleta contínua.</div>
-    </div>`;
+    </div>
+    <div id="estudos-alertas"></div>`;
+  carregarEstudos(['brandao-fisch-2008-zcas','benessiuti-2011-instabilidade','simoes-2009-inundacoes-ribeirao'], 'estudos-alertas', 'O que a pesquisa já registrou de enchente e escorregamento', 'Eventos passados estudados bairro a bairro e o mecanismo chuva–saturação–ruptura nas encostas do manancial.');
   carregarQueimadaUmidade(planos, clima);
   grafico('g-fen', 'bar', alertas.inmet_por_fenomeno_severidade.map(x => `${x.fenomeno} · ${x.severidade}`),
     [barra('Avisos', alertas.inmet_por_fenomeno_severidade.map(x => x.n),
@@ -837,7 +953,9 @@ async function paginaTerritorio() {
     ${blocoMetadeProtegida(fontesT)}
     ${blocoPMMA(planos, terr)}
     ${blocoAbastecimento(planos, chuvaT, riosT)}
-    ${blocoMacrodrenagem(planos)}`;
+    ${blocoMacrodrenagem(planos)}
+    <div id="estudos-territorio"></div>`;
+  carregarEstudos(['silva-sanches-2010-erosao-ne','andrade-2021-dutra-dispersao','soares-2008-infiltracao','alvarenga-2018-oculum'], 'estudos-territorio', 'O que a pesquisa diz do crescimento da cidade', 'Erosão e drenagem no nordeste urbano, dispersão no eixo da Dutra, infiltração no vale e habitação social — com números datados.');
   const principais = ['15', '3', '24', '9', '21'];
   grafico('g-mb', 'line', terr.mapbiomas['15'].serie.map(x => x[0]),
     principais.map((id, i) => linha(nomeClasse[id], terr.mapbiomas[id].serie.map(x => x[1]),
@@ -1177,20 +1295,18 @@ async function paginaMetodologia() {
     <h1>Metodologia e fontes</h1>
 <p class="subtitulo">O que entra, de onde vem, o que cada número significa e onde ele falha. Sem isso, painel bonito é só desenho.</p>
     <div class="card-obs mb-3" style="border-top:6px solid #0d3b4c">
-      <img class="logo-relatorio" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá">
       <div class="rotulo"><i class="bi bi-person-badge"></i> Autoria, versão e licença</div>
       ${tabela(['Item', 'Detalhe'],
         [['Autor', '<strong>Cristoferson Vila Nova Fontes</strong>'],
          ['Aplicação', 'Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — ferramenta pública de dados do município: chuva, rios, alertas, território, mata, água e planos, sempre com fonte, período e limitação declarados.'],
-         ['Versão', '<strong>v1.3 Beta</strong>, de 28/12/2026'],
+         ['Versão', '<strong>v1.4 Beta</strong>, de 28/12/2026'],
          ['Licença', 'MIT — código aberto; os dados são das fontes públicas citadas em cada bloco.'],
-         ['Como citar', 'FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão 1.3 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ' + dataABNT() + '.'],
+         ['Como citar', 'FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão 1.4 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ' + dataABNT() + '.'],
          ['Atualização automática', 'Coletores no GitHub Actions: horário (INMET, CEMADEN, previsão) e diário às 5h40 (ANA, Mottas, reservatórios, CPTEC, CETESB, queimadas, ERA5, El Niño, SAEG mensal). Cada rodada fica no log abaixo e carimba a data de cada fonte na tabela. Previsão e umidade também são consultadas ao vivo no navegador (Open-Meteo, modelo).']])}
     </div>
 
     <h2>Sobre o Observatório</h2>
     <div class="card-obs mb-3" style="border-top:6px solid #14607a">
-      <img class="logo-relatorio" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá">
       <p class="leitura"><strong>História breve.</strong> O Observatório nasceu em dezembro de 2026, dentro da
       Secretaria de Obras e Serviços Municipais, de uma necessidade concreta: responder sobre chuva, rio e risco
       com número medido e fonte citada, em vez de impressão. A primeira versão foi reprovada pelo próprio autor e
@@ -1249,7 +1365,7 @@ async function paginaMetodologia() {
       <ul class="small mb-0">${REFERENCIAS.slice(0, 8).map(r => `<li>${esc(r.replace('{data}', dataABNT()))}</li>`).join('')}</ul>
     </div>
 <p class="mt-3 text-muted">Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — Prefeitura de Guaratinguetá,
-    Secretaria de Obras e Serviços Municipais. Autor: Cristoferson Vila Nova Fontes. Versão v1.3 Beta, 28/12/2026. Licença MIT.
+    Secretaria de Obras e Serviços Municipais. Autor: Cristoferson Vila Nova Fontes. Versão v1.4 Beta, 28/12/2026. Licença MIT.
     Os dados têm caráter de subsídio técnico e não substituem alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</p>`;
 }
 
@@ -1685,7 +1801,7 @@ async function paginaRelatorios() {
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const carimbo = () => `<div class="carimbo">Emitido em ${new Date().toLocaleString('pt-BR')} |
     Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — Prefeitura de Guaratinguetá,
-    Secretaria de Obras e Serviços Municipais | v1.3 Beta (28/12/2026) | Autor: Cristoferson Vila Nova Fontes | Licença MIT | Dados tratados pelo motor analítico local (sem IA externa).
+    Secretaria de Obras e Serviços Municipais | v1.4 Beta (28/12/2026) | Autor: Cristoferson Vila Nova Fontes | Licença MIT | Dados tratados pelo motor analítico local (sem IA externa).
     Subsídio técnico: não substitui alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</div>`;
   const refs = () => `<h2>Referências</h2><ul>${REFERENCIAS.map(r => `<li>${esc(r.replace('{data}', dataABNT()))}</li>`).join('')}</ul>`;
   const aptidao = () => {
@@ -3034,7 +3150,9 @@ async function paginaAguaCidade() {
           esc(s.prazo || 'sem prazo mencionado na página')]))}
       ${idadeDado('carta capturada em dez/2026')}
       ${fonte(saeg.meta)}
-    </div>`;
+    </div>
+    <div id="estudos-agua"></div>`;
+  carregarEstudos(['carvalho-dias-2008-erosivos','carvalho-dias-2009-impacto-erosivo','simoes-2009-inundacoes-ribeirao','camarinha-2015-psa-sig','baia-2023-qualidade-agua'], 'estudos-agua', 'O que a pesquisa já mediu na bacia do manancial', 'Estudos da UNESP e da UNITAU sobre o ribeirão Guaratinguetá: erosão, turbidez na chuva, cheia rápida na cabeceira e esgoto no manancial. Abra cada um para os achados e números.');
   const anosIQA = [...new Set(Object.values(q.series).flatMap(p => (p.IQA || []).map(x => x[0])))].sort();
   grafico('g-iqa', 'line', anosIQA, ['GUAT 02800', 'PARB 02600', 'PARB 02700'].map((p, i) =>
     linha(p, anosIQA.map(ano => ((q.series[p].IQA || []).find(x => x[0] === ano) || [])[1] ?? null),
@@ -3092,7 +3210,9 @@ async function paginaObrasPlanos() {
         fontes.saeg.servicos.filter(s => /vazamento|falta|desentupimento|esgoto/i.test(s.servico))
           .map(s => [esc(s.servico), esc(s.prazo || 'sem prazo mencionado')]))}
       ${fonte(fontes.saeg.meta)}
-    </div>`;
+    </div>
+    <div id="estudos-obras"></div>`;
+  carregarEstudos(['tamura-2015-pavimentacao-rcd','iwata-2013-pavimentacao-rcd','micena-2024-rsu-energia','mendes-2005-aterro-biogas','morais-2019-rua-completa'], 'estudos-obras', 'O que a pesquisa testou para obra e resíduo da cidade', 'Agregado reciclado de construção para pavimentação, energia dos resíduos e rua completa no centro histórico — potencial e gargalo de qualidade.');
 }
 
 /* ================= MATA E RESTAURAÇÃO ================= */
@@ -3159,7 +3279,9 @@ async function paginaMataRestauracao() {
         `Guaratinguetá está na classe de prioridade ${esc(rest.programa_nascentes_semil_2024.classe_prioridade_municipio)} do Programa Nascentes (Res. SEMIL 02/2024), com ${rest.programa_nascentes_semil_2024.percentual_vegetacao_natural}% de vegetação natural na conta do programa. Microbacias prioritárias do ROAM 2018: ${rest.microbacias_prioritarias_roam.join(', ')}.`,
         rest.meta)}
     </div>
-    ${blocoPMMA(planos, terr)}`;
+    ${blocoPMMA(planos, terr)}
+    <div id="estudos-mata"></div>`;
+  carregarEstudos(['arguello-2009-app-nascentes','cunha-2025-paraitinga-app','camarinha-2015-psa-sig'], 'estudos-mata', 'O que a pesquisa mediu de mata e APP', 'Eucalipto dentro de APP de nascente, floresta em APP por tipo de propriedade e o mapa de vulnerabilidade do manancial.');
   grafico('g-inv', 'bar', inv.por_fitofisionomia.map(x => x.tipo.replace('Floresta ', '')),
     [barra('Hectares', inv.por_fitofisionomia.map(x => x.area_ha), CORES.verde)], {unidade: 'ha'});
 }
@@ -3188,6 +3310,7 @@ async function paginaRioParaibaVivo() {
       ${idadeDado(`vazão medida em ${dataBR(par.atual.data)}; áreas de drenagem do inventário SNIRH`)}
       ${fonte(par.meta)}
     </div>
+    ${blocoRiscoParaiba(rios, reserv)}
     <h2>As estações da calha: montante e jusante</h2>
     <div class="card-obs mb-3">
       ${tabela(['Estação', 'Posição', 'Área que drena para ela', 'Série nesta ferramenta'],
@@ -3228,7 +3351,9 @@ async function paginaRioParaibaVivo() {
           e.area_drenagem_km2 ? `${ni(e.area_drenagem_km2)} km²` : '—', e.ja_no_banco ? 'sim' : 'não']))}
       ${fonte(est.meta)}
     </div>
-    ${blocoTamandareHistorico(fontes)}`;
+    ${blocoTamandareHistorico(fontes)}
+    <div id="estudos-paraiba"></div>`;
+  carregarEstudos(['brandao-fisch-2008-zcas','rondineli-2010-ictiofauna','leite-2024-microplasticos','nascimento-2006-residuos-impactos'], 'estudos-paraiba', 'O que a pesquisa diz do rio e da várzea', 'Enchentes de ZCAS bairro a bairro, peixes dos afluentes, microplásticos ainda sem medição local e o lixão que ficava junto ao rio.');
   const s365 = par.serie.slice(-365);
   grafico('g-vivo', 'line', s365.map(x => dataBR(x[0]).slice(0, 5)),
     [linha('Vazão m³/s', s365.map(x => x[2]), CORES.azul),
@@ -3367,15 +3492,10 @@ async function paginaIndicadores() {
         ind.censo.bairros.map(b => [esc(b.bairro), ni(b.populacao), ni(b.domicilios)]))}
       ${fonteTema({meta: ind.censo.meta})}
     </div>
-    <h2>Estudos acadêmicos sobre a cidade</h2>
-    <div class="card-obs mb-3">
-      <p class="leitura">${esc(ind.estudos.aviso || 'Estudos rotulados como estudo, separados de dado oficial.')}
-      São ${ni(ind.estudos.total)} estudos verificáveis, principalmente da UNESP de Guaratinguetá, sobre drenagem,
-      enchentes, água, mata, pavimentação e vulnerabilidade.</p>
-      ${tabela(['Estudo', 'Ano', 'Instituição', 'Tema'],
-        ind.estudos.lista.map(e => [`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.titulo)}</a><br><span class="small text-muted">${esc((e.autores || []).join('; '))}</span>`,
-          e.ano, esc(e.instituicao), esc(e.tema)]))}
-    </div>
+    <h2>Estudos acadêmicos sobre a cidade — conteúdo, não só link</h2>
+    ${blocoEstudos(ind.estudos.lista, `${ni(ind.estudos.total)} estudos com achados resumidos`,
+      esc(ind.estudos.aviso || 'Estudos rotulados como estudo, separados de dado oficial.') +
+      ' São estudos verificáveis, principalmente da UNESP de Guaratinguetá, sobre drenagem, enchentes, água, mata, pavimentação e vulnerabilidade. Abra cada um para ver o que ele encontrou, os números e como entra nesta ferramenta.')}
     <h2>Lacunas declaradas (${ind.lacunas.length})</h2>
     <div class="card-obs"><p class="leitura">Tudo que procuramos e não é público ou não baixou, com a rota para
     obter. Lacuna declarada é parte do indicador: mostra onde a cidade ainda não se enxerga.</p>
@@ -3397,7 +3517,7 @@ async function paginaConecteIA() {
 1. Leia primeiro o manual de conexão e interpretação: https://tittao.github.io/observatorio-guaratingueta/manual-ia.md (resumo em llms.txt, na mesma raiz).
 2. Baixe uma cópia dos dados em https://tittao.github.io/observatorio-guaratingueta/dados-brutos.html — índice legível por máquina em data/indice-dados.json; fontes e última atualização em data/fontes-registro.json; log das coletas em data/status.json.
 3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; OSM é piso colaborativo.
-4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão 1.3 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
+4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão 1.4 Beta, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
 5. Se encontrar erro, inconsistência ou dado desatualizado, ou tiver sugestão de melhoria, gere um log claro (onde está, o que foi encontrado x esperado, valores, fonte da correção) e envie para cristoferson@guaratingueta.sp.gov.br com o assunto "Observatório de Guaratinguetá — log de inconsistências/sugestões".`;
   $('#conteudo').innerHTML = `
     <h1>Conecte sua IA pessoal à nossa base de dados</h1>
@@ -3476,9 +3596,175 @@ function montarCorrecao() {
   });
 }
 
+
+/* ================= BARRAGEM DOS MOTTAS (v1.4 Beta) =================
+   Página exclusiva a partir dos 4 volumes do Plano de Segurança da
+   Barragem (PSB, 2022) + telemetria SIBH + PLANCON Tamandaré.
+   Dados documentais: data/mottas.json (documento+página).
+   Regra dura: cotas do PSB e cota SIBH têm datum divergente sem
+   explicação localizada — mostrar lado a lado, nunca fundir. */
+async function paginaMottas() {
+  const [m, rios, planos, chuva, cem] = await Promise.all(['mottas', 'rios', 'planos', 'chuva', 'cemaden'].map(dados));
+  const mot = rios.sibh['2D-067'], id = m.identificacao;
+  const nivel = nivelRiscoMottas(mot.distancia_extravasamento_m);
+  /* Régua 1 — telemetria SIBH: escala da mínima da série ao extravasamento
+     informado pela API (582,14 m), faixas pela distância ao topo. */
+  const topoSibh = mot.cota_extravasamento_m, baseSibh = Math.floor(mot.resumo.min);
+  const faixaSibh = (rotulo, cor, ate, criterio) => ({rotulo, cor, ate, criterio, largura: 0});
+  const faixasSibh = [faixaSibh('Longe do topo', '#1e7a34', topoSibh - 3, 'Mais de 3 m abaixo do extravasamento SIBH'),
+    faixaSibh('Atenção', '#b8860b', topoSibh - 1.5, '1,5–3 m abaixo do extravasamento'),
+    faixaSibh('Risco', '#d35400', topoSibh - 0.5, '0,5–1,5 m abaixo do extravasamento'),
+    faixaSibh('Risco alto', '#b3261e', topoSibh, 'Menos de 0,5 m do extravasamento')];
+  let ant = baseSibh;
+  for (const f of faixasSibh) { f.largura = 100 * (f.ate - ant) / (topoSibh - baseSibh); ant = f.ate; }
+  /* Régua 2 — cotas do PSB (2022): do nível mínimo operacional à crista,
+     com soleira do vertedouro e cheia de projeto como marcos. Sem
+     marcador de "hoje": a telemetria é de outro datum (ver divergência). */
+  const basePsb = 565, topoPsb = 577.10;
+  const faixasPsb = [
+    {rotulo: 'Reservatório vazio → enchendo', cor: '#1e7a34', largura: 100 * (573.90 - basePsb) / (topoPsb - basePsb), criterio: '565,00 a 573,90 m: abaixo da soleira do vertedouro, só as galerias de fundo liberam água'},
+    {rotulo: 'Vertendo', cor: '#d9930d', largura: 100 * (576.10 - 573.90) / (topoPsb - basePsb), criterio: '573,90 a 576,10 m: água passa pela soleira do vertedouro'},
+    {rotulo: 'Cheia de projeto → crista', cor: '#b3261e', largura: 100 * (topoPsb - 576.10) / (topoPsb - basePsb), criterio: '576,10 a 577,10 m: acima da cheia de projeto, borda livre de 1 m até galgar'}];
+  const motivo = [
+    `A cota medida está a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento informado pela telemetria: há folga grande. O risco de hoje para Guaratinguetá não vem da barragem cheia, e sim da chuva local e do Paraíba alto travando o ribeirão.`,
+    'A folga até o extravasamento encolheu: acompanhar chuva de 48 h e o nível do Paraíba, porque é a combinação que inunda o Tamandaré.',
+    'Pouca folga até o extravasamento: cenário de prontidão da Defesa Civil e de não ocupar margem do ribeirão.',
+    'Quase no extravasamento: emergência potencial para os bairros baixos a jusante. Vale o plano de contingência, não a rotina.'][nivel];
+  $('#conteudo').innerHTML = `
+    <h1>Barragem dos Mottas</h1>
+    <p class="subtitulo">A barragem que segura a cheia do ribeirão dos Mottas antes de ela chegar a Guaratinguetá —
+    fica em Aparecida, a cerca de 8 km daqui, e existe só para isso: em época normal fica vazia, com as comportas
+    de fundo abertas. Esta página junta o Plano de Segurança da Barragem (2022), a telemetria atual e o plano do
+    Jardim Tamandaré, em linguagem comum, com documento e página em cada número.</p>
+    <div class="mosaico">
+      <div class="painel painel-heroi p8">
+        <div class="rotulo"><i class="bi bi-bricks"></i> Cota agora — telemetria SP Águas/SIBH 2D-067</div>
+        <div class="numero-gigante">${nf(mot.atual.valor_convertido, 2)} m</div>
+        <div class="leitura">Máxima do dia ${nf(mot.atual.max_convertido, 2)} m em ${dataBR(mot.atual.data)}, a
+        ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento informado pela API (582,14 m).
+        Percentil ${nf(mot.percentil_atual, 0)} da série desde mai/2025 (n=${ni(mot.resumo.n)} dias): alto para a
+        série curta, mas longe do topo — percentil mede raridade, não perigo. ${NOTA_MOTTAS_UNIDADE}</div>
+        ${fonte(mot.meta)}
+      </div>
+      <div class="painel p4">
+        <div class="rotulo">Classificação oficial (PSB 2022)</div>
+        <div class="numero-grande">Classe ${esc(id.classe)}</div>
+        <div class="leitura">Categoria de Risco <strong>${esc(id.cri)}</strong> e Dano Potencial Associado
+        <strong>${esc(id.dpa)}</strong>: se algo der errado, o estrago potencial a jusante é alto — por isso o
+        plano de emergência existe mesmo com a barragem estável. Proprietário: ${esc(id.proprietario)}.
+        Fiscalização: ${esc(id.fiscalizador)}.</div>
+        <div class="fonte">Fonte: ${esc(id.fonte)}.</div>
+      </div>
+    </div>
+    <div class="card-obs mb-3" style="border-top:5px solid ${RISCO_SELO[nivel][1]}">
+      <div class="rotulo"><i class="bi bi-speedometer2"></i> Régua de risco — onde a água está</div>
+      ${alertaRisco(nivel, `a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (telemetria)`, motivo)}
+      ${reguaRisco(faixasSibh, 100 * (mot.atual.valor_convertido - baseSibh) / (topoSibh - baseSibh),
+        `hoje: ${nf(mot.atual.valor_convertido, 2)} m`, `${nf(baseSibh, 0)} m (mínima da série)`, '582,14 m (extravasamento SIBH)')}
+      <div class="leitura"><strong>Como ler:</strong> quanto mais o marcador anda para a direita, menos folga.
+      As faixas são pela distância ao topo (mais de 3 m: longe; menos de 0,5 m: risco alto), a mesma regra do
+      semáforo da página Hoje.</div>
+      <h3 class="rel-secao"><i class="bi bi-rulers"></i> A mesma barragem nas cotas do documento oficial (PSB 2022)</h3>
+      ${reguaRisco(faixasPsb, 100 * (573.90 - basePsb) / (topoPsb - basePsb),
+        'soleira do vertedouro: 573,90 m', '565,00 m (vazio)', '577,10 m (crista)')}
+      <div class="alert alert-warning mb-2"><i class="bi bi-exclamation-triangle"></i> <strong>Divergência de datum, declarada:</strong>
+      ${esc(m.divergencia_datum)}</div>
+      ${tabela(['Marco (PSB 2022)', 'Cota (m)', 'Volume guardado (hm³)'],
+        m.cotas.map(c => [esc(c[0]), nf(c[1], 2), c[2] === null ? '—' : nf(c[2], 3)]))}
+      <div class="fonte">Fonte: PSB Vol. I (RT-003), p.8, 23, 32. ${esc(m.curva_fonte)}</div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7">${cardGrafico('g-mottas-serie', 'Cota diária medida — telemetria SIBH desde ago/2025',
+        'Linha tracejada: extravasamento informado pela API (582,14 m). A série é curta e o trecho em régua local (mai–jul/2025) fica como lacuna, nunca zero.', mot.meta, null, 'grafico-medio')}</div>
+      <div class="col-lg-5">${cardGrafico('g-mottas-curva', 'Quanto cabe: curva cota × volume (batimetria 2022)',
+        'Na soleira do vertedouro (573,90 m) cabem 0,563 hm³; até a crista, 1,517 hm³. Volumes de projeto originais eram muito maiores — a diferença é assoreamento acumulado.', null, null, 'grafico-medio')}</div>
+    </div>
+    <h2><i class="bi bi-clock-history"></i> História em uma olhada</h2>
+    <div class="card-obs mb-3">
+      ${tabela(['Quando', 'O que aconteceu', 'Fonte'], m.historico.map(h => [`<strong>${esc(h[0])}</strong>`, esc(h[1]), esc(h[2])]))}
+      <div class="leitura">Bacia de drenagem de ${nf(m.bacia.area_km2, 1)} km² pelo PSB, tempo de concentração de
+      ${nf(m.bacia.tempo_concentracao_h, 2)} h: a chuva da cabeceira chega rápido. ${esc(m.bacia.nota)}</div>
+      <div class="fonte">Fonte: ${esc(m.bacia.fonte)}.</div>
+    </div>
+    <h2><i class="bi bi-bricks"></i> A estrutura, sem engenheirês</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura">É uma parede maciça de concreto de 82 m de largura segurando o ribeirão. A água sai por
+      dois caminhos: as <strong>galerias de fundo</strong> (dois túneis com comporta manual, que ficam abertos o
+      tempo todo — é a regra de operação) e, quando o nível passa da soleira, o <strong>vertedouro</strong>, a
+      calha central por onde a água verte. Não gera energia, não abastece cidade: só amortece cheia.</p>
+      ${tabela(['Parte', 'Como é', 'Fonte'], m.estrutura.map(e => [`<strong>${esc(e[0])}</strong>`, esc(e[1]), esc(e[2])]))}
+    </div>
+    <h2><i class="bi bi-water"></i> Quanta cheia ela segura — e onde ela falha</h2>
+    <div class="row g-3">
+      <div class="col-lg-7">${cardGrafico('g-mottas-tr', 'Cheia que chega × capacidade de descarga (m³/s)',
+        'Barras: vazão máxima afluente por tempo de retorno (TR). Linha: capacidade total de descarga com nível na crista (363,9 m³/s). Acima de TR 500, a cheia que chega passa da capacidade e a barragem galga nos cenários do PSB.', null, null, 'grafico-medio')}</div>
+      <div class="col-lg-5"><div class="card-obs">
+        <div class="rotulo">Veredito do PSB (2022)</div>
+        <p class="leitura">${esc(m.hidrologia.amortecimento)}</p>
+        <p class="leitura">${esc(m.hidrologia.veredito)}</p>
+        <p class="leitura"><strong>Regra de operação:</strong> ${esc(m.hidrologia.regra_operacional)}</p>
+        <div class="fonte">Fonte: RT-003, p.19–26; RT-004, p.5, 17–26. Método: ${esc(m.hidrologia.metodo)}</div>
+      </div></div>
+    </div>
+    <h2><i class="bi bi-shield-exclamation"></i> Segurança: o que a inspeção achou</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura"><strong>Estrutura:</strong> ${esc(m.seguranca.estabilidade)}</p>
+      <p class="leitura"><strong>Inspeção de 2022:</strong> ${esc(m.seguranca.inspecao_2022)}</p>
+      <p class="leitura"><strong>Problemas encontrados:</strong> ${esc(m.seguranca.patologias)}</p>
+      <p class="leitura"><strong>Instrumentação:</strong> ${esc(m.seguranca.instrumentacao)}</p>
+      <p class="leitura"><strong>Prazos prometidos:</strong> ${esc(m.seguranca.prazos)} Custos: ${esc(m.seguranca.custos)}</p>
+      <div class="fonte">Fonte: PSB Vols. II–IV (RT-004, RT-005, RT-006).</div>
+    </div>
+    <h2><i class="bi bi-house-exclamation"></i> E se romper? O cenário de planejamento</h2>
+    <div class="card-obs mb-3" style="border-top:5px solid #b3261e">
+      <p class="leitura">${esc(m.ruptura.modelo)} ${esc(m.ruptura.emergencia)}</p>
+      ${tabela(['Cenário hipotético', 'Edificações na mancha', 'Em Guaratinguetá', 'Leitura'],
+        m.ruptura.cenarios.map(c => [`<strong>${esc(c[0])}</strong>`, ni(c[1]), ni(c[2]), esc(c[3])]))}
+      <div class="alert alert-warning mb-2"><i class="bi bi-info-circle"></i> ${esc(m.ruptura.nota)}</div>
+      <div class="fonte">Fonte: PSB Vol. III — PAE (RT-005), p.12–18.</div>
+    </div>
+    ${blocoTamandare(planos, rios, cem, chuva, null)}
+    <h2><i class="bi bi-signpost-split"></i> O que isso significa para a cidade</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura"><strong>Planejamento urbano:</strong> a barragem amortece, não elimina. Ela corta cerca de
+      um quarto do pico de cheias de TR 50–100 e nada acima de TR 500; o resto depende de não ocupar a várzea do
+      ribeirão e do Paraíba, manter a saída dos afluentes desobstruída e dimensionar drenagem para a cheia rara,
+      não para a média. Bairro baixo junto ao ribeirão, como o Tamandaré, continua sendo área de risco mesmo com
+      a barragem funcionando — o mecanismo de inundação dele é o Paraíba alto travando a saída, como em fev/2024.</p>
+      <p class="leitura"><strong>Medidas contra enchentes, na ordem do PSB e dos planos:</strong> desassorear o
+      reservatório até a cota original e aumentar a capacidade de vertimento (recomendação estrutural do PSB, sem
+      projeto nem custo publicados); cumprir manutenção e inspeções semestrais; implantar sirenes, rotas de fuga e
+      sinalização do PAE; e, do lado de Guaratinguetá, macrodrenagem e não impermeabilizar planície. Acompanhar
+      esta régua junto com chuva de 48 h, avisos do INMET e a régua do Paraíba (página Rios e Represas).</p>
+      <div class="fonte">Fonte: PSB Vols. II–IV; PLANCON Tamandaré 2025; Plano Diretor de Macrodrenagem 2024.</div>
+    </div>
+    <div id="estudos-mottas"></div>
+    <h2><i class="bi bi-database"></i> Fontes contínuas e lacunas</h2>
+    <div class="card-obs mb-3">
+      ${tabela(['Fonte', 'O que fornece', 'Situação'], m.fontes_continuas.map(f => [`<strong>${esc(f[0])}</strong>`, esc(f[1]), esc(f[2])]))}
+      <h3 class="rel-secao"><i class="bi bi-flag"></i> Lacunas declaradas</h3>
+      <ul>${m.lacunas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      ${fonte(m.meta)}
+    </div>`;
+  carregarEstudos(['simoes-2007-mottas'], 'estudos-mottas', 'O que a pesquisa mediu nesta bacia',
+    'Estudo da UNESP de Guaratinguetá sobre erosão e assoreamento da bacia dos Mottas — o conteúdo, não só o link.');
+  const serieLimpa = serieMottasLimpa(mot.serie);
+  grafico('g-mottas-serie', 'line', serieLimpa.map(x => dataBR(x[0]).slice(0, 5)),
+    [linha('Cota média do dia (m)', serieLimpa.map(x => x[1]), CORES.verde),
+     linha('Extravasamento SIBH 582,14 m', serieLimpa.map(() => 582.14), CORES.vermelho, {borderDash: [5, 4]})],
+    {unidade: 'm', maxTicks: 14});
+  grafico('g-mottas-curva', 'line', m.curva_cota_volume.map(x => nf(x[0], x[0] % 1 ? 2 : 0)),
+    [linha('Volume (hm³)', m.curva_cota_volume.map(x => x[1]), CORES.azul)], {unidade: 'hm³'});
+  grafico('g-mottas-tr', 'bar', m.hidrologia.tr_vazao.map(x => 'TR ' + ni(x[0])),
+    [barra('Cheia afluente (m³/s)', m.hidrologia.tr_vazao.map(x => x[1]),
+      m.hidrologia.tr_vazao.map(x => x[1] > m.hidrologia.capacidade.total_m3s ? CORES.vermelho : CORES.azul)),
+     linha('Capacidade total 363,9 m³/s', m.hidrologia.tr_vazao.map(() => m.hidrologia.capacidade.total_m3s),
+       CORES.vermelho, {borderDash: [5, 4]})], {unidade: 'm³/s'});
+}
+
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
-  chuva: paginaChuva, rios: paginaRios, 'rio-paraiba-vivo': paginaRioParaibaVivo,
+  chuva: paginaChuva, rios: paginaRios, mottas: paginaMottas, 'rio-paraiba-vivo': paginaRioParaibaVivo,
   'agua-da-cidade': paginaAguaCidade, alertas: paginaAlertas, territorio: paginaTerritorio,
   'mata-restauracao': paginaMataRestauracao, 'obras-planos': paginaObrasPlanos,
   simulacao: paginaSimulacao, cronograma: paginaCronograma, relatorios: paginaRelatorios,

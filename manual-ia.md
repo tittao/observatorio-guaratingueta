@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.3 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.4 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -55,6 +55,10 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
    conversão da régua, que nenhum documento fornece, os dois não são
    comparáveis. Nunca afirme que um estado oficial do plano foi atingido a
    partir da cota.
+   Desde a v1.4 há ainda a divergência de datum: o PSB da barragem (2022)
+   põe soleira em 573,90 m e crista em 577,10 m, enquanto a API SIBH
+   informa extravasamento em 582,14 m. Não funda as escalas nem converta
+   sem levantamento oficial. Página: mottas.html; dados: data/mottas.json.
 6. **Aviso não é evento.** Aviso INMET/Defesa Civil é alerta emitido; Atlas
    de Desastres é desastre informado pelo município; ocorrência registrada é
    outra coisa. Não misture.
@@ -87,7 +91,7 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.3 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.4 Beta, 28 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em

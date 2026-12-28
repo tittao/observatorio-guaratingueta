@@ -3,7 +3,7 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.3 Beta, de 28/12/2026.** Indicadores municipais (educação, saúde, assistência, segurança,
+**Versão v1.4 Beta, de 28/12/2026.** Página exclusiva da Barragem dos Mottas (Plano de Segurança da Barragem, 2022), réguas visuais de risco dos Mottas e do rio Paraíba, conteúdo dos 24 estudos acadêmicos dentro dos painéis e logos fora do corpo das páginas. Indicadores municipais (educação, saúde, assistência, segurança,
 emprego, infraestrutura e ambiente) cruzados com risco, estudos acadêmicos rotulados, revisão geral e de
 relatórios, manual único para IAs com quatro portas (página Conecte sua IA, prompt copiável, `llms.txt`,
 comentário no código), correção do timeout da IA com contexto em camadas, botão de correção, história e
@@ -34,7 +34,7 @@ Abrir o HTML direto do disco não funciona: o navegador bloqueia a leitura dos J
 ## Telas
 
 Hoje, Meu bairro, Dashboard (blocos fracionados, um indicador por bloco), Mapas Temáticos, Chuva (série
-histórica e comparador de anos), Rios e Represas, Rio Paraíba vivo, Água da cidade, Alertas e Desastres,
+histórica e comparador de anos), Rios e Represas, Barragem dos Mottas (página exclusiva, PSB 2022), Rio Paraíba vivo, Água da cidade, Alertas e Desastres,
 Território, Mata e restauração, Obras e planos, Simulação de exposição (triagem), Cronograma operacional,
 Central de Relatórios, Pergunte aos dados e Metodologia e Fontes.
 

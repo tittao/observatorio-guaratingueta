@@ -126,3 +126,28 @@ footer.rodape .rodape-versao strong{background:#0d3b4c;color:#fff;border-radius:
 .btn-correcao{font-size:.85rem}
 .modal-correcao .form-label{font-weight:600;font-size:.88rem}
 @media print{.mosaico{display:block}.painel{break-inside:avoid;margin-bottom:1rem;box-shadow:none}}
+
+/* ===== v1.4 Beta — régua visual de risco (Mottas e rio Paraíba)
+   Faixas coloridas proporcionais com marcador da leitura atual; a cor
+   nunca vai sozinha: cada faixa tem rótulo e critério escritos. */
+.regua-risco{margin:.8rem 0 .4rem}
+.regua-faixas{position:relative;display:flex;height:2.1rem;border-radius:.5rem;overflow:visible;border:1px solid var(--borda)}
+.regua-faixa{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:.72rem;font-weight:700;text-align:center;padding:0 .2rem;overflow:hidden}
+.regua-faixa:first-child{border-radius:.5rem 0 0 .5rem}.regua-faixa:last-child{border-radius:0 .5rem .5rem 0}
+.regua-marca{position:absolute;top:-.55rem;transform:translateX(-50%);text-align:center;z-index:2}
+.regua-marca .seta{width:0;height:0;margin:0 auto;border-left:7px solid transparent;
+  border-right:7px solid transparent;border-top:10px solid #0d3b4c}
+.regua-marca .rotulo-marca{background:#0d3b4c;color:#fff;font-size:.72rem;font-weight:700;
+  border-radius:.3rem;padding:.08rem .4rem;white-space:nowrap}
+.regua-escala{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.25rem}
+.alerta-risco{border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0;border-left:6px solid var(--muted);background:#f7fafc}
+.alerta-risco .titulo{font-weight:800}
+.alerta-risco.nivel-0{border-left-color:#1e7a34;background:#eff7f1}
+.alerta-risco.nivel-1{border-left-color:#b8860b;background:#fdf8e8}
+.alerta-risco.nivel-2{border-left-color:#d35400;background:#fdf3ec}
+.alerta-risco.nivel-3{border-left-color:#b3261e;background:#fdf0ef}
+details.estudo{border:1px solid var(--borda);border-radius:.5rem;padding:.6rem .9rem;margin:.5rem 0;background:#fff}
+details.estudo summary{cursor:pointer;font-weight:600}
+details.estudo .achados{font-size:.88rem;margin-top:.5rem}
+@media print{.regua-marca .rotulo-marca{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
