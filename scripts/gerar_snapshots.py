@@ -19,6 +19,7 @@ ANA/CEMADEN; ERA5/Open-Meteo é modelo e vai rotulado como tal.
 planos.json e data/geografia/* são manuais/anuais e não são tocados aqui.
 """
 import argparse
+import calendar
 import json
 import math
 import os
@@ -30,13 +31,30 @@ from datetime import date, datetime, timedelta, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, 'scripts', 'coletores'))
 from comum import (VERSAO, RegressaoError, detectar_saltos_datum,  # noqa: E402
-                   parse_dt_brt, verificar_monotonicidade)
+                   parse_dt_brt, quantil_tipo7, verificar_monotonicidade)
 import financas as financas_mod  # noqa: E402
 
 AGORA = datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec='seconds')
 RECUSAS = []  # snapshots recusados pela trava de monotonicidade
 FALHAS = []   # blocos que falharam isolados (histórico ausente etc.)
 GERADOS = []  # snapshots gravados ou conferidos sem mudança
+
+# --- Regras metodológicas v1.8 (parecer 28/12/2026, frente A) ---
+# Mês com menos de 25 dias com leitura não tem total mensal publicável:
+# total_mm/pct_normal saem null (nunca zero, nunca soma parcial disfarçada
+# de mês); a soma dos dias existentes vai em total_parcial_mm, rotulada.
+MIN_DIAS_LEITURA_MES = 25
+# ANA telemétrica: 96 leituras/dia (15 min). Dia com <96 é parcial
+# (parcial=true). Limiar mínimo declarado: abaixo de 77 leituras (~80%
+# do dia) a cobertura é insuficiente — o dia ganha
+# abaixo_limiar_minimo=true e entra na contagem do mês/ano; o total do
+# dia é mantido (é soma do que foi medido, subestima o dia), mas não
+# pode ser lido como dia fechado.
+LEITURAS_ESPERADAS_DIA_ANA = 96
+LIMIAR_MIN_LEITURAS_DIA_ANA = 77
+# Climatologia mensal com n<30 anos: quantis extremos (p10/p90/p95/p99)
+# são suprimidos (null) — com n=7, p99 é extrapolação do máximo.
+MIN_N_CLIMATOLOGIA_QUANTIS_EXTREMOS = 30
 
 
 def normalizar_tipo_desastre(valor):
@@ -89,12 +107,9 @@ def gravar(saida, nome, obj):
 
 
 def pct(valores, p):
-    v = sorted(x for x in valores if x is not None)
-    if not v:
-        return None
-    k = (len(v) - 1) * p / 100
-    lo, hi = math.floor(k), math.ceil(k)
-    return round(v[lo] if lo == hi else v[lo] * (hi - k) + v[hi] * (k - lo), 2)
+    # Quantil tipo 7 padronizado (comum.quantil_tipo7) — estimador único.
+    q = quantil_tipo7(valores, p)
+    return None if q is None else round(q, 2)
 
 
 def percentil_de(valor, valores):
@@ -104,14 +119,26 @@ def percentil_de(valor, valores):
     return round(100 * sum(1 for x in v if x <= valor) / len(v), 1)
 
 
-def resumo(valores):
+def resumo(valores, climatologia=False):
     v = [x for x in valores if x is not None]
     if not v:
-        return {'n': 0}
-    return {'n': len(v), 'min': round(min(v), 2), 'p10': pct(v, 10), 'p25': pct(v, 25),
-            'mediana': pct(v, 50), 'media': round(statistics.mean(v), 2),
-            'p75': pct(v, 75), 'p90': pct(v, 90), 'p95': pct(v, 95), 'p99': pct(v, 99),
-            'max': round(max(v), 2)}
+        return {'n': 0, 'metodo_quantil': 'tipo 7 (interpolação linear)'}
+    suprimir = climatologia and len(v) < MIN_N_CLIMATOLOGIA_QUANTIS_EXTREMOS
+    r = {'n': len(v), 'min': round(min(v), 2),
+         'p10': None if suprimir else pct(v, 10), 'p25': pct(v, 25),
+         'mediana': pct(v, 50), 'media': round(statistics.mean(v), 2),
+         'p75': pct(v, 75),
+         'p90': None if suprimir else pct(v, 90),
+         'p95': None if suprimir else pct(v, 95),
+         'p99': None if suprimir else pct(v, 99),
+         'max': round(max(v), 2),
+         'metodo_quantil': 'tipo 7 (interpolação linear)'}
+    if suprimir:
+        r['quantis_suprimidos'] = ['p10', 'p90', 'p95', 'p99']
+        r['motivo_supressao'] = (f'n={len(v)} < {MIN_N_CLIMATOLOGIA_QUANTIS_EXTREMOS} '
+                                 'anos: quantil extremo seria extrapolação; '
+                                 'publicados só min/p25/mediana/média/p75/max')
+    return r
 
 
 def d(s):
@@ -120,6 +147,75 @@ def d(s):
 
 def linhas_dict(colunas, dados):
     return [dict(zip(colunas, linha)) for linha in dados]
+
+
+def limpar_foco(foco):
+    """Sentinela da fonte não é medição: risco_fogo<0 (ex.: -999 do
+    BDQueimadas) vira null, nunca valor publicado (v1.8)."""
+    f = dict(foco)
+    rf = f.get('risco_fogo')
+    if isinstance(rf, (int, float)) and rf < 0:
+        f['risco_fogo'] = None
+    return f
+
+
+def resumo_focos(focos):
+    """Focos por satélite + episódios agrupados (estimativa simples).
+
+    Somar detecções de vários satélites duplica o mesmo evento. O
+    satélite de referência das estatísticas oficiais do INPE é o
+    AQUA_M-T; quando ele não está na lista, isso é declarado e o total
+    todos-satélites NÃO é apresentado como contagem de incêndios.
+    Episódio agrupado: agrupamento guloso de detecções a até 1,5 km e
+    até 3 h de outra do mesmo episódio — estimativa de leitura, não
+    área queimada nem incêndio confirmado."""
+    por_satelite = dict(Counter(f.get('satelite') or '?' for f in focos))
+    episodios = []
+    for f in sorted(focos, key=lambda x: str(x.get('data_hora_gmt') or '')):
+        try:
+            quando = datetime.fromisoformat(str(f['data_hora_gmt']))
+            lat, lon = float(f['latitude']), float(f['longitude'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        for ep in episodios:
+            if abs((quando - ep['_ultimo']).total_seconds()) > 3 * 3600:
+                continue
+            # ~111 km por grau de latitude; longitude corrigida pela lat.
+            dlat = (lat - ep['_lat']) * 111.0
+            dlon = (lon - ep['_lon']) * 111.0 * math.cos(math.radians(lat))
+            if math.hypot(dlat, dlon) <= 1.5:
+                ep['deteccoes'] += 1
+                ep['satelites'] = sorted(set(ep['satelites'])
+                                          | {f.get('satelite') or '?'})
+                ep['_ultimo'] = max(ep['_ultimo'], quando)
+                break
+        else:
+            episodios.append({'inicio_gmt': str(f.get('data_hora_gmt')),
+                              'latitude': lat, 'longitude': lon,
+                              'deteccoes': 1,
+                              'satelites': [f.get('satelite') or '?'],
+                              '_ultimo': quando, '_lat': lat, '_lon': lon})
+    for ep in episodios:
+        ep['fim_gmt'] = ep.pop('_ultimo').isoformat(sep=' ')
+        ep.pop('_lat'), ep.pop('_lon')
+    referencia = por_satelite.get('AQUA_M-T')
+    return {
+        'total_deteccoes_todos_satelites': len(focos),
+        'por_satelite': por_satelite,
+        'satelite_referencia': 'AQUA_M-T (referência oficial INPE)',
+        'deteccoes_satelite_referencia': referencia,
+        'nota_referencia': (None if referencia is not None else
+                            'nenhuma detecção do satélite de referência '
+                            'AQUA_M-T nesta lista: o total todos-satélites '
+                            'soma sensores diferentes e duplica eventos; '
+                            'usar por_satelite/episódios, não o total, '
+                            'como contagem'),
+        'episodios_agrupados_estimados': len(episodios),
+        'metodo_agrupamento': ('guloso: detecções a até 1,5 km e até 3 h '
+                               'de outra do episódio; estimativa de '
+                               'leitura, não área queimada'),
+        'episodios': episodios,
+    }
 
 
 def main():
@@ -150,8 +246,13 @@ def main():
         h_chuva = hist('chuva-ana.json')
         # Dia parcial: total somado de menos de 96 leituras (15 min) subestima
         # o dia; marcado parcial=true em vez de passar por dia fechado.
+        # Abaixo do limiar mínimo declarado (77 leituras ≈ 80% do dia):
+        # abaixo_limiar_minimo=true (cobertura insuficiente).
         chuva = [{'data': l[0], 'mm': l[1], 'leituras': l[2],
-                  'parcial': l[1] is not None and (l[2] or 0) < 96}
+                  'parcial': l[1] is not None
+                  and (l[2] or 0) < LEITURAS_ESPERADAS_DIA_ANA,
+                  'abaixo_limiar_minimo': l[1] is not None
+                  and (l[2] or 0) < LIMIAR_MIN_LEITURAS_DIA_ANA}
                  for l in h_chuva['dados']]
         normais = h_chuva['normais']
         normal_mes = {r['mes']: r['precipitacao_mm'] for r in normais}
@@ -164,10 +265,23 @@ def main():
         for ano in sorted(por_ano):
             rs = por_ano[ano]
             validos = [r for r in rs if r['mm'] is not None]
+            dias_no_ano = 366 if calendar.isleap(ano) else 365
             anos.append({'ano': ano, 'total_mm': round(sum(r['mm'] for r in validos), 1),
                          'dias_com_leitura': len(validos),
-                         'dias_sem_leitura': len(rs) - len(validos),
+                         # Real: calendário menos dias com leitura (inclui
+                         # buracos sem registro e, no ano em curso/inicial,
+                         # dias fora da cobertura — ver dias_registrados).
+                         'dias_sem_leitura': dias_no_ano - len(validos),
+                         'dias_no_ano': dias_no_ano,
+                         'dias_registrados': len(rs),
+                         # 2018 começa em 06/12 e o ano corrente não
+                         # fechou: dias_sem_leitura alto aí é cobertura
+                         # parcial da série, não falha de leitura.
+                         'cobertura_ano': ('parcial' if len(rs) < dias_no_ano
+                                           else 'calendario_completo'),
                          'dias_parciais': sum(1 for r in rs if r['parcial']),
+                         'dias_abaixo_limiar_minimo': sum(
+                             1 for r in rs if r['abaixo_limiar_minimo']),
                          'dias_chuva': sum(1 for r in validos if r['mm'] >= 0.2),
                          'dias_10mm': sum(1 for r in validos if r['mm'] >= 10),
                          'dias_25mm': sum(1 for r in validos if r['mm'] >= 25),
@@ -178,13 +292,34 @@ def main():
         for (ano, mes) in sorted(por_mes):
             rs = por_mes[(ano, mes)]
             validos = [r for r in rs if r['mm'] is not None]
-            total = round(sum(r['mm'] for r in validos), 1)
-            meses.append({'ano': ano, 'mes': mes, 'total_mm': total,
+            total_parcial = round(sum(r['mm'] for r in validos), 1)
+            dias_no_mes = calendar.monthrange(ano, mes)[1]
+            # Mês sem leitura ou com <25 dias com leitura: total mensal
+            # NÃO é publicável (null, nunca zero nem soma parcial como
+            # se fosse o mês). A soma do que existe fica rotulada em
+            # total_parcial_mm para leitura de mês em curso/falho.
+            mes_valido = len(validos) >= MIN_DIAS_LEITURA_MES
+            meses.append({'ano': ano, 'mes': mes,
+                          'total_mm': total_parcial if mes_valido else None,
+                          'total_parcial_mm': total_parcial if validos else None,
+                          'mes_valido': mes_valido,
+                          'motivo_total_null': None if mes_valido else (
+                              'sem leitura no mês' if not validos else
+                              f'apenas {len(validos)} dias com leitura '
+                              f'(< {MIN_DIAS_LEITURA_MES}): total mensal '
+                              'não publicável; ver total_parcial_mm'),
                           'normal_mm': normal_mes[mes],
-                          'pct_normal': round(100 * total / normal_mes[mes], 1)
-                          if normal_mes[mes] else None,
-                          'dias_com_leitura': len(validos), 'dias_no_mes': len(rs),
+                          'pct_normal': (round(100 * total_parcial
+                                               / normal_mes[mes], 1)
+                                         if mes_valido and normal_mes[mes]
+                                         else None),
+                          'dias_com_leitura': len(validos),
+                          'dias_no_mes': dias_no_mes,
+                          'dias_sem_leitura': dias_no_mes - len(validos),
+                          'dias_registrados': len(rs),
                           'dias_parciais': sum(1 for r in rs if r['parcial']),
+                          'dias_abaixo_limiar_minimo': sum(
+                              1 for r in rs if r['abaixo_limiar_minimo']),
                           'dias_chuva': sum(1 for r in validos if r['mm'] >= 0.2),
                           'maior_dia_mm': max((r['mm'] for r in validos), default=None)})
 
@@ -250,9 +385,10 @@ def main():
         clim_mes = []
         for mes in range(1, 13):
             totais = [m['total_mm'] for m in meses
-                      if m['mes'] == mes and m['dias_com_leitura'] >= 25]
+                      if m['mes'] == mes and m['total_mm'] is not None
+                      and m['dias_com_leitura'] >= MIN_DIAS_LEITURA_MES]
             clim_mes.append({'mes': mes, 'normal_modelo_mm': normal_mes[mes],
-                             'serie': resumo(totais)})
+                             'serie': resumo(totais, climatologia=True)})
         gravar(a.saida, 'chuva.json', {
             'meta': meta('ANA, estação telemétrica 58204000 (Paraíba do Sul em Guaratinguetá); '
                          'normais Climate-Data.org 1991–2021 (modelo)',
@@ -260,11 +396,21 @@ def main():
                          f"{sum(1 for r in chuva if r['mm'] is not None)} dias com leitura "
                          f"de {len(chuva)}",
                          'Dia sem leitura é null, nunca zero. Dia com menos de 96 '
-                         'leituras é parcial (parcial=true): o total subestima o dia. '
-                         '2021 e 2022 têm falhas longas e não são comparáveis como ano '
-                         'completo. Normal é referência modelada, não medição.'),
+                         'leituras é parcial (parcial=true): o total subestima o dia; '
+                         'abaixo do limiar mínimo declarado de 77 leituras/dia '
+                         '(~80% do dia) o dia é abaixo_limiar_minimo=true, cobertura '
+                         'insuficiente. Mês com menos de 25 dias com leitura tem '
+                         'total_mm/pct_normal null (soma existente em '
+                         'total_parcial_mm, rotulada). dias_no_mes é o calendário '
+                         'e dias_sem_leitura = dias_no_mes - dias_com_leitura. '
+                         'Climatologia mensal (n<30 anos) suprime p10/p90/p95/p99; '
+                         'quantil tipo 7 em todo o repositório. 2021 e 2022 têm '
+                         'falhas longas e não são comparáveis como ano completo. '
+                         'Normal é referência modelada, não medição.'),
             'atual': {'data': ult['data'], 'ultimo_dia_mm': ult['mm'],
                       'ultimo_dia_parcial': ult['parcial'],
+                      'ultimo_dia_abaixo_limiar_minimo':
+                          ult['abaixo_limiar_minimo'],
                       'ultimo_dia_leituras': ult['leituras'],
                       'acumulados': {f'{n}d': acumulado(n) for n in (1, 3, 7, 15, 30, 60, 90)},
                       'mes': mes_atual, 'ano': ano_atual,
@@ -277,6 +423,10 @@ def main():
             'sequencia_seca': sequencias(lambda mm: mm < 0.2),
             'distribuicao_diaria': resumo([r['mm'] for r in chuva if r['mm'] and r['mm'] >= 0.2]),
             'dias_parciais': [r['data'] for r in chuva if r['parcial']],
+            'dias_abaixo_limiar_minimo': [r['data'] for r in chuva
+                                          if r['abaixo_limiar_minimo']],
+            'limiar_minimo_leituras_dia': LIMIAR_MIN_LEITURAS_DIA_ANA,
+            'leituras_esperadas_dia': LEITURAS_ESPERADAS_DIA_ANA,
             'serie_diaria': [[r['data'], r['mm']] for r in chuva]})
     except Exception as e:  # bloco isolado: segue a rodada
         FALHAS.append('CHUVA ANA')
@@ -638,6 +788,7 @@ def main():
                for l in h_oni['dados']]
         h_cetesb = hist('cetesb-ar.json')
         h_inpe = hist('inpe-focos.json')
+        focos_limpos = [limpar_foco(f) for f in h_inpe['focos']]
         h_prev = hist('previsoes.json')
         gravar(a.saida, 'clima.json', {
             'meta': meta('ERA5 via Open-Meteo Archive (reanálise, modelo); NOAA/CPC ONI; '
@@ -669,7 +820,8 @@ def main():
             'qualidade_ar': [{'estacao': h_cetesb.get('estacao', 'Guaratinguetá'),
                               'data_hora': l[0], 'indice': l[1], 'poluente': l[2],
                               'coletado_em': l[3]} for l in h_cetesb['dados']],
-            'queimadas': h_inpe['focos'],
+            'queimadas': focos_limpos,
+            'queimadas_resumo': resumo_focos(focos_limpos),
             'previsao_cptec': h_prev['cptec'],
             'previsao_inmet': h_prev['inmet']})
     except Exception as e:  # bloco isolado: segue a rodada

@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.7 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.8 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -15,7 +15,10 @@ e este manual, vale este manual.
 Site estático público com dados municipais de Guaratinguetá (SP): chuva medida,
 rios e barragens, alertas, território, mata e restauração, água e saneamento,
 planos municipais, educação, saúde, infraestrutura e indicadores sociais.
-Tudo com fonte, período, cobertura e limitação declarados. Os dados são de
+Tudo com fonte, período, cobertura e limitação declarados. Cada página traz meta
+description/Open Graph e resumo estático `<noscript>`; as âncoras
+`metodologia.html#limitacoes`, `#como-citar` e `#governanca` funcionam com ou sem
+JavaScript. Os dados são de
 fontes públicas; o Observatório organiza, cruza e explica — não produz medição
 própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 
@@ -111,7 +114,7 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.7 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.8 Beta, 28 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em

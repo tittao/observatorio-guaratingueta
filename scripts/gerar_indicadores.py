@@ -13,8 +13,11 @@ conta derivada é rotulada como conta da ferramenta.
 """
 import json
 import os
+import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, 'scripts', 'coletores'))
+from comum import VERSAO  # noqa: E402  (carimbo único, v1.8 Beta)
 BASE = os.path.expanduser('~/workspace/user/clima/alertas/fontes/indicadores')
 
 TEMAS = [
@@ -95,7 +98,7 @@ def cruzar_assistencia_risco(assistencia):
 
 
 def main():
-    saida = {'versao': '1.2 Beta', 'gerado_em': '2026-12-24',
+    saida = {'versao': VERSAO, 'gerado_em': '2026-12-24',
              'meta': {'fonte': 'Capturas públicas de 24/12/2026 (ver cada tema)',
                       'periodo': 'conforme cada tema',
                       'cobertura': 'Guaratinguetá (SP), IBGE 3518404',

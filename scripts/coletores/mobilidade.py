@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coletor mensal de mobilidade de Guaratinguetá-SP (IBGE 3518404) — Observatório v1.7.
+"""Coletor mensal de mobilidade de Guaratinguetá-SP (IBGE 3518404) — Observatório v1.8 Beta.
 
 Somente biblioteca padrão. Baixa das páginas oficiais:
   1. SENATRAN — "Frota por Município e Tipo" (.xlsx) do mês mais recente;
@@ -31,6 +31,9 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import VERSAO, gravar_json  # noqa: E402
 
 IBGE = "3518404"
 MUNICIPIO = "guaratingueta"
@@ -371,7 +374,9 @@ def main():
     ap.add_argument("--saida", default=str(Path(__file__).resolve().parents[2] / "data" / "mobilidade.json"))
     args = ap.parse_args()
     if args.self_test:
-        return self_test()
+        codigo = self_test()
+        return {"detalhe": "mobilidade self-test offline OK",
+                "novos": 0, "atualizados": 0, "descartados": codigo}
 
     caminho = Path(args.saida)
     dados = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else {}
@@ -389,10 +394,22 @@ def main():
         dados["cruzamentos_coletados"] = cruzamentos(dados["frota_coletada"]["total"])
     meta = dados.setdefault("meta", {})
     meta["gerado_em"] = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    meta["versao_ferramenta"] = VERSAO
     meta["coleta_erros"] = erros
-    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Gravado em {caminho} (erros: {len(erros)})")
-    return 0 if len(erros) < 3 else 1
+    # v1.8: gravação pela infraestrutura comum (atômica + trava de
+    # monotonicidade) e retorno dict padrão de executar_fontes — antes
+    # escrevia direto e devolvia int, o que quebrava mensal.py com
+    # AttributeError em resultado.get(...).
+    gravou = gravar_json(str(caminho), dados)
+    print(f"Gravado em {caminho} (erros: {len(erros)}, mudou: {gravou})")
+    if len(erros) >= 3:
+        raise RuntimeError(f"mobilidade: todas as seções falharam: {erros}")
+    ok = [s for s in ("frota_coletada", "precos_coletados",
+                      "vendas_combustivel") if s not in erros]
+    return {"detalhe": f"mobilidade: seções ok {ok}"
+                       + (f"; erros em {sorted(erros)}" if erros else ""),
+            "novos": 0, "atualizados": 1 if gravou else 0,
+            "descartados": len(erros)}
 
 
 def _xlsx_sintetico(linhas):
@@ -455,4 +472,5 @@ def self_test():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _r = main()
+    raise SystemExit(0 if isinstance(_r, dict) else _r)

@@ -31,6 +31,9 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import VERSAO, gravar_json  # noqa: E402
+
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/120 Safari/537.36"}
 IBGE = "3518404"
@@ -176,10 +179,12 @@ def main():
                     print(url, r.status)
             except Exception as e:
                 print(url, "indisponível:", e)
-        return
+        return {"detalhe": "saneamento: verificação de edição nova "
+                           "(sem gravar)", "novos": 0, "atualizados": 0,
+                "descartados": 0}
 
     cache = Path(__file__).with_name(".cache-sinisa")
-    bruto, arquivos = {}, []
+    bruto, textos_brutos, arquivos = {}, {}, []
     for pacote, (url, membros) in PACOTES.items():
         dados, do_cache = baixar(url, cache)
         arquivos.append({
@@ -196,10 +201,13 @@ def main():
                 conteudo = z.read(membro)
             if apelido == "pluviais_info":
                 # aba 0 = Dados Operacionais; aba 1 = Gestão de Riscos
-                bruto[apelido], _, _ = extrair(ler_xlsx(conteudo, 0), apelido)
-                bruto["pluviais_riscos"], _, _ = extrair(ler_xlsx(conteudo, 1), apelido)
+                bruto[apelido], _, textos_brutos[apelido] = extrair(
+                    ler_xlsx(conteudo, 0), apelido)
+                bruto["pluviais_riscos"], _, textos_brutos["pluviais_riscos"] = \
+                    extrair(ler_xlsx(conteudo, 1), apelido)
             else:
-                bruto[apelido], _, _ = extrair(ler_xlsx(conteudo, 0), apelido)
+                bruto[apelido], _, textos_brutos[apelido] = extrair(
+                    ler_xlsx(conteudo, 0), apelido)
         print(f"{pacote}: ok ({len(dados)} bytes)")
 
     a, ai = bruto["agua_ind"], bruto["agua_info"]
@@ -208,6 +216,44 @@ def main():
 
     def g(d, codigo):
         return d.get(codigo)
+
+    def respondeu(*apelidos):
+        # Lê da própria planilha: token de participação na linha do
+        # município ('Sim'/'Participante'). Sem token localizado,
+        # devolve None e o campo sai declarado, não inventado.
+        for apelido in apelidos:
+            for texto in textos_brutos.get(apelido, []):
+                if texto.strip().lower() in ("sim", "participante"):
+                    return texto.strip()
+        return None
+
+    respostas = {
+        "agua": respondeu("agua_info", "agua_ind"),
+        "esgoto": respondeu("esgoto_info", "esgoto_ind"),
+        "residuos": respondeu("residuos_ind"),
+        "pluviais": respondeu("pluviais_info", "pluviais_riscos",
+                              "pluviais_ind"),
+    }
+    # Campos qualitativos de drenagem ('Sim' etc.): o código da
+    # informação correspondente não foi localizado no recorte extraído
+    # das planilhas (sem cache local para conferir em 28/12/2026), por
+    # isso NÃO são derivados por chute — vão transcritos da coleta
+    # SINISA ref. 2024 e declarados como tal em
+    # drenagem.origem_campos_declarados. Na próxima coleta com as
+    # planilhas em mãos, mapear o código GAP e ler da planilha.
+    campos_declarados_drenagem = {
+        "municipio_critico": "Sim",
+        "mapeamento_areas_risco_inundacao":
+            "Sim, parcial (1% a 25% da área do município; tempo de "
+            "recorrência de 20 anos)",
+        "sistema_alerta_inundacoes": "Sim",
+        "cadastro_marcas_historicas_inundacao": "Sim",
+    }
+    origem_declarados = (
+        "transcrito da planilha SINISA ref. 2024 na coleta de "
+        "28/12/2026; código da informação não localizado no recorte "
+        "extraído — campo declarado, a mapear e ler da planilha na "
+        "próxima coleta (não é valor calculado)")
 
     hoje = datetime.datetime.now(datetime.timezone.utc)
     saida = {
@@ -218,6 +264,7 @@ def main():
             "periodo": (f"ano de referência {ANO_REF} (publicação 18/12/2025; "
                         "módulo Água retificado em 25/05/2026)"),
             "gerado_em": hoje.isoformat(timespec="seconds"),
+            "versao_ferramenta": VERSAO,
             "municipio": "Guaratinguetá",
             "uf": "SP",
             "codigo_ibge": int(IBGE),
@@ -227,8 +274,11 @@ def main():
             "cobertura": {
                 "modulos": ["abastecimento de água", "esgotamento sanitário",
                             "resíduos sólidos", "drenagem/águas pluviais"],
-                "municipio_respondeu": ("sim nos 4 módulos (resíduos: 'Sim'; "
-                                        "pluviais: 'Participante', município 'crítico')"),
+                "municipio_respondeu": respostas,
+                "municipio_respondeu_nota": (
+                    "token lido da linha do município em cada planilha "
+                    "('Sim'/'Participante'); null = token não localizado "
+                    "no recorte extraído, não é 'não respondeu'"),
                 "populacao_referencia": g(ai, "DFE0001"),
                 "populacao_urbana": g(ai, "DFE0002"),
                 "populacao_rural": g(ai, "DFE0003"),
@@ -319,16 +369,19 @@ def main():
             "despesa_exploracao_por_domicilio_rs_ano": g(r, "IFR2001"),
         },
         "drenagem": {
-            "municipio_critico": "Sim",
+            "municipio_critico": campos_declarados_drenagem["municipio_critico"],
             "domicilios_sujeitos_risco_inundacao_pct": g(p, "IGR0001"),
             "domicilios_sujeitos_risco_inundacao": g(pr, "GAP2110"),
             "domicilios_urbanos": g(pr, "GAP2103"),
             "populacao_impactada_eventos_hidrologicos_pct": g(p, "IGR0002"),
             "obitos_eventos_hidrologicos_por_100mil_hab": g(p, "IGR0003"),
             "imoveis_atingidos_eventos_pct": g(p, "IGR0009"),
-            "mapeamento_areas_risco_inundacao": "Sim, parcial (1% a 25% da área do município; tempo de recorrência de 20 anos)",
-            "sistema_alerta_inundacoes": "Sim",
-            "cadastro_marcas_historicas_inundacao": "Sim",
+            "mapeamento_areas_risco_inundacao": campos_declarados_drenagem["mapeamento_areas_risco_inundacao"],
+            "sistema_alerta_inundacoes": campos_declarados_drenagem["sistema_alerta_inundacoes"],
+            "cadastro_marcas_historicas_inundacao": campos_declarados_drenagem["cadastro_marcas_historicas_inundacao"],
+            "origem_campos_declarados": {
+                campo: origem_declarados
+                for campo in campos_declarados_drenagem},
             "vias_urbanas_pavimentadas_pct": g(p, "IAP0001"),
             "vias_urbanas_com_rede_pluvial_subterranea_pct": g(p, "IAP0002"),
             "captacoes_pluviais_por_km_via_pavimentada": g(p, "IAP0007"),
@@ -354,16 +407,24 @@ def main():
             "agua_indicadores": a, "agua_informacoes": ai,
             "esgoto_indicadores": e, "esgoto_informacoes": ei,
             "residuos_indicadores": r, "pluviais_indicadores": p,
+            "pluviais_informacoes": bruto["pluviais_info"],
+            "pluviais_gestao_riscos": pr,
         },
     }
-    Path(args.saida).write_text(
-        json.dumps(saida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{args.saida}: água {saida['agua']['atendimento_populacao_total_pct']}% | "
-          f"esgoto {saida['esgoto']['atendimento_populacao_total_pct']}% | "
-          f"coleta {saida['esgoto']['coleta_referida_agua_consumida_pct']}% | "
-          f"trat. coletado {saida['esgoto']['tratamento_do_coletado_pct']}% | "
-          f"perdas {saida['agua']['perdas_totais_distribuicao_pct']}%")
+    # v1.8: gravação comum (atômica + monotonicidade) e retorno dict
+    # padrão de executar_fontes (antes: escrita direta, retorno None).
+    gravou = gravar_json(args.saida, saida)
+    detalhe = (f"saneamento SINISA ref. {ANO_REF}: água "
+               f"{saida['agua']['atendimento_populacao_total_pct']}% | "
+               f"esgoto {saida['esgoto']['atendimento_populacao_total_pct']}% | "
+               f"coleta {saida['esgoto']['coleta_referida_agua_consumida_pct']}% | "
+               f"trat. coletado {saida['esgoto']['tratamento_do_coletado_pct']}% | "
+               f"perdas {saida['agua']['perdas_totais_distribuicao_pct']}%")
+    print(f"{args.saida}: {detalhe} (mudou: {gravou})")
+    return {"detalhe": detalhe, "novos": 0,
+            "atualizados": 1 if gravou else 0, "descartados": 0}
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _r = main()
+    sys.exit(0 if isinstance(_r, dict) else (_r or 0))

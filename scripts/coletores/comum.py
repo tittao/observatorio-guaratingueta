@@ -45,8 +45,8 @@ METEOROLOGIA = os.path.join(DATA, 'meteorologia')
 BRT = timezone(timedelta(hours=-3))
 # Carimbo único da ferramenta: scripts que geram arquivo usam esta
 # constante, para o carimbo interno nunca divergir da versão do site.
-VERSAO = 'v1.7.1 Beta'
-UA = ('observatorio-guaratingueta/1.6 '
+VERSAO = 'v1.8 Beta'
+UA = ('observatorio-guaratingueta/1.8 '
       '(+https://tittao.github.io/observatorio-guaratingueta/)')
 
 
@@ -371,6 +371,20 @@ def gravar_json(caminho, objeto):
 
 def gravar_historico(nome, objeto):
     return gravar_json(caminho_historico(nome), objeto)
+
+
+def quantil_tipo7(valores, p):
+    """Quantil tipo 7 (Hyndman & Fan; interpolação linear, padrão do
+    numpy/R) — estimador ÚNICO do repositório (v1.8). p em 0–100.
+    None se não houver valor. Antes havia três estimadores (tipo 7 no
+    snapshot, índice floor no app, int(n*p) no internet.py)."""
+    import math
+    v = sorted(x for x in valores if x is not None)
+    if not v:
+        return None
+    k = (len(v) - 1) * p / 100
+    lo, hi = math.floor(k), math.ceil(k)
+    return v[lo] if lo == hi else v[lo] * (hi - k) + v[hi] * (k - lo)
 
 
 def arredondar(valor, casas=2):

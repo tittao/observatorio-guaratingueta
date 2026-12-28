@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Coletor mensal INPE/CPTEC — Guaratinguetá (IBGE 3518404) — Observatório v1.7.
+Coletor mensal INPE/CPTEC — Guaratinguetá (IBGE 3518404) — Observatório v1.8 Beta.
 
 Somente biblioteca padrão (urllib). Fontes públicas, sem chave:
   - PRODES Mata Atlântica ........ TerraBrasilis GeoServer WFS 2.0 (GeoJSON)
@@ -35,12 +35,16 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import VERSAO, gravar_json  # noqa: E402
 
 MUNICIPIO = {"nome": "Guaratinguetá", "uf": "SP", "codigo_ibge": 3518404}
 # bbox do município (malha IBGE qualidade máxima, conferida 2026-12-28)
 BBOX = [-45.4402, -23.0154, -45.0293, -22.6114]
-UA = {"User-Agent": "ObservatorioGuaratingueta/1.7 coletor-inpe (dados publicos)"}
+UA = {"User-Agent": "ObservatorioGuaratingueta/1.8 coletor-inpe (dados publicos)"}
 TZ = ZoneInfo("America/Sao_Paulo")
 
 
@@ -280,6 +284,8 @@ def focos_do_mes(ano, mes):
         "arquivo_modificado_em": last_mod,
         "focos_todos_satelites": len(linhas),
         "focos_aqua_m_t": 0,
+        "focos_satelite_referencia_aqua_m_t": 0,
+        "episodios_agrupados_estimados": None,
         "por_satelite": {},
         "risco_fogo_max_nos_focos": None,
         "risco_fogo_medio_nos_focos": None,
@@ -288,7 +294,7 @@ def focos_do_mes(ano, mes):
         "primeiro_foco_gmt": None,
         "ultimo_foco_gmt": None,
     }
-    riscos, frps, dias, datas = [], [], [], []
+    riscos, frps, dias, datas, pontos = [], [], [], [], []
     for linha in linhas:
         campos = next(csv.reader(io.StringIO(linha)))
         d = dict(zip(cabecalho, [c.strip() for c in campos]))
@@ -307,6 +313,11 @@ def focos_do_mes(ano, mes):
                 lista.append(v)
         if d.get("data_hora_gmt"):
             datas.append(d["data_hora_gmt"])
+        try:
+            pontos.append((datetime.fromisoformat(d["data_hora_gmt"]),
+                           float(d["lat"]), float(d["lon"])))
+        except (KeyError, TypeError, ValueError):
+            pass
     if riscos:
         reg["risco_fogo_max_nos_focos"] = max(riscos)
         reg["risco_fogo_medio_nos_focos"] = round(sum(riscos) / len(riscos), 3)
@@ -317,6 +328,25 @@ def focos_do_mes(ano, mes):
     if datas:
         reg["primeiro_foco_gmt"] = min(datas)
         reg["ultimo_foco_gmt"] = max(datas)
+    reg["focos_satelite_referencia_aqua_m_t"] = reg["focos_aqua_m_t"]
+    # Episódios agrupados (estimativa simples, v1.8): somar satélites
+    # duplica o mesmo evento; agrupamento guloso de detecções a até
+    # 1,5 km e até 3 h de outra do episódio. Não é área queimada.
+    episodios = []
+    for quando, lat, lon in sorted(pontos):
+        for ep in episodios:
+            if abs((quando - ep[0]).total_seconds()) > 3 * 3600:
+                continue
+            dlat = (lat - ep[1]) * 111.0
+            dlon = (lon - ep[2]) * 111.0 * math.cos(math.radians(lat))
+            if math.hypot(dlat, dlon) <= 1.5:
+                ep[0] = max(ep[0], quando)
+                break
+        else:
+            episodios.append([quando, lat, lon])
+    reg["episodios_agrupados_estimados"] = len(episodios) if pontos else None
+    reg["metodo_agrupamento"] = ("guloso: até 1,5 km e até 3 h entre "
+                                 "detecções do episódio; estimativa")
     return reg
 
 
@@ -407,7 +437,9 @@ def coletar_bdqueimadas(anterior, n_meses):
         "ressalvas": [
             "Foco de calor é pixel quente detectado, não área queimada nem incêndio confirmado.",
             "Todos-satélites soma detecções de vários sensores (duplica o mesmo evento); "
-            "AQUA_M-T é o satélite de referência das estatísticas oficiais.",
+            "AQUA_M-T é o satélite de referência das estatísticas oficiais "
+            "(focos_satelite_referencia_aqua_m_t); sem detecção dele, usar "
+            "por_satelite/episodios_agrupados_estimados, não o total.",
             "Mês corrente é parcial e o arquivo é reescrito ao longo do mês.",
             "risco_fogo/dias_sem_chuva/frp são atributos no ponto do foco, não média municipal.",
         ],
@@ -676,6 +708,7 @@ def main():
             "periodo": ("PRODES série anual completa da camada; focos BDQueimadas "
                         "série mensal acumulada; SISAM/CPTEC snapshot da coleta"),
             "gerado_em": agora_iso(),
+            "versao_ferramenta": VERSAO,
             "coletor": "coletor_inpe.py (stdlib/urllib, mensal)",
             "cobertura": dict(cobertura),
             "ressalvas": [
@@ -689,11 +722,9 @@ def main():
         for nome in COLETORES:
             if nome in resultado:
                 ordenado[nome] = resultado[nome]
-        tmp = args.saida + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(ordenado, f, ensure_ascii=False, indent=1)
-            f.write("\n")
-        os.replace(tmp, args.saida)
+        # v1.8: gravação comum (atômica + monotonicidade), também nas
+        # gravações parciais por bloco.
+        gravar_json(args.saida, ordenado)
 
     for nome in [b.strip() for b in args.blocos.split(",") if b.strip()]:
         print(f"[{nome}] coletando...", flush=True)
@@ -716,8 +747,18 @@ def main():
     gravar()
     print(f"gravado {args.saida} ({os.path.getsize(args.saida)} bytes)")
     print(json.dumps(cobertura, ensure_ascii=False, indent=1))
-    return 0
+    ok = [n for n, s in cobertura.items()
+          if not str(s).startswith(("erro", "ausente"))]
+    if not ok:
+        raise RuntimeError(f"inpe: nenhum bloco coletado: {cobertura}")
+    # Retorno dict padrão de executar_fontes (antes: int 0, quebrava
+    # mensal.py). Bloco com erro mantendo o anterior conta descartado.
+    return {"detalhe": "inpe: " + ", ".join(
+                f"{n}={s}" for n, s in sorted(cobertura.items())),
+            "novos": 0, "atualizados": len(ok),
+            "descartados": len(cobertura) - len(ok)}
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _r = main()
+    sys.exit(0 if isinstance(_r, dict) else (_r or 0))

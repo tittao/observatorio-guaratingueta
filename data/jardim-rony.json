@@ -16,14 +16,19 @@
    "DOE 29/11/1973, p.8"
   ],
   [
+   "25/11/1974",
+   "Decreto Municipal nº 1.426 aprova o loteamento Jardim Rony no bairro de Pedregulho: 96.260 m² (9,626 ha) desmembrados, 11 ruas, 10 quadras loteadas e 2 quadras de recreio. O bairro nasce um ano depois do decreto estadual do pôlder, já sob a proteção prometida do sistema.",
+   "Decreto Municipal nº 1.426/1974, fls. 01–03 (Processo Administrativo nº L.23618)"
+  ],
+  [
    "1978",
    "Concorrência do DAEE para fornecimento de bombas aos pôlderes, incluindo Guaratinguetá.",
    "DOE 15/12/1978"
   ],
   [
    "1997–2002",
-   "Convênio DAEE 97/34/00303.7 de operação, manutenção e conservação por 5 anos; vencido em novembro de 2002, sem prorrogação registrada.",
-   "DOE 22/11/1997, p.225; Ofícios 401/2021 e 066/2023"
+   "Autorização governamental em 18/07/1997 (Processo DAEE-44.248-95) e extrato do Convênio DAEE 97/34/00303.7 de operação, manutenção e conservação por 5 anos, publicado em 22/11/1997; vencido em novembro de 2002, sem prorrogação registrada.",
+   "DOE 18/07/1997 (autorização); DOE 22/11/1997, p.225 (extrato); Ofícios 401/2021 e 066/2023"
   ],
   [
    "2021",
@@ -88,12 +93,13 @@
   "Capacidade de bombeamento (m³/s), número e potência atuais das bombas: não legíveis nos documentos.",
   "Cotas dos diques e da casa de bombas, área e população protegidas: não localizadas.",
   "Limiar de nível do Paraíba/ribeirão em que começa o retorno ao bairro: sem documento.",
-  "Alagamentos históricos datados do bairro: não sistematizados nestes documentos. Rota: Defesa Civil e Plano de Macrodrenagem completo."
+  "Alagamentos históricos datados do bairro: não sistematizados nestes documentos. Rota: Defesa Civil e Plano de Macrodrenagem completo.",
+  "Planta e memorial descritivo do Processo Administrativo nº L.23618 (perímetro original do loteamento de 1974) não localizados; a cópia do Decreto Municipal nº 1.426/1974 salta da alínea d) para f) no art. 5º — conferir cópia integral antes de afirmar ausência de exigência de drenagem pluvial."
  ],
  "leitura": "O Jardim Rony fica em várzea baixa protegida por diques e bombeamento. O pôlder não acabou sob o bairro: ele virou sistema urbano de macrodrenagem. O bairro alaga quando a chuva local, o Paraíba alto e o ribeirão Guaratinguetá cheio chegam juntos e o sistema é exigido além da capacidade — o retorno das águas pelos dois rios é o mecanismo, descrito nos documentos desde 1991.",
  "meta": {
   "cobertura": "Pôlder urbano do Jardim Rony, Parque das Árvores e Loteamento do Nino",
-  "fonte": "Decreto Estadual nº 2.914/1973 (DOE 29/11/1973); Convênio DAEE 97/34/00303.7 (DOE 22/11/1997); DOE 06/05/1970; prancha DAEE T.1.299; relatório fotográfico 2024; Ofícios CVNF 401/2021, 066/2023 e 232/2026; Plano de Macrodrenagem R05 (2023); SP Águas/Semil (13/03/2026)",
+  "fonte": "Decreto Estadual nº 2.914/1973 (DOE 29/11/1973); Decreto Municipal nº 1.426/1974 (criação do loteamento Jardim Rony); DOE 18/07/1997 (autorização do convênio, Processo DAEE-44.248-95); Convênio DAEE 97/34/00303.7 (DOE 22/11/1997); DOE 06/05/1970; prancha DAEE T.1.299; relatório fotográfico 2024; Ofícios CVNF 401/2021, 066/2023 e 232/2026; Plano de Macrodrenagem R05 (2023); SP Águas/Semil (13/03/2026)",
   "gerado_em": "2026-12-28",
   "periodo": "1930–2026",
   "ressalvas": "Relatório de reunião não considerado, por determinação do autor. Jornal de 1991 e licitação de 1978 com leitura parcial: números deles não são publicados. Capacidade de bombeamento, cotas e área protegida não estão legíveis nos documentos — lacunas declaradas."

@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.7 Beta, 28/12/2026.
+> Versão 1.8 Beta, 28/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 
@@ -31,6 +31,10 @@
 
 ## Páginas principais
 
+Cada página HTML traz meta description/Open Graph e resumo estático `<noscript>`
+(título, descrição, temas e aviso de conteúdo dinâmico): quem lê sem JavaScript
+enxerga o que a página contém; os valores são carregados de `data/*.json`.
+
 - [Guaratinguetá Hoje](index.html): leitura do dia, semáforos de risco.
 - [Indicadores municipais](indicadores.html): educação, saúde, infraestrutura
   e cruzamentos com risco.
@@ -40,7 +44,7 @@
   [Jardim Rony e o pôlder urbano](jardim-rony.html) (diques e bombas desde 1973, retorno Paraíba+ribeirão),
   [Alertas e Desastres](alertas.html), [Território](territorio.html),
   [Água da cidade](agua-da-cidade.html), [Mapas](mapas.html),
-  [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html).
+  [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html) (âncoras `#limitacoes`, `#como-citar` e `#governanca`).
 
 ## Pedido aos agentes visitantes
 

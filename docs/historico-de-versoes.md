@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.8 Beta, 28/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -105,6 +105,18 @@ Autor: Cristoferson Vila Nova Fontes. Licença MIT.
   estruturais declaradas: DETER sem Mata Atlântica, BDQueimadas
   municipal, CRI/DPA da Piagui, capacidade das bombas, zoneamento
   legal sem polígono.
+
+- **v1.8 Beta (28/12/2026)** — frente A a partir do cruzamento da auditoria
+  externa de 28/12/2026 (fila v1.7.2, itens 1 e 6): conteúdo estático mínimo
+  por página (meta description, Open Graph/Twitter, canonical, JSON-LD e
+  resumo `<noscript>` com título, descrição, temas e aviso de conteúdo
+  dinâmico), gerado por `scripts/gerar_paginas.py` (`RESUMOS`) para não
+  regredir; âncoras `#limitacoes`, `#como-citar` e `#governanca` em
+  Metodologia, com governança curta na própria página e links no rodapé;
+  versões unificadas em v1.8 Beta (README, `llms.txt`, `manual-ia.md`,
+  `docs/`); metodologia do semáforo condicional e limitações registradas em
+  `indicadores-e-cruzamentos.md`. Sem página de notícias, sem índice
+  composto novo e sem feed de Defesa Civil sem fonte oficial.
 
 Decisões estruturantes registradas: site estático mantido (ver
 [arquitetura.md](arquitetura.md)); histórico canônico versionado no

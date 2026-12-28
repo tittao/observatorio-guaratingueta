@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.7 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.8 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.7.1 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.8 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -132,7 +132,7 @@ async function dadosGeo(caminho) {
 function fonte(meta) {
   if (!meta || typeof meta.fonte !== 'string' || !meta.fonte) return '';
   const idade = typeof meta.gerado_em === 'string' && meta.gerado_em
-    ? ` · snapshot de ${dataBR(meta.gerado_em)}` : '';
+    ? ` · snapshot gerado em ${dataHoraBR(meta.gerado_em)}${/T|\d{2}:\d{2}/.test(meta.gerado_em) ? ' (Brasília)' : ''}` : '';
   const ress = typeof meta.ressalvas === 'string' && meta.ressalvas
     ? ` <details class="fonte-ressalvas"><summary>Ressalvas e cobertura</summary>${esc(meta.cobertura || '')}. ${esc(meta.ressalvas)}</details>` : '';
   const periodo = typeof meta.periodo === 'string' && meta.periodo
@@ -230,6 +230,52 @@ function anosComparaveisAteData(chuva) {
     && x.dias_com_leitura >= minimo);
   return {validos, decorridos, minimo};
 }
+/* Quantil tipo 7 (interpolação linear, padrão R/NumPy): único estimador
+   de quantil calculado no navegador (v1.8). Percentis que vêm prontos
+   dos snapshots devem usar o mesmo tipo no coletor. */
+function quantilTipo7(valores, q) {
+  const v = (Array.isArray(valores) ? valores : [])
+    .filter(x => x !== null && x !== undefined && Number.isFinite(Number(x)))
+    .map(Number).sort((x, y) => x - y);
+  if (!v.length) return null;
+  if (v.length === 1) return v[0];
+  const pos = (v.length - 1) * Math.min(1, Math.max(0, q));
+  const base = Math.floor(pos), resto = pos - base;
+  return v[base] + resto * ((v[base + 1] ?? v[base]) - v[base]);
+}
+/* Ano fechado comparável — critério ÚNICO (v1.8): ano anterior ao ano
+   corrente do snapshot com pelo menos 340 dias com leitura. O campo
+   x.completo do snapshot não é mais usado na tela (divergia: 2019 e
+   2023 têm >340 dias e vinham marcados incompletos). */
+const anoFechadoComparavel = (x, anoCorrente) => !!x && x.ano < anoCorrente
+  && Number(x.dias_com_leitura) >= 340;
+/* Dias sem leitura CEMADEN calculados pelo calendário (v1.8): a série
+   diária OMITE dias sem leitura, então contar null subestima a falha
+   (dava 0). Esperado = dias do ano dentro do intervalo coberto pela
+   série da estação; sem leitura = esperado − dias com valor. */
+function diasSemLeituraCemaden(serie, ano) {
+  const datas = (Array.isArray(serie) ? serie : []).map(x => String(x[0]).slice(0, 10)).sort();
+  if (!datas.length) return null;
+  const ini = Math.max(Date.parse(ano + '-01-01T12:00:00Z'), Date.parse(datas[0] + 'T12:00:00Z'));
+  const fim = Math.min(Date.parse(ano + '-12-31T12:00:00Z'), Date.parse(datas[datas.length - 1] + 'T12:00:00Z'));
+  if (!(fim >= ini)) return null;
+  const esperado = Math.round((fim - ini) / 864e5) + 1;
+  const comLeitura = serie.filter(x => String(x[0]).slice(0, 4) === String(ano)
+    && x[1] !== null && x[1] !== undefined && Number.isFinite(Number(x[1]))).length;
+  return Math.max(0, esperado - comLeitura);
+}
+/* Mês parcial (v1.8, integração chuva.json): mês com <25 dias de
+   leitura tem total_mm/pct_normal null e total_parcial_mm rotulado.
+   Nunca exibir null/0 como total fechado nem percentual inventado. */
+const mesEhParcial = m => !!m && (m.total_mm === null || m.total_mm === undefined)
+  && m.total_parcial_mm !== null && m.total_parcial_mm !== undefined;
+const mesTotalValor = m => m?.total_mm ?? m?.total_parcial_mm ?? null;
+const textoMesTotal = (m, dec = 1) => mesTotalValor(m) === null
+  ? 'sem medição suficiente no mês'
+  : `${nf(mesTotalValor(m), dec)} mm${mesEhParcial(m) ? ` (parcial, ${m.dias_com_leitura} dias com leitura — total mensal não publicável com menos de 25 dias)` : ''}`;
+const textoMesPctNormal = m => m?.pct_normal === null || m?.pct_normal === undefined
+  ? 'percentual da normal não calculado (mês parcial/sem leitura suficiente)'
+  : `${nf(m.pct_normal, 0)}% da normal`;
 function card(rotulo, valor, leitura, meta, link) {
   return `<div class="col"><div class="card-obs"><div class="rotulo">${esc(rotulo)}</div>
     <div class="valor">${valor}</div><div class="leitura">${leitura}</div>${fonte(meta)}
@@ -345,9 +391,31 @@ function alertaRisco(nivel, titulo, texto) {
    (não há cota oficial de alerta publicada para a régua ANA 58204000).
    <75 verde, 75–90 amarelo, 90–97 laranja, ≥97 vermelho. */
 const nivelRiscoPercentil = p => !Number.isFinite(Number(p)) || p === null ? 1 : p < 75 ? 0 : p < 90 ? 1 : p < 97 ? 2 : 3;
-/* Nível de risco dos Mottas pela distância ao extravasamento (582,14 m):
-   >3 m verde, 1,5–3 m amarelo, 0,5–1,5 m laranja, <0,5 m vermelho. */
-const nivelRiscoMottas = dist => !Number.isFinite(Number(dist)) || dist === null ? 1 : dist > 3 ? 0 : dist > 1.5 ? 1 : dist > 0.5 ? 2 : 3;
+/* Mottas sem classe normativa por metro fixo (v1.8): o datum da
+   telemetria SIBH (extravasamento 582,14 m) diverge do PSB (577,10 m)
+   sem reconciliação localizada, então distância vira número bruto +
+   taxa de elevação da própria série — sem verde/amarelo/laranja por
+   limiar inventado. A cor do semáforo de rio vem só do Paraíba. */
+function taxaElevacaoMottas(mot) {
+  const serie = (Array.isArray(mot?.serie) ? mot.serie : [])
+    .filter(x => x[1] !== null && x[1] !== undefined && Number(x[1]) >= 100)
+    .map(x => [String(x[0]).slice(0, 10), Number(x[1])]);
+  if (serie.length < 2) return null;
+  const [dataFim, valorFim] = serie[serie.length - 1];
+  const alvo = Date.parse(dataFim + 'T12:00:00Z') - 864e5;
+  let anterior = null;
+  for (let k = serie.length - 2; k >= 0; k--) {
+    if (Date.parse(serie[k][0] + 'T12:00:00Z') <= alvo) { anterior = serie[k]; break; }
+  }
+  anterior = anterior || serie[serie.length - 2];
+  const dias = (Date.parse(dataFim + 'T12:00:00Z') - Date.parse(anterior[0] + 'T12:00:00Z')) / 864e5;
+  if (!(dias > 0)) return null;
+  return {taxa_m_dia: (valorFim - anterior[1]) / dias, variacao_m: valorFim - anterior[1],
+    dias, de: anterior[0], ate: dataFim};
+}
+const textoTaxaMottas = mot => { const t = taxaElevacaoMottas(mot);
+  return t ? `taxa de elevação de ${nf(t.taxa_m_dia, 2)} m/dia (${t.variacao_m >= 0 ? '+' : ''}${nf(t.variacao_m, 2)} m em ${nf(t.dias, 0)} dia(s), de ${dataBR(t.de)} a ${dataBR(t.ate)}, pela cota média diária)`
+    : 'taxa de elevação indisponível na série atual'; };
 /* Bloco de risco do Paraíba: vazão atual na régua da própria série,
    o que as comportas de montante significam (e o que não significam),
    e como isso entra no planejamento urbano e contra enchentes.
@@ -361,7 +429,7 @@ function blocoRiscoParaiba(rios, reserv) {
   const faixa = (rotulo, cor, ate, criterio) => ({rotulo, cor, largura: 0, ate, criterio});
   /* p97 calculado da própria série: mesmos limiares do selo/semáforo (75/90/97). */
   const vazoes = (par.serie || []).map(r => r[2]).filter(x => x !== null && x !== undefined).sort((x, y) => x - y);
-  const p97 = v.p97 ?? (vazoes.length ? vazoes[Math.min(vazoes.length - 1, Math.floor(.97 * vazoes.length))] : v.p95);
+  const p97 = v.p97 ?? (vazoes.length ? quantilTipo7(vazoes, 0.97) : v.p95);
   const faixas = [faixa('Normal', '#1e7a34', v.p75, `Até ${nf(v.p75, 0)} m³/s (percentil 75 da série)`),
     faixa('Atenção', '#7a5c00', v.p90, `${nf(v.p75, 0)}–${nf(v.p90, 0)} m³/s (percentil 75–90)`),
     faixa('Risco', '#a84300', p97, `${nf(v.p90, 0)}–${nf(p97, 0)} m³/s (percentil 90–97)`),
@@ -371,8 +439,8 @@ function blocoRiscoParaiba(rios, reserv) {
   const motivo = [
     'Rio dentro do comportamento comum da série: a margem e os afluentes dão conta da vazão, sem pressão sobre os bairros baixos.',
     'Rio acima do comum: a água de drenagem da cidade escoa mais devagar para o Paraíba e os ribeirões sobem mais fácil com chuva local.',
-    'Rio alto: o Paraíba elevado trava a saída dos afluentes — é o mecanismo que inunda o Jardim Tamandaré pelo Ribeirão dos Mottas (PLANCON 2025, p.4) — e qualquer chuva forte perto da cidade vira alagamento rápido.',
-    'Rio em faixa rara da série: afluentes sem para onde escoar, bairros baixos sob pressão e margem ocupada em risco direto. É cenário de Defesa Civil, não de rotina.'][nivel];
+    'Vazão na faixa estatisticamente alta da série (percentil 90–97): é raridade medida, não cota de inundação validada. Rio mais alto tende a dificultar a saída dos afluentes, mas esta régua sozinha não afirma que bairro algum alaga.',
+    'Vazão na faixa estatisticamente rara da série (percentil 97+): cerca de 3% dos dias medidos foram assim ou mais altos. Raridade estatística não é cota de alerta nem de inundação — a leitura pede cruzar chuva local, afluentes e avisos oficiais.'][nivel];
   return `<div class="card-obs mb-3" style="border-top:5px solid ${RISCO_SELO[nivel][1]}">
     <div class="rotulo"><i class="bi bi-tsunami"></i> Risco do rio Paraíba para Guaratinguetá — régua da vazão</div>
     ${alertaRisco(nivel, `vazão de ${nf(atual, 0)} m³/s em ${dataBR(par.atual.data)} (percentil ${nf(par.vazao_percentil_geral, 0)} da série desde dez/2018)`, motivo)}
@@ -386,11 +454,11 @@ function blocoRiscoParaiba(rios, reserv) {
     defluência de montante e vazão aqui é fraca (r≈0,29), porque quem manda na subida rápida é a <strong>chuva perto da
     cidade</strong> e os afluentes (Piagui, Guaratinguetá, Mottas). Comporta aberta ontem não explica rio subindo hoje;
     vertimento grande e sustentado, sim, eleva a base do rio dias depois.</div>
-    <div class="leitura"><strong>No planejamento urbano:</strong> a faixa laranja/vermelha é o rio dizendo onde não construir
-    nem impermeabilizar — planície de inundação e margem de afluente são o espaço que a água usa; ocupar esse espaço
-    transfere a enchente para a casa do vizinho. É também o gatilho prático de obra: macrodrenagem, desassoreamento e
-    contenção se dimensionam para a vazão rara (percentil 97+, acima de ${nf(p97, 0)} m³/s nesta série), não para a mediana, e frente de obra em margem só com
-    rio em faixa verde e previsão seca. <strong>Contra enchentes:</strong> acompanhar esta régua junto com a chuva de
+    <div class="leitura"><strong>No planejamento urbano:</strong> planície de inundação e margem de afluente são o espaço
+    que a água usa; ocupar esse espaço transfere a enchente para a casa do vizinho. Percentil diário desta série
+    (p97 ≈ ${nf(p97, 0)} m³/s) é raridade estatística de vazão média diária — não é vazão de projeto nem tempo de
+    retorno de obra de drenagem, que exige estudo hidrológico próprio. Frente de obra em margem pede rio baixo e
+    previsão seca. <strong>Contra enchentes:</strong> acompanhar esta régua junto com a chuva de
     48 h e os avisos do INMET (página Hoje), manter a saída dos afluentes desobstruída e tratar rio alto + chuva forte
     local como combinação de alerta para os bairros baixos, mesmo sem aviso oficial novo.</div>
     ${fonte(par.meta)}${fonte(reserv.meta)}</div>`;
@@ -482,9 +550,16 @@ function blocoTamandare(planos, rios, cem, chuva, fontes, compacto = false, naMo
 }
 function blocoQueimadas(planos, clima) {
   const e = planos.estiagem, oc = e.ocorrencias_2025;
+  /* Resumo por satélite/episódios (v1.8): somar detecções de vários
+     satélites duplica o mesmo fogo; risco_fogo inválido vem null. */
+  const qr = clima.queimadas_resumo || null;
   const focos = clima.queimadas || [];
   const anos = {};
   for (const f of focos) { const ano = String(f.data_hora_gmt).slice(0, 4); anos[ano] = (anos[ano] || 0) + 1; }
+  const textoFocos = qr
+    ? `${ni(qr.episodios_agrupados_estimados)} episódios agrupados estimados a partir de ${ni(qr.total_deteccoes_todos_satelites)} detecções de vários satélites (${Object.entries(qr.por_satelite || {}).map(([sat, n]) => `${esc(sat)}: ${ni(n)}`).join('; ')}). ` +
+      `${esc(qr.nota_referencia || '')} Método de agrupamento: ${esc(qr.metodo_agrupamento || 'não declarado')}. Detecção não é ocorrência atendida nem área queimada.`
+    : `detecções por ano nesta ferramenta: ${Object.entries(anos).map(([ano, n]) => `${ano}: ${n}`).join(' · ') || 'sem registro'} (soma de satélites, pode duplicar o mesmo fogo).`;
   return `<div class="card-obs mb-3" style="border-top:5px solid #d35400">
     <div class="rotulo"><i class="bi bi-fire"></i> Queimadas — onde o fogo aparece e quando o plano de estiagem aciona</div>
     <p class="leitura">Na estiagem, o risco principal é fogo em mato e terreno. O plano municipal aciona por umidade do ar:
@@ -495,7 +570,7 @@ function blocoQueimadas(planos, clima) {
         tabela(['Bairro', 'Ocorrências'], oc.bairros.map(b => [esc(b[0]), b[1]])))}</div>
       <div class="col-lg-6">${secaoRel('bi-droplet-half', 'Gatilho oficial — umidade relativa do ar',
         tabela(['Estado', 'Critério'], e.gatilho.map(g => [`<strong>${esc(g.estado)}</strong>`, esc(g.criterio)])))}
-        <div class="leitura">Focos de satélite INPE nesta ferramenta: ${Object.entries(anos).map(([ano, n]) => `${ano}: ${n}`).join(' · ') || 'sem registro'}.
+        <div class="leitura">Focos de satélite INPE nesta ferramenta: ${textoFocos}
         ${esc(e.nota_satelite)}</div></div>
     </div>
     <div class="fonte">Fonte: ${esc(e.documento)}; focos INPE/BDQueimadas no banco de clima. Sem série local pública de umidade,
@@ -602,8 +677,8 @@ async function paginaHoje() {
       de ${fmtDataHora(maisGrave.inicio)} a ${fmtDataHora(maisGrave.fim)}.
       <a href="alertas.html">Ver todos</a></div>` : '<div class="alert alert-success">Nenhum aviso do INMET vigente neste momento (vigência conferida pela sua data/hora).</div>'}
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-      ${card('Chuva acumulada — mês', `${nf(a.mes.total_mm)} mm`,
-        `${nf(a.mes.pct_normal, 0)}% da normal de ${(MESES_L[a.mes.mes - 1] || '—')} (${nf(a.mes.normal_mm, 0)} mm) em ${a.mes.dias_com_leitura} dias com leitura. ${badge(estagioChuva(a.mes.pct_normal))}`,
+      ${card('Chuva acumulada — mês' + (mesEhParcial(a.mes) ? ' (parcial)' : ''), textoMesTotal(a.mes),
+        `${textoMesPctNormal(a.mes)} de ${(MESES_L[a.mes.mes - 1] || '—')} (normal ${nf(a.mes.normal_mm, 0)} mm) em ${a.mes.dias_com_leitura} dias com leitura. ${badge(estagioChuva(a.mes.pct_normal))}`,
         chuva.meta, 'chuva.html')}
       ${card('Chuva acumulada — ano', `${nf(a.ano.total_mm)} mm`,
         `${nf(a.pct_normal_anual, 0)}% da normal anual modelada; ${a.ano.dias_25mm} dias ≥ 25 mm e ${a.ano.dias_50mm} dias ≥ 50 mm no ano.`,
@@ -700,7 +775,7 @@ async function paginaDashboard() {
         <div class="barra-progresso"><div style="width:${Number.isFinite(Number(a.pct_normal_anual)) ? Math.min(100, Math.max(0, a.pct_normal_anual)) : 0}%"></div></div>
         <div class="leitura">${nf(a.pct_normal_anual, 0)}% da normal anual modelada (1.709 mm), com o ano ainda aberto:
         ${a.ano.dias_chuva} dias com chuva, ${a.ano.dias_25mm} dias ≥ 25 mm e maior dia de ${nf(a.ano.maior_dia_mm)} mm.
-        ${(MESES_L[a.mes.mes - 1] || '—')} soma ${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% do normal do mês).</div>
+        ${(MESES_L[a.mes.mes - 1] || '—')} soma ${textoMesTotal(a.mes)} (${textoMesPctNormal(a.mes)} do mês).</div>
         ${fonte(chuva.meta)}<div class="mt-2"><a class="link-light" href="chuva.html">Detalhe →</a></div>
       </div>
       ${painel('p4', '<i class="bi bi-people"></i> A cidade',
@@ -754,7 +829,7 @@ async function paginaDashboard() {
         'Normal modelada de chuva por mês: verão concentra a água, inverno é a janela de obra.',
         chuva.meta, 'cronograma.html', 'grafico-medio')}
       ${graficoPainel('p4', 'g-mes-normal', `Chuva de ${a.ano.ano} mês a mês × normal (mm)`,
-        `${(MESES_L[a.mes.mes - 1] || '—')}: ${nf(a.mes.total_mm)} mm de ${nf(a.mes.normal_mm, 0)} mm normais.`, chuva.meta, 'chuva.html', 'grafico-medio')}
+        `${(MESES_L[a.mes.mes - 1] || '—')}: ${textoMesTotal(a.mes)}; normal do mês ${nf(a.mes.normal_mm, 0)} mm. Barra ausente = mês sem total publicável (<25 dias de leitura), não zero.`, chuva.meta, 'chuva.html', 'grafico-medio')}
       ${graficoPainel('p4', 'g-temp', 'Temperatura máxima — 90 dias (ERA5, modelo)',
         `Máxima do período ${nf(Math.max(...clima.era5_ultimos_90d.map(r => r.temp_max || 0)))} °C. Reanálise, não estação.`,
         clima.meta, 'cronograma.html', 'grafico-medio')}
@@ -780,8 +855,18 @@ async function paginaDashboard() {
         piag.meta, 'piagui.html', CORES.verde)}
       ${painel('p4', '<i class="bi bi-car-front"></i> Frota da cidade',
         `<div class="numero-grande">${ni(mob.frota?.total)} veículos</div>
-         <div class="leitura">Registrados em out/2026 (SENATRAN): 71,47 por 100 habitantes e 59,43 por km
-         de malha viária mapeada. Gasolina comum a R$ 6,646/L na semana ANP de 13–19/12/2026.</div>`,
+         <div class="leitura">${(() => { /* Números lidos de mobilidade.json (v1.8); campo ausente = frase omitida, nunca valor fixo no código. */
+           const cruz = nome => (mob.cruzamentos || []).find(c => c.indicador === nome);
+           const porHab = cruz('Frota por habitante'), porKm = cruz('Veículos por km de malha viária OSM');
+           const gas = (mob.combustivel_precos?.semana_atual || []).find(x => x.combustivel === 'Gasolina comum');
+           const ref = /^\d{4}-\d{2}$/.test(mob.frota?.referencia || '')
+             ? `${MESES[+mob.frota.referencia.slice(5, 7) - 1]}/${mob.frota.referencia.slice(0, 4)}` : mob.frota?.referencia;
+           const semana = mob.combustivel_precos?.referencia?.semana_anp;
+           return [ref ? `Registrados em ${esc(ref)} (SENATRAN)` : 'Registrados (SENATRAN)',
+             porHab?.valor != null ? `${nf(porHab.valor * 100, 2)} por 100 habitantes` : null,
+             porKm?.valor != null ? `${nf(porKm.valor, 2)} por km de malha viária mapeada` : null,
+             gas?.preco_medio != null ? `gasolina comum a R$ ${nf(gas.preco_medio, 3)}/L${semana ? ` na semana ANP ${esc(semana)}` : ''}` : null]
+             .filter(Boolean).join(': ').replace(': gasolina', '. Gasolina') + '.'; })()}</div>`,
         mob.meta, 'indicadores.html', CORES.ambar)}
       ${graficoPainel('p4', 'g-seguranca', 'Segurança — furtos e roubos por ano',
         'Série SSP-SP; sem recorte público por bairro. Homicídios no detalhe.', ind.meta, 'indicadores.html', 'grafico-medio')}
@@ -832,7 +917,7 @@ async function paginaChuva() {
   const compOrd = [...compValidos].sort((x, y) => y.acumulado_mm - x.acumulado_mm);
   const posAno = compOrd.findIndex(x => x.ano === a.ano.ano) + 1;
   const segundoAno = compOrd.find(x => x.ano !== a.ano.ano);
-  const anosCompletos = (Array.isArray(chuva.anos) ? chuva.anos : []).filter(x => x.completo);
+  const anosCompletos = (Array.isArray(chuva.anos) ? chuva.anos : []).filter(x => anoFechadoComparavel(x, a.ano.ano));
   const maiorAnoCompleto = anosCompletos.length
     ? anosCompletos.reduce((m, x) => x.total_mm > m.total_mm ? x : m, anosCompletos[0]) : null;
   const normalAnual = (Array.isArray(chuva.normais) ? chuva.normais : [])
@@ -854,8 +939,10 @@ async function paginaChuva() {
     ? 'o solo está encharcado: chuva nova escoa rápido e merece atenção'
     : solo30 > 200 ? 'o solo está úmido, sem saturação crítica'
     : 'o solo não está saturado';
-  const mesParcial = a.mes.dias_com_leitura < a.mes.dias_no_mes;
-  const fraseMes = a.mes.pct_normal > 130 ? 'o mês já está muito acima do normal'
+  const mesParcial = mesEhParcial(a.mes) || a.mes.dias_com_leitura < a.mes.dias_no_mes;
+  const fraseMes = a.mes.pct_normal === null || a.mes.pct_normal === undefined
+    ? `o mês soma ${textoMesTotal(a.mes)}, sem percentual da normal enquanto não houver leitura suficiente`
+    : a.mes.pct_normal > 130 ? 'o mês já está muito acima do normal'
     : a.mes.pct_normal > 110 ? 'o mês já está acima do normal'
     : mesParcial ? `o mês soma ${nf(a.mes.pct_normal, 0)}% da normal do mês inteiro, ainda parcial`
     : a.mes.pct_normal >= 90 ? 'o mês fechou perto do normal'
@@ -881,22 +968,25 @@ async function paginaChuva() {
             ? `Já passou a normal de um ano inteiro (${nf(normalAnual, 0)} mm, modelo), com ${nf(a.pct_normal_anual, 0)}%.`
             : `Ainda está em ${nf(a.pct_normal_anual, 0)}% da normal de um ano inteiro (${nf(normalAnual, 0)} mm, modelo).`}
           ${maiorAnoCompleto ? (a.ano.total_mm > maiorAnoCompleto.total_mm
-            ? `Já supera o maior ano completo da série, ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm)${a.ano.completo ? '' : ', ainda faltando dias para fechar o ano'}.`
-            : `O maior ano completo da série segue sendo ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm).`) : ''}
+            ? `Já supera o maior ano fechado comparável da série (≥ 340 dias com leitura), ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm), ainda faltando dias para fechar o ano corrente.`
+            : `O maior ano fechado comparável da série (≥ 340 dias com leitura) segue sendo ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm).`) : ''}
           Foram ${a.ano.dias_chuva} dias com chuva, ${a.ano.dias_25mm} dias fortes (≥ 25 mm) e ${plural(a.ano.dias_50mm, 'dia muito forte', 'dias muito fortes')} (≥ 50 mm).</div>
           ${seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual >= 100 ? 1 : 0,
             a.pct_normal_anual >= 100 ? 'ano já acima da normal de um ano inteiro: solo e rios respondem mais rápido' : 'ano ainda abaixo da normal anual')}
         </div></div>
         <div class="col-lg-4"><div class="border rounded p-3 h-100">
           <div class="rotulo"><i class="bi bi-calendar-month"></i> ${(MESES_L[a.mes.mes - 1] || '—')} contra os meses anteriores</div>
-          <div class="valor">${nf(a.mes.total_mm)} mm <span class="fs-6 text-muted">em ${a.mes.dias_com_leitura} dias</span></div>
-          <div class="leitura">Isso é ${nf(a.mes.pct_normal, 0)}% da normal do mês inteiro (${nf(a.mes.normal_mm, 0)} mm, modelo)${mesParcial ? `, com o mês ainda parcial (${a.mes.dias_com_leitura} de ${a.mes.dias_no_mes} dias)` : ''}, com
+          <div class="valor">${textoMesTotal(a.mes)} <span class="fs-6 text-muted">em ${a.mes.dias_com_leitura} dias com leitura</span></div>
+          <div class="leitura">${a.mes.pct_normal === null || a.mes.pct_normal === undefined
+            ? `Percentual da normal não calculado: mês com menos de 25 dias de leitura não tem total mensal publicável (normal do mês: ${nf(a.mes.normal_mm, 0)} mm, modelo)`
+            : `Isso é ${nf(a.mes.pct_normal, 0)}% da normal do mês inteiro (${nf(a.mes.normal_mm, 0)} mm, modelo)`}${mesParcial ? `, com o mês ainda parcial (${a.mes.dias_com_leitura} de ${a.mes.dias_no_mes} dias)` : ''}, com
           ${a.mes.dias_chuva} dias de chuva e maior dia de ${nf(a.mes.maior_dia_mm)} mm.
-          Meses anteriores: ${mesesAnt.map(m => `${(MESES[m.mes - 1] || '—')}/${String(m.ano).slice(2)} ${nf(m.total_mm, 0)} mm (${nf(m.pct_normal, 0)}% da normal)`).join('; ') || 'sem meses anteriores na série'}.
+          Meses anteriores: ${mesesAnt.map(m => `${(MESES[m.mes - 1] || '—')}/${String(m.ano).slice(2)} ${textoMesTotal(m, 0)} (${textoMesPctNormal(m)})`).join('; ') || 'sem meses anteriores na série'}.
           ${mesmoMesAnt.length ? `Nos mesmos meses de anos anteriores com pelo menos 25 dias de leitura (mês parcial e 2021 sem leitura suficiente ficam fora): ${mesmoMesAnt.map(m => `${m.ano} ${nf(m.total_mm, 0)} mm`).join('; ')}.` : ''}</div>
-          ${seloRisco(a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
-            a.mes.pct_normal > 110 ? 'mês acima do normal'
-              : mesParcial ? 'mês ainda parcial: percentual é da normal do mês inteiro'
+          ${seloRisco(a.mes.pct_normal === null || a.mes.pct_normal === undefined ? 1 : a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
+            a.mes.pct_normal === null || a.mes.pct_normal === undefined ? 'mês parcial: sem percentual da normal até haver leitura suficiente'
+              : a.mes.pct_normal > 110 ? 'mês acima do normal'
+              : mesParcial ? 'mês ainda parcial'
               : a.mes.pct_normal >= 90 ? 'mês perto do normal' : 'mês abaixo do normal')}
         </div></div>
         <div class="col-lg-4"><div class="border rounded p-3 h-100">
@@ -931,11 +1021,11 @@ async function paginaChuva() {
     </div>
     <h2>Totais anuais e limiares</h2>
     ${tabela(['Ano', 'Total (mm)', 'Dias c/ leitura', 'Sem leitura', 'Dias ≥ 0,2', '≥ 10 mm', '≥ 25 mm', '≥ 50 mm', 'Maior dia (mm)', 'Comparável'],
-      (Array.isArray(chuva.anos) ? chuva.anos : []).map(x => [x.ano, nf(x.total_mm), x.dias_com_leitura, x.dias_sem_leitura, x.dias_chuva, x.dias_10mm, x.dias_25mm, x.dias_50mm, nf(x.maior_dia_mm), x.ano === a.ano.ano ? 'em curso' : x.dias_com_leitura >= 340 ? 'sim' : '<strong>não</strong>']))}
+      (Array.isArray(chuva.anos) ? chuva.anos : []).map(x => [x.ano, nf(x.total_mm), x.dias_com_leitura, x.dias_sem_leitura, x.dias_chuva, x.dias_10mm, x.dias_25mm, x.dias_50mm, nf(x.maior_dia_mm), x.ano === a.ano.ano ? 'em curso' : anoFechadoComparavel(x, a.ano.ano) ? 'sim' : '<strong>não</strong>']))}
     <div class="leitura">Ano fechado comparável: pelo menos 340 dias com leitura no ano inteiro. 2018 é parcial (série começa em 06/12) e anos com falhas longas não entram como ano fechado. Na comparação até a data, lá em cima, o critério é proporcional aos dias decorridos do ano, para valer também em janeiro.</div>
     <div class="row g-3 mt-1">
       <div class="col-lg-6">${cardGrafico('g-mensal', 'Chuva mensal medida × normal (mm)', 'Barras: ANA. Linha: normal modelada do mês.', chuva.meta, null, 'grafico-medio')}</div>
-      <div class="col-lg-6">${cardGrafico('g-clim', 'Climatologia mensal da série × normal', 'Mediana dos meses com ≥ 25 dias de leitura na série ANA, contra a normal modelada.', chuva.meta, null, 'grafico-medio')}</div>
+      <div class="col-lg-6">${cardGrafico('g-clim', 'Climatologia mensal da série × normal', `Mediana dos meses com ≥ 25 dias de leitura na série ANA, contra a normal modelada. Percentis extremos da climatologia mensal (p10/p90/p95/p99) vêm null/suprimidos enquanto cada mês tiver n < 30 anos (hoje n=${chuva.climatologia_mensal[0]?.serie?.n ?? '—'}${chuva.climatologia_mensal[0]?.serie?.motivo_supressao ? '; ' + esc(chuva.climatologia_mensal[0].serie.motivo_supressao) : ''}): com tão poucos anos, p95/p99 seriam só o maior valor disfarçado. Quantis publicados usam ${esc(chuva.climatologia_mensal[0]?.serie?.metodo_quantil || 'tipo 7')}.`, chuva.meta, null, 'grafico-medio')}</div>
     </div>
     <h2>Extremos diários e janelas recordes</h2>
     <div class="row g-3">
@@ -953,7 +1043,7 @@ async function paginaChuva() {
     <h2>Pluviômetros CEMADEN por bairro</h2>
     <p class="subtitulo">Três estações urbanas, retroativo 2020–2026. Soma anual só é comparável junto com a contagem de leituras:
     ano completo teria cerca de 8.760 horas; a contagem é de registros recebidos da fonte e pode passar disso por reenvio/duplicidade, sem significar horas distintas. A coluna de 12 h dos acumulados correntes vem vazia da fonte CEMADEN nas três estações — mostramos “—”, não zero. Horários da fonte são em UTC (3 h à frente de Brasília).</p>
-    <p class="leitura">O total anual abaixo é a soma <strong>só dos dias com leitura</strong>: dia sem leitura fica fora da soma e contado na coluna própria, nunca como zero. Dia cuja origem é <code>acc24h_janela</code> é estimativa derivada da janela móvel de 24 h dos acumulados correntes (deslocamento de até 6 h em relação ao dia local), rotulada como estimativa, não medição horária somada.</p>
+    <p class="leitura">O total anual abaixo é a soma <strong>só dos dias com leitura</strong>: dia sem leitura fica fora da soma e contado na coluna própria, nunca como zero. Dias sem leitura são calculados pelo calendário (dias do ano dentro do intervalo coberto pela série da estação menos dias com valor), porque a série diária da fonte omite os dias falhos — contar só os vazios explícitos daria zero falso. Dia cuja origem é <code>acc24h_janela</code> é estimativa derivada da janela móvel de 24 h dos acumulados correntes (deslocamento de até 6 h em relação ao dia local), rotulada como estimativa, não medição horária somada.</p>
     ${Object.entries(cem.estacoes && typeof cem.estacoes === 'object' && !ehVazio(cem.estacoes) ? cem.estacoes : {}).map(([nome, e]) => {
       /* Recomputa da série diária: snapshot antigo somava null como 0 e
          escondia a origem; aqui total, sem-leitura e origem saem da série. */
@@ -961,11 +1051,12 @@ async function paginaChuva() {
       for (const linhaDia of (Array.isArray(e.serie_diaria) ? e.serie_diaria : [])) {
         const ano = String(linhaDia[0]).slice(0, 4);
         const r = porAno[ano] ||= {ano, total: 0, dias: 0, sem: 0, leituras: 0, maior: null, janela: 0, origemDeclarada: false};
-        if (linhaDia[1] === null || linhaDia[1] === undefined || !Number.isFinite(Number(linhaDia[1]))) r.sem++;
+        if (linhaDia[1] === null || linhaDia[1] === undefined || !Number.isFinite(Number(linhaDia[1]))) { /* sem leitura entra pelo calendário, abaixo */ }
         else { r.total += Number(linhaDia[1]); r.dias++; r.maior = Math.max(r.maior ?? -Infinity, Number(linhaDia[1])); }
         r.leituras += Number(linhaDia[2]) || 0;
         if (linhaDia[3]) { r.origemDeclarada = true; if (linhaDia[3] === 'acc24h_janela') r.janela++; }
       }
+      for (const r of Object.values(porAno)) r.sem = diasSemLeituraCemaden(e.serie_diaria, r.ano) ?? '—';
       const linhas = Object.values(porAno).sort((x, y) => x.ano - y.ano);
       return `<h3>${esc(nome)} (cód. ${esc(e.cod)})</h3>
       ${linhas.length ? tabela(['Ano', 'Total dos dias com leitura (mm)', 'Dias c/ leitura', 'Dias sem leitura', 'Leituras horárias', 'Maior dia (mm)', 'Dias estimados (acc24h_janela)'],
@@ -1030,7 +1121,7 @@ async function paginaChuva() {
       if (ct) ct.innerHTML = blocoIndisponivel('comparador de anos sem a série mensal');
     } else {
     selA.innerHTML = selB.innerHTML = anosComp.map(ano =>
-      `<option value="${ano}">${ano}${chuva.anos.find(x => x.ano === ano && !x.completo) ? ' (incompleto)' : ''}</option>`).join('');
+      `<option value="${ano}">${ano}${ano === a.ano.ano ? ' (em curso)' : chuva.anos.find(x => x.ano === ano && !anoFechadoComparavel(x, a.ano.ano)) ? ' (não comparável: < 340 dias com leitura)' : ''}</option>`).join('');
     selA.value = anosComp.at(-1); selB.value = anosComp.at(-3) || anosComp[0];
     let grafComp = null;
     const desenharComp = () => {
@@ -1050,11 +1141,13 @@ async function paginaChuva() {
       document.getElementById('comp-tabela').innerHTML = tabela(
         ['Mês', selA.value + ' (mm)', selB.value + ' (mm)', 'Diferença A − B', 'Normal (mm)'],
         MESES_L.map((nome, i) => [nome,
-          A[i] ? nf(A[i].total_mm) + (A[i].dias_com_leitura < 25 ? ' *' : '') : 'sem medição',
-          B[i] ? nf(B[i].total_mm) + (B[i].dias_com_leitura < 25 ? ' *' : '') : 'sem medição',
-          A[i] && B[i] ? nf(A[i].total_mm - B[i].total_mm) : '—',
+          A[i] ? textoMesTotal(A[i]) : 'sem medição',
+          B[i] ? textoMesTotal(B[i]) : 'sem medição',
+          A[i] && B[i] && A[i].total_mm !== null && A[i].total_mm !== undefined
+            && B[i].total_mm !== null && B[i].total_mm !== undefined
+            ? nf(A[i].total_mm - B[i].total_mm) : '— (mês parcial não entra na diferença)',
           nf(chuva.normais[i].precipitacao_mm, 0)]))
-        + '<div class="leitura">* Mês com menos de 25 dias de leitura: total subestimado, comparar com cautela.</div>';
+        + '<div class="leitura">Mês com menos de 25 dias de leitura não tem total mensal publicável: mostramos o parcial rotulado, fora da diferença e sem barra no gráfico — ausência de barra não é zero.</div>';
     };
     selA.addEventListener('change', desenharComp);
     selB.addEventListener('change', desenharComp);
@@ -1353,13 +1446,15 @@ async function paginaCronograma() {
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-6</strong> — Equipamento de Proteção Individual (EPI). Disponível em: https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadoras/normas-regulamentadoras-vigentes. Acesso em: ${dataABNT()}.</li>
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-9</strong> — Avaliação e controle das exposições ocupacionais a agentes físicos, químicos e biológicos. Disponível no mesmo endereço das normas regulamentadoras vigentes. Acesso em: ${dataABNT()}.</li>
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-10</strong> — Segurança em instalações e serviços em eletricidade. Acesso em: ${dataABNT()}.</li>
-      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-15, Anexo 3</strong> — Limites de tolerância para exposição ao calor. Acesso em: ${dataABNT()}.</li>
+      <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-15, Anexo 3</strong> — Limites de tolerância para exposição ao calor, medidos por <strong>IBUTG</strong> no local (temperatura de globo, umidade, vento e metabolismo da atividade). A triagem de calor desta página usa só máxima prevista e umidade do modelo: <strong>não substitui a medição de IBUTG</strong> nem gera laudo. Acesso em: ${dataABNT()}.</li>
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-18</strong> — Segurança e saúde no trabalho na indústria da construção. Acesso em: ${dataABNT()}.</li>
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-33</strong> — Segurança e saúde nos trabalhos em espaços confinados. Acesso em: ${dataABNT()}.</li>
       <li>BRASIL. Ministério do Trabalho e Emprego. <strong>NR-35</strong> — Trabalho em altura. Acesso em: ${dataABNT()}.</li>
       <li>Previsão do dia: Open-Meteo (modelo), com reserva CPTEC/INPE e INMET do snapshot; avisos vigentes: INMET.</li>
     </ul>
     <p class="leitura mt-2 mb-0">As recomendações do card são orientação geral de planejamento a partir da previsão e dos avisos.
+    O calor entra como <strong>triagem</strong> (máxima prevista e índice de calor estimado do modelo), não como
+    enquadramento na NR-15: o Anexo 3 exige IBUTG medido no local, que esta página não mede.
     A decisão de parar ou liberar uma frente é do responsável pela obra, com avaliação no local, conforme as normas citadas.</p></div>`;
   carregarCondicoesHoje(clima, alertas, chuva);
   grafico('g-cron', 'bar', MESES, [barra('Normal modelada', chuva.normais.map(n => n.precipitacao_mm), CORES.cinza),
@@ -1462,7 +1557,8 @@ function blocoFrentes(dias, ctx) {
   return `<h2><i class="bi bi-clipboard2-check"></i> O que o tempo permite em cada frente</h2>
     <p class="subtitulo">Escolha o dia e veja, frente a frente, o que está liberado, condicionado ou para adiar —
     e o porquê, em linguagem comum. Cruzamento da previsão do dia com os avisos do INMET e com a chuva já medida
-    no solo. Orientação de planejamento: a decisão final é do responsável pela obra, com avaliação no local.</p>
+    no solo. Calor aqui é triagem pela máxima prevista, não medição de IBUTG da NR-15, Anexo 3.
+    Orientação de planejamento: a decisão final é do responsável pela obra, com avaliação no local.</p>
     <div class="d-flex flex-wrap gap-2 mb-3">${botoes}</div>
     <div id="frentes-grade">${grade(dias[0])}</div>`;
 }
@@ -1490,7 +1586,7 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
   let hoje = null, fontePrev = '', diasFrentes = null;
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.8167&longitude=-45.1928'
-      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_mean'
       + '&timezone=America%2FSao_Paulo&forecast_days=7';
     const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = (await r.json()).daily;
@@ -1498,6 +1594,7 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
     const [icone, descricao] = WMO[d.weather_code[0]] || ['bi-cloud', ''];
     hoje = {data: d.time[0], icone, descricao, tmin: d.temperature_2m_min[0], tmax: d.temperature_2m_max[0],
       chuva: d.precipitation_sum[0], prob: d.precipitation_probability_max[0], vento: d.wind_speed_10m_max[0],
+      umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[0] : null,
       trovoada: d.weather_code[0] >= 95};
     diasFrentes = d.time.map((data, i) => { const [ic, desc] = WMO[d.weather_code[i]] || ['bi-cloud', ''];
       return {data, icone: ic, descricao: desc, tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i],
@@ -1537,13 +1634,26 @@ async function carregarCondicoesHoje(clima, alertas, chuva) {
   const avCalor = avisosPorTema(vig, 'calor'), avChuva = avisosPorTema(vig, 'chuva');
   if (!hoje) { el.innerHTML = '<div class="alert alert-warning">Previsão do dia indisponível no momento; consulte os avisos do INMET na página Alertas e Desastres antes de liberar frente externa.</div>'; return; }
   const recs = [];
+  /* Triagem de calor (v1.8): máxima prevista + índice de calor estimado
+     (Rothfusz, tmax × umidade média do modelo). Não é IBUTG da NR-15
+     Anexo 3 — sem globo, vento no posto e metabolismo, não há laudo. */
+  const indiceCalor = (t, rh) => (t === null || t === undefined || rh === null || rh === undefined || t < 27) ? null
+    : (() => { const T = t * 9 / 5 + 32, R = rh;
+        const hi = -42.379 + 2.04901523 * T + 10.14333127 * R - 0.22475541 * T * R
+          - 0.00683783 * T * T - 0.05481717 * R * R + 0.00122874 * T * T * R
+          + 0.00085282 * T * R * R - 0.00000199 * T * T * R * R;
+        return (hi - 32) * 5 / 9; })();
+  const icHoje = indiceCalor(hoje.tmax, hoje.umidade);
   const nCalor = Math.max(nivelPorLimiares(hoje.tmax, [32, 35, 38]) ?? 0, maxSev(avCalor));
+  const txtTriagemCalor = `Triagem de calor da ferramenta: máxima prevista de ${nf(hoje.tmax, 0)} °C`
+    + (icHoje !== null ? ` e índice de calor estimado de ${nf(icHoje, 0)} °C (umidade média prevista de ${nf(hoje.umidade, 0)}%)` : '')
+    + '. Isto não substitui a medição de IBUTG exigida pela NR-15, Anexo 3, no local de trabalho.';
   if (nCalor >= 2) recs.push(['bi-thermometer-sun', nCalor, 'Calor forte — reorganizar a jornada',
-    `Máxima prevista de ${nf(hoje.tmax, 0)} °C${avCalor.length ? ' e aviso INMET de ' + avCalor.map(v => esc(v.descricao) + ' (' + esc(v.severidade) + ')').join('; ') : ''}. ` +
-    'Concentrar esforço físico pesado na manhã e no fim da tarde, pausas programadas à sombra, água potável à vontade e atenção a sinais de mal-estar. ' +
-    'Base: NR-15, Anexo 3 (exposição ao calor) e NR-9 (controle das exposições ocupacionais).']);
+    `${txtTriagemCalor}${avCalor.length ? ' Aviso INMET de ' + avCalor.map(v => esc(v.descricao) + ' (' + esc(v.severidade) + ')').join('; ') + '.' : ''} ` +
+    'Concentrar esforço físico pesado na manhã e no fim da tarde, pausas programadas à sombra, água potável à vontade e atenção a sinais de mal-estar; ' +
+    'se a frente for pesada ou prolongada, medir o IBUTG no local antes de decidir jornada. NR-9 (controle das exposições ocupacionais).']);
   else if (nCalor === 1) recs.push(['bi-thermometer-sun', 1, 'Calor — hidratação e pausas',
-    `Máxima prevista de ${nf(hoje.tmax, 0)} °C. Hidratação frequente, sombra nas pausas e EPI adequado ao sol. Base: NR-15, Anexo 3; NR-6 (EPI).`]);
+    `${txtTriagemCalor} Hidratação frequente, sombra nas pausas e EPI adequado ao sol. NR-6 (EPI).`]);
   const chuvaForte = (hoje.chuva !== null && hoje.chuva >= 10) || maxSev(avChuva) >= 2;
   if (hoje.trovoada || maxSev(avChuva) >= 1) recs.push(['bi-cloud-lightning-rain', Math.max(2, maxSev(avChuva)),
     'Raios e tempestade — suspender altura e eletricidade',
@@ -1798,13 +1908,27 @@ const estiloManchaMottas = f => {
   const cor = CORES_MANCHA_MOTTAS[f.properties.classe_profundidade_m] || '#e63900';
   return {color: '#7f1d1d', weight: 1, fillColor: cor, fillOpacity: .72};
 };
-function novoMapa(id) {
+function novoMapa(id, opcoes = {}) {
   const bases = BASES();
-  const mapa = L.map(id, {preferCanvas: true}).setView([-22.8167, -45.1928], 11);
+  const mapa = L.map(id, {preferCanvas: true, maxZoom: opcoes.maxZoom ?? 19})
+    .setView([-22.8167, -45.1928], 11);
   bases['OpenStreetMap'].addTo(mapa);
   L.control.layers(bases, null, {position: 'topright'}).addTo(mapa);
   L.control.scale({imperial: false}).addTo(mapa);
   return mapa;
+}
+/* Aviso de escala (v1.8): mancha C1, plano diretor e cartas 1:20.000–
+   1:50.000 têm erro de dezenas de metros; acima do zoom 15 a borda
+   parece precisa sem ser. Aviso dinâmico quando a camada está ligada. */
+function ligarAvisoZoom(mapa, elId, camadaSensivelLigada) {
+  const el = document.getElementById(elId); if (!el) return;
+  const atualizar = () => { const mostrar = mapa.getZoom() > 15 && camadaSensivelLigada();
+    el.innerHTML = mostrar
+      ? '<div class="alert alert-warning py-2 mb-0" role="status"><i class="bi bi-zoom-in"></i> <strong>Zoom além da escala da camada:</strong> mancha/plano/carta têm erro de borda de dezenas de metros — neste zoom a linha parece exata, mas não serve para decidir sobre lote ou imóvel individual.</div>'
+      : ''; };
+  mapa.on('zoomend', atualizar);
+  document.querySelectorAll('.camada-toggle').forEach(c => c.addEventListener('change', atualizar));
+  atualizar();
 }
 const ESTACOES = [
   {nome: 'ANA 58204000 — Paraíba do Sul (chuva, nível, vazão)', lat: -22.8167, lon: -45.1928, tipo: 'ANA'},
@@ -1929,9 +2053,11 @@ async function paginaMapas() {
         <div class="mt-3"><button class="btn btn-sm btn-outline-primary" id="btn-enquadrar">Enquadrar município</button></div>
         <div id="mapa-erro" class="text-danger small mt-2"></div>
       </div></div>
-      <div class="col-lg-9"><div id="mapa" class="mapa"></div></div>
+      <div class="col-lg-9"><div id="aviso-zoom" class="mb-2"></div><div id="mapa" class="mapa"></div></div>
     </div>`;
   const mapa = novoMapa('mapa');
+  ligarAvisoZoom(mapa, 'aviso-zoom', () => ['mottas-mancha', 'plano-diretor', 'susc-inund', 'susc-mov', 'susc-enx']
+    .some(id => document.getElementById('cam-' + id)?.checked));
   const ativas = {};
   const corClasse = c => ({'Baixa': '#fee08b', 'Média': '#fdae61', 'Média': '#fdae61', 'Alta': '#d73027'}[c] || '#999');
   const estiloSetor = f => { const m = f.properties.moradores || 0;
@@ -2057,8 +2183,8 @@ async function paginaMapas() {
       const hist = serie.filter(x => String(x[0]).startsWith(anoSerie))
         .reduce((t, x) => ({total_mm: t.total_mm + (Number.isFinite(Number(x[1])) && x[1] !== null ? Number(x[1]) : 0),
           dias: t.dias + (x[1] === null || x[1] === undefined ? 0 : 1),
-          sem: t.sem + (x[1] === null || x[1] === undefined ? 1 : 0),
-          leituras: t.leituras + (Number(x[2]) || 0)}), {total_mm: 0, dias: 0, sem: 0, leituras: 0});
+          leituras: t.leituras + (Number(x[2]) || 0)}), {total_mm: 0, dias: 0, leituras: 0});
+      hist.sem = diasSemLeituraCemaden(serie, anoSerie) ?? 0; /* calendário, não null explícito (v1.8) */
       detalhe = a ? `<br>Último valor: ${nf(a.ultimo_valor)} mm (${esc(a.data_hora_ultimo_valor)})
         <br>Acumulado 12h: ${nf(a.acc_12h)} mm · 24h: ${nf(a.acc_24h)} mm · 48h: ${nf(a.acc_48h)} mm
         <br>72h: ${nf(a.acc_72h)} mm · 96h: ${nf(a.acc_96h)} mm
@@ -2067,7 +2193,7 @@ async function paginaMapas() {
     } else if (e.tipo === 'ANA') {
       const a = chuvaE.atual, p = riosE.paraiba;
       detalhe = `<br>Chuva em ${dataBR(a.data)}: ${nf(a.ultimo_dia_mm)} mm
-        <br>Acumulado do mês: ${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)
+        <br>Acumulado do mês: ${textoMesTotal(a.mes)} (${textoMesPctNormal(a.mes)})
         <br>Acumulado de 2026: ${nf(a.ano.total_mm, 0)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual)
         <br>Nível do Paraíba: ${nf(p.atual.nivel_medio / 100, 2)} m · vazão ${nf(p.atual.vazao_media, 0)} m³/s (${dataBR(p.atual.data)})
         <br>Percentil do nível na série: ${nf(p.nivel_percentil_geral, 0)}
@@ -2129,28 +2255,31 @@ async function paginaSimulacao() {
         <div class="col-md-4"><strong>O número grande</strong> é quantas pessoas moram nos setores vermelhos. É um <strong>teto</strong>:
         setor grande entra inteiro, mesmo com casas longe da margem. Serve para priorizar vistoria, não para contar atingidos.</div>
       </div>
-      <p class="leitura mb-0 mt-2"><strong>Exemplo:</strong> em “Cheia do Paraíba (250 m)”, pintamos de vermelho todo setor cujo centro está
-      a até 250 metros de um curso d’água — mais ou menos dois quarteirões e meio. Arraste o controle e veja a faixa crescer:
+      <p class="leitura mb-0 mt-2"><strong>Exemplo:</strong> em “Perto de curso d’água (250 m)”, pintamos de vermelho todo setor cujo centro está
+      a até 250 metros de <strong>qualquer</strong> curso d’água mapeado (Paraíba, ribeirões e córregos) — mais ou menos dois quarteirões e meio.
+      O nome não promete cheia de rio nenhum: é só proximidade. Arraste o controle e veja a faixa crescer:
       quanto maior a distância, mais gente entra, porque a faixa fica mais larga, não porque a água tenha subido.</p>
     </div>
     <div class="alert alert-warning"><strong>Isto é triagem, não previsão.</strong> A distância é medida do centro do setor ao curso d’água
-    mais próximo (hidrografia FBDS), sem modelo de como a água escoa, sem altura do terreno rua a rua e sem a rede de drenagem da cidade.
-    Alerta oficial é da Defesa Civil (199) e do CEMADEN.</div>
+    mais próximo (hidrografia FBDS), sem modelo de como a água escoa, sem altura do terreno rua a rua (sem HAND) e sem a rede de drenagem da cidade.
+    <strong>Limitação do centroide (MAUP):</strong> o setor entra ou sai inteiro pelo seu centro — mudar o desenho dos setores mudaria o
+    número sem mudar a cidade, e setor grande com centro longe da água esconde casas na margem, assim como setor com centro perto
+    soma moradores de longe. Alerta oficial é da Defesa Civil (199) e do CEMADEN.</div>
     <div class="row g-3">
       <div class="col-lg-3"><div class="card-obs">
         <div class="rotulo">Cenário — faixa de proximidade ao rio: <span id="faixa-valor">250 m</span></div>
         <input type="range" class="form-range" id="faixa" min="50" max="1000" step="50" value="250">
         <div class="leitura small">Escolha uma situação para pensar, ou arraste o controle:</div>
         <div class="d-grid gap-2 mt-2">
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="150" data-nome="Chuva forte local"
-            data-explica="Pancada forte na cidade: córregos pequenos sobem rápido e quem está colado na margem sente primeiro. Faixa estreita, de 150 m.">
-            <i class="bi bi-cloud-rain-heavy"></i> Chuva forte local (150 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="250" data-nome="Cheia do Paraíba"
-            data-explica="Rio grande cheio depois de dias de chuva na bacia: a água ocupa a várzea e avança sobre as áreas baixas perto da margem. Faixa de 250 m.">
-            <i class="bi bi-tsunami"></i> Cheia do Paraíba (250 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="500" data-nome="Liberação grande de montante"
-            data-explica="Represas acima da cidade soltando muita água de uma vez, somada à chuva local: o rio sobe por mais tempo e alcança áreas mais afastadas. Faixa larga, de 500 m, para dimensionar o pior caso de planejamento.">
-            <i class="bi bi-droplet-half"></i> Liberação grande de montante (500 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="150" data-nome="Perto de curso d’água (150 m)"
+            data-explica="Setores cujo centro está a até 150 m de qualquer curso d’água mapeado. Proximidade, não cheia de rio específico.">
+            <i class="bi bi-cloud-rain-heavy"></i> Perto de curso d’água (150 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="250" data-nome="Perto de curso d’água (250 m)"
+            data-explica="Setores cujo centro está a até 250 m de qualquer curso d’água mapeado (Paraíba, ribeirões e córregos). Não é cenário de cheia do Paraíba: sem distância separada ao Paraíba e sem altura do terreno, o nome honesto é proximidade.">
+            <i class="bi bi-water"></i> Perto de curso d’água (250 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="500" data-nome="Perto de curso d’água (500 m)"
+            data-explica="Setores cujo centro está a até 500 m de qualquer curso d’água mapeado. Faixa larga de triagem para vistoria; não representa liberação de represa nem nível de água.">
+            <i class="bi bi-droplet-half"></i> Perto de curso d’água (500 m)</button>
         </div>
         <div id="sim-explica" class="leitura mt-2"></div>
         <div id="sim-resultado" class="mt-3"></div>
@@ -2188,7 +2317,7 @@ async function paginaSimulacao() {
   }
   const explica = txt => { $('#sim-explica').innerHTML = txt ? `<i class="bi bi-lightbulb"></i> ${esc(txt)}` : ''; };
   desenhar(250);
-  explica('Cheia do Paraíba: rio grande cheio depois de dias de chuva na bacia; a água ocupa a várzea perto da margem. Faixa de 250 m.');
+  explica('Perto de curso d’água (250 m): setores cujo centro está a até 250 m de qualquer curso d’água mapeado. Proximidade para triagem, não cheia de rio específico.');
   $('#faixa').addEventListener('input', ev => { $('#faixa-valor').textContent = ev.target.value + ' m';
     explica(`Faixa de ${ev.target.value} m: todo setor cujo centro está a até ${ev.target.value} metros de um curso d’água fica vermelho. ` +
       'Faixa maior pinta mais área e soma mais gente, porque a faixa alargou — não porque a água subiu.');
@@ -2269,9 +2398,11 @@ async function paginaRelatorios() {
         'percentil 94 quer dizer que o rio está mais alto que em 94% dos dias medidos desde 2018. Normal é a média ' +
         'climatológica de referência (modelo), não uma promessa para o mês.')}
       ${secaoRel('bi-clipboard-data', 'Situação', tabela(['Indicador', 'Valor', 'Significa risco?'],
-        [[`<i class="bi bi-cloud-rain"></i> Chuva do mês (${(MESES_L[a.mes.mes - 1] || '—')})`, `${nf(a.mes.total_mm)} mm (${nf(a.mes.pct_normal, 0)}% da normal)`,
-          seloRisco(a.mes.pct_normal > 180 ? 3 : a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
-            a.mes.pct_normal > 130 ? 'mês muito acima do normal' : a.mes.pct_normal > 110 ? 'mês acima do normal' : 'mês perto do normal')],
+        [[`<i class="bi bi-cloud-rain"></i> Chuva do mês (${(MESES_L[a.mes.mes - 1] || '—')})`, `${textoMesTotal(a.mes)} (${textoMesPctNormal(a.mes)})`,
+          a.mes.pct_normal === null || a.mes.pct_normal === undefined
+            ? 'mês parcial: sem percentual da normal até haver leitura suficiente'
+            : seloRisco(a.mes.pct_normal > 180 ? 3 : a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
+              a.mes.pct_normal > 130 ? 'mês muito acima do normal' : a.mes.pct_normal > 110 ? 'mês acima do normal' : 'mês perto do normal')],
          [`<i class="bi bi-calendar3"></i> Chuva acumulada no ano`, `${nf(a.ano.total_mm)} mm (${nf(a.pct_normal_anual, 0)}% da normal anual modelada); ${a.ano.dias_25mm} dias ≥ 25 mm`,
           seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual >= 100 ? 1 : 0,
             a.pct_normal_anual >= 100 ? 'ano já acima da normal de um ano inteiro: solo e rios respondem mais rápido' : 'ano ainda abaixo da normal anual')],
@@ -2282,8 +2413,7 @@ async function paginaRelatorios() {
           seloRisco(par.vazao_percentil_geral >= 97 ? 3 : par.vazao_percentil_geral >= 90 ? 2 : par.vazao_percentil_geral >= 75 ? 1 : 0,
             par.vazao_percentil_geral >= 90 ? 'rio alto para o histórico: atenção a margens e áreas baixas' : 'rio em condição habitual')],
          [`<i class="bi bi-water"></i> Barragem dos Mottas`, `${nf(mot.atual.valor_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento`,
-          seloRisco(mot.distancia_extravasamento_m < 0.5 ? 3 : mot.distancia_extravasamento_m < 1.5 ? 2 : mot.distancia_extravasamento_m < 3 ? 1 : 0,
-            mot.distancia_extravasamento_m < 1.5 ? 'perto do extravasamento: monitoramento contínuo' : 'longe do extravasamento, sem risco imediato')]]))}
+          `distância bruta à telemetria, sem classe normativa por metro fixo (datum diverge do PSB); ${textoTaxaMottas(mot)}`]]))}
       ${secaoRel('bi-cloud-rain-heavy', 'Chuva medida — ANA 58204000',
         tabela(['Janela', 'Chuva ANA (mm)', 'Dias com leitura'],
           [1, 3, 7, 15, 30, 60, 90].map(n => [`${n} dia(s)`, nf(a.acumulados[n + 'd'].total_mm), `${a.acumulados[n + 'd'].dias_com_leitura}/${n}`])))}
@@ -2308,7 +2438,7 @@ async function paginaRelatorios() {
         'porcentagem entre os dois. Acima de 100% choveu mais que o normal; abaixo, menos. Mês com poucos dias de ' +
         'leitura não é comparável, porque dia sem leitura não é dia sem chuva.')}
       ${secaoRel('bi-calendar3', 'Meses recentes', tabela(['Mês', 'Medido (mm)', 'Normal (mm)', '% da normal', 'Dias c/ leitura', 'Dias com chuva', 'Maior dia (mm)'],
-        ult.map(m => [`${(MESES_L[m.mes - 1] || '—')}/${m.ano}`, nf(m.total_mm), nf(m.normal_mm, 0), nf(m.pct_normal, 0) + '%',
+        ult.map(m => [`${(MESES_L[m.mes - 1] || '—')}/${m.ano}`, textoMesTotal(m), nf(m.normal_mm, 0), m.pct_normal === null || m.pct_normal === undefined ? '— (parcial)' : nf(m.pct_normal, 0) + '%',
           `${m.dias_com_leitura}/${m.dias_no_mes}`, m.dias_chuva, nf(m.maior_dia_mm)])))}
       <div class="grafico-medio"><canvas id="g-rel-mensal"></canvas></div>
       ${blocoRel('bi-check2-square', 'Conclusão', `Ano corrente em ${nf(a.ano.total_mm)} mm até ${dataBR(a.data)}, ${nf(a.pct_normal_anual, 0)}% da normal anual, com ${a.ano.dias_10mm} dias ≥ 10 mm, ${a.ano.dias_25mm} ≥ 25 mm e ${a.ano.dias_50mm} ≥ 50 mm. A comparação anual válida exclui 2021 e 2022, incompletos na estação.`)}
@@ -2759,9 +2889,12 @@ const TEMAS_SEM = [['bi-cloud-rain-heavy','Chuva forte'],['bi-water','Alagamento
   ['bi-tsunami','Rio Paraíba e Mottas'],['bi-thermometer-sun','Calor']];
 function iconesSemaforo(niveis) {
   if (!niveis) return '';
-  const rotulo = niveis.map((n, i) => `${TEMAS_SEM[i][1]}: ${NIVEIS_SEM[n].nome}`).join('; ');
+  /* Nível null = não projetado (rio/solo de hoje não valem para D+2 em
+     diante): ícone cinza declarado, nunca verde por omissão. */
+  const nomeNivel = n => n === null || n === undefined ? 'não projetado para este dia' : NIVEIS_SEM[n].nome;
+  const rotulo = niveis.map((n, i) => `${TEMAS_SEM[i][1]}: ${nomeNivel(n)}`).join('; ');
   return `<div class="sem-icones" role="img" aria-label="Leitura cruzada do dia — ${esc(rotulo)}" title="${esc(rotulo)}">${niveis.map((n, i) =>
-    `<span class="sem-icone" style="background:${NIVEIS_SEM[n].cor}" title="${TEMAS_SEM[i][1]}: ${NIVEIS_SEM[n].nome}"><i class="bi ${TEMAS_SEM[i][0]}" aria-hidden="true"></i></span>`).join('')}</div>
+    `<span class="sem-icone" style="background:${n === null || n === undefined ? '#6c757d' : NIVEIS_SEM[n].cor}" title="${TEMAS_SEM[i][1]}: ${nomeNivel(n)}"><i class="bi ${TEMAS_SEM[i][0]}" aria-hidden="true"></i></span>`).join('')}</div>
     <span class="visually-hidden">${esc(rotulo)}</span>`;
 }
 function detalheDia(d, i, niveis) {
@@ -2848,7 +2981,9 @@ const nivelPorLimiares = (v, limiares) => v === null || v === undefined || Numbe
   : limiares.filter(l => v >= l).length;
 const sevINMET = s => ({'Perigo Potencial': 1, 'Perigo': 2, 'Grande Perigo': 3}[s] ?? 0);
 function avisosPorTema(vig, tema) {
-  const re = tema === 'calor' ? /calor/i : /chuva|tempestade|acumulado|vendaval|granizo/i;
+  /* Vendaval e granizo fora do tema chuva (v1.8): vento seco não é
+     chuva; granizo entra pela trovoada/vento, não eleva alagamento. */
+  const re = tema === 'calor' ? /calor/i : /chuva|tempestade|acumulado/i;
   return (vig || []).filter(v => re.test(v.descricao || ''));
 }
 const maxSev = lista => lista.reduce((m, v) => Math.max(m, sevINMET(v.severidade)), 0);
@@ -2863,30 +2998,42 @@ function cardSemaforo(icone, titulo, nivel, frase, numeros, fonteTxt) {
     <div class="fonte">${fonteTxt}</div></div></div>`;
 }
 /* Ícones por dia com EXATAMENTE o critério da leitura cruzada/índice:
-   janela de 48 h a partir daquele dia (chuva somada, maior máxima, avisos
-   que cruzam a janela), mesmo solo, mesmo CEMADEN, mesmo rio. */
+   janela de 48 h a partir daquele dia (chuva somada, intensidade
+   horária máxima, maior máxima, avisos que cruzam a janela).
+   v1.8: bônus de solo/CEMADEN só com chuva prevista relevante
+   (chuva48 ≥ 10 mm ou intensidade ≥ 10 mm/h) — solo saturado em dia
+   seco não pinta laranja; e solo/CEMADEN/rio medidos hoje só valem
+   para hoje e amanhã (i ≤ 1): de D+2 em diante não são reusados
+   (alagamento sem bônus, rio null = não projetado, ícone cinza). */
 function niveisDoDia(d, ctx, dias = [d], i = 0) {
   const {chuva, cem, alertas, rios} = ctx;
-  const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
+  const a = chuva.atual, par = rios.paraiba;
   const janela = dias.slice(i, i + 2);
   const vig = avisosNaJanela(alertas, d.data, 2);
   const avChuva = avisosPorTema(vig, 'chuva'), avCalor = avisosPorTema(vig, 'calor');
   const soma = arr => arr.some(v => v === null || v === undefined) ? null : arr.reduce((t, v) => t + v, 0);
   const chuva48 = soma(janela.map(x => x.chuva));
-  const maiorDia = janela.reduce((m, x) => x.chuva === null || x.chuva === undefined ? m : Math.max(m ?? 0, x.chuva), null);
+  const intensidade48 = janela.reduce((m, x) => {
+    const v = x.intensidade_max_mm_h ?? (Array.isArray(x.horas)
+      ? x.horas.reduce((h, y) => y.chuva === null || y.chuva === undefined ? h : Math.max(h ?? 0, y.chuva), null) : null);
+    return v === null || v === undefined ? m : Math.max(m ?? 0, v); }, null);
   let nChuva = nivelPorLimiares(chuva48, [10, 30, 60]);
   if (nChuva === null) nChuva = janela.some(x => /chuva|tempestade|pancada/i.test(x.descricao || '')) ? 1 : 0;
-  if (maiorDia !== null && maiorDia >= 50) nChuva = Math.max(nChuva, 2);
   nChuva = Math.max(nChuva, maxSev(avChuva));
   let nAlag = nChuva;
-  if ((a.acumulados['30d'].total_mm > 300 || a.acumulados['15d'].total_mm > 150) && nAlag < 3) nAlag += 1;
-  const cem72max = acumuladosCemaden(cem).reduce((m, e) => Math.max(m, e.acc_72h ?? 0), 0);
-  if (cem72max >= 30 && nAlag < 3) nAlag += 1;
+  const condicaoDeHojeVale = i <= 1;
+  const chuvaRelevante = (chuva48 !== null && chuva48 >= 10)
+    || (intensidade48 !== null && intensidade48 >= 10);
+  if (condicaoDeHojeVale && chuvaRelevante) {
+    if ((a.acumulados['30d'].total_mm > 300 || a.acumulados['15d'].total_mm > 150) && nAlag < 3) nAlag += 1;
+    const cem72max = acumuladosCemaden(cem).reduce((m, e) => Math.max(m, e.acc_72h ?? 0), 0);
+    if (cem72max >= 30 && nAlag < 3) nAlag += 1;
+  }
   nAlag = Math.min(3, Math.max(nAlag, maxSev(avChuva)));
   const pctRio = Math.max(par.nivel_percentil_geral ?? 0, par.vazao_percentil_geral ?? 0);
-  const distMot = mot.distancia_extravasamento_m;
-  const nRio = Math.max(nivelPorLimiares(pctRio, [75, 90, 97]) ?? 0,
-    distMot == null ? 0 : distMot < 0.5 ? 3 : distMot < 1.5 ? 2 : distMot < 3 ? 1 : 0);
+  /* Cor do rio só pelo percentil do Paraíba; Mottas entra como distância
+     bruta + taxa no texto, sem classe por metro fixo (datum divergente). */
+  const nRio = condicaoDeHojeVale ? (nivelPorLimiares(pctRio, [75, 90, 97]) ?? 0) : null;
   const tmax48 = janela.reduce((m, x) => x.tmax === null || x.tmax === undefined ? m : Math.max(m ?? -99, x.tmax), null);
   const nCalor = Math.max(nivelPorLimiares(tmax48, [32, 35, 38]) ?? 0, maxSev(avCalor));
   return [nChuva, nAlag, nRio, nCalor];
@@ -2929,15 +3076,19 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     (avChuva.length ? `; aviso INMET na janela de 48 h eleva o nível: ${avChuva.map(fmtAviso).join('; ')}.` : '; sem aviso INMET de chuva/tempestade na janela de 48 h no snapshot.');
 
   // 2) Alagamento e enxurrada (nível já calculado acima)
+  const intensidade48 = dias.slice(0, 2).reduce((m, d) => d.intensidade_max_mm_h === null || d.intensidade_max_mm_h === undefined ? m : Math.max(m ?? 0, d.intensidade_max_mm_h), null);
+  const chuvaRelevante = (chuva48 !== null && chuva48 >= 10) || (intensidade48 !== null && intensidade48 >= 10);
   const elevacoes = [];
-  if (soloSaturado && nAlag > nChuva) elevacoes.push('solo saturado eleva um nível');
-  if (cem72 && cem72.acc_72h >= 30 && nAlag > nChuva) elevacoes.push('CEMADEN ≥ 30 mm/72 h eleva um nível');
+  if (chuvaRelevante && soloSaturado && nAlag > nChuva) elevacoes.push('solo saturado eleva um nível (só porque há chuva prevista relevante)');
+  if (chuvaRelevante && cem72 && cem72.acc_72h >= 30 && nAlag > nChuva) elevacoes.push('CEMADEN ≥ 30 mm/72 h eleva um nível (só porque há chuva prevista relevante)');
+  if (!chuvaRelevante && (soloSaturado || (cem72 && cem72.acc_72h >= 30)))
+    elevacoes.push('solo/CEMADEN não elevam o nível: sem chuva prevista relevante (chuva48 < 10 mm e intensidade < 10 mm/h), saturação passada sozinha não é alagamento');
   const frasesAlag = ['Risco baixo de alagamento/enxurrada nas 48 h da janela.',
     'Atenção a pontos baixos e bocas de lobo: chuva prevista sobre solo já úmido pode gerar enxurrada localizada.',
     'Risco alto de alagamento e enxurrada, sobretudo em áreas de suscetibilidade alta mapeadas (IPT/CPRM) e margens de córregos: monitorar e preparar resposta.',
     'Risco muito alto: chuva forte sobre solo saturado; prontidão, monitoramento contínuo e aviso preventivo a áreas de risco. Não é certeza de alagamento, é condição favorável.'];
   const numAlag = `${chuva48 === null ? 'Sem mm previstos na reserva' : `Previstos ${nf(chuva48)} mm em 48 h`} + ` +
-    `<strong>${nf(solo30, 0)} mm medidos em 30 dias</strong> (15 dias: ${nf(solo15, 0)} mm; 7 dias: ${nf(solo7, 0)} mm; mês a ${nf(a.mes.pct_normal, 0)}% da normal)` +
+    `<strong>${nf(solo30, 0)} mm medidos em 30 dias</strong> (15 dias: ${nf(solo15, 0)} mm; 7 dias: ${nf(solo7, 0)} mm; mês: ${textoMesTotal(a.mes, 0)}, ${textoMesPctNormal(a.mes)})` +
     `${soloSaturado ? ' = solo saturado' : ''}. CEMADEN, maior estação: ` +
     (cem96 ? `${esc(cem96.nome_estacao)} com ${nf(cem96.acc_96h)} mm/96 h` : 'sem leitura') +
     (cem72 ? `; maior em 72 h: ${esc(cem72.nome_estacao)}, ${nf(cem72.acc_72h)} mm` : '') +
@@ -2955,7 +3106,8 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     'Rio muito alto em relação à série: atenção máxima a áreas ribeirinhas e monitoramento contínuo.'];
   const numRio = `Paraíba em ${dataBR(par.atual.data)}: nível médio ${nf(par.atual.nivel_medio / 100, 2)} m, vazão ${nf(par.atual.vazao_media, 0)} m³/s, ` +
     `<strong>percentil ${nf(pctRio, 0)}</strong> da série desde 2018. Mottas: cota ${nf(mot.atual.valor_convertido, 2)} m, ` +
-    `<strong>a ${nf(distMot, 2)} m do extravasamento</strong> (582,14 m); percentil ${nf(mot.percentil_atual, 0)} da série curta desde mai/2025, por isso a distância ao extravasamento pesa mais que o percentil.`;
+    `<strong>a ${nf(distMot, 2)} m do extravasamento informado pela telemetria</strong> (582,14 m), com ${textoTaxaMottas(mot)}; ` +
+    `percentil ${nf(mot.percentil_atual, 0)} da série curta desde mai/2025. Mottas não entra na cor: o datum da telemetria diverge do PSB sem reconciliação, então mostramos distância bruta e taxa, sem classe por metro fixo.`;
   const fonteRio = `Fontes: ANA 58204000 (Paraíba); SP Águas/SIBH 2D-067 (Mottas). Percentil compara com a própria série da estação, não é cota de inundação.`;
 
   // 4) Calor (nível já calculado acima)
@@ -2981,9 +3133,10 @@ function blocoLeituraCruzada(dias, reserva, ctx) {
     </div>
     <details class="mt-3"><summary class="fw-semibold">Como calculamos (limiares)</summary>
       <ul class="leitura mb-0">
-        <li><strong>Chuva 48 h</strong> (dia escolhido + dia seguinte previstos; é o mesmo critério dos ícones por dia e do índice): &lt; 10 mm verde; 10–&lt;30 amarelo; 30–&lt;60 laranja; ≥ 60 vermelho. Um único dia ≥ 50 mm eleva no mínimo a laranja.</li>
-        <li><strong>Alagamento/enxurrada</strong>: parte do nível da chuva e eleva um nível se o solo estiver saturado (ANA &gt; 300 mm em 30 dias ou &gt; 150 mm em 15 dias) e mais um se algum pluviômetro CEMADEN tiver ≥ 30 mm em 72 h, até o vermelho. Suscetibilidade IPT/CPRM entra como contexto de onde olhar, não como previsão de mancha.</li>
-        <li><strong>Rio Paraíba</strong>: percentil do nível/vazão na série desde 2018 — &lt; 75 verde; 75–&lt;90 amarelo; 90–&lt;97 laranja; ≥ 97 vermelho. <strong>Mottas</strong>: distância ao extravasamento — &gt; 3 m verde; 1,5–3 m amarelo; 0,5–&lt;1,5 m laranja; &lt; 0,5 m vermelho. Vale o maior dos dois.</li>
+        <li><strong>Chuva 48 h</strong> (dia escolhido + dia seguinte previstos; é o mesmo critério dos ícones por dia e do índice): &lt; 10 mm verde; 10–&lt;30 amarelo; 30–&lt;60 laranja; ≥ 60 vermelho.</li>
+        <li><strong>Alagamento/enxurrada</strong>: parte do nível da chuva e só eleva com solo saturado (ANA &gt; 300 mm em 30 dias ou &gt; 150 mm em 15 dias) e/ou CEMADEN ≥ 30 mm em 72 h <strong>se houver chuva prevista relevante</strong> (chuva48 ≥ 10 mm ou intensidade horária máxima ≥ 10 mm/h, do hourly do modelo) — em dia seco, saturação passada não eleva o nível. Suscetibilidade IPT/CPRM entra como contexto de onde olhar, não como previsão de mancha.</li>
+        <li><strong>Rio Paraíba</strong>: percentil do nível/vazão na série desde 2018 — &lt; 75 verde; 75–&lt;90 amarelo; 90–&lt;97 laranja; ≥ 97 vermelho. <strong>Mottas</strong> não entra na cor: distância bruta ao extravasamento da telemetria e taxa de elevação vão no texto, sem classe por metro fixo enquanto o datum divergir do PSB.</li>
+        <li><strong>Dias futuros (ícones)</strong>: solo, CEMADEN e rio medidos hoje só valem para hoje e amanhã. De D+2 em diante, alagamento não recebe bônus de hoje e o ícone de rio fica cinza (não projetado), em vez de repetir a condição de hoje.</li>
         <li><strong>Calor</strong>: maior máxima prevista em 48 h — &lt; 32 °C verde; 32–&lt;35 amarelo; 35–&lt;38 laranja; ≥ 38 vermelho.</li>
         <li><strong>Aviso INMET na janela de 48 h</strong> eleva o semáforo do tema no mínimo à severidade do aviso (Perigo Potencial = amarelo; Perigo = laranja; Grande Perigo = vermelho).</li>
         <li>Sem Open-Meteo, usa-se a reserva CPTEC/INPE + INMET, sem mm previstos: a chuva parte da condição descrita e a confiança indicada cai para baixa.</li>
@@ -3010,6 +3163,7 @@ async function carregarPrevisaoTopo(clima, ctx) {
           vento: h.wind_speed_10m[k], umidade: h.relative_humidity_2m ? h.relative_humidity_2m[k] : null}; });
       return {data, icone, descricao, tmin: d.temperature_2m_min[i], tmax: d.temperature_2m_max[i],
         chuva: d.precipitation_sum[i], prob: d.precipitation_probability_max[i],
+        intensidade_max_mm_h: horas.reduce((m, x) => x.chuva === null || x.chuva === undefined ? m : Math.max(m ?? 0, x.chuva), null),
         vento: d.wind_speed_10m_max[i], umidade: d.relative_humidity_2m_mean ? d.relative_humidity_2m_mean[i] : null,
         nascer: d.sunrise ? d.sunrise[i].slice(11, 16) : null, por: d.sunset ? d.sunset[i].slice(11, 16) : null, horas}; });
     const agora = new Date().toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'});
@@ -3378,23 +3532,23 @@ function blocoRecorde(chuva) {
       !(m.ano === a.mes.ano && m.mes === a.mes.mes));
   const recordeMes = mesmoMes.length
     ? mesmoMes.reduce((m, x) => x.total_mm > m.total_mm ? x : m, mesmoMes[0]) : null;
-  const anosCompletos = (Array.isArray(chuva.anos) ? chuva.anos : []).filter(x => x.completo);
+  const anosCompletos = (Array.isArray(chuva.anos) ? chuva.anos : []).filter(x => anoFechadoComparavel(x, a.ano.ano));
   const recordeAno = anosCompletos.length
     ? anosCompletos.reduce((m, x) => x.total_mm > m.total_mm ? x : m, anosCompletos[0]) : null;
   if (!recordeMes && !recordeAno) return '';
   const anoPassou = recordeAno && a.ano.total_mm > recordeAno.total_mm;
-  const faltaMes = recordeMes ? recordeMes.total_mm - a.mes.total_mm : null;
+  const faltaMes = recordeMes && mesTotalValor(a.mes) !== null ? recordeMes.total_mm - mesTotalValor(a.mes) : null;
   return `<div class="card-obs mb-3" style="border-top:5px solid #6a4c93">
     <div class="rotulo"><i class="bi bi-trophy"></i> Chuva que falta para o recorde</div>
     <p class="leitura">Em linguagem simples: ${recordeAno
       ? anoPassou
         ? `<strong>${a.ano.ano} já passou o recorde de ano</strong>: soma <strong>${nf(a.ano.total_mm, 0)} mm</strong>
-    até ${dataBR(a.data)}, acima do maior ano completo da série, ${recordeAno.ano}, com ${nf(recordeAno.total_mm, 0)} mm${a.ano.completo ? '' : ' — e ainda faltam dias para fechar o ano'}.`
+    até ${dataBR(a.data)}, acima do maior ano fechado comparável da série (≥ 340 dias com leitura), ${recordeAno.ano}, com ${nf(recordeAno.total_mm, 0)} mm — e ainda faltam dias para fechar o ano corrente.`
         : `<strong>${a.ano.ano} ainda não passou o recorde de ano</strong>: soma <strong>${nf(a.ano.total_mm, 0)} mm</strong>
-    até ${dataBR(a.data)}; o maior ano completo da série é ${recordeAno.ano}, com ${nf(recordeAno.total_mm, 0)} mm
+    até ${dataBR(a.data)}; o maior ano fechado comparável da série (≥ 340 dias com leitura) é ${recordeAno.ano}, com ${nf(recordeAno.total_mm, 0)} mm
     (faltam ${nf(recordeAno.total_mm - a.ano.total_mm, 0)} mm).`
       : `O ano soma <strong>${nf(a.ano.total_mm, 0)} mm</strong> até ${dataBR(a.data)}.`}
-    ${recordeMes ? `${(MESES_L[a.mes.mes - 1] || '—')} soma ${nf(a.mes.total_mm)} mm em
+    ${recordeMes ? `${(MESES_L[a.mes.mes - 1] || '—')} soma ${textoMesTotal(a.mes)} em
     ${a.mes.dias_com_leitura} dias; o ${(MESES_L[a.mes.mes - 1] || '—')} mais chuvoso da série foi o de ${recordeMes.ano},
     com ${nf(recordeMes.total_mm, 0)} mm. ${faltaMes > 0
       ? `Faltam <strong>${nf(faltaMes, 0)} mm</strong> para igualar. Compare com a chuva prevista nos próximos dias, no topo desta página: se a previsão somar mais que isso, o recorde do mês entra em risco; se somar menos, não.`
@@ -3581,7 +3735,7 @@ function blocoSaneamento(san) {
       (<strong>${nf(a.atendimento_populacao_total_pct)}%</strong> da população), mas o esgoto conta outra
       história: <strong>${nf(e.atendimento_populacao_total_pct)}%</strong> atendidos, coleta de
       ${nf(e.coleta_referida_agua_consumida_pct)}% e só <strong>${nf(e.tratamento_do_coletado_pct)}% do
-      coletado tratado</strong> — contra cerca de 89% na média paulista. Coletar sem tratar só muda o
+      coletado tratado</strong> — sem média paulista comparável no arquivo de saneamento, não fazemos essa comparação aqui. Coletar sem tratar só muda o
       lugar onde o esgoto chega ao rio. Na zona rural, esgoto atendido é de
       ${nf(e.atendimento_populacao_rural_pct)}% e água, ${nf(a.atendimento_populacao_rural_pct)}%.</p>
       ${tabela(['Indicador', 'Guaratinguetá', 'Leitura'], [
@@ -3717,10 +3871,10 @@ async function paginaObrasPlanos() {
     <p class="subtitulo">O que os planos da cidade prometem, quanto custa, em que prazo — e onde o plano
     não traz número nenhum, o que também é uma informação.</p>
     <div class="row row-cols-1 row-cols-md-3 g-3">
-      ${card('Macrodrenagem — total estimado', 'R$ 25,28 milhões',
+      ${card('Macrodrenagem — total estimado', (String(m.total_obras || '').match(/R\$\s*[\d.,]+\s*(?:milhões|milhão)?/) || ['valor no texto do plano'])[0],
         `${esc(m.total_obras)} Sem prioridade obra a obra; prazos só por fase, de imediato até 20 anos.`,
         planos.meta)}
-      ${card('Abastecimento — investimento previsto', 'R$ 184,6 milhões',
+      ${card('Abastecimento — investimento previsto', (String(ab.investimento || '').match(/R\$\s*[\d.,]+\s*(?:milhões|milhão)?/) || ['valor no texto do plano'])[0],
         `No horizonte do plano da SAEG (2024–2043). Perdas hoje em ${nf(ab.perdas.atual_pct)}%, com metas de ${ab.perdas.metas.map(x => x[1] + '% até ' + x[0]).join(', ')}.`,
         planos.meta, 'agua-da-cidade.html')}
       ${card('Mata Atlântica — meta numérica', 'Não há',
@@ -3736,7 +3890,7 @@ async function paginaObrasPlanos() {
          ['2019', 'Diagnóstico do Plano Diretor', 'Linha de base: vegetação, esgoto (coleta 92%, tratamento 21,61% no SNIS 2016) e infraestrutura.'],
          ['18/09/2024', 'PMMA — Plano Municipal de Mata Atlântica', 'Diretrizes para a mata, sem meta numérica nem linha de base única.'],
          ['2024 (Decreto 10.309/2024)', 'Plano de Abastecimento de Água (SAEG)', 'Captações, outorgas, perdas e investimento até 2043.'],
-         ['dez/2024', 'Plano Diretor de Macrodrenagem (R09)', '12 bacias, 34 pontos críticos e obras de R$ 25,28 milhões.'],
+         ['dez/2024', 'Plano Diretor de Macrodrenagem (R09)', `12 bacias, 34 pontos críticos e obras estimadas no plano: ${esc(m.total_obras || 'valor não declarado no arquivo')}`],
          ['2025', 'PLANCON Jardim Tamandaré', 'Trechos de risco, rotas de fuga, ponto de encontro e abrigo.'],
          ['2026', 'PLANCON Estiagem', 'Gatilho de umidade para queimadas e ocorrências de 2025.'],
          ['11/02/2026', 'Deliberação ARSESP nº 1.773/2026', 'Reajuste das tarifas de água e esgoto da SAEG.']])}
@@ -3921,6 +4075,7 @@ async function paginaRioParaibaVivo() {
 function fonteTema(tema) {
   const m = tema && tema.meta; if (!m || typeof m.fonte !== 'string' || !m.fonte) return '';
   return `<div class="fonte">Fonte: ${esc(m.fonte || '')}. Período: ${esc(m.periodo || '')}.${
+    typeof m.gerado_em === 'string' && m.gerado_em ? ` Snapshot gerado em ${dataHoraBR(m.gerado_em)}${/T|\d{2}:\d{2}/.test(m.gerado_em) ? ' (Brasília)' : ''}.` : ''}${
     m.url ? ` <a href="${esc(m.url)}" target="_blank" rel="noopener">Fonte original</a>.` : ''}</div>`;
 }
 function lacunasTema(tema) {
@@ -4025,13 +4180,14 @@ async function paginaIndicadores() {
       if (!rreo || ehVazio(rreo)) return `<h2>Finanças municipais</h2>` +
         blocoIndisponivel('finanças municipais (Siconfi/Tesouro Nacional)',
           'O arquivo de finanças não carregou ou veio sem o demonstrativo do período.');
-      const periodo = rreo.periodo || rreo.rotulo || chaveRreo || 'período não declarado';
+      /* Rótulo antes do período (v1.8): periodo é inteiro (5) e rotulo é o texto completo. */
+      const periodo = rreo.rotulo || rreo.periodo || chaveRreo || 'período não declarado';
       const receita = rreo.receita_realizada_ate_o_bimestre || rreo.receita || {};
       const despesa = rreo.despesa_por_natureza || rreo.despesa || {};
       const funcoes = Array.isArray(rreo.despesa_por_funcao) ? rreo.despesa_por_funcao : [];
       const pessoal = rgf?.pessoal_lrf || rgf?.pessoal || {};
       const divida = rgf?.divida_lrf || rgf?.divida || {};
-      const periodoRgf = rgf?.periodo || rgf?.rotulo || chaveRgf || 'período não declarado';
+      const periodoRgf = rgf?.rotulo || rgf?.periodo || chaveRgf || 'período não declarado';
       return `<h2>Finanças municipais — quanto a cidade arrecada e onde gasta</h2>
     <div class="card-obs mb-3" style="border-top:5px solid #14607a">
       <div class="rotulo"><i class="bi bi-cash-stack"></i> Siconfi/Tesouro Nacional — ${esc(periodo)}</div>
@@ -4210,28 +4366,21 @@ function montarCorrecao() {
    Página exclusiva a partir dos 4 volumes do Plano de Segurança da
    Barragem (PSB, 2022) + telemetria SIBH + PLANCON Tamandaré.
    Dados documentais: data/mottas.json (documento+página).
-   Régua ÚNICA: telemetria SIBH, com marcador datado e faixas de risco.
-   Cotas do PSB têm datum divergente sem explicação localizada: ficam só
-   na tabela, sem segunda régua e sem conversão inventada. */
+   Régua ÚNICA e bruta (v1.8): telemetria SIBH, marcador datado,
+   distância ao extravasamento + taxa de elevação, SEM classe
+   normativa por metro fixo. Cotas do PSB têm datum divergente sem
+   explicação localizada: aviso no topo da régua, tabela separada,
+   sem conversão inventada. */
 async function paginaMottas() {
   const [m, rios, planos, chuva, cem] = await Promise.all(['mottas', 'rios', 'planos', 'chuva', 'cemaden'].map(dados));
   const mot = rios.sibh['2D-067'], id = m.identificacao;
-  const nivel = nivelRiscoMottas(mot.distancia_extravasamento_m);
-  /* Régua 1 — telemetria SIBH: escala da mínima da série ao extravasamento
-     informado pela API (582,14 m), faixas pela distância ao topo. */
+  /* Régua bruta — telemetria SIBH: escala da mínima da série ao
+     extravasamento informado pela API, faixa única neutra (sem classe
+     por metro fixo enquanto o datum divergir do PSB). */
   const topoSibh = mot.cota_extravasamento_m, baseSibh = Math.floor(mot.resumo.min);
-  const faixaSibh = (rotulo, cor, ate, criterio) => ({rotulo, cor, ate, criterio, largura: 0});
-  const faixasSibh = [faixaSibh('Longe do topo', '#1e7a34', topoSibh - 3, 'Mais de 3 m abaixo do extravasamento SIBH'),
-    faixaSibh('Atenção', '#7a5c00', topoSibh - 1.5, '1,5–3 m abaixo do extravasamento'),
-    faixaSibh('Risco', '#a84300', topoSibh - 0.5, '0,5–1,5 m abaixo do extravasamento'),
-    faixaSibh('Risco alto', '#b3261e', topoSibh, 'Menos de 0,5 m do extravasamento')];
-  let ant = baseSibh;
-  for (const f of faixasSibh) { f.largura = 100 * (f.ate - ant) / (topoSibh - baseSibh); ant = f.ate; }
-  const motivo = [
-    `A cota medida está a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento informado pela telemetria: há folga grande. O risco de hoje para Guaratinguetá não vem da barragem cheia, e sim da chuva local e do Paraíba alto travando o ribeirão.`,
-    'A folga até o extravasamento encolheu: acompanhar chuva de 48 h e o nível do Paraíba, porque é a combinação que inunda o Tamandaré.',
-    'Pouca folga até o extravasamento: cenário de prontidão da Defesa Civil e de não ocupar margem do ribeirão.',
-    'Quase no extravasamento: emergência potencial para os bairros baixos a jusante. Vale o plano de contingência, não a rotina.'][nivel];
+  const faixasSibh = [{rotulo: 'Cota medida na escala da telemetria (sem classe de risco)', cor: '#5b9bb5',
+    ate: topoSibh, largura: 100,
+    criterio: 'Distância bruta ao extravasamento informado pela API; datum diverge do PSB, sem limiar normativo'}];
   $('#conteudo').innerHTML = `
     <h1>Barragem dos Mottas</h1>
     <p class="subtitulo">A barragem que segura a cheia do ribeirão dos Mottas antes de ela chegar a Guaratinguetá —
@@ -4245,8 +4394,8 @@ async function paginaMottas() {
         <div class="numero-gigante">${nf(mot.atual.valor_convertido, 2)} m</div>
         <div class="leitura">Máxima do dia ${nf(mot.atual.max_convertido, 2)} m em ${dataBR(mot.atual.data)}, a
         ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento informado pela API (582,14 m).
-        Percentil ${nf(mot.percentil_atual, 0)} da série desde mai/2025 (n=${ni(mot.resumo.n)} dias): alto para a
-        série curta, mas longe do topo — percentil mede raridade, não perigo. ${NOTA_MOTTAS_UNIDADE}</div>
+        Percentil ${nf(mot.percentil_atual, 0)} da série desde mai/2025 (n=${ni(mot.resumo.n)} dias) — percentil mede
+        raridade na série curta, não perigo. ${textoTaxaMottas(mot)}. ${NOTA_MOTTAS_UNIDADE}</div>
         ${fonte(mot.meta)}
       </div>
       <div class="painel p4">
@@ -4259,22 +4408,29 @@ async function paginaMottas() {
         <div class="fonte">Fonte: ${esc(id.fonte)}.</div>
       </div>
     </div>
-    <div class="card-obs mb-3" style="border-top:5px solid ${RISCO_SELO[nivel][1]}">
-      <div class="rotulo"><i class="bi bi-speedometer2"></i> Régua de risco — onde a água está</div>
-      ${alertaRisco(nivel, `a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (telemetria)`, motivo)}
+    <div class="card-obs mb-3" style="border-top:5px solid #14607a">
+      <div class="rotulo"><i class="bi bi-speedometer2"></i> Régua bruta — onde a água está (sem classe de risco)</div>
+      <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle"></i>
+      <strong>Aviso de datum, antes de ler a régua:</strong> a telemetria SIBH informa extravasamento em 582,14 m,
+      mas o documento oficial (PSB 2022) trabalha com cotas em outra escala (extravasamento em torno de 577,10 m),
+      sem explicação localizada para a divergência. Enquanto a SP Águas não reconciliar os datums, esta régua
+      mostra só <strong>distância bruta e taxa de elevação</strong> — sem verde/amarelo/laranja por metro fixo e
+      sem afirmar folga segura ou perigo a partir da distância.</div>
+      <div class="leitura fw-semibold">A ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento informado pela
+      telemetria, com ${textoTaxaMottas(mot)}.</div>
       ${reguaRisco(faixasSibh, 100 * (mot.atual.valor_convertido - baseSibh) / (topoSibh - baseSibh),
         `${dataBR(mot.atual.data)}: ${nf(mot.atual.valor_convertido, 2)} m`, `${nf(mot.resumo.min, 2)} m (mínima da série)`, '582,14 m (extravasamento SIBH)')}
-      <div class="leitura"><strong>Como ler:</strong> quanto mais o marcador anda para a direita, menos folga.
-      As faixas são pela distância ao topo (mais de 3 m: longe; menos de 0,5 m: risco alto), a mesma regra do
-      semáforo da página Hoje. A faixa verde é larga porque a escala vai da mínima da série ao extravasamento:
-      marcador à esquerda com percentil alto não é contradição, é folga grande até o topo.</div>
+      <div class="leitura"><strong>Como ler:</strong> quanto mais o marcador anda para a direita, mais perto do
+      extravasamento <em>na escala da telemetria</em>. A escala vai da mínima da série ao extravasamento, por isso
+      marcador à esquerda com percentil alto não é contradição. O que decide atenção é a combinação de taxa de
+      elevação, chuva de 48 h e Paraíba alto — a mesma leitura da página Hoje, onde Mottas também não entra na cor.</div>
       <h3 class="rel-secao"><i class="bi bi-rulers"></i> Cotas do documento oficial (PSB 2022) — só tabela</h3>
       ${tabela(['Marco (PSB 2022)', 'Cota (m)', 'Volume guardado (hm³)'],
         (Array.isArray(m.cotas) ? m.cotas : []).map(c => [esc(c[0]), nf(c[1], 2), c[2] === null ? '—' : nf(c[2], 3)]))}
       <div class="fonte">Fonte: PSB Vol. I (RT-003), p.8, 23, 32. ${esc(m.curva_fonte)}</div>
       <div class="alert alert-warning mb-0 mt-2"><i class="bi bi-exclamation-triangle"></i> <strong>Lacuna:</strong>
-      as cotas do PSB e a telemetria SIBH divergem de datum sem explicação localizada; por isso a régua de risco
-      acima é só a do SIBH e as cotas do PSB ficam nesta tabela, sem conversão entre as escalas.</div>
+      as cotas do PSB e a telemetria SIBH divergem de datum sem explicação localizada; por isso a régua bruta
+      acima é só a do SIBH, sem classe de risco, e as cotas do PSB ficam nesta tabela, sem conversão entre as escalas.</div>
     </div>
     <div class="row g-3">
       <div class="col-lg-7">${cardGrafico('g-mottas-serie', 'Cota diária medida — telemetria SIBH desde ago/2025',
@@ -4374,7 +4530,7 @@ async function paginaMottas() {
   (async () => {
     try {
       if (typeof L === 'undefined') throw new Error('Leaflet não carregou');
-      const mapaMottas = novoMapa('mapa-mottas');
+      const mapaMottas = novoMapa('mapa-mottas', {maxZoom: 15}); /* mancha C1: erro de dezenas de metros, zoom travado em 15 (v1.8) */
       const geo = await (await fetch('data/geografia/mottas-mancha-c1.geojson')).json();
       const camada = L.geoJSON(geo, {style: estiloManchaMottas,
         onEachFeature: (f, l) => l.bindPopup(
@@ -4414,9 +4570,14 @@ function blocoINPE(inpe) {
         serie.map(x => [x.ano_prodes, esc(x.periodo), nf(x.area_ha, 2), ni(x.poligonos)]))}
       <div class="leitura"><strong>DETER:</strong> o sistema de alertas rápidos do INPE ainda não cobre a
       Mata Atlântica (só Amazônia, Cerrado e Pantanal) — lacuna estrutural declarada, com expansão
-      anunciada pelo projeto SIM-Biomas. <strong>BDQueimadas:</strong> 15 focos no município de julho a dezembro de 2026
-      (9 em julho, 4 em agosto, 2 em setembro, nenhum de outubro a dezembro; satélite de referência
-      AQUA_M-T zerado — detecções NPP/NOAA); área queimada e risco de fogo municipais seguem sem
+      anunciada pelo projeto SIM-Biomas. <strong>BDQueimadas:</strong> ${(() => {
+        const serie = inpe.bdqueimadas?.focos?.serie_mensal || [];
+        if (!serie.length) return 'série de focos não consta no arquivo do INPE nesta coleta';
+        const total = serie.reduce((t, x) => t + (x.focos_todos_satelites || 0), 0);
+        const aqua = serie.reduce((t, x) => t + (x.focos_aqua_m_t || 0), 0);
+        const porMes = serie.map(x => `${MESES[+x.mes.slice(5, 7) - 1]}/${x.mes.slice(0, 4)}: ${x.focos_todos_satelites ?? '—'}`).join('; ');
+        return `${ni(total)} focos no município no recorte do arquivo (${porMes}; satélite de referência AQUA_M-T: ${ni(aqua)} — detecções somadas de vários satélites, sem agrupar episódios: o mesmo fogo pode contar mais de uma vez)`;
+      })()}; área queimada e risco de fogo municipais seguem sem
       recorte público simples.
       <strong>SISAM:</strong> qualidade do ar modelada pelo INPE (não é estação local):
       MP2,5 de ${nf(mp25?.valores?.['+0h'], 1)} µg/m³ hoje, nível ${esc(mp25?.nivel_hoje || '—')}.
@@ -4626,7 +4787,7 @@ async function paginaJardimRony() {
   const paraiba = rios.paraiba;
   $('#conteudo').innerHTML = `
     <h1>Jardim Rony e o pôlder urbano</h1>
-    <p class="subtitulo">Um bairro em várzea baixa, protegido por diques e bombas desde 1973, que alaga pelo
+    <p class="subtitulo">Um bairro em várzea baixa, loteado em 1974 sob a proteção do pôlder estadual criado em 1973, que alaga pelo
     retorno das águas do Paraíba e do ribeirão Guaratinguetá. Página separada da do Piagui de propósito:
     bacias diferentes, histórias e finalidades diferentes — lá se irriga arroz, aqui se protege moradia.</p>
     <div class="card-obs mb-3" style="border-top:5px solid #a84300">
@@ -4634,7 +4795,7 @@ async function paginaJardimRony() {
       <p class="leitura">${esc(r.leitura)}</p>
       <div class="leitura">Hoje o Paraíba está no percentil ${nf(paraiba?.nivel_percentil_geral, 0)} da série
       (nível ${nf((paraiba?.atual?.nivel_medio ?? NaN) / 100, 2)} m em ${dataBR(paraiba?.atual?.data)}) e a
-      chuva do mês soma ${nf(chuva?.atual?.mes?.total_mm)} mm. Percentil alto com chuva forte local é a
+      chuva do mês soma ${textoMesTotal(chuva?.atual?.mes)}. Percentil alto com chuva forte local é a
       combinação que exige o sistema — a leitura cruzada completa está na página <a href="index.html">Hoje</a>.</div>
       ${fonte(rios.meta)}
     </div>
@@ -4654,6 +4815,21 @@ async function paginaJardimRony() {
         <div class="numero-grande">desde 2002</div>
         <div class="leitura">${esc(r.sistema.governanca)}</div>
       </div>
+    </div>
+    <div class="card-obs mb-3" style="border-top:5px solid #14607a">
+      <div class="rotulo"><i class="bi bi-house-heart"></i> Como o bairro nasceu</div>
+      <p class="leitura">O pôlder veio antes do bairro. Em <strong>24/11/1973</strong>, o Decreto Estadual nº 2.914
+      desapropriou áreas para os diques e a casa de bombas do Polder Guaratinguetá. Um ano depois, em
+      <strong>25/11/1974</strong>, o <strong>Decreto Municipal nº 1.426/1974</strong> aprovou o loteamento Jardim Rony
+      no bairro de Pedregulho: <strong>96.260 m²</strong> (9,626 ha) desmembrados, 11 ruas de 14 m, 10 quadras
+      loteadas e 2 quadras de recreio — área do loteamento original, não a área protegida atual pelo sistema.</p>
+      <p class="leitura">A infraestrutura do loteamento (terraplenagem, água, esgoto, meio-fio, calçadas e asfalto)
+      era obrigação do loteador, sob fiscalização da Prefeitura; na cópia disponível do decreto não há obrigação
+      expressa de drenagem pluvial, dique ou bombeamento — essa era a parte do Estado/DAEE. É a origem estrutural
+      da dependência do bairro do sistema estadual até hoje. Ressalva: a cópia salta da alínea d) para f) no
+      art. 5º, e a planta e o memorial do Processo Administrativo nº L.23618 não foram localizados — conferir a
+      cópia integral antes de fechar essa leitura.</p>
+      <div class="fonte">Fonte: Decreto Municipal nº 1.426, de 25/11/1974, fls. 01–03; Decreto Estadual nº 2.914, de 24/11/1973 (DOE 29/11/1973).</div>
     </div>
     <h2><i class="bi bi-clock-history"></i> História em uma olhada</h2>
     <div class="card-obs mb-3">

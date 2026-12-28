@@ -617,6 +617,7 @@ def coletar_cetesb():
 # ---------------------------------------------------------------- INPE
 def coletar_inpe():
     total_novos = total_atualizados = examinados = 0
+    sentinelas_risco_fogo = 0
     erros = []
     hist = carregar_historico('inpe-focos.json')
     for delta in (1, 0):
@@ -636,25 +637,41 @@ def coletar_inpe():
             lat, lon = numero(r.get('lat')), numero(r.get('lon'))
             if not (dentro(lat, -23.5, -22.0) and dentro(lon, -46.0, -44.5)):
                 continue
+            # Sentinela do BDQueimadas: risco_fogo<0 (ex.: -999) é
+            # "sem valor", não risco negativo — vira None (null),
+            # nunca publicado como número (v1.8; inpe.py já filtrava).
+            risco_fogo = numero(r.get('risco_fogo'))
+            if risco_fogo is not None and risco_fogo < 0:
+                risco_fogo = None
+                sentinelas_risco_fogo += 1
             focos.append({'id': r['id'], 'data_hora_gmt': r['data_hora_gmt'],
                           'latitude': lat, 'longitude': lon,
                           'satelite': r.get('satelite'),
                           'dias_sem_chuva': numero(r.get('numero_dias_sem_chuva')),
                           'precipitacao': numero(r.get('precipitacao')),
-                          'risco_fogo': numero(r.get('risco_fogo')),
+                          'risco_fogo': risco_fogo,
                           'bioma': r.get('bioma'), 'frp': numero(r.get('frp'))})
         hist['focos'], n, a = merge_dicts(hist['focos'], focos, lambda r: r['id'])
         total_novos += n
         total_atualizados += a
     if len(erros) == 2:
         raise RuntimeError('INPE: ' + '; '.join(erros))
+    for foco in hist['focos']:
+        if isinstance(foco.get('risco_fogo'), (int, float)) \
+                and foco['risco_fogo'] < 0:
+            foco['risco_fogo'] = None
+            sentinelas_risco_fogo += 1
     hist['focos'].sort(key=lambda r: r['data_hora_gmt'])
     gravar_historico('inpe-focos.json', hist)
     detalhe = f'INPE focos hoje+ontem ({examinados} linhas Brasil)'
     if erros:
         detalhe += f'; um arquivo falhou: {erros[0]}'
+    if sentinelas_risco_fogo:
+        detalhe += (f'; {sentinelas_risco_fogo} risco_fogo sentinela '
+                    '(<0) convertido(s) para null')
     return {'detalhe': detalhe, 'novos': total_novos,
-            'atualizados': total_atualizados, 'descartados': 0}
+            'atualizados': total_atualizados,
+            'descartados': 0}  # sentinela vira null; registro não é descartado
 
 
 # ---------------------------------------------------------------- ERA5 / ONI

@@ -26,7 +26,10 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-UA = {"User-Agent": "ObservatorioGuaratingueta/1.7 (coletor SNISB; contato via repositorio)"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import VERSAO, gravar_json  # noqa: E402
+
+UA = {"User-Agent": "ObservatorioGuaratingueta/1.8 (coletor SNISB; contato via repositorio)"}
 SERVICO_PRIMARIO = "https://portal1.snirh.gov.br/server/rest/services/SNISB/Barragens_SNISB/MapServer/0"
 SERVICO_CONJUNTO = "https://www.snirh.gov.br/arcgis/rest/services/IG/SNISB/FeatureServer/0"
 ITEM_ARCGIS = "24d0145e38c545889fd5dd8d7aeaef32"
@@ -83,11 +86,36 @@ def limpar(v):
     return v
 
 
+def flag_anomalia(barragem):
+    """Anomalia de cadastro SNISB (v1.8): capacidade e área inundada
+    vêm sem unidade do serviço; quando a razão área/capacidade é
+    extrema frente às demais do município (Fazenda São Francisco,
+    código 34506: 149,35 / 0,037 ≈ 4.036, contra ≤~80 nas outras com
+    os dois campos), o par é incompatível como está — provável erro
+    de cadastro/unidade na fonte. O valor bruto é mantido e a
+    anomalia é flaggeada, nunca "corrigida" por chute."""
+    cap = barragem.get("capacidade_total_reservatorio_valor_fonte")
+    area = barragem.get("area_inundada_valor_fonte")
+    if isinstance(cap, (int, float)) and isinstance(area, (int, float)) \
+            and cap > 0 and area > 0 and area / cap > 1000:
+        return {
+            "anomalia_cadastro": True,
+            "anomalia_detalhe": (
+                f"capacidade {cap} x área inundada {area} (valores "
+                f"brutos da fonte, sem unidade exposta; razão "
+                f"área/capacidade ≈ {area / cap:,.0f}, extrema frente "
+                "às demais barragens do município): provável erro de "
+                "cadastro/unidade no SNISB — não usar o par em conta "
+                "sem confirmar unidade e valor com a fonte"),
+        }
+    return {"anomalia_cadastro": False, "anomalia_detalhe": None}
+
+
 def montar():
     dados = consultar(SERVICO_PRIMARIO, CAMPOS)
     feats = dados.get("features", [])
     if not feats:
-        raise SystemExit("SNISB: nenhuma barragem retornada para Guaratinguetá/SP")
+        raise RuntimeError("SNISB: nenhuma barragem retornada para Guaratinguetá/SP")
 
     # Conferência cruzada (contagem) no serviço do conjunto ArcGIS.
     try:
@@ -141,6 +169,8 @@ def montar():
             "data_cadastro": data_iso(p.get("BAR_DT_CADASTRO")),
             "data_atualizacao": data_iso(p.get("BAR_DT_ATUALIZACAO")),
         })
+    for b in barragens:
+        b.update(flag_anomalia(b))
     barragens.sort(key=lambda b: (b["nome"] or "", b["codigo_snisb"] or 0))
 
     atualizacoes = [b["data_atualizacao"] for b in barragens if b["data_atualizacao"]]
@@ -153,6 +183,7 @@ def montar():
             "periodo": ("cadastro vivo do SNISB; atualização mais recente entre as "
                         f"barragens do município: {max(atualizacoes) if atualizacoes else 'sem data'}"),
             "gerado_em": hoje.isoformat(timespec="seconds"),
+            "versao_ferramenta": VERSAO,
             "municipio": "Guaratinguetá",
             "uf": UF,
             "codigo_ibge": 3518404,
@@ -174,6 +205,7 @@ def montar():
                 "Completude 'mínima/baixa' indica cadastro pobre (altura, inspeção e PAE frequentemente vazios); vazio na fonte vira null aqui, nunca zero.",
                 "Nenhuma das barragens consta como regulada pela PNSB ('Não' ou 'Não Classificada'); plano de segurança consta 'Não' para todas na fonte.",
                 "Barragem dos Mottas, citada localmente, consta no SNISB com município Aparecida/SP e por isso não entra nesta lista de Guaratinguetá.",
+                "Anomalia de cadastro flaggeada em anomalia_cadastro/anomalia_detalhe (ex.: Fazenda São Francisco 34506, capacidade 0,037 x área 149,35 sem unidade): valor bruto mantido, par não deve entrar em conta sem confirmação da fonte.",
             ],
         },
         "resumo": {
@@ -182,6 +214,8 @@ def montar():
             "por_dano_potencial_dpa": dict(Counter(b["dano_potencial_dpa"] for b in barragens)),
             "por_uso_principal": dict(Counter(b["uso_principal"] for b in barragens)),
             "por_completude": dict(Counter(b["completude_dados"] for b in barragens)),
+            "com_anomalia_cadastro": sum(1 for b in barragens
+                                         if b["anomalia_cadastro"]),
         },
         "barragens": barragens,
     }
@@ -192,14 +226,21 @@ def main():
     ap.add_argument("--saida", default=str(Path(__file__).resolve().parents[2] / "data" / "barragens.json"))
     args = ap.parse_args()
     saida = montar()
-    Path(args.saida).write_text(
-        json.dumps(saida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{args.saida}: {saida['resumo']['total']} barragens")
+    # v1.8: gravação comum + retorno dict padrão de executar_fontes.
+    gravou = gravar_json(args.saida, saida)
+    print(f"{args.saida}: {saida['resumo']['total']} barragens "
+          f"(mudou: {gravou})")
     for b in saida["barragens"]:
         print(f"  {b['codigo_snisb']} {b['nome']} | {b['uso_principal']} | "
               f"CRI {b['categoria_risco_cri']} | DPA {b['dano_potencial_dpa']} | "
               f"completude {b['completude_dados']} | atual. {b['data_atualizacao']}")
+    return {"detalhe": f"barragens SNISB: {saida['resumo']['total']} no "
+                       f"município, {saida['resumo']['com_anomalia_cadastro']} "
+                       "com anomalia de cadastro flaggeada",
+            "novos": 0, "atualizados": 1 if gravou else 0,
+            "descartados": 0}
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _r = main()
+    sys.exit(0 if isinstance(_r, dict) else (_r or 0))

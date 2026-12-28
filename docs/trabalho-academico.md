@@ -1,5 +1,7 @@
 # Estrutura sugerida para trabalho acadêmico
 
+Versão documentada: **v1.8 Beta, 28/12/2026**.
+
 Roteiro para apresentar o Observatório como trabalho acadêmico (artigo,
 relato de experiência ou capítulo), usando só material que a ferramenta já
 documenta. Autor: Cristoferson Vila Nova Fontes.

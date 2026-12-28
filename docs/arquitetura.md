@@ -1,5 +1,7 @@
 # Arquitetura
 
+Versão documentada: **v1.8 Beta, 28/12/2026**.
+
 ## Visão geral
 
 O Observatório é um **site estático** (HTML, CSS e JavaScript sem build),

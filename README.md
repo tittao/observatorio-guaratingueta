@@ -3,7 +3,17 @@
 Aplicação web estática de inteligência territorial e climática do município, para uso operacional da
 Secretaria de Obras e Serviços Municipais, de outros órgãos e consulta cidadã. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
 
-**Versão v1.7 Beta, de 28/12/2026.** Reestruturação com muitos dados novos: páginas exclusivas da Barragem Piagui e o arroz (maior produção municipal de SP, último pôlder paulista) e do Jardim Rony e o pôlder urbano (Decreto 2.914/1973, convênio DAEE vencido em 2002, bombas de drenagem com coordenadas), mancha hipotética dos Mottas (cenário C1 do PAE) e macrozonas do Plano Diretor como camadas leves, SINISA direto, inventário SNISB das seis barragens, frota SENATRAN e combustível ANP, internet ANATEL, INPE (PRODES/SISAM/Data Cube/CPTEC; DETER como lacuna estrutural), Plano Diretor LC 56/2022 com prazos do art. 289, indicadores no padrão decisão/fórmula/fontes/confiança/limitação, menu reestruturado (Água, rios e barragens; Território e cidade), camadas dos Mapas Temáticos em menu retrátil agrupado por tema e coletores mensais novos. Auditoria completa antes do zip registrada no relatório da versão.
+**Versão v1.8 Beta, de 28/12/2026.** Frente A (conteúdo estático e documentação, a partir do
+cruzamento da auditoria externa de 28/12/2026): cada página gerada traz meta description,
+Open Graph/Twitter, canonical, JSON-LD e resumo estático `<noscript>` (título, descrição,
+principais temas e aviso de conteúdo dinâmico), tudo gerado por `scripts/gerar_paginas.py`
+a partir de `RESUMOS` para não regredir; Metodologia ganhou âncoras estáveis
+`#limitacoes`, `#como-citar` e `#governanca` (governança curta na própria página, sem
+página nova), ligadas no rodapé de todas as páginas; versões unificadas em v1.8 Beta
+neste README, `llms.txt`, `manual-ia.md` e `docs/`, com a metodologia do semáforo
+condicional e as limitações registradas em `docs/indicadores-e-cruzamentos.md`.
+
+Versão v1.7 Beta, de 28/12/2026. Reestruturação com muitos dados novos: páginas exclusivas da Barragem Piagui e o arroz (maior produção municipal de SP, último pôlder paulista) e do Jardim Rony e o pôlder urbano (Decreto 2.914/1973, convênio DAEE vencido em 2002, bombas de drenagem com coordenadas), mancha hipotética dos Mottas (cenário C1 do PAE) e macrozonas do Plano Diretor como camadas leves, SINISA direto, inventário SNISB das seis barragens, frota SENATRAN e combustível ANP, internet ANATEL, INPE (PRODES/SISAM/Data Cube/CPTEC; DETER como lacuna estrutural), Plano Diretor LC 56/2022 com prazos do art. 289, indicadores no padrão decisão/fórmula/fontes/confiança/limitação, menu reestruturado (Água, rios e barragens; Território e cidade), camadas dos Mapas Temáticos em menu retrátil agrupado por tema e coletores mensais novos. Auditoria completa antes do zip registrada no relatório da versão.
 
 Versão v1.6 Beta, de 28/12/2026. Correção da auditoria da v1.5 ao vivo: degradação por bloco (um JSON ausente não derruba página nem IA, ausência declarada), pipeline de finanças (`financas.json` gerado dos históricos, IA enxergando finanças), régua única dos Mottas, avisos encerrados fora de vigentes, publicação à prova de deleção de `data/` (checklist + `scripts/conferir_publicacao.py`, coletor commita o que coletou e nunca deleta dado) e ícone do menu Água da cidade.
 

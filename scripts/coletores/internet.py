@@ -30,6 +30,10 @@ import urllib.parse
 import urllib.request
 import zlib
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comum import VERSAO, gravar_json, quantil_tipo7  # noqa: E402
 
 IBGE = "3518404"
 UA = {"User-Agent": "ObservatorioGuaratingueta-coletor/1.0"}
@@ -350,12 +354,18 @@ def velocidade_movel_qoe():
                 pass
 
     def stats(v):
-        v = sorted(v)
-        n = len(v)
-        return {"n_medicoes": n, "mediana_mbps": round(statistics.median(v), 2),
+        # Quantil tipo 7 padronizado (comum.quantil_tipo7) — antes era
+        # v[int(n*p)], estimador diferente do resto do repositório.
+        if not v:
+            return {"n_medicoes": 0, "mediana_mbps": None,
+                    "media_mbps": None, "p10_mbps": None, "p90_mbps": None,
+                    "metodo_quantil": "tipo 7 (interpolação linear)"}
+        return {"n_medicoes": len(v),
+                "mediana_mbps": round(quantil_tipo7(v, 50), 2),
                 "media_mbps": round(statistics.fmean(v), 2),
-                "p10_mbps": round(v[int(n * 0.10)], 2),
-                "p90_mbps": round(v[min(n - 1, int(n * 0.90))], 2)}
+                "p10_mbps": round(quantil_tipo7(v, 10), 2),
+                "p90_mbps": round(quantil_tipo7(v, 90), 2),
+                "metodo_quantil": "tipo 7 (interpolação linear)"}
 
     return {
         "zip_last_modified": info["last_modified"],
@@ -413,6 +423,7 @@ def main():
                 "censo": "2022",
             },
             "gerado_em": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+            "versao_ferramenta": VERSAO,
             "cobertura": {
                 "cobertura_movel_por_tecnologia_e_operadora":
                     f"capturada ({cob['periodo']}, % área/moradores/domicílios)",
@@ -489,14 +500,16 @@ def main():
             "Seção velocidade_movel_medida_qoe preservada da coleta anterior "
             "(rode com --qoe para atualizar).")
 
-    with open(args.saida, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    print(f"OK {args.saida}: cobertura {cob['periodo']}, "
-          f"BLF {blf['periodo']} ({blf['acessos_total']} acessos), "
-          f"móvel {mov['periodo']} ({mov['acessos_total']} acessos)",
-          file=sys.stderr)
+    # v1.8: gravação comum + retorno dict padrão de executar_fontes.
+    gravou = gravar_json(args.saida, dados)
+    detalhe = (f"internet: cobertura {cob['periodo']}, "
+               f"BLF {blf['periodo']} ({blf['acessos_total']} acessos), "
+               f"móvel {mov['periodo']} ({mov['acessos_total']} acessos)")
+    print(f"OK {args.saida}: {detalhe} (mudou: {gravou})", file=sys.stderr)
+    return {"detalhe": detalhe, "novos": 0,
+            "atualizados": 1 if gravou else 0, "descartados": 0}
 
 
 if __name__ == "__main__":
-    main()
+    _r = main()
+    sys.exit(0 if isinstance(_r, dict) else (_r or 0))

@@ -11,15 +11,17 @@ Saídas: um arquivo .html por página na raiz do repositório.
 
 Uso: python3 scripts/gerar_paginas.py
 """
+import html
+import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.7.1 Beta'
+VERSAO = 'v1.8 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.7.1-beta'
+ASSET_VERSAO = '1.8-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -95,6 +97,129 @@ MENU = [
 ]
 
 
+BASE_URL = 'https://tittao.github.io/observatorio-guaratingueta/'
+
+# Resumo estático mínimo por página (frente A, v1.8): alimenta a meta
+# description, o Open Graph/Twitter, o JSON-LD e o bloco <noscript>.
+# Sem isso, buscador, leitor sem JavaScript e IA auditora só enxergam a
+# casca vazia — o conteúdo dinâmico é montado por assets/js/app.js a
+# partir de data/*.json. Editar aqui, nunca nos HTML gerados.
+# slug: (descrição, [principais temas])
+RESUMOS = {
+    'hoje': ('Leitura do dia de Guaratinguetá (SP): previsão, chuva medida, rios, alertas e semáforos de risco cruzados, com fonte e limitação declaradas.',
+             ['Previsão e avisos do INMET', 'Chuva medida (ANA/CEMADEN)', 'Rio Paraíba e Barragem dos Mottas', 'Semáforos de risco: chuva, alagamento, rio e calor']),
+    'meu-bairro': ('Consulta por bairro e setor censitário de Guaratinguetá: população, risco e serviços do entorno, com a limitação do recorte declarada.',
+                   ['Setor censitário e população', 'Risco e suscetibilidade no entorno', 'Equipamentos e serviços próximos']),
+    'dashboard': ('Painel de indicadores de Guaratinguetá em blocos: clima, chuva, rios, território e cidade, um indicador por bloco com fonte e período.',
+                  ['Clima e chuva', 'Rios e reservatórios', 'Território e indicadores municipais']),
+    'mapas': ('Mapas temáticos de Guaratinguetá: limite municipal, setores, cursos d’água, áreas protegidas, suscetibilidade e camadas do Plano Diretor.',
+              ['Camadas agrupadas por tema', 'Suscetibilidade IPT/CPRM', 'Áreas protegidas e APP', 'Plano Diretor e macrozonas']),
+    'chuva': ('Chuva medida em Guaratinguetá: série histórica ANA 58204000, acumulados, percentis, normais de referência e comparador de anos.',
+              ['Série histórica medida (ANA/CEMADEN)', 'Acumulados e percentual do normal', 'Comparador de anos', 'Falhas de leitura declaradas, nunca zero']),
+    'rios': ('Rios e represas de Guaratinguetá: nível e vazão do rio Paraíba, Piagui e reservatórios, com percentil da própria série.',
+             ['Nível e vazão do Paraíba', 'Reservatórios e defasagem', 'Percentil não é cota de alerta']),
+    'mottas': ('Barragem dos Mottas, em Guaratinguetá: cota atual, distância ao extravasamento, PSB 2022, mancha hipotética C1 e divergência de datum declarada.',
+               ['Cota atual e régua de risco', 'Plano de Segurança da Barragem (2022)', 'Mancha hipotética do cenário C1', 'Régua x cota e datum divergente']),
+    'piagui': ('Barragem Piagui e o arroz de Guaratinguetá: maior produção municipal de arroz de SP, último pôlder paulista, inventário SNISB e recortes de área.',
+               ['Pôlder e produção de arroz', 'Inventário SNISB das barragens', 'Áreas por recorte, sem misturar']),
+    'jardim-rony': ('Jardim Rony e o pôlder urbano de Guaratinguetá: diques e bombas de drenagem desde o Decreto 2.914/1973 e o retorno do Paraíba e do ribeirão.',
+                    ['Diques e bombas de drenagem', 'Histórico desde 1973', 'Cheia urbana e retorno dos cursos d’água']),
+    'rio-paraiba-vivo': ('Rio Paraíba vivo em Guaratinguetá: nível, vazão, qualidade da água e vida no rio, com fonte, período e limitação de cada dado.',
+                         ['Nível e vazão', 'Qualidade da água (CETESB/SAEG)', 'Estudos rotulados como estudo']),
+    'agua-da-cidade': ('Água da cidade em Guaratinguetá: abastecimento, esgoto e saneamento (SAEG/SINISA), com divergências entre fontes declaradas lado a lado.',
+                       ['Abastecimento e esgoto', 'SINISA direto, com hash de proveniência', 'Divergências entre fontes sem média inventada']),
+    'alertas': ('Alertas e desastres em Guaratinguetá: avisos vigentes do INMET, monitoramento CEMADEN, histórico de desastres e emergências 199/193.',
+                ['Avisos INMET vigentes e encerrados', 'Pluviômetros CEMADEN', 'Atlas de Desastres e PLANCON', 'Sem feed oficial da Defesa Civil municipal integrado']),
+    'territorio': ('Território de Guaratinguetá: população, setores censitários, vulnerabilidade IPVS/SEADE agregada, uso do solo e ocupação.',
+                   ['Censo 2022 por setor e bairro', 'IPVS 2022 agregado', 'Uso e cobertura do solo (MapBiomas)']),
+    'mata-restauracao': ('Mata e restauração em Guaratinguetá: cobertura vegetal por método, áreas protegidas, potencial de restauração e PMMA sem meta inventada.',
+                         ['Cobertura vegetal por método e ano', 'Unidades de conservação e APA', 'Restauração e PMMA']),
+    'obras-planos': ('Obras e planos de Guaratinguetá: Plano Diretor LC 56/2022 e prazos, planos municipais e frentes de trabalho com suas limitações.',
+                     ['Plano Diretor e prazos do art. 289', 'Planos municipais integrados', 'Lacunas declaradas com rota']),
+    'simulacao': ('Simulação de exposição em Guaratinguetá: triagem por proximidade de setor censitário a curso d’água — não é previsão de inundação.',
+                  ['Triagem de exposição', 'Premissas e fórmula na tela', 'Sem modelo hidráulico: limitação declarada']),
+    'cronograma': ('Cronograma operacional de Guaratinguetá: clima por frente de trabalho — céu aberto, altura, terra, escavação, pavimentação e drenagem.',
+                   ['Previsão por frente de trabalho', 'Impacto do clima em cada frente', 'Segurança do trabalho (NRs)']),
+    'relatorios': ('Central de Relatórios do Observatório de Guaratinguetá: relatórios para leigos com tabelas, conclusão, limitações e referências ABNT.',
+                   ['Relatórios por tema e bairro', 'Tabelas e conclusão em linguagem comum', 'Limitações e referências ABNT']),
+    'dados-brutos': ('Baixar dados brutos do Observatório de Guaratinguetá: JSON e GeoJSON públicos com formato, tamanho, data, fonte e licença.',
+                     ['Snapshots data/*.json', 'Séries históricas completas', 'Camadas data/geografia/*.geojson', 'Registro de fontes e status das coletas']),
+    'ia': ('Pergunte aos dados do Observatório de Guaratinguetá: chat de IA sobre a base pública, citando fonte, período e limitação de cada resposta.',
+           ['Perguntas sobre a base pública', 'Resposta com fonte e limitação', 'Sem chave do visitante']),
+    'indicadores': ('Indicadores municipais de Guaratinguetá: educação, saúde, assistência, segurança, emprego, infraestrutura, ambiente e finanças, cruzados com risco.',
+                    ['Educação, saúde e assistência', 'Segurança, emprego e finanças municipais', 'Infraestrutura e ambiente', 'Cruzamentos com risco e suas limitações']),
+    'conecte-ia': ('Conecte sua IA pessoal à base do Observatório de Guaratinguetá: manual de interpretação, llms.txt e dados brutos sem cadastro.',
+                   ['Manual obrigatório de interpretação', 'Dados brutos sem cadastro', 'Regras: sem leitura não é zero; medição x modelo']),
+    'metodologia': ('Metodologia e fontes do Observatório de Guaratinguetá: como os dados são coletados e cruzados, limitações, governança e como citar.',
+                    ['Fontes com data da última atualização', 'Limitações declaradas', 'Governança e canal de correção', 'Como citar (ABNT)']),
+}
+
+
+def esc(texto):
+    return html.escape(texto, quote=True)
+
+
+def resumo_estatico_html(slug, titulo):
+    """Bloco <noscript>: título, descrição, temas e aviso de conteúdo
+    dinâmico. É o que leitor sem JS, buscador e IA auditora enxergam;
+    com JS, o app.js substitui o #conteudo inteiro e nada duplica."""
+    descricao, temas = RESUMOS[slug]
+    itens = ''.join(f'<li>{esc(t)}</li>' for t in temas)
+    return (f'<noscript><section class="container py-3">'
+            f'<h2>{esc(titulo)} — Observatório de Guaratinguetá</h2>'
+            f'<p>{esc(descricao)}</p>'
+            f'<p><strong>Principais temas desta página:</strong></p><ul>{itens}</ul>'
+            f'<p><strong>Conteúdo dinâmico:</strong> os valores, gráficos e mapas '
+            f'desta página são carregados no navegador a partir de arquivos de '
+            f'dados públicos (data/*.json) e exigem JavaScript. Sem JavaScript, '
+            f'veja o <a href="dados-brutos.html">download dos dados brutos</a>, a '
+            f'<a href="metodologia.html">metodologia e as fontes</a> e o '
+            f'<a href="manual-ia.md">manual de interpretação</a>. '
+            f'Versão {VERSAO}, {DATA_VERSAO}. Licença MIT.</p>'
+            f'</section></noscript>')
+
+
+def bloco_metodologia_html():
+    """Âncoras estáveis + governança curta, fora do #conteudo (que o
+    app.js substitui): #limitacoes, #como-citar e #governanca existem
+    com ou sem JavaScript, sem página nova."""
+    versao_sem_v = VERSAO.lstrip('v')
+    return (
+        '<section class="container py-3" id="governanca">\n'
+        '<h2 class="h4">Governança</h2>\n'
+        f'<p class="leitura">O Observatório de Guaratinguetá ({VERSAO}, {DATA_VERSAO}) '
+        'é mantido por Cristoferson Vila Nova Fontes, com código e dados sob licença MIT. '
+        'A coleta é autônoma (GitHub Actions, rotinas rápida, diária e mensal; o '
+        'agendamento pode atrasar) e o estado real de cada fonte está em '
+        '<a href="data/status.json">data/status.json</a> e '
+        '<a href="data/fontes-registro.json">data/fontes-registro.json</a> — confira a '
+        'data do dado antes de usar. Achou erro ou conhece fonte melhor? Use o botão de '
+        'correção no rodapé desta página. Histórico de versões e documentação em '
+        '<a href="docs/README.md">docs/</a>.</p>\n'
+        '<h2 class="h4" id="limitacoes">Limitações (resumo)</h2>\n'
+        '<ul class="leitura">\n'
+        '<li>Sem leitura não é zero: campo vazio é ausência de medição; 2021/2022 têm '
+        'falhas longas na ANA 58204000.</li>\n'
+        '<li>Medição x modelo: chuva oficial é medida (ANA/CEMADEN); ERA5/Open-Meteo e '
+        'normais são modelo rotulado.</li>\n'
+        '<li>Percentil é posição na própria série, não cota oficial de alerta; régua e '
+        'cota dos Mottas não se convertem sem levantamento oficial.</li>\n'
+        '<li>Não há feed oficial de alertas da Defesa Civil municipal integrado: as '
+        'fontes de alerta vigentes são INMET e CEMADEN.</li>\n'
+        '<li>Simulação é triagem de exposição, não previsão de inundação; cruzamentos '
+        'parciais são declarados parciais, sem índice composto inventado.</li>\n'
+        '</ul>\n'
+        '<h2 class="h4" id="como-citar">Como citar</h2>\n'
+        '<p class="leitura">FONTES, Cristoferson Vila Nova. <em>Observatório de '
+        'Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão '
+        f'{versao_sem_v}, {DATA_VERSAO}. Disponível em: '
+        f'<a href="{BASE_URL}">{BASE_URL}</a>. Acesso em: [data]. Cite também a fonte '
+        'original do dado (ANA, INMET, IBGE etc.), indicada em cada bloco; cada página '
+        'tem ainda o botão “Cite esta página” (ABNT) no topo, com JavaScript.</p>\n'
+        '</section>\n')
+
+
+
 def menu_html():
     """Menu Bootstrap: botão HOJE em destaque + dropdown por categoria."""
     partes = [
@@ -115,7 +240,7 @@ def menu_html():
     return ''.join(partes)
 
 
-def pagina_html(slug, titulo):
+def pagina_html(slug, arquivo, titulo):
     """Casca completa de uma página. Conteúdo vem do app.js.
 
     Leaflet/Chart.js só entram onde a página usa (PAGINAS_COM_MAPA /
@@ -133,6 +258,19 @@ def pagina_html(slug, titulo):
                   'dist/chart.umd.min.js"></script>\n' if com_grafico else '')
     js_mapa = ('<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">'
                '</script>\n' if com_mapa else '')
+    descricao, _temas = RESUMOS[slug]
+    titulo_completo = f'{titulo} — Observatório de Guaratinguetá'
+    url_pagina = BASE_URL + ('' if arquivo == 'index.html' else arquivo)
+    json_ld = json.dumps({
+        '@context': 'https://schema.org', '@type': 'WebPage',
+        'name': titulo_completo, 'description': descricao,
+        'url': url_pagina, 'inLanguage': 'pt-BR', 'version': VERSAO,
+        'isPartOf': {'@type': 'WebSite', 'name': 'Observatório de Guaratinguetá',
+                     'url': BASE_URL},
+        'author': {'@type': 'Person', 'name': 'Cristoferson Vila Nova Fontes'},
+        'license': 'https://opensource.org/licenses/MIT',
+    }, ensure_ascii=False)
+    bloco_extra = bloco_metodologia_html() if slug == 'metodologia' else ''
     return f'''<!DOCTYPE html>
 <!-- Gerado por scripts/gerar_paginas.py — não editar à mão.
      Conteúdo: assets/js/app.js (função da página "{slug}"). Dados: data/*.json.
@@ -141,7 +279,20 @@ def pagina_html(slug, titulo):
      nos Mottas) e llms.txt. Dados brutos: dados-brutos.html. Achou erro ou tem
      sugestão? Log claro para cristoferson@guaratingueta.sp.gov.br. Obrigado. -->
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{titulo} — Observatório de Guaratinguetá</title>
+<title>{esc(titulo_completo)}</title>
+<meta name="description" content="{esc(descricao)}">
+<meta name="author" content="Cristoferson Vila Nova Fontes">
+<link rel="canonical" href="{url_pagina}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Observatório de Guaratinguetá">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{esc(titulo_completo)}">
+<meta property="og:description" content="{esc(descricao)}">
+<meta property="og:url" content="{url_pagina}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{esc(titulo_completo)}">
+<meta name="twitter:description" content="{esc(descricao)}">
+<script type="application/ld+json">{json_ld}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -156,12 +307,14 @@ def pagina_html(slug, titulo):
 <div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">{menu_html()}</ul></div></div></nav>
 <!-- h1 único da casca enquanto carrega; o app.js substitui o #conteudo
      inteiro (com o h1 da página) ao renderizar — nunca há dois h1. -->
-<main id="conteudo" tabindex="-1"><h1 class="visually-hidden">{titulo}</h1><p class="text-muted">Carregando dados…</p></main>
+<main id="conteudo" tabindex="-1"><h1 class="visually-hidden">{esc(titulo)}</h1><p class="text-muted">Carregando dados…</p>{resumo_estatico_html(slug, titulo)}</main>
+{bloco_extra}
 <footer class="rodape"><div class="rodape-versao">Observatório de Guaratinguetá · <strong>{VERSAO}</strong> · {DATA_VERSAO} · Licença MIT</div>
 Dados: ANA, CEMADEN, INMET, CPTEC/INPE, SP Águas/SIBH, ONS, Sedec/MIDR, IBGE, SEADE, MapBiomas, FBDS, IPT/CPRM,
 DataGEO SP, CNUC/MMA, CETESB, SAEG, SINISA, SNISB/ANA, INPE, ANATEL, SENATRAN, ANP, ACEVP/Mapas do Vale ·
 Modelo rotulado: ERA5/Open-Meteo (CC BY 4.0) · Base cartográfica © OpenStreetMap, satélite Esri ·
 Autor: Cristoferson Vila Nova Fontes
+<div class="mt-2 nao-imprimir"><a href="metodologia.html#limitacoes">Limitações</a> · <a href="metodologia.html#como-citar">Como citar</a> · <a href="metodologia.html#governanca">Governança</a></div>
 <div class="mt-2 nao-imprimir"><button type="button" class="btn btn-outline-primary btn-sm btn-correcao" data-bs-toggle="modal" data-bs-target="#modal-correcao"><i class="bi bi-pencil-square" aria-hidden="true"></i> Algum dado está errado? Proponha a correção</button></div></footer>
 <!-- Janela flutuante de correção: redige e envia na própria página,
      pelo Worker; nunca abre o aplicativo de e-mail do visitante. -->
@@ -195,11 +348,29 @@ A mensagem vai direto para o autor, sem abrir seu aplicativo de e-mail.</p>
 
 
 def main():
+    faltando = [slug for slug, _a, _t in PAGINAS if slug not in RESUMOS]
+    if faltando:
+        raise SystemExit(f'RESUMOS sem descrição para: {faltando}')
     for slug, arquivo, titulo in PAGINAS:
         caminho = os.path.join(RAIZ, arquivo)
         with open(caminho, 'w', encoding='utf-8') as f:
-            f.write(pagina_html(slug, titulo))
+            f.write(pagina_html(slug, arquivo, titulo))
         print('gerada', arquivo)
+    # sobre.html é só redirect para Metodologia (nome antigo da página);
+    # gerado aqui para não regredir meta/conteúdo estático.
+    descricao, _temas = RESUMOS['metodologia']
+    sobre = (
+        '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">'
+        '<meta http-equiv="refresh" content="0; url=metodologia.html">'
+        '<title>Metodologia e Fontes — Observatório de Guaratinguetá</title>'
+        f'<meta name="description" content="{esc(descricao)}">'
+        f'<link rel="canonical" href="{BASE_URL}metodologia.html">'
+        '</head><body><p>Esta página mudou para '
+        '<a href="metodologia.html">Metodologia e Fontes</a> '
+        f'({VERSAO}, {DATA_VERSAO}).</p></body></html>\n')
+    with open(os.path.join(RAIZ, 'sobre.html'), 'w', encoding='utf-8') as f:
+        f.write(sobre)
+    print('gerada sobre.html (redirect)')
 
 
 if __name__ == '__main__':
