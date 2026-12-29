@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.18 Beta'
+VERSAO = 'v1.19 Beta'
 DATA_VERSAO = '29/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.18-beta'
+ASSET_VERSAO = '1.19-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -42,7 +42,7 @@ PAGINAS = [
     ('chuva', 'chuva.html', 'Chuva'),
     ('rios', 'rios.html', 'Rios e Represas'),
     ('mottas', 'mottas.html', 'Barragem dos Mottas'),
-    ('piagui', 'piagui.html', 'Barragem Piagui e o arroz'),
+    ('piagui', 'piagui.html', 'Rio Piagui e a Barragem Piagui'),
     ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano'),
     ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado'),
     ('extracao-areia', 'extracao-areia.html', 'Extração de areia Roseira–Guaratinguetá'),
@@ -83,7 +83,7 @@ MENU = [
     ('Água, rios e barragens', 'bi-droplet-half', [
         ('rios', 'rios.html', 'Rios e Represas', 'bi-tsunami'),
         ('mottas', 'mottas.html', 'Barragem dos Mottas', 'bi-bricks'),
-        ('piagui', 'piagui.html', 'Barragem Piagui e o arroz', 'bi-water'),
+        ('piagui', 'piagui.html', 'Rio Piagui e a barragem', 'bi-water'),
         ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano', 'bi-house-exclamation'),
         ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-droplet'),
         ('extracao-areia', 'extracao-areia.html', 'Extração de areia', 'bi-cone-striped'),

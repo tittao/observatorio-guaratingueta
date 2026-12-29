@@ -154,3 +154,42 @@ Antes de fechar uma página, conferir no resultado renderizado:
 - [ ] A cor do tema aparece com parcimônia e a hierarquia se lê
       em preto e branco.
 - [ ] Em 360 px de largura, nada estoura e nenhum gráfico some.
+
+## 10. Adendo v1.19: o cartão frase
+
+A v1.18 padronizou o cartão, mas as páginas temáticas que nasceram
+antes dela (História do Vale, Extração de Areia) seguiram com o modelo
+antigo: rótulo em caixa alta, número gigante colorido e texto miúdo
+embaixo. O autor reprovou nos prints: o cartão não diz nada para quem
+lê. A v1.19 aposenta esse modelo nas páginas temáticas e cria o
+cartão frase (`cartaoFrase` no app.js):
+
+1. Cabeçalho: ícone e selo curto do tema, como no cartão v1.18.
+2. Frase manchete: uma frase completa com sentido, em linguagem
+   comum (campo `frase` do dado). O número principal mora dentro da
+   frase, destacado em negrito na cor do tema (campo `destaque`,
+   que precisa ser trecho literal da frase). Não há número gigante
+   solto: quem lê só a frase já entendeu o cartão.
+3. Contexto: a nota do dado, como no cartão v1.18.
+4. Visualização quando o dado tem: barras de canvas, comparação em
+   CSS com unidade qualquer (`comparacao-unidade` e `barras-css`,
+   via `barrasUnidade`), proporção ou medidor. Cartão de fato
+   qualitativo ou de estado (convenção vencida, posição honesta da
+   cidade) pode viver só da frase, desde que a frase carregue o fato.
+5. Rodapé: fonte da página, como no cartão v1.18.
+
+Regras que nascem com o adendo:
+
+- Grade de mosaico fecha a linha de 12 sem buraco (`spansGrade`):
+  fileiras de 3 em p4; última fileira com 2 vira p6 + p6; com 1,
+  p12; com mais de 4 cartões, a primeira fileira é herói p8 + p4.
+- Gráfico de série em página temática tem altura editorial contida
+  (`grafico-serie`, 180 px) e não se repete em tabela aberta embaixo:
+  os valores moram na tabela recolhível que o próprio gráfico gera.
+  Série de até 4 pontos vira barras, nunca linha.
+- Um mesmo número medido tem uma apresentação canônica por página.
+  Bloco incorporado de outra página não repete o cartão principal
+  do hospedeiro (caso da vazão do Paraíba em Rios, v1.19).
+- Página temática declara sua ordem editorial no subtítulo: o que
+  vem primeiro é o assunto; o resto é complementar e diz que é
+  complementar (caso do arroz no Piagui, v1.19).

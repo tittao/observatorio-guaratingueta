@@ -723,11 +723,42 @@ function blocoMacrodrenagem(planos) {
 }
 
 /* ================= HOJE ================= */
+/* Fase da lua (v1.19): a base não tem coletor de lua; a fase é
+   cálculo astronômico determinístico, declarado como cálculo no
+   próprio cartão, nunca como medição. Ciclo sinódico de
+   29,530588853 dias a partir da lua nova de 06/01/2000, 18h14 UTC. */
+function faseLua(agora = new Date()) {
+  const sinodico = 29.530588853;
+  const novaRef = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
+  const idade = (((agora.getTime() / 86400000 - novaRef) % sinodico) + sinodico) % sinodico;
+  const iluminada = (1 - Math.cos(2 * Math.PI * idade / sinodico)) / 2 * 100;
+  const nome = idade < 1.0 ? 'Lua nova'
+    : idade < 6.4 ? 'Lua crescente'
+    : idade < 8.4 ? 'Quarto crescente'
+    : idade < 13.8 ? 'Crescente gibosa'
+    : idade < 15.8 ? 'Lua cheia'
+    : idade < 21.1 ? 'Minguante gibosa'
+    : idade < 23.1 ? 'Quarto minguante'
+    : idade < 28.5 ? 'Lua minguante' : 'Lua nova';
+  return {idade, iluminada, nome};
+}
 async function paginaHoje() {
   const [chuva, rios, reserv, alertas, clima, cem, planos, fontes] = await Promise.all(
     ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'cemaden', 'planos', 'fontes'].map(dados));
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const vig = avisosVigentes(alertas);
+  const comp = rios.sibh['2D-006'];
+  /* Piagui na Hoje (v1.19): mesma régua de fallback da página do rio,
+     bloco atual com vazão ou último dia da série com vazão. */
+  const piaSerie = (rios.piagui.serie || []).filter(l => l && l[2] !== null && l[2] !== undefined);
+  const piaUlt = piaSerie.at(-1);
+  const piaTem = rios.piagui.atual && rios.piagui.atual.vazao_media !== null && rios.piagui.atual.vazao_media !== undefined;
+  const piaVazao = piaTem ? rios.piagui.atual.vazao_media : piaUlt?.[2];
+  const piaNivel = piaTem ? rios.piagui.atual.nivel_medio : piaUlt?.[1];
+  const piaData = piaTem ? rios.piagui.atual.data : piaUlt?.[0];
+  const dcLista = Array.isArray(alertas.defesa_civil) ? alertas.defesa_civil : [];
+  const dcUltimo = dcLista.length ? dcLista[dcLista.length - 1] : null;
+  const lua = faseLua();
   const maisGrave = vig.find(v => v.severidade === 'Grande Perigo') || vig.find(v => v.severidade === 'Perigo') || vig[0];
   $('#conteudo').innerHTML = `
     <h1>Guaratinguetá hoje</h1>
@@ -741,7 +772,11 @@ async function paginaHoje() {
       <strong>${vig.length} avisos do INMET vigentes</strong> para Guaratinguetá. Mais grave: ${esc(maisGrave.descricao)} — ${esc(maisGrave.severidade)},
       de ${fmtDataHora(maisGrave.inicio)} a ${fmtDataHora(maisGrave.fim)}.
       <a href="alertas.html">Ver todos</a></div>` : '<div class="alert alert-success">Nenhum aviso do INMET vigente neste momento (vigência conferida pela sua data/hora).</div>'}
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+    ${dcUltimo ? `<div class="card-obs"><div class="rotulo"><i class="bi bi-megaphone"></i> Defesa Civil: último aviso por SMS (40199)</div>
+      <div class="leitura"><strong>${dataBR(String(dcUltimo.data_hora).slice(0, 10))} às ${esc(String(dcUltimo.data_hora).slice(11, 16))}:</strong> ${esc(dcUltimo.texto)}</div>
+      <div class="leitura">O SMS não traz vigência estruturada: este é o aviso mais recente guardado no snapshot, não um aviso necessariamente vigente agora. São ${dcLista.length} avisos guardados desde out/2026, todos em <a href="alertas.html">Alertas e Desastres</a>.</div>
+      ${fonte(alertas.meta)}</div>` : ''}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
       ${card('Chuva acumulada — mês' + (mesEhParcial(a.mes) ? ' (parcial)' : ''), textoMesTotal(a.mes),
         `${textoMesPctNormal(a.mes)} de ${(MESES_L[a.mes.mes - 1] || '—')} (normal ${nf(a.mes.normal_mm, 0)} mm) em ${a.mes.dias_com_leitura} dias com leitura. ${badge(estagioChuva(a.mes.pct_normal))}`,
         chuva.meta, 'chuva.html')}
@@ -749,11 +784,18 @@ async function paginaHoje() {
         `${nf(a.pct_normal_anual, 0)}% da normal anual modelada; ${a.ano.dias_25mm} dias ≥ 25 mm e ${a.ano.dias_50mm} dias ≥ 50 mm no ano.`,
         chuva.meta, 'chuva.html')}
       ${card('Rio Paraíba do Sul — vazão', `${nf(par.atual.vazao_media, 0)} m³/s`,
-        `Nível médio ${nf(par.atual.nivel_medio / 100, 2)} m em ${dataBR(par.atual.data)}; percentil ${nf(par.vazao_percentil_geral, 0)} da série desde 2018 e ${nf(par.vazao_percentil_mes, 0)} para o mês. ${badge(estagioPercentil(par.vazao_percentil_geral))}`,
+        `Nível médio ${nf(par.atual.nivel_medio / 100, 2)} m em ${dataBR(par.atual.data)}; percentil ${nf(par.vazao_percentil_geral, 0)} da série desde 2018 e ${nf(par.vazao_percentil_mes, 0)} para o mês. ${badge(estagioPercentil(par.vazao_percentil_geral))}
+        Segunda régua do mesmo rio, a do SIBH no Rio Comprido, marcava ${nf(comp.atual.valor_convertido, 0)} cm em ${dataBR(comp.atual.data)}.`,
         par.meta, 'rios.html')}
       ${card('Barragem dos Mottas — cota', `${nf(mot.atual.valor_convertido, 2)} m`,
         `Máxima do dia ${nf(mot.atual.max_convertido, 2)} m, a ${nf(mot.distancia_extravasamento_m, 2)} m do extravasamento (582,14 m). Percentil ${nf(mot.percentil_atual, 0)} desde mai/2025.`,
         mot.meta, 'rios.html')}
+      ${piaVazao !== undefined && piaVazao !== null ? card('Rio Piagui: vazão', `${nf(piaVazao, 2)} m³/s`,
+        `Nível médio ${nf(Number(piaNivel) / 100, 2)} m em ${dataBR(piaData)} na estação ANA 58212150 (PCH Lavrinhas); percentil ${nf(rios.piagui.vazao_percentil_geral, 0)} da série desde 2024. É o rio que a Barragem Piagui regulariza.`,
+        rios.piagui.meta, 'piagui.html') : ''}
+      ${card('Lua de hoje', lua.nome,
+        `${nf(lua.iluminada, 0)}% do disco iluminado; idade da lua de ${nf(lua.idade, 1)} dias no ciclo de 29,5 dias.`,
+        {fonte: 'Cálculo astronômico feito no navegador (ciclo sinódico de 29,53 dias; lua nova de referência em 06/01/2000)', periodo: 'calculado na visita, para o dia de hoje'}, null)}
     </div>
     ${blocoRecorde(chuva)}
     ${blocoTamandare(planos, rios, cem, chuva, fontes)}
@@ -946,6 +988,87 @@ function ligarVizNumeros(numeros, prefixo) {
       {indexAxis: 'y', unidade: n.viz.unidade || '', yMin: 0, maxTicks: 6});
   });
 }
+
+/* ===== v1.19: cartão frase (adendo do sistema de design) =====
+   A manchete é uma frase com sentido e o número mora dentro dela,
+   destacado na cor do tema (campo destaque do dado). A visualização,
+   quando o dado tem, vem embaixo: barras de canvas, comparação em
+   CSS com unidade qualquer, proporção ou medidor. Substitui o modelo
+   de rótulo + número gigante colorido + texto miúdo, reprovado pelo
+   autor nos prints da v1.18 (História do Vale, Extração de Areia). */
+function barrasUnidade(itens, unidade = '', casas = 0) {
+  const max = Math.max(...itens.map(i => Number(i[1]) || 0), 0) || 1;
+  return `<div class="barras-unidade">${itens.map(([rot, v], j) => `
+    <div class="bu-linha"><span class="bu-rotulo">${esc(rot)}</span>
+      <span class="bu-trilha"><span class="bu-preenche${j > 0 ? ' bu-b' : ''}" style="width:${Math.max(1.5, 100 * (Number(v) || 0) / max)}%"></span></span>
+      <span class="bu-valor">${nf(v, casas)}${unidade ? ' ' + esc(unidade) : ''}</span></div>`).join('')}</div>`;
+}
+function vizFraseHTML(n, prefixo, i) {
+  const v = n.viz; if (!v) return '';
+  if (v.tipo === 'barras')
+    return `<div class="viz-zona"><div class="grafico-mini"><canvas id="viz-${prefixo}-${i}"></canvas></div></div>`;
+  if (v.tipo === 'barras-css')
+    return `<div class="viz-zona">${barrasUnidade(v.itens || [], v.unidade || '', v.casas ?? 0)}</div>`;
+  if (v.tipo === 'comparacao-unidade')
+    return `<div class="viz-zona">${barrasUnidade([v.a, v.b], v.unidade || '', v.casas ?? 0)}</div>`;
+  if (v.tipo === 'comparacao')
+    return `<div class="viz-zona">${barraComp(v.a[0], v.a[1], v.b[0], v.b[1], v.max || null)}</div>`;
+  if (v.tipo === 'proporcao') {
+    const pct = Math.min(100, 100 * (Number(v.valor) || 0) / (Number(v.total) || 1));
+    const fmt = x => v.decimal ? nf(x, 1) : ni(x);
+    return `<div class="viz-zona viz-proporcao"><div class="progress" role="img"
+      aria-label="${esc(v.rotulo || '')}: ${fmt(v.valor)} de ${fmt(v.total)}">
+      <div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="viz-rotulo"><strong>${fmt(v.valor)} de ${fmt(v.total)}</strong> ${esc(v.rotulo || '')} (${nf(pct, 1)}%)</div></div>`;
+  }
+  if (v.tipo === 'medidor') {
+    const pct = Math.min(100, 100 * (Number(v.valor) || 0) / (Number(v.max) || 1));
+    return `<div class="viz-zona viz-proporcao"><div class="progress" role="img"
+      aria-label="${esc(v.rotulo || '')}: ${nf(v.valor, 1)} de ${nf(v.max, 0)}">
+      <div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="viz-rotulo"><strong>${nf(v.valor, 1)} de ${nf(v.max, 0)}</strong> ${esc(v.rotulo || '')}</div></div>`;
+  }
+  return '';
+}
+function fraseComDestaque(n) {
+  const f = esc(n.frase || '');
+  if (!n.destaque) return f;
+  const d = esc(n.destaque);
+  const pos = f.indexOf(d);
+  if (pos < 0) return f;
+  return f.slice(0, pos) + `<strong class="frase-num">${d}</strong>` + f.slice(pos + d.length);
+}
+function cartaoFrase(n, prefixo, i, span, meta) {
+  return `<div class="painel ${span} cartao-frase"><div class="cartao-cab">
+      <i class="bi ${esc(n.icone || 'bi-grid')}" aria-hidden="true"></i>
+      <span class="rotulo">${esc(n.rotulo)}</span></div>
+    <div class="frase">${fraseComDestaque(n)}</div>
+    ${n.nota ? `<div class="cartao-contexto">${esc(n.nota)}</div>` : ''}
+    ${vizFraseHTML(n, prefixo, i)}
+    ${meta ? fonte(meta) : ''}</div>`;
+}
+/* Larguras que fecham a linha de 12 sem buraco: herói p8 + p4 quando
+   há mais de 4 cartões; depois fileiras de 3 (p4), última fileira com
+   2 vira p6 + p6 e com 1 vira p12. A v1.18 deixava a última fileira
+   com um p4 solitário e 8 colunas vazias (print da Educação). */
+function spansGrade(n) {
+  const spans = [];
+  let resto = n;
+  if (n > 4) { spans.push('p8', 'p4'); resto = n - 2; }
+  while (resto > 0) {
+    if (resto === 1) { spans.push('p12'); resto = 0; }
+    else if (resto === 2) { spans.push('p6', 'p6'); resto = 0; }
+    else { spans.push('p4', 'p4', 'p4'); resto -= 3; }
+  }
+  return spans;
+}
+function mosaicoFrases(numeros, prefixo, meta) {
+  const lista = numeros || [];
+  const spans = spansGrade(lista.length);
+  return `<div class="mosaico">${lista.map((n, i) => cartaoFrase(n, prefixo, i, spans[i], meta)).join('')}</div>`;
+}
+function ligarFrases(numeros, prefixo) { ligarVizNumeros(numeros, prefixo); }
+
 function cartaoNumero(n, prefixo, i, span) {
   return `<div class="painel ${span} cartao-v18"><div class="cartao-cab">
       <i class="bi ${esc(n.icone || 'bi-grid')}" aria-hidden="true"></i>
@@ -958,8 +1081,9 @@ function cartaoNumero(n, prefixo, i, span) {
 function mosaicoNumeros(numeros, prefixo) {
   const principais = (numeros || []).filter(n => n.principal !== false);
   const notas = (numeros || []).filter(n => n.principal === false);
+  const spans = spansGrade(principais.length);
   return `<div class="mosaico">${principais.map((n, i) =>
-      cartaoNumero(n, prefixo, (numeros || []).indexOf(n), i === 0 && principais.length > 4 ? 'p8' : 'p4')).join('')}</div>
+      cartaoNumero(n, prefixo, (numeros || []).indexOf(n), spans[i])).join('')}</div>
     ${notas.map(n => `<div class="nota-larga"><div class="rotulo">${esc(n.rotulo)}</div>
       <div class="cartao-contexto mb-0"><strong>${esc(n.valor)}.</strong> ${esc(n.nota)}</div></div>`).join('')}`;
 }
@@ -1258,10 +1382,10 @@ async function paginaChuva() {
       <p class="leitura">Em linguagem simples: <strong>${fraseAno}</strong>, ${fraseSolo} e ${fraseMes}${fraseMesesAnt}.
       Último dia fechado: <strong>${dataBR(a.data)}</strong>.</p>
       <div class="row g-3">
-        <div class="col-lg-4"><div class="border rounded p-3 h-100">
-          <div class="rotulo"><i class="bi bi-calendar3"></i> O ano de ${a.ano.ano} contra os outros anos</div>
-          <div class="valor">${nf(a.ano.total_mm, 0)} mm</div>
-          <div class="leitura">${posAno
+        <div class="col-lg-4"><div class="painel cartao-frase h-100">
+          <div class="cartao-cab"><i class="bi bi-calendar3"></i><span class="rotulo">O ano de ${a.ano.ano} contra os outros anos</span></div>
+          <div class="frase">${fraseAno}, com <strong class="frase-num">${nf(a.ano.total_mm, 0)} mm</strong> acumulados até ${dataBR(a.data).slice(0, 5)}.</div>
+          <div class="cartao-contexto">${posAno
             ? `${posAno}º maior acumulado até ${dataBR(a.data).slice(0, 5)} entre os ${compValidos.length} anos comparáveis
           (leitura em pelo menos ${minimo} dos ${decorridos} dias decorridos do ano; 2018 fica fora porque a série começa em dezembro e anos com falha longa também)${segundoAno ? `; ${posAno === 1 ? 'o segundo é' : 'o maior é'} ${posAno === 1 ? segundoAno.ano : compOrd[0].ano}, com ${nf(posAno === 1 ? segundoAno.acumulado_mm : compOrd[0].acumulado_mm, 0)} mm` : ''}.`
             : `Sem posição na comparação até a data: o ano tem ${a.ano.dias_com_leitura} dias com leitura e o critério pede pelo menos ${minimo} dos ${decorridos} dias decorridos. Sem leitura não é zero, por isso não forçamos um ranking.`}
@@ -1272,27 +1396,29 @@ async function paginaChuva() {
             ? `Já supera o maior ano fechado comparável da série (≥ 340 dias com leitura), ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm), ainda faltando dias para fechar o ano corrente.`
             : `O maior ano fechado comparável da série (≥ 340 dias com leitura) segue sendo ${maiorAnoCompleto.ano} (${nf(maiorAnoCompleto.total_mm, 0)} mm).`) : ''}
           Foram ${a.ano.dias_chuva} dias com chuva, ${a.ano.dias_25mm} dias fortes (≥ 25 mm) e ${plural(a.ano.dias_50mm, 'dia muito forte', 'dias muito fortes')} (≥ 50 mm).</div>
+          <div class="viz-zona">${barrasUnidade(compOrd.slice(0, 5).map(x => [String(x.ano), x.acumulado_mm]), 'mm')}</div>
           ${seloRisco(a.pct_normal_anual > 130 ? 2 : a.pct_normal_anual >= 100 ? 1 : 0,
             a.pct_normal_anual >= 100 ? 'ano já acima da normal de um ano inteiro: solo e rios respondem mais rápido' : 'ano ainda abaixo da normal anual')}
         </div></div>
-        <div class="col-lg-4"><div class="border rounded p-3 h-100">
-          <div class="rotulo"><i class="bi bi-calendar-month"></i> ${(MESES_L[a.mes.mes - 1] || '—')} contra os meses anteriores</div>
-          <div class="valor">${textoMesTotal(a.mes)} <span class="fs-6 text-muted">em ${a.mes.dias_com_leitura} dias com leitura</span></div>
-          <div class="leitura">${a.mes.pct_normal === null || a.mes.pct_normal === undefined
+        <div class="col-lg-4"><div class="painel cartao-frase h-100">
+          <div class="cartao-cab"><i class="bi bi-calendar-month"></i><span class="rotulo">${(MESES_L[a.mes.mes - 1] || '—')} contra os meses anteriores</span></div>
+          <div class="frase">O mês soma <strong class="frase-num">${mesTotalValor(a.mes) === null ? 'medição insuficiente' : nf(mesTotalValor(a.mes), 0) + ' mm'}</strong> em ${a.mes.dias_com_leitura} dias com leitura.</div>
+          <div class="cartao-contexto">${a.mes.pct_normal === null || a.mes.pct_normal === undefined
             ? `Percentual da normal não calculado: mês com menos de 25 dias de leitura não tem total mensal publicável (normal do mês: ${nf(a.mes.normal_mm, 0)} mm, modelo)`
             : `Isso é ${nf(a.mes.pct_normal, 0)}% da normal do mês inteiro (${nf(a.mes.normal_mm, 0)} mm, modelo)`}${mesParcial ? `, com o mês ainda parcial (${a.mes.dias_com_leitura} de ${a.mes.dias_no_mes} dias)` : ''}, com
           ${a.mes.dias_chuva} dias de chuva e maior dia de ${nf(a.mes.maior_dia_mm)} mm.
           Meses anteriores: ${mesesAnt.map(m => `${(MESES[m.mes - 1] || '—')}/${String(m.ano).slice(2)} ${textoMesTotal(m, 0)} (${textoMesPctNormal(m)})`).join('; ') || 'sem meses anteriores na série'}.
           ${mesmoMesAnt.length ? `Nos mesmos meses de anos anteriores com pelo menos 25 dias de leitura (mês parcial e 2021 sem leitura suficiente ficam fora): ${mesmoMesAnt.map(m => `${m.ano} ${nf(m.total_mm, 0)} mm`).join('; ')}.` : ''}</div>
+          <div class="viz-zona">${barrasUnidade([...mesesAnt, a.mes].filter(m => mesTotalValor(m) !== null).map(m => [`${MESES[m.mes - 1]}/${String(m.ano).slice(2)}`, mesTotalValor(m)]), 'mm')}</div>
           ${seloRisco(a.mes.pct_normal === null || a.mes.pct_normal === undefined ? 1 : a.mes.pct_normal > 130 ? 2 : a.mes.pct_normal > 110 ? 1 : 0,
             a.mes.pct_normal === null || a.mes.pct_normal === undefined ? 'mês parcial: sem percentual da normal até haver leitura suficiente'
               : a.mes.pct_normal > 110 ? 'mês acima do normal'
               : mesParcial ? 'mês ainda parcial'
               : a.mes.pct_normal >= 90 ? 'mês perto do normal' : 'mês abaixo do normal')}
         </div></div>
-        <div class="col-lg-4"><div class="border rounded p-3 h-100">
-          <div class="rotulo"><i class="bi bi-exclamation-triangle"></i> Alertas para ler estes números</div>
-          <ul class="leitura mb-2">
+        <div class="col-lg-4"><div class="painel cartao-frase h-100">
+          <div class="cartao-cab"><i class="bi bi-exclamation-triangle"></i><span class="rotulo">Alertas para ler estes números</span></div>
+          <ul class="cartao-contexto mb-2">
             <li><strong>${soloSaturado ? 'Solo encharcado' : solo30 > 200 ? 'Solo úmido' : 'Solo sem saturação'}:</strong> ${nf(solo30, 0)} mm em 30 dias e ${nf(solo90, 0)} mm em 90 dias. Acima de 300 mm em 30 dias
             (ou de 150 mm em 15 dias, a mesma régua de Hoje, Cronograma e Boletim) tratamos como solo saturado: a água não infiltra e vira enxurrada e cheia de córrego mais depressa.</li>
             ${cem96max && cem96max.acc_96h !== null && cem96max.acc_96h !== undefined ? `<li><strong>Chuva por bairro:</strong> maior acumulado CEMADEN em 96 h foi no ${esc(cem96max.nome_estacao)},
@@ -1314,12 +1440,25 @@ async function paginaChuva() {
     ${leituraMomento}
     ${blocoQCChuva(validacao, chuva)}
     <h2>Dados históricos</h2>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-      ${card('Acumulado do ano', `${nf(a.ano.total_mm)} mm`, `${nf(a.pct_normal_anual, 0)}% da normal anual; ${a.ano.dias_chuva} dias com chuva (≥ 0,2 mm) em ${a.ano.dias_com_leitura} dias com leitura.`, chuva.meta)}
-      ${card('Maior chuva diária da série', `${nf(chuva.extremos_diarios[0].mm)} mm`, `Em ${dataBR(chuva.extremos_diarios[0].data)}. Os 10 maiores dias somam ${nf(chuva.extremos_diarios.slice(0, 10).reduce((s, r) => s + r.mm, 0), 0)} mm.`, chuva.meta)}
-      ${card('Janela de 30 dias recorde', `${nf(chuva.janelas_recordes['30d'].total_mm)} mm`, `De ${dataBR(chuva.janelas_recordes['30d'].inicio)} a ${dataBR(chuva.janelas_recordes['30d'].fim)}. Encharcamento prolongado é o que antecede movimento de massa e cheia de várzea.`, chuva.meta)}
-      ${card('Sequências extremas', `${chuva.sequencia_chuvosa.dias} dias chovendo`,
-        `Maior sequência com chuva: ${dataBR(chuva.sequencia_chuvosa.inicio)} a ${dataBR(chuva.sequencia_chuvosa.fim)}. Maior sequência seca: ${chuva.sequencia_seca.dias} dias (${dataBR(chuva.sequencia_seca.inicio)} a ${dataBR(chuva.sequencia_seca.fim)}).`, chuva.meta)}
+    <div class="mosaico">
+      ${cartaoFrase({rotulo: 'Acumulado do ano', icone: 'bi-calendar3',
+        frase: `Em ${a.ano.ano} já choveu ${nf(a.ano.total_mm, 0)} mm, o que é ${nf(a.pct_normal_anual, 0)}% da normal de um ano inteiro.`,
+        destaque: `${nf(a.ano.total_mm, 0)} mm`,
+        nota: `${a.ano.dias_chuva} dias com chuva (≥ 0,2 mm) em ${a.ano.dias_com_leitura} dias com leitura.`,
+        viz: {tipo: 'comparacao-unidade', unidade: 'mm', casas: 0, a: ['Ano até agora', a.ano.total_mm], b: ['Normal anual (modelo)', normalAnual]}}, 'chuva-hist', 0, 'p3', chuva.meta)}
+      ${cartaoFrase({rotulo: 'Maior chuva diária da série', icone: 'bi-cloud-rain-heavy',
+        frase: `A maior chuva em um único dia na série foi de ${nf(chuva.extremos_diarios[0].mm, 0)} mm, em ${dataBR(chuva.extremos_diarios[0].data)}.`,
+        destaque: `${nf(chuva.extremos_diarios[0].mm, 0)} mm`,
+        nota: `Os 10 maiores dias somam ${nf(chuva.extremos_diarios.slice(0, 10).reduce((s, r) => s + r.mm, 0), 0)} mm.`,
+        viz: {tipo: 'barras-css', unidade: 'mm', casas: 0, itens: chuva.extremos_diarios.slice(0, 5).map(r => [`${String(r.data).slice(8, 10)}/${String(r.data).slice(5, 7)}/${String(r.data).slice(2, 4)}`, r.mm])}}, 'chuva-hist', 1, 'p3', chuva.meta)}
+      ${cartaoFrase({rotulo: 'Janela de 30 dias recorde', icone: 'bi-calendar-range',
+        frase: `A janela de 30 dias mais chuvosa somou ${nf(chuva.janelas_recordes['30d'].total_mm, 0)} mm, de ${dataBR(chuva.janelas_recordes['30d'].inicio)} a ${dataBR(chuva.janelas_recordes['30d'].fim)}.`,
+        destaque: `${nf(chuva.janelas_recordes['30d'].total_mm, 0)} mm`,
+        nota: 'Encharcamento prolongado é o que antecede movimento de massa e cheia de várzea.'}, 'chuva-hist', 2, 'p3', chuva.meta)}
+      ${cartaoFrase({rotulo: 'Sequências extremas', icone: 'bi-arrow-repeat',
+        frase: `A maior sequência com chuva durou ${chuva.sequencia_chuvosa.dias} dias seguidos, de ${dataBR(chuva.sequencia_chuvosa.inicio)} a ${dataBR(chuva.sequencia_chuvosa.fim)}.`,
+        destaque: `${chuva.sequencia_chuvosa.dias} dias`,
+        nota: `Maior sequência seca: ${chuva.sequencia_seca.dias} dias (${dataBR(chuva.sequencia_seca.inicio)} a ${dataBR(chuva.sequencia_seca.fim)}).`}, 'chuva-hist', 3, 'p3', chuva.meta)}
     </div>
     <h2>Totais anuais e limiares</h2>
     ${tabela(['Ano', 'Total (mm)', 'Dias c/ leitura', 'Sem leitura', 'Dias ≥ 0,2', '≥ 10 mm', '≥ 25 mm', '≥ 50 mm', 'Maior dia (mm)', 'Comparável'],
@@ -1578,7 +1717,7 @@ async function paginaRios() {
     const div = document.createElement('div');
     div.id = 'rio-vivo-incorporado';
     $('#conteudo').appendChild(div);
-    await montarRioVivo(div);
+    await montarRioVivo(div, {incorporado: true});
   } catch (e) { /* seção incorporada é acréscimo */ }
 }
 
@@ -5282,12 +5421,17 @@ async function paginaMataRestauracao() {
 }
 
 /* ================= RIO PARAÍBA VIVO ================= */
-async function montarRioVivo(raiz) {
+async function montarRioVivo(raiz, opcoes = {}) {
+  /* Incorporado à página Rios (v1.19): a apresentação canônica da
+     vazão do Paraíba é a do topo da página (régua de risco + cartão
+     com a série). O bloco incorporado não repete nem a régua nem o
+     gráfico da vazão, que na v1.18 saíam duas vezes na mesma página. */
+  const inc = !!opcoes.incorporado;
   const [fontes, rios, reserv, chuva] = await Promise.all(['fontes', 'rios', 'reservatorios', 'chuva'].map(dados));
   const par = rios.paraiba, est = fontes.estacoes_snirh;
   const posicao = ['rio acima (montante)', 'Guaratinguetá', 'rio abaixo (jusante)', 'rio abaixo (jusante)'];
   raiz.innerHTML = `
-    <h1>Rio Paraíba vivo</h1>
+    ${inc ? '<h2><i class="bi bi-water"></i> Rio Paraíba vivo</h2>' : '<h1>Rio Paraíba vivo</h1>'}
     <p class="subtitulo">O Paraíba não nasce aqui: a água que passa em Guaratinguetá vem de cima, leva dias
     para chegar e continua para Aparecida, Lorena e além. Entender essa viagem é entender por que a
     represa não alaga a cidade de um dia para o outro — e onde ainda estamos cegos.</p>
@@ -5300,12 +5444,13 @@ async function montarRioVivo(raiz) {
       A água liberada pelas represas de montante (Paraibuna, Santa Branca, Jaguari) leva
       <strong>3 a 4 dias</strong> para chegar aqui e chega amortecida, misturada com a chuva local.
       Por isso, quando o Paraíba sobe rápido em Guaratinguetá, quase sempre foi chuva perto da cidade —
-      não comporta aberta ontem. Hoje o rio está em ${nf(par.atual.vazao_media, 0)} m³/s
-      (percentil ${nf(par.vazao_percentil_geral, 0)} da série desde 2018, em ${dataBR(par.atual.data)}).</p>
+      não comporta aberta ontem. ${inc
+        ? 'A vazão de hoje, a série e a régua de risco estão no topo desta página, na apresentação única do rio.'
+        : `Hoje o rio está em ${nf(par.atual.vazao_media, 0)} m³/s (percentil ${nf(par.vazao_percentil_geral, 0)} da série desde 2018, em ${dataBR(par.atual.data)}).`}</p>
       ${idadeDado(`vazão medida em ${dataBR(par.atual.data)}; áreas de drenagem do inventário SNIRH`)}
       ${fonte(par.meta)}
     </div>
-    ${blocoRiscoParaiba(rios, reserv)}
+    ${inc ? '' : blocoRiscoParaiba(rios, reserv)}
     <h2>As estações da calha: montante e jusante</h2>
     <div class="card-obs mb-3">
       ${tabela(['Estação', 'Posição', 'Área que drena para ela', 'Série nesta ferramenta'],
@@ -5323,10 +5468,10 @@ async function montarRioVivo(raiz) {
       ${fonte(est.meta)}
     </div>
     <div class="row g-3">
-      <div class="col-lg-7">${cardGrafico('g-vivo', 'Vazão do Paraíba em Guaratinguetá — últimos 365 dias',
+      ${inc ? '' : `<div class="col-lg-7">${cardGrafico('g-vivo', 'Vazão do Paraíba em Guaratinguetá — últimos 365 dias',
         `Atual ${nf(par.atual.vazao_media, 0)} m³/s; mediana da série ${nf(par.vazao_m3s.mediana, 0)} m³/s, p90 ${nf(par.vazao_m3s.p90, 0)} m³/s.`,
-        par.meta, 'rios.html', 'grafico-medio')}</div>
-      <div class="col-lg-5"><div class="card-obs"><div class="rotulo">Qualidade da água no Paraíba vizinho</div>
+        par.meta, 'rios.html', 'grafico-medio')}</div>`}
+      <div class="${inc ? 'col-12' : 'col-lg-5'}"><div class="card-obs"><div class="rotulo">Qualidade da água no Paraíba vizinho</div>
         <p class="leitura">Não há ponto da CETESB no Paraíba dentro de Guaratinguetá. Rio abaixo, o IQA em
         Aparecida (PARB 02600) foi de ${nf(fontes.qualidade_cetesb.iqa_2024_2025.find(x => x.ponto === 'PARB 02600' && x.ano === 2025)?.iqa, 0)}
         (regular) em 2025 e em Lorena (PARB 02700), de
@@ -6015,17 +6160,117 @@ function blocoLacunas(lista) {
 
 /* ================= BARRAGEM PIAGUI E O ARROZ (v1.7) ================= */
 async function paginaPiagui() {
-  const [p, barr] = await Promise.all(['piagui', 'barragens'].map(dados));
+  const [p, barr, riosP] = await Promise.all(['piagui', 'barragens', 'rios'].map(dados));
+  const sod = await dadosOpcional('usina-sodre');
   const a = p.arroz, ultimo = a.serie[a.serie.length - 1];
+  const pg = riosP.piagui;
+  /* Régua da vazão (correção v1.17, mantida): usa o bloco atual quando
+     ele tem vazão média; senão, o último dia da série com vazão. Dia
+     sem vazão continua sem vazão, nunca zero. */
+  const seriePg = (pg?.serie || []).filter(l => l && l[2] !== null && l[2] !== undefined);
+  const ultSerie = seriePg.at(-1);
+  const temAtual = pg?.atual && pg.atual.vazao_media !== null && pg.atual.vazao_media !== undefined;
+  const vazao = temAtual ? pg.atual.vazao_media : ultSerie?.[2];
+  const nivelCm = temAtual ? pg.atual.nivel_medio : ultSerie?.[1];
+  const dataRef = temAtual ? pg.atual.data : ultSerie?.[0];
+  const temRio = pg && vazao !== undefined && vazao !== null;
+  /* Ordem da página (v1.19, pedido do autor): primeiro o rio e a
+     barragem, que são o assunto da página; o pôlder como a terra
+     baixa protegida; o arroz fecha, como dado complementar. */
+  const secaoRio = temRio ? `
+    <h2><i class="bi bi-water"></i> O rio medido agora (ANA 58212150)</h2>
+    <div class="mosaico">
+      <div class="painel p4 cartao-frase"><div class="cartao-cab">
+          <i class="bi bi-water" aria-hidden="true"></i><span class="rotulo">Vazão do rio</span></div>
+        <div class="frase">O Piagui está levando <strong class="frase-num">${nf(vazao, 2)} m³/s</strong>, e a mediana dele desde 2024 é de ${nf(pg.vazao_m3s?.mediana, 2)} m³/s.</div>
+        <div class="cartao-contexto">Vazão média de ${dataBR(dataRef)}. O percentil atual é ${nf(pg.vazao_percentil_geral, 0)}: acima da mediana, o rio está cheio para o padrão dele; abaixo, está seco para o padrão dele.</div>
+        <div class="viz-zona"><div class="mini-graf"><canvas id="g-piagui-vazao"></canvas></div></div>
+        ${fonte(pg.meta)}</div>
+      <div class="painel p4 cartao-frase"><div class="cartao-cab">
+          <i class="bi bi-rulers" aria-hidden="true"></i><span class="rotulo">Nível do rio</span></div>
+        <div class="frase">A água está a <strong class="frase-num">${nf(Number(nivelCm) / 100, 2)} m</strong> na régua da estação do próprio rio.</div>
+        <div class="cartao-contexto">Nível médio de ${dataBR(dataRef)}. É este rio que a Barragem Piagui regulariza: a cota de hoje é a matéria-prima da irrigação e da proteção da terra baixa.</div>
+        <div class="viz-zona"><div class="mini-graf"><canvas id="g-piagui-nivel"></canvas></div></div>
+        ${fonte(pg.meta)}</div>
+      <div class="painel p4 cartao-frase"><div class="cartao-cab">
+          <i class="bi bi-graph-up" aria-hidden="true"></i><span class="rotulo">A série inteira</span></div>
+        <div class="frase">A estação já mediu <strong class="frase-num">${ni(pg.nivel_cm?.n)} dias</strong> desde 2024, com maior vazão de ${nf(pg.vazao_m3s?.max, 1)} m³/s.</div>
+        <div class="cartao-contexto">Maior nível da série: ${nf((pg.nivel_cm?.max || 0) / 100, 2)} m. Série curta para os padrões da ANA, que no Paraíba passa de 2018: comparações de ano contra ano pedem conferir os buracos antes.</div>
+        ${fonte(pg.meta)}</div>
+    </div>` : '';
+  const secaoSodre = sod ? `
+      <div class="card-obs mb-3">
+        <span class="tema-chip">Energia no Piagui desde 1912</span>
+        <div class="cartao-titulo">A primeira usina da cidade ainda está no cadastro oficial, e em operação</div>
+        <div class="numero-grande">${ni(sod.potencia_kw)} kW</div>
+        <div class="cartao-contexto">Potência outorgada e fiscalizada no cadastro atual da ANEEL (SIGA),
+        contra ${ni(sod.potencia_original_kw)} kW da usina original de 1912. A titular atual é
+        ${esc(sod.titular)}. Código do empreendimento (CEG): ${esc(sod.ceg)}. ${esc(sod.fase_siga)}.</div>
+        <p class="leitura">${esc(sod.historia)}</p>
+        <p class="leitura"><strong>A barragem no SNISB:</strong> ${nf(sod.barragem_snisb.altura_m, 1)} m de altura,
+        coroamento de ${ni(sod.barragem_snisb.coroamento_m)} m, ${esc(sod.barragem_snisb.material)},
+        categoria de risco ${esc(sod.barragem_snisb.cri)} e dano potencial ${esc(sod.barragem_snisb.dpa)},
+        fiscalizada pela ${esc(sod.barragem_snisb.fiscalizador)}.</p>
+        <p class="leitura"><strong>Telemetria:</strong> ${esc(sod.telemetria)}</p>
+        ${(sod.divergencias || []).map(d => `<div class="alert alert-warning py-2"><strong>Divergência declarada:</strong> ${esc(d)}</div>`).join('')}
+        <ul class="leitura">${(sod.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        ${fonte(sod.meta)}
+      </div>` : '';
   $('#conteudo').innerHTML = `
-    <h1>Barragem Piagui e o arroz</h1>
-    <p class="subtitulo">Guaratinguetá é o maior produtor municipal de arroz de São Paulo, e isso só existe
-    porque a várzea do Piagui é irrigada pelo último sistema de pôlder do Estado, sustentado pela Barragem
-    Piagui. Esta página junta produção, pôlder e barragem — separada do Jardim Rony, que é outra bacia,
-    outra história e outra finalidade.</p>
+    <h1>O rio Piagui e a Barragem Piagui</h1>
+    <p class="subtitulo">O assunto desta página é o rio Piagui e a barragem que o regulariza: nível,
+    vazão, série medida e a usina histórica do mesmo rio. O pôlder entra como a terra baixa que os
+    diques protegem. O arroz fecha a página, como dado complementar: é a produção que a água
+    regularizada sustenta, não o tema principal.</p>
+    ${secaoRio}
+    <h2><i class="bi bi-bricks"></i> A barragem</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura"><strong>${esc(p.barragem.nome)}</strong>, do empreendedor ${esc(p.barragem.empreendedor)}.
+      ${esc(p.barragem.origem)}</p>
+      <p class="leitura"><strong>Impacto no município:</strong> ${esc(p.barragem.impacto)}</p>
+      <div class="alert alert-warning mb-2"><i class="bi bi-exclamation-triangle"></i>
+      <strong>Divergência de cadastro:</strong> no SNISB o uso principal consta como
+      “${esc(p.barragem.uso_cadastral_snisb)}”. ${esc(p.barragem.divergencia)}</div>
+      ${blocoLacunas(p.barragem.lacunas)}
+    </div>
+    ${secaoSodre}
+    <h2><i class="bi bi-shield-check"></i> O pôlder: a terra baixa protegida pelos diques</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura">Pôlder é terra baixa cercada por diques: os diques seguram a água do rio do
+      lado de fora e os canais controlados distribuem, por gravidade, a água regularizada pela
+      barragem. No Piagui são dois plantios ao ano e produtividade média de
+      ${esc(p.polder.produtividade_t_ha)}.</p>
+      ${tabela(['Recorte', 'Área', 'Fonte e ano'], [
+        ['Pôlder Colônia do Piagui (perímetro com diques)', `${ni(p.polder.area_polder_ha)} ha · ${ni(p.polder.diques_m)} m de diques`, 'Tabela DAEE, 2000'],
+        ['Área cultivada / outorgada', `${ni(p.polder.area_cultivada_ha)} ha`, 'CATI 2021; outorga coletiva 2018'],
+        ['Área colhida municipal de arroz', `${ni(ultimo[1])} ha`, 'IBGE/PAM 2025']])}
+      <div class="leitura">São três recortes diferentes, não erro: o perímetro físico, o que está
+      cultivado dentro dele e o que o município colhe de arroz no total. ${esc(p.polder.sistema_regional)}</div>
+      <div class="leitura"><strong>Outorga:</strong> ${esc(p.polder.outorga)}</div>
+      <div class="leitura">Dentro do perímetro, <strong>${ni(p.polder.area_cultivada_ha)} ha</strong> cultivados
+      na Colônia do Piagui, com ${ni(p.polder.produtores_coopavalpa)} produtores na Coopavalpa e outorga
+      coletiva para ${esc(p.polder.familias_outorga)} famílias desde 2018. ${esc(p.polder.ultimo_sp)}</div>
+    </div>
+    ${blocoBarragensMunicipio(barr)}
+    ${blocoIndicadoresDecisao(p.indicadores, 'Indicadores do Piagui para decidir')}
+    <div class="card-obs mb-3">
+      <div class="rotulo">Para acompanhar</div>
+      <div class="leitura">O nível e a vazão do Piagui também estão em
+      <a href="rios.html">Rios e Represas</a>, ao lado do Paraíba e dos Mottas. O pôlder urbano do
+      <a href="jardim-rony.html">Jardim Rony</a> é outro sistema, de proteção contra cheia, não de irrigação.
+      O Piagui nasceu do projeto estadual de pôlderes do SVP/DAEE contado em
+      <a href="historia-vale.html">O Vale que foi desenhado</a>: de 41 a 42 pôlderes planejados, este é o último
+      funcional do Estado, e a várzea vizinha também foi redesenhada pela
+      <a href="extracao-areia.html">extração de areia</a>.</div>
+      ${fonte(p.meta)}
+    </div>
+    <h2><i class="bi bi-flower1"></i> O arroz, para fechar: o dado complementar</h2>
+    <div class="card-obs mb-3"><p class="leitura">O arroz entra por último de propósito. Ele é o
+    resultado econômico da água regularizada, e é assim que ele deve ser lido: como consequência do
+    rio e da barragem acima, não como o assunto da página.</p></div>
     <div class="mosaico">
       <div class="painel painel-heroi p8">
-        <div class="rotulo"><i class="bi bi-flower1"></i> Arroz em ${ultimo[0]} — 1º lugar no Estado</div>
+        <div class="rotulo"><i class="bi bi-flower1"></i> Arroz em ${ultimo[0]}: 1º lugar no Estado</div>
         <div class="numero-gigante">${ni(ultimo[2])} t</div>
         <div class="leitura">${nf(ultimo[4], 1)}% de todo o arroz paulista, em ${ni(ultimo[1])} ha colhidos,
         com rendimento de ${ni(ultimo[3])} kg/ha contra ${ni(a.rendimento_sp_2025_kg_ha)} kg/ha da média
@@ -6040,10 +6285,9 @@ async function paginaPiagui() {
         ${esc(p.polder.ultimo_sp)}</div>
       </div>
     </div>
-    <h2><i class="bi bi-graph-up"></i> Produção ano a ano</h2>
     <div class="row g-3">
       <div class="col-lg-7">${cardGrafico('g-piagui-arroz', 'Produção de arroz de Guaratinguetá (t)',
-        'Toneladas colhidas por ano; a fatia do Estado foi de 11,7% (2010) a 25,4% (2025), com pico de 29,2% em 2020. A área colhida fica em 2.100 ha desde 2019 na PAM — valor repetido sugere estimativa, não medição fina.',
+        'Toneladas colhidas por ano; a fatia do Estado foi de 11,7% (2010) a 25,4% (2025), com pico de 29,2% em 2020. A área colhida fica em 2.100 ha desde 2019 na PAM: valor repetido sugere estimativa, não medição fina.',
         p.meta, null, 'grafico-medio')}</div>
       <div class="col-lg-5"><div class="card-obs">
         <div class="rotulo">Ranking municipal paulista, 2025</div>
@@ -6051,123 +6295,18 @@ async function paginaPiagui() {
         <div class="leitura">${esc(a.nota_iea)}</div>
         <div class="fonte">Fonte: IBGE/SIDRA, PAM tabela 1612, consulta de 28/12/2026.</div>
       </div></div>
-    </div>
-    <h2><i class="bi bi-water"></i> O pôlder: dique, canal e gravidade</h2>
-    <div class="card-obs mb-3">
-      <p class="leitura">Pôlder é terra baixa cercada por diques, onde a água entra e sai por canais
-      controlados. No Piagui, a irrigação é por gravidade: a água do rio Piagui e do ribeirão
-      Guaratinguetá desce pelos canais para os quadros de arroz, com dois plantios ao ano e
-      produtividade média de ${esc(p.polder.produtividade_t_ha)}.</p>
-      ${tabela(['Recorte', 'Área', 'Fonte e ano'], [
-        ['Pôlder Colônia do Piagui (perímetro com diques)', `${ni(p.polder.area_polder_ha)} ha · ${ni(p.polder.diques_m)} m de diques`, 'Tabela DAEE, 2000'],
-        ['Área cultivada / outorgada', `${ni(p.polder.area_cultivada_ha)} ha`, 'CATI 2021; outorga coletiva 2018'],
-        ['Área colhida municipal de arroz', `${ni(ultimo[1])} ha`, 'IBGE/PAM 2025']])}
-      <div class="leitura">São três recortes diferentes, não erro: o perímetro físico, o que está
-      cultivado dentro dele e o que o município colhe de arroz no total. ${esc(p.polder.sistema_regional)}</div>
-      <div class="leitura"><strong>Outorga:</strong> ${esc(p.polder.outorga)}</div>
-    </div>
-    <h2><i class="bi bi-bricks"></i> A barragem</h2>
-    <div class="card-obs mb-3">
-      <p class="leitura"><strong>${esc(p.barragem.nome)}</strong>, do empreendedor ${esc(p.barragem.empreendedor)}.
-      ${esc(p.barragem.origem)}</p>
-      <p class="leitura"><strong>Impacto no município:</strong> ${esc(p.barragem.impacto)}</p>
-      <div class="alert alert-warning mb-2"><i class="bi bi-exclamation-triangle"></i>
-      <strong>Divergência de cadastro:</strong> no SNISB o uso principal consta como
-      “${esc(p.barragem.uso_cadastral_snisb)}”. ${esc(p.barragem.divergencia)}</div>
-      ${blocoLacunas(p.barragem.lacunas)}
-    </div>
-    ${blocoBarragensMunicipio(barr)}
-    ${blocoIndicadoresDecisao(p.indicadores, 'Indicadores do Piagui para decidir')}
-    <div class="card-obs mb-3">
-      <div class="rotulo">Para acompanhar</div>
-      <div class="leitura">Nível do rio Piagui na estação ANA 58212150 está na página
-      <a href="rios.html">Rios e Represas</a> — mede o rio, não a barragem. O pôlder urbano do
-      <a href="jardim-rony.html">Jardim Rony</a> é outro sistema, de proteção contra cheia, não de irrigação.
-      O Piagui nasceu do projeto estadual de pôlderes do SVP/DAEE contado em
-      <a href="historia-vale.html">O Vale que foi desenhado</a>: de 41–42 pôlderes planejados, este é o último
-      funcional do Estado — e a várzea vizinha também foi redesenhada pela
-      <a href="extracao-areia.html">extração de areia</a>.</div>
-      ${fonte(p.meta)}
     </div>`;
+  if (temRio) {
+    const ult365 = seriePg.slice(-365);
+    grafico('g-piagui-vazao', 'line', ult365.map(l => dataBR(l[0]).slice(0, 5)),
+      [linha('Vazão m³/s', ult365.map(l => l[2]), '#558b2f', {fill: true})], {unidade: 'm³/s', maxTicks: 8});
+    const ult365n = (pg.serie || []).filter(l => l && l[1] !== null && l[1] !== undefined).slice(-365);
+    grafico('g-piagui-nivel', 'line', ult365n.map(l => dataBR(l[0]).slice(0, 5)),
+      [linha('Nível m', ult365n.map(l => Number(l[1]) / 100), '#0277bd', {fill: true})], {unidade: 'm', maxTicks: 8});
+  }
   grafico('g-piagui-arroz', 'bar', a.serie.map(x => String(x[0])),
     [barra('Produção (t)', a.serie.map(x => x[2]), CORES.verde)],
     {unidade: 't'});
-  try {
-    const riosP = await dados('rios');
-    const pg = riosP.piagui;
-    /* Correção v1.17: o snapshot vivo pode trazer o dia atual sem
-       vazão média calculada (foi o "— m³/s" da v1.16) mesmo com a
-       série completa no mesmo arquivo. A régua é: usa o bloco atual
-       quando ele tem vazão; senão, o último dia da série com vazão.
-       Dia sem vazão continua sem vazão, nunca zero. */
-    const seriePg = (pg?.serie || []).filter(l => l && l[2] !== null && l[2] !== undefined);
-    const ultSerie = seriePg.at(-1);
-    const temAtual = pg?.atual && pg.atual.vazao_media !== null && pg.atual.vazao_media !== undefined;
-    const vazao = temAtual ? pg.atual.vazao_media : ultSerie?.[2];
-    const nivelCm = temAtual ? pg.atual.nivel_medio : ultSerie?.[1];
-    const dataRef = temAtual ? pg.atual.data : ultSerie?.[0];
-    if (pg && vazao !== undefined && vazao !== null) {
-      const sec = document.createElement('div');
-      sec.innerHTML = `<h2><i class="bi bi-water"></i> O rio Piagui medido (ANA 58212150)</h2>
-        <div class="mosaico">
-          <div class="painel p4"><span class="tema-chip">Vazão do rio</span>
-            <div class="cartao-titulo">Quanta água o Piagui está levando agora</div>
-            <div class="numero-grande">${nf(vazao, 2)} m³/s</div>
-            <div class="cartao-contexto">Vazão média de ${dataBR(dataRef)}. A mediana da série desde 2024 é
-            ${nf(pg.vazao_m3s?.mediana, 2)} m³/s: acima dela, o rio está cheio para o padrão dele;
-            o percentil atual é ${nf(pg.vazao_percentil_geral, 0)}.</div>
-            <div class="mini-graf"><canvas id="g-piagui-vazao"></canvas></div>
-            ${fonte(pg.meta)}</div>
-          <div class="painel p4"><span class="tema-chip">Nível do rio</span>
-            <div class="cartao-titulo">A altura da água na régua da estação</div>
-            <div class="numero-grande">${nf(Number(nivelCm) / 100, 2)} m</div>
-            <div class="cartao-contexto">Nível médio de ${dataBR(dataRef)} na estação que fica no próprio
-            rio Piagui. É este rio que a Barragem Piagui regulariza para irrigar o pôlder do arroz.</div>
-            <div class="mini-graf"><canvas id="g-piagui-nivel"></canvas></div>
-            ${fonte(pg.meta)}</div>
-          <div class="painel p4"><span class="tema-chip">A série inteira</span>
-            <div class="cartao-titulo">O comportamento do rio desde 2024</div>
-            <div class="numero-grande">${ni(pg.nivel_cm?.n)} dias</div>
-            <div class="cartao-contexto">Maior vazão da série: ${nf(pg.vazao_m3s?.max, 1)} m³/s;
-            maior nível: ${nf((pg.nivel_cm?.max || 0) / 100, 2)} m. O uso cadastral da barragem no SNISB
-            contrasta com a função real de regularização do pôlder: a divergência cadastral está
-            tratada no texto desta página.</div>
-            ${fonte(pg.meta)}</div>
-        </div>`;
-      $('#conteudo').appendChild(sec);
-      const ult365 = seriePg.slice(-365);
-      grafico('g-piagui-vazao', 'line', ult365.map(l => dataBR(l[0]).slice(0, 5)),
-        [linha('Vazão m³/s', ult365.map(l => l[2]), '#558b2f', {fill: true})], {unidade: 'm³/s', maxTicks: 8});
-      const ult365n = (pg.serie || []).filter(l => l && l[1] !== null && l[1] !== undefined).slice(-365);
-      grafico('g-piagui-nivel', 'line', ult365n.map(l => dataBR(l[0]).slice(0, 5)),
-        [linha('Nível m', ult365n.map(l => Number(l[1]) / 100), '#0277bd', {fill: true})], {unidade: 'm', maxTicks: 8});
-    }
-  } catch (e) { /* série viva é acréscimo */ }
-  try {
-    const sod = await dadosOpcional('usina-sodre');
-    if (sod) {
-      const sec = document.createElement('div');
-      sec.innerHTML = `<h2><i class="bi bi-lightning-charge"></i> A usina do rio: CGH Sodré</h2>
-        <div class="card-obs mb-3">
-          <span class="tema-chip">Energia no Piagui desde 1912</span>
-          <div class="cartao-titulo">A primeira usina da cidade ainda está no cadastro oficial, e em operação</div>
-          <div class="numero-grande">${ni(sod.potencia_kw)} kW</div>
-          <div class="cartao-contexto">Potência outorgada e fiscalizada no cadastro atual da ANEEL (SIGA),
-          contra ${ni(sod.potencia_original_kw)} kW da usina original de 1912. A titular atual é
-          ${esc(sod.titular)}. Código do empreendimento (CEG): ${esc(sod.ceg)}. ${esc(sod.fase_siga)}.</div>
-          <p class="leitura">${esc(sod.historia)}</p>
-          <p class="leitura"><strong>A barragem no SNISB:</strong> ${nf(sod.barragem_snisb.altura_m, 1)} m de altura,
-          coroamento de ${ni(sod.barragem_snisb.coroamento_m)} m, ${esc(sod.barragem_snisb.material)},
-          categoria de risco ${esc(sod.barragem_snisb.cri)} e dano potencial ${esc(sod.barragem_snisb.dpa)},
-          fiscalizada pela ${esc(sod.barragem_snisb.fiscalizador)}.</p>
-          <p class="leitura"><strong>Telemetria:</strong> ${esc(sod.telemetria)}</p>
-          ${(sod.divergencias || []).map(d => `<div class="alert alert-warning py-2"><strong>Divergência declarada:</strong> ${esc(d)}</div>`).join('')}
-          <ul class="leitura">${(sod.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-          ${fonte(sod.meta)}
-        </div>`;
-      $('#conteudo').appendChild(sec);
-    }
-  } catch (e) { /* bloco da Sodré é acréscimo */ }
 }
 
 /* Inventário SNISB das barragens do município (v1.7): nome, uso,
@@ -6308,16 +6447,15 @@ async function paginaHistoriaVale() {
   $('#conteudo').innerHTML = `
     <h1>O Vale que foi desenhado</h1>
     <p class="subtitulo">${esc(h.leitura)}</p>
-    <div class="mosaico">${h.numeros.map((n, i) => `
-      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
-      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
-    </div>
+    ${mosaicoFrases(h.numeros, 'hist', h.meta)}
     <h2><i class="bi bi-clock-history"></i> Linha do tempo 1892–2026</h2>
     <div class="card-obs mb-3">
       <div class="leitura">Filtre por tema:
       ${['todos', ...Object.keys(cat)].map(c => `<button type="button" class="btn btn-outline-primary btn-sm me-1 filtro-tempo" data-tema="${c}">${c === 'todos' ? 'Todos' : cat[c]}</button>`).join('')}</div>
-      ${tabela(['Quando', 'Marco', 'Tema'], h.linha_tempo.map(x =>
-        [`<strong>${esc(x[0])}</strong>`, esc(x[1]), `<span data-tema="${esc(x[2])}">${esc(cat[x[2]] || x[2])}</span>`]))}
+      <ol class="linha-tempo">${h.linha_tempo.map(x => `<li data-tema="${esc(x[2])}">
+        <span class="quando">${esc(x[0])}</span>
+        <div class="evento">${esc(x[1])}</div>
+        <div class="fonte-lt">${esc(cat[x[2]] || x[2])}</div></li>`).join('')}</ol>
       ${fonte(h.meta)}
     </div>
     <h2><i class="bi bi-question-circle"></i> “Holandês?” Mito × fato</h2>
@@ -6340,28 +6478,25 @@ async function paginaHistoriaVale() {
       <ul class="leitura">${h.fontes.map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
       ${blocoLacunas(h.lacunas)}${fonte(h.meta)}</div>`;
   document.querySelectorAll('.filtro-tempo').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#conteudo table tbody tr').forEach(tr => {
-      const span = tr.querySelector('[data-tema]');
-      if (span) tr.style.display = (b.dataset.tema === 'todos' || span.dataset.tema === b.dataset.tema) ? '' : 'none';
+    document.querySelectorAll('#conteudo .linha-tempo li').forEach(li => {
+      li.style.display = (b.dataset.tema === 'todos' || li.dataset.tema === b.dataset.tema) ? '' : 'none';
     });
   }));
+  ligarFrases(h.numeros, 'hist');
 }
 async function paginaExtracaoAreia() {
   const a = await dados('areia');
   $('#conteudo').innerHTML = `
     <h1>Extração de areia: Roseira a Guaratinguetá</h1>
     <p class="subtitulo">${esc(a.leitura)}</p>
-    <div class="mosaico">${(a.numeros || []).map((n, i) => `
-      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
-      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
-    </div>
+    ${mosaicoFrases(a.numeros, 'areia', a.meta)}
     ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
       ${(s.paragrafos || []).map(p => `<p class="leitura">${esc(p)}</p>`).join('')}
       ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
       </div>`).join('')}
     <h2><i class="bi bi-water"></i> Cruzamento com vazão, alagamento e qualidade da água</h2>
-    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura, com fato e interpretação rotulados'],
-      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+    <div class="card-obs mb-3">${tabelaContida(tabela(['Cruzamento', 'Leitura, com fato e interpretação rotulados'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])])))}
       <div class="leitura">Contexto histórico em <a href="historia-vale.html">O Vale que foi desenhado</a>;
       nível e vazão atuais em <a href="rios.html">Rios e Represas</a> e
       <a href="rios.html">Rio Paraíba vivo (em Rios)</a>; pôlderes em
@@ -6371,6 +6506,7 @@ async function paginaExtracaoAreia() {
     <div class="card-obs mb-3"><div class="rotulo">Fontes e lacunas</div>
       <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
+  ligarFrases(a.numeros, 'areia');
 }
 
 
@@ -6497,23 +6633,31 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
     if (series && (series.blocos || []).length) {
       const sec = document.createElement('div');
       sec.innerHTML = `<h2><i class="bi bi-graph-up"></i> Números e séries</h2>` +
-        series.blocos.map((b, bi) => `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
+        series.blocos.map((b, bi) => { const temSerie = (b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null);
+          return `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
           ${b.valor_destaque ? `<div class="numero-grande">${esc(b.valor_destaque)}</div>` : ''}
           ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
-          ${(b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null)
-            ? `<div class="grafico"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}
-          ${(b.serie || []).length ? tabelaContida(tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])]))) : ''}
+          ${temSerie ? `<div class="grafico-serie"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}
+          ${!temSerie && (b.serie || []).length ? tabelaContida(tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])]))) : ''}
           ${(b.tabela_linhas || []).length ? tabelaContida(tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c))))) : ''}
           ${b.texto ? `<p class="leitura">${esc(b.texto)}</p>` : ''}
-          ${detalheTecnico(b)}</div>`).join('') +
+          ${detalheTecnico(b)}</div>`; }).join('') +
         (series.meta ? fonte(series.meta) : '');
       const mos = document.querySelector('#conteudo .mosaico');
       if (mos) mos.insertAdjacentElement('afterend', sec);
       series.blocos.forEach((b, bi) => {
         if ((b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null)) {
           const cor = slug === 'saude' ? '#00796b' : '#283593';
-          grafico('serie-' + slug + '-' + bi, 'line', b.serie.map(l => String(l[0])),
-            [linha(b.titulo, b.serie.map(l => numBR(l[1])), cor, {fill: true, pointRadius: 2})], {maxTicks: 10});
+          const rotulosS = b.serie.map(l => String(l[0]));
+          const valoresS = b.serie.map(l => numBR(l[1]));
+          /* Série curta (até 4 pontos) vira barras: linha com 3 pontos
+             fingia tendência que o dado não sustenta (design, seção 3). */
+          if (b.serie.length <= 4)
+            grafico('serie-' + slug + '-' + bi, 'bar', rotulosS,
+              [barra(b.titulo, valoresS, cor)], {maxTicks: 10, yMin: 0});
+          else
+            grafico('serie-' + slug + '-' + bi, 'line', rotulosS,
+              [linha(b.titulo, valoresS, cor, {fill: true, pointRadius: 2})], {maxTicks: 10});
         }
       });
     }

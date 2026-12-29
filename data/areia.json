@@ -10,32 +10,99 @@
   {
    "rotulo": "Lagos de cava no trecho paulista",
    "valor": "591 ha (1993) → 1.726 ha (2003)",
-   "nota": "Reis et al. (2006), REM — correção de atribuição: não é Paes Junior & Simões, que tratam do arroz irrigado. Evaporação estimada em 2003: 19,2 milhões m³/ano, equivalente ao abastecimento de cidade com mais de 326 mil habitantes no padrão então usado."
+   "nota": "Reis et al. (2006), REM — correção de atribuição: não é Paes Junior & Simões, que tratam do arroz irrigado. Evaporação estimada em 2003: 19,2 milhões m³/ano, equivalente ao abastecimento de cidade com mais de 326 mil habitantes no padrão então usado.",
+   "icone": "bi-water",
+   "frase": "Os lagos de cava no trecho paulista quase triplicaram em dez anos: de 591 ha em 1993 para 1.726 ha em 2003.",
+   "destaque": "de 591 ha em 1993 para 1.726 ha em 2003",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "1993",
+     "2003"
+    ],
+    "valores": [
+     591,
+     1726
+    ],
+    "unidade": "ha"
+   }
   },
   {
    "rotulo": "Série longa da várzea",
    "valor": "615 ha/54 lagos (1985) → 3.876 ha/316 lagos (2016)",
-   "nota": "Ronquim et al. (2017). No mesmo período o arroz de várzea caiu de 24.131 para 13.790 ha (−43%), com mineração e urbanização como fatores principais."
+   "nota": "Ronquim et al. (2017). No mesmo período o arroz de várzea caiu de 24.131 para 13.790 ha (−43%), com mineração e urbanização como fatores principais.",
+   "icone": "bi-graph-up-arrow",
+   "frase": "Na várzea inteira, a cava foi de 615 ha em 54 lagos, em 1985, para 3.876 ha em 316 lagos, em 2016.",
+   "destaque": "3.876 ha em 316 lagos",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "1985",
+     "2016"
+    ],
+    "valores": [
+     615,
+     3876
+    ],
+    "unidade": "ha"
+   }
   },
   {
    "rotulo": "Roseira, fora do zoneamento",
    "valor": "26,8 → 60,6 ha (2004–2009)",
-   "nota": "Silva, Simi & Rudorff (2011). Aparecida 8,6→16,9 ha, Lorena 1,6→5,2 ha, Canas 0→2,1 ha. Guaratinguetá não entrou nessa tabela: lacuna explícita, não zero."
+   "nota": "Silva, Simi & Rudorff (2011). Aparecida 8,6→16,9 ha, Lorena 1,6→5,2 ha, Canas 0→2,1 ha. Guaratinguetá não entrou nessa tabela: lacuna explícita, não zero.",
+   "icone": "bi-exclamation-triangle",
+   "frase": "Em Roseira, fora do zoneamento, a área de cava mais que dobrou em cinco anos: de 26,8 ha para 60,6 ha.",
+   "destaque": "de 26,8 ha para 60,6 ha",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "2004",
+     "2009"
+    ],
+    "valores": [
+     26.8,
+     60.6
+    ],
+    "unidade": "ha"
+   }
   },
   {
    "rotulo": "Lagos em 2019",
    "valor": "200 lagos >1 ha · 62,5% ativos",
-   "nota": "Sentinel-2B, 26/06/2019 (Nagel et al.). Cerca de 74% da área em lagos ativos; na região de Roseira predominavam lagos não ativos, sinal de maturação local."
+   "nota": "Sentinel-2B, 26/06/2019 (Nagel et al.). Cerca de 74% da área em lagos ativos; na região de Roseira predominavam lagos não ativos, sinal de maturação local.",
+   "icone": "bi-grid-3x3-gap",
+   "frase": "Em 2019 havia 200 lagos de cava com mais de 1 ha no trecho, e 62,5% deles estavam ativos.",
+   "destaque": "200 lagos",
+   "viz": {
+    "tipo": "proporcao",
+    "valor": 62.5,
+    "total": 100,
+    "decimal": true,
+    "rotulo": "% dos lagos ativos em 2019"
+   }
   },
   {
    "rotulo": "Guaratinguetá honesto",
    "valor": "não é o polo; a várzea é",
-   "nota": "PMMA 2024: mineração não é atividade significativa no município, com potencial; 774 processos minerários no SIGMINE em 2018, todas as substâncias e fases — processo no papel não é mina operando. Arroz irrigado subiu +14,2% entre 1988 e 2003, única alta do Vale."
+   "nota": "PMMA 2024: mineração não é atividade significativa no município, com potencial; 774 processos minerários no SIGMINE em 2018, todas as substâncias e fases — processo no papel não é mina operando. Arroz irrigado subiu +14,2% entre 1988 e 2003, única alta do Vale.",
+   "icone": "bi-signpost-split",
+   "frase": "Guaratinguetá não é o polo da areia: aqui a várzea é de arroz e pôlder, e a mineração não é atividade significativa no município.",
+   "destaque": "não é o polo da areia"
   },
   {
    "rotulo": "Vale hoje, contexto",
    "valor": "~15% da areia estadual · 63 CNPJs",
-   "nota": "SEMIL (2026), comunicação institucional de evento, não estatística auditada municipal. Roseira, Lorena e Aparecida citadas como áreas importantes além do polo Jacareí–Pindamonhangaba."
+   "nota": "SEMIL (2026), comunicação institucional de evento, não estatística auditada municipal. Roseira, Lorena e Aparecida citadas como áreas importantes além do polo Jacareí–Pindamonhangaba.",
+   "icone": "bi-cone-striped",
+   "frase": "O Vale responde por cerca de 15% da areia de São Paulo, com 63 CNPJs no setor.",
+   "destaque": "cerca de 15%",
+   "viz": {
+    "tipo": "medidor",
+    "valor": 15,
+    "max": 100,
+    "rotulo": "% da areia estadual (SEMIL, 2026)"
+   }
   }
  ],
  "secoes": [

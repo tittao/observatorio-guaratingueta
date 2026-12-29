@@ -44,7 +44,7 @@ enxerga o que a página contém; os valores são carregados de `data/*.json`.
 - [Estudos acadêmicos](estudos.html): 47 estudos com achados, cruzamento estudo × dado atual, decisão e citação ABNT, busca/filtro por tema.
 - [Chuva](chuva.html), [Rios e Represas](rios.html),
   [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
-  [Barragem Piagui e o arroz](piagui.html) (último pôlder paulista, maior produção municipal de arroz de SP),
+  [Rio Piagui e a Barragem Piagui](piagui.html) (rio e barragem primeiro: nível, vazão, série e CGH Sodré; o pôlder e o arroz como dado complementar),
   [Jardim Rony e o pôlder urbano](jardim-rony.html) (diques e bombas desde 1973, retorno Paraíba+ribeirão),
   [O Vale que foi desenhado](historia-vale.html) (SVP/DAEE, pôlderes, retificação, mito holandês),
   [Extração de areia](extracao-areia.html) (cavas Roseira–Guaratinguetá, CETESB/ANM, calha),

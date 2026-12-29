@@ -408,3 +408,30 @@ body[data-tema="metodologia"]{--tema:#4e5d68;--tema-suave:#ebeff1}
 .linha-tempo .quando{font-weight:800;color:var(--tema)}
 .linha-tempo .evento{font-size:.95rem;color:#22333d}
 .linha-tempo .fonte-lt{font-size:.8rem;color:var(--muted)}
+
+/* ===== v1.19: cartão frase (docs/sistema-design.md, adendo v1.19) =====
+   A manchete é uma frase com sentido e o número mora dentro dela,
+   destacado. Some o modelo "rótulo + número gigante colorido + texto
+   miúdo embaixo", reprovado pelo autor na v1.18. */
+.cartao-frase{display:flex;flex-direction:column}
+.cartao-frase .cartao-cab{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem}
+.cartao-frase .cartao-cab .bi{font-size:1.15rem;color:var(--tema)}
+.cartao-frase .frase{font-size:1.12rem;font-weight:650;line-height:1.42;color:var(--texto)}
+.cartao-frase .frase-num{font-weight:850;color:var(--tema);white-space:nowrap}
+.cartao-frase .cartao-contexto{font-size:.93rem;color:#33454f;margin-top:.45rem}
+.cartao-frase .viz-zona{margin-top:auto;padding-top:.55rem}
+.cartao-frase .fonte{margin-top:.6rem}
+/* Barras horizontais com unidade qualquer (ha, mm, m/km, t):
+   a barra-comp antiga só sabia formatar %. */
+.barras-unidade{margin:.3rem 0}
+.barras-unidade .bu-linha{display:flex;align-items:center;gap:.5rem;margin:.28rem 0}
+.barras-unidade .bu-rotulo{flex:0 0 34%;font-size:.85rem;color:#33454f}
+.barras-unidade .bu-trilha{flex:1;background:#e7eef2;border-radius:6px;height:.85rem;overflow:hidden}
+.barras-unidade .bu-preenche{display:block;height:100%;border-radius:6px;background:var(--tema)}
+.barras-unidade .bu-preenche.bu-b{background:#8aa0ab}
+.barras-unidade .bu-valor{flex:0 0 5.6rem;text-align:right;font-weight:700;color:var(--petroleo);
+  font-size:.88rem;white-space:nowrap}
+/* Série das páginas sociais: altura editorial contida, nunca o bloco
+   gigante de gráfico mais tabela duplicada da v1.18. */
+.grafico-serie{position:relative;height:180px;margin-top:.5rem}
+@media (max-width:575px){.cartao-frase .frase{font-size:1.04rem}}

@@ -175,3 +175,26 @@ Censo 2022 por setor processado e teste de racismo ambiental executado, com vere
   mudam e o racismo estrutural segue como eixo analítico fundamentado
   no texto da página. Mantida a fundação da v1.16: registro canônico,
   motor, matriz de cruzamentos, carimbos e fontes.
+
+- **v1.19 Beta (29/12/2026)**: correções dos prints do autor sobre a
+  v1.18. Nasce o cartão frase (adendo na seção 10 do sistema de
+  design): manchete que é uma frase com o número dentro dela,
+  aplicado em História do Vale e Extração de Areia, nas páginas que
+  ainda usavam rótulo + número gigante + texto miúdo; a linha do
+  tempo da História sai da tabela e volta ao trilho. Educação (e
+  Saúde, pelo mesmo componente): grade do mosaico sem buracos
+  (spansGrade), séries em altura contida e sem a tabela duplicada
+  embaixo do gráfico, série curta em barras. Rios e Represas: a
+  vazão do Paraíba passa a ter apresentação única; o bloco Rio
+  Paraíba vivo incorporado não repete mais a régua de risco nem o
+  gráfico da vazão. Piagui reordenada e renomeada (O rio Piagui e a
+  Barragem Piagui): rio medido, barragem e CGH Sodré primeiro, o
+  pôlder como terra baixa protegida, e o arroz no fim, declarado
+  como dado complementar. Chuva: leitura do momento e cartões
+  históricos no padrão frase, com barras dos anos comparáveis e dos
+  meses. Hoje: auditoria fonte a fonte dos dados diários; entram o
+  cartão do Piagui (ANA 58212150), o do último aviso da Defesa Civil
+  por SMS e o da lua (cálculo astronômico declarado, sem coletor na
+  base), e a segunda régua do Paraíba (SIBH Rio Comprido) entra na
+  leitura do cartão da vazão. Fundação v1.16 mantida: canônico,
+  motor, matriz e carimbos.

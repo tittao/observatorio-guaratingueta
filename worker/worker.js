@@ -1,6 +1,12 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.18 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.19 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.19: a página piagui.html se chama O rio Piagui e a Barragem Piagui
+ * (rio e barragem primeiro; arroz como dado complementar no fim); a
+ * página Hoje ganhou cartões do Piagui (ANA 58212150), do último aviso
+ * da Defesa Civil por SMS e da lua (cálculo astronômico declarado no
+ * cartão, sem coletor na base); a vazão do Paraíba tem apresentação
+ * única na página Rios. Contexto de dados inalterado.
  * v1.18: a página racismo.html se chama Desigualdades (o eixo analítico
  * dela é o racismo estrutural, fundamentado no texto da página);
  * contexto do motor de indicadores passa a trazer também a frase de

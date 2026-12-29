@@ -10,32 +10,104 @@
   {
    "rotulo": "Pôlderes planejados",
    "valor": "41–42 unidades · 34–35 mil ha",
-   "nota": "Orçamento DAEE 1971: 41 pôlderes, 35.000 ha protegidos. Literatura: 42 unidades, ~34.000 ha. Divergência declarada, não harmonizada."
+   "nota": "Orçamento DAEE 1971: 41 pôlderes, 35.000 ha protegidos. Literatura: 42 unidades, ~34.000 ha. Divergência declarada, não harmonizada.",
+   "icone": "bi-bounding-box",
+   "frase": "O Estado desenhou 41 a 42 pôlderes para proteger de 34 a 35 mil hectares de várzea.",
+   "destaque": "41 a 42 pôlderes",
+   "viz": {
+    "tipo": "comparacao-unidade",
+    "unidade": "ha",
+    "casas": 0,
+    "a": [
+     "Área planejada",
+     35000
+    ],
+    "b": [
+     "Área executada",
+     13993
+    ]
+   }
   },
   {
    "rotulo": "Pôlderes executados",
    "valor": "~14 mil ha · ~40% do planejado",
-   "nota": "Tabela oficial de 2000: 16 unidades, 13.993 ha publicados (14.069 ha somando as linhas, +76 ha de inconsistência interna), 97.680 m de diques. Outro inventário de bacia fala em 19 pôlderes e 18.500 ha — inventários diferentes."
+   "nota": "Tabela oficial de 2000: 16 unidades, 13.993 ha publicados (14.069 ha somando as linhas, +76 ha de inconsistência interna), 97.680 m de diques. Outro inventário de bacia fala em 19 pôlderes e 18.500 ha — inventários diferentes.",
+   "icone": "bi-check2-square",
+   "frase": "Só cerca de 40% da área planejada saiu do papel: uns 14 mil hectares em 16 pôlderes.",
+   "destaque": "cerca de 40%",
+   "viz": {
+    "tipo": "proporcao",
+    "valor": 13993,
+    "total": 35000,
+    "rotulo": "hectares executados do total planejado"
+   }
   },
   {
    "rotulo": "Retificação do Paraíba",
    "valor": "−30% de comprimento · declividade 0,19→0,28 m/km",
-   "nota": "Cortes de meandros Cachoeira Paulista–Caçapava, anos 1950–1960 (DNOS × SVP/DAEE). Entre Aparecida e Pindamonhangaba, redução próxima de 50%."
+   "nota": "Cortes de meandros Cachoeira Paulista–Caçapava, anos 1950–1960 (DNOS × SVP/DAEE). Entre Aparecida e Pindamonhangaba, redução próxima de 50%.",
+   "icone": "bi-bezier2",
+   "frase": "A retificação encurtou o Paraíba em cerca de 30% e a água passou a descer mais rápido: a declividade subiu de 0,19 para 0,28 m/km.",
+   "destaque": "cerca de 30%",
+   "viz": {
+    "tipo": "comparacao-unidade",
+    "unidade": "m/km",
+    "casas": 2,
+    "a": [
+     "Declividade antes",
+     0.19
+    ],
+    "b": [
+     "Declividade depois",
+     0.28
+    ]
+   }
   },
   {
    "rotulo": "Barragens de cabeceira",
    "valor": "4.341,9 hm³ de volume útil",
-   "nota": "Paraibuna 2.636,1 (61%), Jaguari 792,5, Funil 605,3, Santa Branca 308,0 hm³ (ANA). Regularizar, amortecer cheia, gerar energia e transpor ao Guandu."
+   "nota": "Paraibuna 2.636,1 (61%), Jaguari 792,5, Funil 605,3, Santa Branca 308,0 hm³ (ANA). Regularizar, amortecer cheia, gerar energia e transpor ao Guandu.",
+   "icone": "bi-bricks",
+   "frase": "Quatro barragens de cabeceira somam 4.341,9 hm³ de volume útil, e a Paraibuna sozinha guarda 61% disso.",
+   "destaque": "4.341,9 hm³",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Paraibuna",
+     "Jaguari",
+     "Funil",
+     "Santa Branca"
+    ],
+    "valores": [
+     2636.1,
+     792.5,
+     605.3,
+     308.0
+    ],
+    "unidade": "hm³"
+   }
   },
   {
    "rotulo": "Arroz hoje",
    "valor": "25,4% da produção paulista",
-   "nota": "Guaratinguetá, maior produtor municipal de SP (PAM/IBGE 2025: 13.451 t). Piagui: último pôlder funcional do Estado (CATI 2021)."
+   "nota": "Guaratinguetá, maior produtor municipal de SP (PAM/IBGE 2025: 13.451 t). Piagui: último pôlder funcional do Estado (CATI 2021).",
+   "icone": "bi-flower1",
+   "frase": "Guaratinguetá colheu 25,4% de todo o arroz de São Paulo em 2025, o maior produtor municipal do Estado.",
+   "destaque": "25,4%",
+   "viz": {
+    "tipo": "medidor",
+    "valor": 25.4,
+    "max": 100,
+    "rotulo": "% da produção paulista de arroz em 2025"
+   }
   },
   {
    "rotulo": "Convênio do Jardim Rony",
    "valor": "vencido desde nov/2002",
-   "nota": "Convênio DAEE × município autorizado em 18/07/1997, extrato 22/11/1997, sem prorrogação registrada. Sem lista pública consolidada dos convênios do Vale."
+   "nota": "Convênio DAEE × município autorizado em 18/07/1997, extrato 22/11/1997, sem prorrogação registrada. Sem lista pública consolidada dos convênios do Vale.",
+   "icone": "bi-file-earmark-excel",
+   "frase": "O convênio que sustentava o pôlder do Jardim Rony está vencido desde novembro de 2002, sem prorrogação registrada.",
+   "destaque": "vencido desde novembro de 2002"
   }
  ],
  "linha_tempo": [
