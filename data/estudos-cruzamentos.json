@@ -1,0 +1,604 @@
+{
+ "meta": {
+  "versao": "v1.14 Beta",
+  "gerado_em": "2026-12-28",
+  "nota": "Cruzamento estudo × dado atual da ferramenta; número do estudo vale para seu período/método, número de hoje tem fonte na página indicada. Lacuna declarada onde não há comparável."
+ },
+ "cruzamentos": {
+  "simoes-2007-mottas": {
+   "paginas": [
+    {
+     "arquivo": "mottas.html",
+     "rotulo": "Barragem dos Mottas"
+    },
+    {
+     "arquivo": "alertas.html",
+     "rotulo": "Alertas"
+    }
+   ],
+   "relatorio": "mottas-rel",
+   "estudo_numero": "Erosão potencial até ~3.200 t/ha/ano; represa perdeu ~16% do volume útil em 33 anos (1967–1999); mata 10,9% e pastagem 80,1% da bacia em 1997.",
+   "ferramenta_hoje": "Hoje a ferramenta mostra telemetria SIBH diária desde mai/2025 e capacidade de 363,9 m³/s contra cheia decamilenar de 851 m³/s (PSB); não há batimetria nova comparável ao volume perdido.",
+   "leitura": "Convergência de risco: sedimentação antiga + insuficiência hidráulica atual apontam a mesma bacia frágil. Divergência não mensurável sem nova batimetria — lacuna declarada.",
+   "decisao": "Priorizar batimetria, desassoreamento avaliado e controle de erosão na bacia antes de confiar em volume útil."
+  },
+  "brandao-fisch-2008-zcas": {
+   "paginas": [
+    {
+     "arquivo": "chuva.html",
+     "rotulo": "Chuva"
+    },
+    {
+     "arquivo": "alertas.html",
+     "rotulo": "Alertas"
+    },
+    {
+     "arquivo": "rio-paraiba-vivo.html",
+     "rotulo": "Rio Paraíba vivo"
+    }
+   ],
+   "relatorio": "validacao-rel",
+   "estudo_numero": "ZCAS jan/2000 com ~140 mm em um dia; 12 bairros de risco repetidos nos dois eventos.",
+   "ferramenta_hoje": "Semáforo condicional validado em hindcast 2019–2026 (2.653 dias, POD 1,0 nos 4 eventos avaliáveis, FAR 0,975) e solo de 375,4 mm/30 dias em 22/12/2026 na ANA.",
+   "leitura": "Convergência: chuva persistente sobre solo saturado continua sendo o mecanismo; o estudo nomeia os bairros, a ferramenta mede a condição de hoje.",
+   "decisao": "Antecipar vistoria e limpeza de drenagem nos bairros repetidos quando ZCAS + solo saturado coincidirem."
+  },
+  "soares-2008-infiltracao": {
+   "paginas": [
+    {
+     "arquivo": "chuva.html",
+     "rotulo": "Chuva"
+    },
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "indicadores",
+   "estudo_numero": "Mapa de infiltração de ~7.600 km²; maior infiltração na Bocaina e colinas suaves junto ao Paraíba.",
+   "ferramenta_hoje": "Ferramenta tem MapBiomas 1985–2025 (floresta municipal 21.117,9 ha em 1985 → 23.809,6 ha em 2025) e chuva ANA, mas não refez o mapa de infiltração.",
+   "leitura": "Método reutilizável, número não atualizado: convergência só após recalcular com cobertura atual — lacuna declarada.",
+   "decisao": "Refazer camada chuva×solo para orientar retenção/infiltração por microbacia."
+  },
+  "carvalho-dias-2008-erosivos": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Cor 6,7→117,8 Pt-Co e turbidez 0,77→32,3 NTU do seco ao chuvoso (2007–2008).",
+   "ferramenta_hoje": "SINISA: água atende 98,12% da população, mas só 23,95% do esgoto coletado é tratado; IQA/CETESB atual na página Água.",
+   "leitura": "Convergência: manancial responde rápido à chuva e ao esgoto; estudo mediu o pulso, dado atual mostra a causa estrutural sem fechar.",
+   "decisao": "Tratar esgoto e proteger mata ciliar do ribeirão Guaratinguetá."
+  },
+  "carvalho-dias-2009-impacto-erosivo": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "chuva.html",
+     "rotulo": "Chuva"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Gomeral responde 1,54× mais em vazão que Taquaral à mesma chuva; turbidez 32,3 × 6,25 NTU em mar/2008 (242 mm).",
+   "ferramenta_hoje": "Chuva ANA atual e acumulados de solo alimentam semáforo; não há fluviometria pública contínua no ribeirão para repetir o 1,54×.",
+   "leitura": "Mecanismo válido, coeficiente não reverificado — lacuna de estação fluviométrica declarada.",
+   "decisao": "Instalar/pedir fluviometria e priorizar restauração no Gomeral."
+  },
+  "simoes-2009-inundacoes-ribeirao": {
+   "paginas": [
+    {
+     "arquivo": "alertas.html",
+     "rotulo": "Alertas"
+    },
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "rios-rel",
+   "estudo_numero": "Cheias rápidas 2008/2009; planícies de até ~1.000 m; só 2 pluviômetros e nenhuma fluviométrica em 2009.",
+   "ferramenta_hoje": "Hoje há ANA + 3 CEMADEN municipais e semáforo com intensidade horária; fluviometria do ribeirão segue ausente.",
+   "leitura": "Avanço parcial: chuva melhor medida, vazão do manancial continua lacuna.",
+   "decisao": "Alerta por chuva de cabeceira e defesa da planície aluvial contra ocupação."
+  },
+  "simoes-bernardes-2009-lage": {
+   "paginas": [
+    {
+     "arquivo": "metodologia.html",
+     "rotulo": "Metodologia"
+    },
+    {
+     "arquivo": "chuva.html",
+     "rotulo": "Chuva"
+    }
+   ],
+   "relatorio": "validacao-rel",
+   "estudo_numero": "Geoestatística de precipitação e mapa de infiltração do LAGE/UNESP, sem série municipal pronta.",
+   "ferramenta_hoje": "Ferramenta valida ERA5×ANA (viés −23,4%) e hindcast do semáforo; espacialização fina da chuva municipal não existe.",
+   "leitura": "Referência metodológica local; não é dado — lacuna de rede densa declarada.",
+   "decisao": "Usar método do LAGE se rede de pluviômetros crescer; não interpolar com 4 estações como verdade."
+  },
+  "arguello-2009-app-nascentes": {
+   "paginas": [
+    {
+     "arquivo": "mata-restauracao.html",
+     "rotulo": "Mata e restauração"
+    }
+   ],
+   "relatorio": "inpe-rel",
+   "estudo_numero": "1.321,74 ha de APP de nascentes, 68,13 ha (5,2%) com eucalipto em 2007.",
+   "ferramenta_hoje": "MapBiomas mostra floresta municipal crescendo até 23.809,6 ha em 2025, mas APP de nascente atual não foi recalculada com CAR.",
+   "leitura": "Número datado não comparável ao total municipal — lacuna declarada, não extrapolar.",
+   "decisao": "Recalcular APP×uso atual e fiscalizar eucalipto em nascente."
+  },
+  "silva-sanches-2010-erosao-ne": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "indicadores",
+   "estudo_numero": "Nordeste urbano: 75,6% ocupado, ~82,1% com problemas de drenagem ligados a erosão (base ~2000).",
+   "ferramenta_hoje": "IPVS 2022: 15.248 pessoas em alta e 732 em muito alta vulnerabilidade; macrodrenagem lista 34 pontos críticos.",
+   "leitura": "Convergência territorial: drenagem deficiente antiga + vulnerabilidade atual; percentual de 2000 não é medida de hoje.",
+   "decisao": "Priorizar drenagem e contenção de erosão no nordeste com vistoria atual."
+  },
+  "rondineli-2010-ictiofauna": {
+   "paginas": [
+    {
+     "arquivo": "rio-paraiba-vivo.html",
+     "rotulo": "Rio Paraíba vivo"
+    }
+   ],
+   "relatorio": "rios-rel",
+   "estudo_numero": "2.805 peixes, 34 espécies; Buenos 27 e rio Guaratinguetá 30 espécies.",
+   "ferramenta_hoje": "Ferramenta traz IQA/CETESB e saneamento (23,95% do coletado tratado), sem novo inventário de peixes.",
+   "leitura": "Bioindicador histórico sem repetição — lacuna declarada; qualidade química não substitui fauna.",
+   "decisao": "Repetir inventário como indicador ecológico do manancial e afluentes."
+  },
+  "benessiuti-2011-instabilidade": {
+   "paginas": [
+    {
+     "arquivo": "alertas.html",
+     "rotulo": "Alertas"
+    }
+   ],
+   "relatorio": "validacao-rel",
+   "estudo_numero": "Mais de 40 escorregamentos no fim de 2008/início de 2009; saturação dispara ruptura rasa.",
+   "ferramenta_hoje": "Semáforo usa solo antecedente ANA (ex.: 375,4 mm/30 dias em 22/12/2026) e CEMADEN 72 h, sem sensor de encosta.",
+   "leitura": "Mecanismo incorporado como proxy de chuva acumulada, não alerta geotécnico — limitação declarada.",
+   "decisao": "Vistoria de encosta após chuva acumulada alta, sem prometer previsão de ruptura."
+  },
+  "camarinha-2015-psa-sig": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "mata-restauracao.html",
+     "rotulo": "Mata e restauração"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "~1.890 ha de APP hídrica desmatada com vulnerabilidade média/alta, prioridade do Produtor de Água.",
+   "ferramenta_hoje": "Floresta municipal MapBiomas subiu para 23.809,6 ha em 2025; APP hídrica atual da bacia não recalculada.",
+   "leitura": "Sinal municipal positivo não prova recuperação da APP prioritária — lacuna declarada.",
+   "decisao": "Medir APP da bacia hoje e mirar PSA nos 1.890 ha históricos."
+  },
+  "baia-2023-qualidade-agua": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "E. coli muito acima do CONAMA classe 2; cianobactérias crescendo no início de 2022; bacia = 95% do abastecimento.",
+   "ferramenta_hoje": "SINISA atual: 98,12% atendidos com água e só 23,95% do esgoto coletado tratado.",
+   "leitura": "Convergência forte: estudo detectou esgoto no manancial, dado oficial atual mostra tratamento baixo.",
+   "decisao": "Universalizar tratamento e monitoramento complementar além do IQA."
+  },
+  "leite-2024-microplasticos": {
+   "paginas": [
+    {
+     "arquivo": "rio-paraiba-vivo.html",
+     "rotulo": "Rio Paraíba vivo"
+    },
+    {
+     "arquivo": "extracao-areia.html",
+     "rotulo": "Extração de areia"
+    }
+   ],
+   "relatorio": "areia-rel",
+   "estudo_numero": "Revisão de métodos, sem concentração local medida de microplásticos.",
+   "ferramenta_hoje": "Ferramenta não tem série de microplásticos; tem IQA, saneamento e cavas de areia (3.876 ha/316 lagos em 2016 na região).",
+   "leitura": "Lacuna declarada nos dois lados: não apresentar como medição.",
+   "decisao": "Desenhar campanha de coleta com método do estudo."
+  },
+  "cunha-2025-paraitinga-app": {
+   "paginas": [
+    {
+     "arquivo": "mata-restauracao.html",
+     "rotulo": "Mata e restauração"
+    }
+   ],
+   "relatorio": "inpe-rel",
+   "estudo_numero": "Floresta em APP do Paraitinga 28% (1985) → 34% (2020); silvicultura em APP industrial 4%→17%.",
+   "ferramenta_hoje": "Floresta municipal 21.117,9 ha (1985) → 23.809,6 ha (2025) no MapBiomas, recorte diferente do Paraitinga.",
+   "leitura": "Convergência de direção regional e municipal; percentuais não comparáveis diretamente.",
+   "decisao": "Política de restauração por tipo de proprietário, recorte municipal a calcular."
+  },
+  "morais-2019-rua-completa": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "mobilidade-rel",
+   "estudo_numero": "Centro histórico com vias estreitas e calçadas sem acessibilidade; proposta em duas ruas.",
+   "ferramenta_hoje": "Frota de 87.267 veículos em out/2026 (49.503 automóveis, 22.148 motos); malha OSM 1.468,5 km.",
+   "leitura": "Pressão motorizada atual reforça diagnóstico; acessibilidade de calçada não é medida contínua — lacuna.",
+   "decisao": "Rua completa e acessibilidade antes de ampliar espaço de carro no centro."
+  },
+  "alvarenga-2018-dissertacao-mcmv": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "indicadores",
+   "estudo_numero": "MCMV Faixa 1 RM Vale: 81% em baixa vulnerabilidade de infraestrutura/renda, 62% em média/alta de capital humano.",
+   "ferramenta_hoje": "IPVS 2022 municipal: 15.980 pessoas em alta/muito alta vulnerabilidade; Censo 2022 = 118.044 habitantes.",
+   "leitura": "Convergência: moradia periférica e serviço longe seguem como leitura; IVS antigo não é IPVS atual.",
+   "decisao": "Equipamento social junto a conjunto habitacional, não só unidade entregue."
+  },
+  "alvarenga-2018-oculum": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "indicadores",
+   "estudo_numero": "Guaratinguetá: 1.297 unidades MCMV Faixa 1 (2009–2016), 4ª produção regional.",
+   "ferramenta_hoje": "IPVS 2022 e bairros IBGE atuais na ferramenta; cadastro atual de conjuntos não existe na base.",
+   "leitura": "Número histórico de produção × vulnerabilidade atual, sem ligar unidade a bairro hoje — lacuna.",
+   "decisao": "Georreferenciar conjuntos e cruzar com risco IPVS/IG."
+  },
+  "andrade-2021-dutra-dispersao": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    },
+    {
+     "arquivo": "historia-vale.html",
+     "rotulo": "História do Vale"
+    }
+   ],
+   "relatorio": "plano-diretor-rel",
+   "estudo_numero": "Dispersão urbana descontínua no eixo da Dutra em 9 municípios.",
+   "ferramenta_hoje": "Plano Diretor LC 56/2022 com prazos do art. 289 vencidos em jan/2024 e frota de 87.267 veículos.",
+   "leitura": "Convergência: dispersão estudada + norma atrasada + frota alta pressionam drenagem e serviço.",
+   "decisao": "Cumprir leis complementares e conter espraiamento sobre várzea."
+  },
+  "mendes-2005-aterro-biogas": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    },
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Aterro regional com biogás proposto em 2005; números de metano de população fictícia de 100 mil.",
+   "ferramenta_hoje": "Hoje disposição é em Cachoeira Paulista; SINISA: coleta domiciliar 100%, 0,64 kg/hab/dia, recuperação de recicláveis 1,92%.",
+   "leitura": "Cenário superado; não transplantar número fictício — divergência declarada.",
+   "decisao": "Avaliar biogás com massa real atual, não com modelo de 2005."
+  },
+  "nascimento-2006-residuos-impactos": {
+   "paginas": [
+    {
+     "arquivo": "rio-paraiba-vivo.html",
+     "rotulo": "Rio Paraíba vivo"
+    },
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Lixão junto a Santa Luzia, Paraíba e arrozal, IQR 4,7 inadequado, com catadores.",
+   "ferramenta_hoje": "SINISA atual: coleta 100%, disposição final inadequada 0,0%, seletiva cobre 67,13% mas recupera 1,92%.",
+   "leitura": "Melhora formal da disposição, gargalo migrou para recuperação e inclusão — convergência parcial.",
+   "decisao": "Coleta seletiva com catadores e meta de recuperação, não só cobertura."
+  },
+  "micena-2024-rsu-energia": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "104 t/dia, 45,3% orgânico, potencial 6,3 MWh/dia; melhor cenário 0,54 R$/kWh modelado.",
+   "ferramenta_hoje": "SINISA: 0,64 kg/hab/dia coletados e recuperação de recicláveis de 1,92%; tarifa/projeto oficial não existe.",
+   "leitura": "Modelagem do estudo × massa oficial são ordens comparáveis, custo não é preço contratado.",
+   "decisao": "Estudo de viabilidade com massa e contrato reais antes de prometer energia."
+  },
+  "tamura-2015-pavimentacao-rcd": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "mobilidade-rel",
+   "estudo_numero": "Solo-agregado reciclado local ensaiado para base/sub-base de baixo tráfego, sem CBR final no resumo público.",
+   "ferramenta_hoje": "Ferramenta não tem ensaio atual de RCD nem série de pavimentação reciclada executada.",
+   "leitura": "Potencial sem desempenho numérico publicado — lacuna declarada, não especificar obra.",
+   "decisao": "Reensaiar material atual e publicar CBR antes de uso."
+  },
+  "iwata-2013-pavimentacao-rcd": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "mobilidade-rel",
+   "estudo_numero": "Agregado da usina municipal não atingiu mínimos NBR 15115 à época; usina privada vizinha mostrou possibilidade.",
+   "ferramenta_hoje": "Sem controle de qualidade atual de RCD na base; obras e frota seguem pressionando pavimento.",
+   "leitura": "Alerta histórico de qualidade sem verificação atual — lacuna declarada.",
+   "decisao": "Controle de qualidade do RCD municipal antes de pavimentar com reciclado."
+  },
+  "ferreira-2011-manejo-ribeirao": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "rios.html",
+     "rotulo": "Rios e Represas"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Erosão de margens, assoreamento e enchentes no manancial (2011).",
+   "ferramenta_hoje": "Hoje: captação no ribeirão Guaratinguetá com outorga de 1.600 m³/h e uso de 1.297 m³/h (plano SAEG); perdas de 48,46% na distribuição.",
+   "leitura": "Convergência de fragilidade do manancial; sem série atual de assoreamento comparável — lacuna.",
+   "decisao": "Priorizar manejo de margem/APP do manancial e medir assoreamento antes de ampliar captação."
+  },
+  "faria-2012-uso-solo-qualidade": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "piagui.html",
+     "rotulo": "Piagui e o arroz"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Rizicultura, agropecuária e pecuária pressionando a qualidade da água (2012).",
+   "ferramenta_hoje": "Hoje: Guaratinguetá é o maior arroz municipal paulista (2.100 ha, 13.451 t, PAM/IBGE 2025) e o tratamento de esgoto é só 23,95% do coletado (SINISA).",
+   "leitura": "Pressão produtiva segue alta; separar carga agrícola de esgoto urbano exige monitoramento por sub-bacia — lacuna.",
+   "decisao": "Monitorar qualidade por sub-bacia e pactuar boas práticas com rizicultores do perímetro."
+  },
+  "nadur-2023-fossas-biodigestoras": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "mata-restauracao.html",
+     "rotulo": "Mata e restauração"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Fossas biodigestoras difundidas em comunidade rural da bacia do manancial.",
+   "ferramenta_hoje": "Hoje: esgoto atende 88,7% e só 23,95% do coletado é tratado (SINISA 2024); zona rural fora de rede não tem contagem pública na ferramenta.",
+   "leitura": "Solução descentralizada conversa com a lacuna rural; falta inventário municipal de fossas — lacuna declarada.",
+   "decisao": "Inventariar saneamento rural e escalar biodigestora onde rede não chega."
+  },
+  "santos-junior-2025-ia-iqa": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "metodologia.html",
+     "rotulo": "Metodologia"
+    }
+   ],
+   "relatorio": "validacao-rel",
+   "estudo_numero": "IA prediz IQA CETESB 2013–2023 com erro <10%.",
+   "ferramenta_hoje": "Hoje a ferramenta não imputa: vazio nunca vira zero, QC flagga suspeito e hindcast publica POD/FAR/CSI.",
+   "leitura": "Divergência metodológica produtiva: predição útil para triagem, não substitui medição nem entra como dado medido.",
+   "decisao": "Usar predição só rotulada como estimativa, nunca como leitura oficial."
+  },
+  "murad-ecobarreira-motas": {
+   "paginas": [
+    {
+     "arquivo": "mottas.html",
+     "rotulo": "Barragem dos Mottas"
+    },
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "mottas-rel",
+   "estudo_numero": "Ecobarreira na foz dos Motas retém sólidos antes do Paraíba.",
+   "ferramenta_hoje": "Hoje: tratamento de esgoto de 23,95% do coletado (SINISA); sólido retido não é carga orgânica tratada.",
+   "leitura": "Convergência de ação local; sem série pública de massa retida comparável — lacuna.",
+   "decisao": "Publicar massa/tipo retido e manter limpeza programada da barreira."
+  },
+  "lamas-2007-mini-ete": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Mini-ETE com biogás autossuficiente (2007).",
+   "ferramenta_hoje": "Hoje: só 23,95% do esgoto coletado é tratado (SINISA 2024), contra ~89% de média paulista citada.",
+   "leitura": "Potencial descentralizado segue pertinente; custo/viabilidade de 2007 não valem hoje sem reprecificar.",
+   "decisao": "Reprecificar mini-ETE para núcleos isolados antes de decidir."
+  },
+  "santos-2009-plumas-postos": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    },
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    }
+   ],
+   "relatorio": "plano-diretor-rel",
+   "estudo_numero": "Plumas de postos delimitadas por poços no Médio Vale (2009).",
+   "ferramenta_hoje": "Hoje a ferramenta não tem inventário público municipal de áreas contaminadas/postos com pluma — lacuna declarada.",
+   "leitura": "Risco subterrâneo invisível nos painéis atuais; estudo mostra método, não mapa atual.",
+   "decisao": "Buscar cadastro CETESB de áreas contaminadas do município e mapear."
+  },
+  "tamura-2015-rcc": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "transparencia-rel",
+   "estudo_numero": "Quantidades e cenários de gestão de RCC atualizados (2015).",
+   "ferramenta_hoje": "Hoje: estudos de pavimentação com RCD (Tamura/Iwata) já cruzados; sem série municipal atual de RCC na ferramenta.",
+   "leitura": "Cadeia RCC→agregado reciclado documentada; quantidade atual é lacuna.",
+   "decisao": "Atualizar balanço de RCC e exigir destinação rastreável em obra pública."
+  },
+  "mattos-2015-desempenho-termico": {
+   "paginas": [
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    },
+    {
+     "arquivo": "alertas.html",
+     "rotulo": "Alertas"
+    }
+   ],
+   "relatorio": "plano-diretor-rel",
+   "estudo_numero": "Habitação popular com desempenho térmico insatisfatório NBR 15575 (7 casas).",
+   "ferramenta_hoje": "Hoje: semáforo de calor e onda de calor Grande Perigo recorrente; NR-15 tratada como triagem sem IBUTG.",
+   "leitura": "Convergência: calor externo vira calor interno em casa popular; falta mapa atual de ilha de calor por bairro — lacuna.",
+   "decisao": "Priorizar sombra, ventilação e cobertura em habitação social e medir IBUTG em frente de obra."
+  },
+  "souza-2010-solar": {
+   "paginas": [
+    {
+     "arquivo": "indicadores.html",
+     "rotulo": "Indicadores"
+    },
+    {
+     "arquivo": "dashboard.html",
+     "rotulo": "Dashboard"
+    }
+   ],
+   "relatorio": "transparencia-rel",
+   "estudo_numero": "44,5% dias nublados, 9,9% ensolarados (2002–2009).",
+   "ferramenta_hoje": "Hoje: previsão e ERA5 na ferramenta, sem série solar local atual publicada como indicador.",
+   "leitura": "Base histórica útil; não dimensionar fotovoltaica só com série 2002–2009.",
+   "decisao": "Atualizar recurso solar com série recente antes de projeto."
+  },
+  "lin-2007-nascimentos": {
+   "paginas": [
+    {
+     "arquivo": "indicadores.html",
+     "rotulo": "Indicadores"
+    }
+   ],
+   "relatorio": "transparencia-rel",
+   "estudo_numero": "Autocorrelação espacial de escolaridade materna/cesáreas (SINASC 2004, Vale).",
+   "ferramenta_hoje": "Hoje: DATASUS/SINAN municipal é lacuna declarada da ferramenta.",
+   "leitura": "Método espacial transferível; dado de 2004 não descreve Guaratinguetá hoje.",
+   "decisao": "Trazer DATASUS municipal atual antes de qualquer leitura de saúde."
+  },
+  "santos-2015-fatorial-energia": {
+   "paginas": [
+    {
+     "arquivo": "indicadores.html",
+     "rotulo": "Indicadores"
+    }
+   ],
+   "relatorio": "financas-rel",
+   "estudo_numero": "Intensidade elétrica como vetor urbano no Vale (2015).",
+   "ferramenta_hoje": "Hoje: finanças Siconfi e frota na ferramenta; consumo elétrico municipal atual não publicado — lacuna.",
+   "leitura": "Indicador composto antigo; não comparar direto com finanças atuais.",
+   "decisao": "Buscar consumo ANEEL/distribuidora municipal para atualizar."
+  },
+  "silva-2006-energia-escolas": {
+   "paginas": [
+    {
+     "arquivo": "indicadores.html",
+     "rotulo": "Indicadores"
+    }
+   ],
+   "relatorio": "transparencia-rel",
+   "estudo_numero": "Educação energética em 7 escolas do Vale (2006).",
+   "ferramenta_hoje": "Hoje: 42 escolas municipais e IDEB na ferramenta, sem consumo de energia por escola.",
+   "leitura": "Intervenção pedagógica sem série atual de consumo — lacuna.",
+   "decisao": "Medir energia por escola e repetir projeto com linha de base."
+  },
+  "gandolpho-2021-agua-chuva-feg": {
+   "paginas": [
+    {
+     "arquivo": "agua-da-cidade.html",
+     "rotulo": "Água da cidade"
+    },
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    }
+   ],
+   "relatorio": "saneamento-rel",
+   "estudo_numero": "Dimensionamento de captação de chuva não potável no campus FEG (2021).",
+   "ferramenta_hoje": "Hoje: chuva ANA medida e perdas de 48,46% (SAEG); detalhe numérico do TCC a extrair do PDF.",
+   "leitura": "Referência de projeto local; número de economia ainda não extraído — lacuna declarada.",
+   "decisao": "Extrair dimensionamento e testar em prédio público municipal."
+  },
+  "yamashita-2020-biodigestor": {
+   "paginas": [
+    {
+     "arquivo": "obras-planos.html",
+     "rotulo": "Obras e planos"
+    },
+    {
+     "arquivo": "indicadores.html",
+     "rotulo": "Indicadores"
+    }
+   ],
+   "relatorio": "transparencia-rel",
+   "estudo_numero": "Cantina FEG perde 21% do servido; biodigestor R$ 716,80, 39,9 kg/8 sem.",
+   "ferramenta_hoje": "Hoje: coleta domiciliar de resíduos 100% (SINISA); fração orgânica institucional não medida na ferramenta.",
+   "leitura": "Piloto pequeno e datado; escalar exige pesar resíduo de escolas/merenda hoje.",
+   "decisao": "Pesar orgânicos de instituições municipais antes de dimensionar."
+  }
+ }
+}

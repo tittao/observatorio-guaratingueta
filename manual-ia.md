@@ -29,7 +29,7 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
   reservatorios, territorio, planos, fontes, indicadores, financas,
-  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html),
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html), estudos-cruzamentos (página estudos.html, 39 estudos),
   barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
 - Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
   IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações

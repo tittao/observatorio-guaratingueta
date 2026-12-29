@@ -1,6 +1,6 @@
 # Roteiro de artigo — recorte hidrometeorológico e governança de dados abertos
 
-Versão documentada: **v1.12 Beta, 28/12/2026** (resultados da validação da
+Versão documentada: **v1.14 Beta, 28/12/2026** (resultados da validação da
 **v1.9 Beta**, `data/validacao.json` gerado em 28/12/2026). Autor do
 Observatório: Cristoferson Vila Nova Fontes. Este roteiro é material de
 trabalho para escrever o artigo — não é o artigo. Complementa

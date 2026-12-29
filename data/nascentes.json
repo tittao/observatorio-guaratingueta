@@ -1,0 +1,188 @@
+{
+ "meta": {
+  "versao": "v1.14 Beta",
+  "gerado_em": "2026-12-28",
+  "fonte": "Atas COMAM/Prefeitura, IMBio, MP e fontes citadas; pesquisa 28/12/2026",
+  "nota": "Conteúdo técnico como fonte, sem página institucional do grupo; alegação separada de fato."
+ },
+ "leitura": "Entre Portal das Colinas e Santuário Frei Galvão há uma gleba remanescente de 594.131,18 m² (2015) reivindicada como Parque das Nascentes. Não há parque criado nem catalogação pública das nascentes com número atual, coordenadas, vazão ou qualidade da água: o registro publicável é de 2 nascentes no local em 2015, mais APP vinda de nascente do Jardim Panorama I, e a Informação Técnica IGC 22/2021 citada pelo MP/COMAM sem conteúdo público localizado. A ferramenta tinha 0 nascentes mapeadas no OSM — esta é a lacuna a fechar, não um número a inventar.",
+ "numeros": [
+  {
+   "rotulo": "Nascentes registradas (2015)",
+   "valor": "2 + APP externa",
+   "nota": "Ata COMAM 25/02/2015; APP vinda de nascente do Jardim Panorama I. Número atual: sem catalogação pública."
+  },
+  {
+   "rotulo": "Área remanescente (2015)",
+   "valor": "594.131,18 m²",
+   "nota": "Fala da CODESG em ata. Valor de 3.360.000 m² em ata de 2022 é incompatível e não é usado."
+  },
+  {
+   "rotulo": "Parque proposto (2022)",
+   "valor": "~240.000 m²",
+   "nota": "Anteprojeto de loteamento; implantação não comprovada, parque não criado."
+  },
+  {
+   "rotulo": "Nascentes no OSM (ferramenta)",
+   "valor": "0 mapeadas",
+   "nota": "273,3 km de cursos d'água OSM sem nascente mapeada: catalogação de campo é a rota."
+  }
+ ],
+ "quem_cuida": [
+  {
+   "ator": "CODESG",
+   "confianca": "fato_confirmado",
+   "papel": "titularidade/obrigacao de urbanizar; aceiros na estiagem a pedido do IMBio; comunicacao de incendios",
+   "tipo": "empresa_publica_municipal"
+  },
+  {
+   "ator": "IMBio - Instituto de Manejo da Biodiversidade",
+   "confianca": "fato_confirmado_parcial",
+   "papel": "autor do projeto Parque das Nascentes apresentado em 2018; assento no COMAM; plantios e fauna/restauracao alegados; sem termo de gestao publico localizado",
+   "tipo": "associacao_privada_ong"
+  },
+  {
+   "ator": "COMAM",
+   "confianca": "fato_confirmado",
+   "papel": "Resolucao 03/2016 de nascentes urbanas; proposta de cameras de monitoramento 2022; pauta de plantio 2026",
+   "tipo": "conselho_municipal"
+  },
+  {
+   "ator": "Prefeitura de Guaratinguetá",
+   "confianca": "fato_confirmado",
+   "papel": "Plano Diretor 2019 previa criacao; barramento de contencao de enchentes autorizado em 2024",
+   "tipo": "poder_publico"
+  },
+  {
+   "ator": "Parques de Guaratinguetá (@parquesguarasp)",
+   "confianca": "alegacao_e_registro",
+   "papel": "defesa, denuncia, drenagem urbana, registro de queimadas e manutencao",
+   "tipo": "movimento_redes_sociais"
+  },
+  {
+   "ator": "SAEG",
+   "confianca": "fato_confirmado",
+   "papel": "sem obrigacao atual na area; TCRA transferido para Pedrinhas/Fazenda Bom Jesus",
+   "tipo": "companhia_municipal_saneamento"
+  }
+ ],
+ "acoes": [
+  {
+   "acao": "CODESG apresenta desenho de nascentes/APP e propoe lagos de contencao e plantio na APP",
+   "ano": 2015,
+   "status": "proposta"
+  },
+  {
+   "acao": "Resolucao 03/COMAM de protecao de nascentes urbanas; perda de 300 mudas registrada",
+   "ano": 2016,
+   "status": "fato_confirmado"
+  },
+  {
+   "acao": "IMBio apresenta projeto do Parque a COMCULT/COMTUR",
+   "ano": 2018,
+   "status": "fato_confirmado"
+  },
+  {
+   "acao": "Plano Diretor lista criacao do Parque das Nascentes",
+   "ano": 2019,
+   "status": "intencao_oficial"
+  },
+  {
+   "acao": "Proposta de 3 cameras COI contra queimadas/descarte (conselheiro UNESP)",
+   "ano": 2022,
+   "status": "proposta"
+  },
+  {
+   "acao": "Anteprojeto de loteamento com cerca de 240000 m2 de parque",
+   "ano": 2022,
+   "status": "proposta"
+  },
+  {
+   "acao": "Barramento de contencao de enchentes autorizado como aditivo da Avenida S",
+   "ano": 2024,
+   "status": "autorizado_execucao_nao_confirmada"
+  },
+  {
+   "acao": "IMBio busca recurso de Agencia Ambiental/FEHIDRO para plantios; loteamento aprovado devera preservar nascentes segundo COMAM",
+   "ano": 2025,
+   "status": "discussao"
+  },
+  {
+   "acao": "Plantio de mudas nas nascentes da area da CODESG em pauta do COMAM",
+   "ano": 2026,
+   "status": "pauta"
+  }
+ ],
+ "alegacao": {
+  "texto": "Reflorestamento 2019–2024 com avifauna de 42 para 131 espécies e redução de temperatura, apresentado na COP30 segundo portfólios de pesquisadores do IMBio.",
+  "confianca": "alegação não verificada — sem artigo, dados ou método públicos localizados; não vira indicador."
+ },
+ "nao_confundir": [
+  {
+   "area": "bacia do Ribeirão Guaratinguetá, propriedades rurais",
+   "nome": "Programa Produtor de Água",
+   "numeros_divulgados_2025": {
+    "hectares_restaurados": 120,
+    "nascentes_recuperadas": 65,
+    "propriedades": 67
+   }
+  },
+  {
+   "area": "propriedades rurais participantes",
+   "metodo": "autodiagnostico de nascentes (Crescente Fértil/Labor Educacional, CBH-PS/FEHIDRO)",
+   "nome": "Guardiões e Guardiãs das Nascentes do Rio Paraíba do Sul"
+  }
+ ],
+ "indicadores": [
+  {
+   "indicador": "Nascentes do Parque com catalogação pública",
+   "decisao": "Proteger APP e decidir uso da gleba",
+   "formula": "Contagem com coordenada, perenidade e vazão por nascente",
+   "fontes": "Ata COMAM 2015; IGC 22/2021 (não localizada)",
+   "confianca": "Baixa: só registro de 2015",
+   "limitacao": "Sem número atual, mapa GIS nem qualidade da água"
+  },
+  {
+   "indicador": "Área remanescente × parque proposto",
+   "decisao": "Dimensionar parque e contrapartida de loteamento",
+   "formula": "594.131,18 m² (2015) × ~240.000 m² propostos (2022)",
+   "fontes": "Atas COMAM 2015/2022",
+   "confianca": "Média; divergência de área declarada",
+   "limitacao": "Sem ato de criação nem plano de manejo"
+  }
+ ],
+ "lacunas": [
+  "Informação Técnica IGC 22/2021 nao localizada em acesso publico",
+  "sem numero atual, coordenadas, vazao, perenidade ou qualidade da agua das nascentes",
+  "sem mapa oficial GIS, plano de manejo, EIA/RIMA do loteamento ou estudo hidrologico do barramento localizados",
+  "sem trabalho completo da COP30, dados brutos ou metodo do estudo de avifauna/microclima",
+  "sem ato de criacao do parque, tombamento ou monumento natural comprovados",
+  "Pedir Informação Técnica IGC 22/2021 via COMAM/SEMA/CODESG ou LAI; catalogação de campo com GPS, perenidade, vazão e qualidade é a rota de fechamento."
+ ],
+ "fontes": [
+  [
+   "Ata COMAM 25/02/2015 — 2 nascentes e área remanescente",
+   "https://guaratingueta.sp.gov.br/wp-content/uploads/2014/12/COMAM_Ata_1-Reuni%C3%A3o_Ordin%C3%A1ria-2015-25-02-2015-Aprovada-1-1.pdf"
+  ],
+  [
+   "Resolução/ata COMAM 2016 — nascentes urbanas",
+   "https://guaratingueta.sp.gov.br/wp-content/uploads/2022/09/ATA-DA-III-REUNIAO-EXTRAORDINARIA-COMAM-2016.pdf"
+  ],
+  [
+   "Relatório COMAM 2022",
+   "https://guaratingueta.sp.gov.br/wp-content/uploads/2023/01/relatorio-2022-comam-1.pdf"
+  ],
+  [
+   "Representação MP 2022 — cita IGC 22/2021",
+   "https://guaratingueta.sp.gov.br/wp-content/uploads/2022/10/Representacao-430276000045920222-SEI-2900010102891202219.pdf"
+  ],
+  [
+   "Produtor de Água — 65 nascentes rurais (outro programa)",
+   "https://guaratingueta.sp.gov.br/no-dia-do-meio-ambiente-prefeitura-lanca-edital-para-o-novo-programa-produtor-de-agua-participacao-dos-produtores-e-essencial-para-o-sucesso-do-programa-que-auxilia-na-preservacao-e-recuperacao-ambi/"
+  ],
+  [
+   "Guardiões das Nascentes — autodiagnóstico rural (outro programa)",
+   "https://guaratingueta.sp.gov.br/oficina-projeto-guardioesas-das-nascentes/"
+  ]
+ ]
+}

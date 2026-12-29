@@ -55,7 +55,7 @@ const TIMEOUT_TENTATIVA_MS = 20000;
 const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
   'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
   'piagui', 'jardim-rony', 'historia-vale', 'areia', 'barragens', 'saneamento', 'plano-diretor',
-  'mobilidade', 'internet', 'inpe', 'mottas'];
+  'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos'];
 // NENHUM arquivo é obrigatório: 404/ilegível degrada por bloco, com a
 // ausência declarada no contexto (v1.6). Só se TODOS falharem a IA
 // responde que não conseguiu consultar os dados.

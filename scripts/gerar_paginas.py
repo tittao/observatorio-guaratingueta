@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.12 Beta'
+VERSAO = 'v1.14 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.12-beta'
+ASSET_VERSAO = '1.14-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -60,6 +60,7 @@ PAGINAS = [
     # o acesso normal é o botão flutuante de chat, em todas as páginas.
     ('ia', 'ia.html', 'Pergunte aos dados'),
     ('indicadores', 'indicadores.html', 'Indicadores municipais'),
+    ('estudos', 'estudos.html', 'Estudos acadêmicos'),
     ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal'),
     ('metodologia', 'metodologia.html', 'Metodologia e Fontes'),
 ]
@@ -91,6 +92,7 @@ MENU = [
         ('mata-restauracao', 'mata-restauracao.html', 'Mata e restauração', 'bi-tree'),
         ('obras-planos', 'obras-planos.html', 'Obras e planos', 'bi-clipboard-data'),
         ('indicadores', 'indicadores.html', 'Indicadores municipais', 'bi-bar-chart-line'),
+        ('estudos', 'estudos.html', 'Estudos acadêmicos', 'bi-journal-bookmark'),
     ]),
     ('Dados e relatórios', 'bi-database', [
         ('relatorios', 'relatorios.html', 'Central de Relatórios', 'bi-file-earmark-text'),
@@ -158,6 +160,8 @@ RESUMOS = {
                     ['Educação, saúde e assistência', 'Segurança, emprego e finanças municipais', 'Infraestrutura e ambiente', 'Cruzamentos com risco e suas limitações']),
     'conecte-ia': ('Conecte sua IA pessoal à base do Observatório de Guaratinguetá: manual de interpretação, llms.txt e dados brutos sem cadastro.',
                    ['Manual obrigatório de interpretação', 'Dados brutos sem cadastro', 'Regras: sem leitura não é zero; medição x modelo']),
+    'estudos': ('Estudos acadêmicos sobre Guaratinguetá e o Vale do Paraíba: achados, números, cruzamento com os dados atuais da ferramenta, decisão apoiada e citação ABNT, com busca e filtro por tema.',
+                ['Catálogo de estudos UNESP/FEG e parceiros','Estudo × dado atual: convergência, divergência ou lacuna','Links para páginas temáticas e relatórios']),
     'metodologia': ('Metodologia e fontes do Observatório de Guaratinguetá: como os dados são coletados e cruzados, limitações, governança e como citar.',
                     ['Fontes com data da última atualização', 'Limitações declaradas', 'Governança e canal de correção', 'Como citar (ABNT)']),
 }

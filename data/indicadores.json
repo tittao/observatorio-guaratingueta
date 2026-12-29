@@ -1,5 +1,5 @@
 {
- "versao": "1.5 Beta",
+ "versao": "v1.14 Beta",
  "gerado_em": "2026-12-28",
  "meta": {
   "fonte": "Capturas públicas de 24/12/2026 (ver cada tema)",
@@ -3125,7 +3125,7 @@
   "nota_setores_251_236": "Dois recortes, mesma população total do Censo 2022 (118.044 moradores): os agregados definitivos do IBGE por setor somam 251 setores; a malha de polígonos usada na busca por bairro, nos mapas e na simulação tem 236 setores (3 deles sem moradores). A diferença é de recorte/malha, não de população — ao comparar páginas, diga qual dos dois números está usando."
  },
  "estudos": {
-  "total": 24,
+  "total": 39,
   "aviso": "Estudos rotulados como estudo, separados de dado oficial. Metadados conferidos na fonte indicada em link; onde o registro é espelho/Sucupira/eduCapes, isso está dito no campo tipo/instituicao. Achados e acesso conferidos nos textos/resumos públicos em 28/12/2026, em síntese própria.",
   "lista": [
    {
@@ -3677,6 +3677,316 @@
     "achados": [
      "O agregado reciclado da usina da Prefeitura de Guaratinguetá não atingiu os mínimos da NBR 15115 para base de pavimento de baixo tráfego, à época.",
      "O agregado da usina privada de Pindamonhangaba mostrou possibilidade de uso — potencial existe, controle de qualidade é o gargalo."
+    ]
+   },
+   {
+    "id": "ferreira-2011-manejo-ribeirao",
+    "titulo": "Proposta para o uso e manejo sustentável da bacia hidrográfica do Ribeirão Guaratinguetá, SP",
+    "autores": [
+     "Mariana Cassiano Ferreira"
+    ],
+    "ano": 2011,
+    "tipo": "dissertação",
+    "instituicao": "UNESP (projeto FEG/Prefeitura)",
+    "tema": "água e manancial",
+    "link": "https://hdl.handle.net/11449/92961",
+    "resumo": "Manancial de abastecimento com erosão de margens, assoreamento e enchentes; proposta de revitalização e manejo sustentável da bacia.",
+    "aproveitamento": "Base de manejo do manancial nas páginas Água da cidade e Rios; estudo rotulado, não dado oficial atual.",
+    "citacao_abnt": "FERREIRA, M. C. Proposta para o uso e manejo sustentável da bacia hidrográfica do Ribeirão Guaratinguetá, SP. 2011. Dissertação (Mestrado) — Universidade Estadual Paulista, 2011. Disponível em: https://hdl.handle.net/11449/92961.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Resumo/texto no Repositório UNESP (handle 11449/92961).",
+    "achados": [
+     "Erosão de margens, assoreamento e enchentes no manancial de abastecimento.",
+     "Proposta de revitalização/manejo sustentável da bacia."
+    ]
+   },
+   {
+    "id": "faria-2012-uso-solo-qualidade",
+    "titulo": "Influência do uso e ocupação do solo na qualidade da água da bacia do Ribeirão Guaratinguetá",
+    "autores": [
+     "Danilo Augusto Faria"
+    ],
+    "ano": 2012,
+    "tipo": "dissertação",
+    "instituicao": "UNESP",
+    "tema": "água e manancial",
+    "link": "https://hdl.handle.net/11449/98296",
+    "resumo": "Agropecuária, rizicultura irrigada e pecuária extensiva pressionam a qualidade da água do manancial.",
+    "aproveitamento": "Cruza arroz do Piagui com qualidade da água do manancial; pressão de uso do solo datada de 2012.",
+    "citacao_abnt": "FARIA, D. A. Influência do uso e ocupação do solo na qualidade da água da bacia do Ribeirão Guaratinguetá. 2012. Dissertação (Mestrado) — Universidade Estadual Paulista, 2012. Disponível em: https://hdl.handle.net/11449/98296.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Resumo/texto no Repositório UNESP (handle 11449/98296).",
+    "achados": [
+     "Uso agropecuário, rizicultura irrigada e pecuária extensiva como pressões sobre a qualidade da água."
+    ]
+   },
+   {
+    "id": "nadur-2023-fossas-biodigestoras",
+    "titulo": "Extensão universitária aplicada à melhoria do saneamento básico de comunidades isoladas",
+    "autores": [
+     "Rodrigo Fonseca Nadur"
+    ],
+    "ano": 2023,
+    "tipo": "artigo/TCC",
+    "instituicao": "UNESP — FEG",
+    "tema": "saneamento",
+    "link": "https://hdl.handle.net/11449/239462",
+    "resumo": "Fossas sépticas biodigestoras difundidas na comunidade rural da bacia do ribeirão Guaratinguetá, com educação ambiental como difusora.",
+    "aproveitamento": "Solução rural descentralizada para onde rede de esgoto não chega; entra em Água da cidade/saneamento.",
+    "citacao_abnt": "NADUR, R. F. Extensão universitária aplicada à melhoria do saneamento básico de comunidades isoladas. 2022/2023. Universidade Estadual Paulista. Disponível em: https://hdl.handle.net/11449/239462.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Resumo no Repositório UNESP (handle 11449/239462).",
+    "achados": [
+     "Fossas biodigestoras difundidas em comunidade rural da bacia do manancial.",
+     "Educação ambiental como vetor de difusão da tecnologia."
+    ]
+   },
+   {
+    "id": "santos-junior-2025-ia-iqa",
+    "titulo": "Integração da linguagem R ao sistema SCADA para predição do IQA",
+    "autores": [
+     "Wilson dos Santos Junior",
+     "Marcela Machado"
+    ],
+    "ano": 2025,
+    "tipo": "artigo",
+    "instituicao": "UNESP — FEG (mestrado)",
+    "tema": "água e qualidade",
+    "link": "https://www.researchgate.net/",
+    "resumo": "Inteligência artificial estima IQA e parâmetros faltantes da CETESB Infoáguas 2013–2023, com erro abaixo de 10% na predição direta.",
+    "aproveitamento": "Contraste metodológico: imputação por IA × regra da ferramenta de vazio nunca virar zero; entra em Água e Metodologia.",
+    "citacao_abnt": "SANTOS JUNIOR, W.; MACHADO, M. et al. Integração da linguagem R ao sistema SCADA para predição do IQA. In: IEEE INDUSCON, 2025.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Artigo IEEE INDUSCON 2025; texto completo sob solicitação (ResearchGate/portal regional).",
+    "achados": [
+     "IA prediz IQA/parâmetros CETESB 2013–2023 com erro <10% na predição direta."
+    ]
+   },
+   {
+    "id": "murad-ecobarreira-motas",
+    "titulo": "Implementação de uma Ecobarreira",
+    "autores": [
+     "Murad et al."
+    ],
+    "ano": 2024,
+    "tipo": "anais de extensão",
+    "instituicao": "UNESP — FEG, Grupo PET Mecânica + SAEG",
+    "tema": "saneamento e resíduos",
+    "link": "https://static.even3.com/anais/1091747.pdf",
+    "resumo": "Barreira flutuante na foz do ribeirão dos Motas retém sólidos antes do rio Paraíba, com educação ambiental.",
+    "aproveitamento": "Intervenção física na foz dos Motas; entra em Mottas e saneamento, sem confundir retenção de sólidos com tratamento.",
+    "citacao_abnt": "MURAD et al. Implementação de uma Ecobarreira. Anais Even3, Grupo PET Mecânica FEG/UNESP e SAEG. Disponível em: https://static.even3.com/anais/1091747.pdf.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Anais Even3 em PDF aberto.",
+    "achados": [
+     "Ecobarreira na foz do ribeirão dos Motas retém sólidos flutuantes antes do Paraíba."
+    ]
+   },
+   {
+    "id": "lamas-2007-mini-ete",
+    "titulo": "Análise termoeconômica de uma miniestação de tratamento de esgoto com autossuficiência energética",
+    "autores": [
+     "Wendell de Queiróz Lamas"
+    ],
+    "ano": 2007,
+    "tipo": "tese",
+    "instituicao": "UNESP — FEG, Engenharia Mecânica",
+    "tema": "saneamento e energia",
+    "link": "",
+    "resumo": "Mini-ETE do campus com biogás gerando eletricidade; viabilidade para zonas rurais e de baixa renda.",
+    "aproveitamento": "Alternativa descentralizada de tratamento com energia própria; estudo de 2007, custos não são atuais.",
+    "citacao_abnt": "LAMAS, W. Q. Análise termoeconômica de uma miniestação de tratamento de esgoto com autossuficiência energética. 2007. Tese (Doutorado em Engenharia Mecânica) — UNESP/FEG, Guaratinguetá, 2007.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "PDF espelhado (livrosgratis cp052092); conferir original na biblioteca FEG.",
+    "achados": [
+     "Mini-ETE com biogás autossuficiente em energia no campus.",
+     "Viabilidade apontada para zonas rurais/baixa renda."
+    ]
+   },
+   {
+    "id": "santos-2009-plumas-postos",
+    "titulo": "Análise do monitoramento e delimitação de plumas de contaminantes de vazamentos em postos de combustíveis: Médio Vale do Paraíba",
+    "autores": [
+     "Dione Aline Ribeiro dos Santos"
+    ],
+    "ano": 2009,
+    "tipo": "dissertação",
+    "instituicao": "UNESP — FEG",
+    "tema": "água subterrânea e território",
+    "link": "",
+    "resumo": "Dois casos no Médio Vale: poços de monitoramento delimitam pluma de contaminantes em solo e água subterrânea.",
+    "aproveitamento": "Risco invisível de posto de combustível para água subterrânea; entra em Território/Água.",
+    "citacao_abnt": "SANTOS, D. A. R. Análise do monitoramento e delimitação de plumas de contaminantes de vazamentos em postos de combustíveis: Médio Vale do Paraíba. 2009. Dissertação — UNESP/FEG, Guaratinguetá, 2009.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "PDF espelhado (cp105019); conferir original na biblioteca FEG.",
+    "achados": [
+     "Poços de monitoramento delimitam pluma em solo/água subterrânea em dois casos do Médio Vale."
+    ]
+   },
+   {
+    "id": "tamura-2015-rcc",
+    "titulo": "Gerenciamento de resíduos da construção civil: atualização dos estudos UNESP-FEG para Guaratinguetá",
+    "autores": [
+     "Carolina Domingos Tamura"
+    ],
+    "ano": 2015,
+    "tipo": "TCC",
+    "instituicao": "UNESP — FEG, Engenharia Civil",
+    "tema": "obras e resíduos",
+    "link": "https://hdl.handle.net/11449/139189",
+    "resumo": "Quantidades de RCC produzidas/coletadas atualizadas com órgãos municipais e cenários de gestão para Guaratinguetá.",
+    "aproveitamento": "Liga com Tamura/Iwata de pavimentação com RCD já catalogados; quantidades de 2015.",
+    "citacao_abnt": "TAMURA, C. D. Gerenciamento de resíduos da construção civil: atualização dos estudos UNESP-FEG para Guaratinguetá. 2015. TCC (Engenharia Civil) — UNESP/FEG, Guaratinguetá, 2015. Disponível em: https://hdl.handle.net/11449/139189.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/139189).",
+    "achados": [
+     "Quantidades de RCC atualizadas com órgãos municipais; cenários de gestão."
+    ]
+   },
+   {
+    "id": "mattos-2015-desempenho-termico",
+    "titulo": "Análise do desempenho térmico de habitações populares da microrregião de Guaratinguetá",
+    "autores": [
+     "Thomaz Lourenço de Mattos"
+    ],
+    "ano": 2015,
+    "tipo": "dissertação",
+    "instituicao": "UNESP — FEG",
+    "tema": "calor e habitação",
+    "link": "https://hdl.handle.net/11449/131871",
+    "resumo": "Sete edificações avaliadas verão/inverno: desempenho térmico insatisfatório pelo cálculo NBR 15575, exigindo medição de campo.",
+    "aproveitamento": "Calor dentro de casa popular × semáforo de calor da ferramenta; entra em Território/Alertas.",
+    "citacao_abnt": "MATTOS, T. L. Análise do desempenho térmico de habitações populares da microrregião de Guaratinguetá. 2015. Dissertação — UNESP/FEG, Guaratinguetá, 2015. Disponível em: https://hdl.handle.net/11449/131871.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/131871).",
+    "achados": [
+     "Desempenho térmico insatisfatório (NBR 15575) em 7 habitações populares avaliadas."
+    ]
+   },
+   {
+    "id": "souza-2010-solar",
+    "titulo": "Disponibilidade solar na cidade de Guaratinguetá",
+    "autores": [
+     "Souza",
+     "Akamatsu",
+     "Silva",
+     "Paula"
+    ],
+    "ano": 2010,
+    "tipo": "artigo",
+    "instituicao": "Revista SODEBRAS",
+    "tema": "energia e clima",
+    "link": "https://sodebras.com.br/edicoes/N56.pdf",
+    "resumo": "Radiação CPTEC-INPE nov/2002–mar/2009: 44,5% dias nublados, 45,6% parcialmente nublados e 9,9% ensolarados nas faixas do estudo.",
+    "aproveitamento": "Base local de recurso solar; série 2002–2009, não é medição atual.",
+    "citacao_abnt": "SOUZA et al. Disponibilidade solar na cidade de Guaratinguetá. Revista SODEBRAS, n. 56, 2010. Disponível em: https://sodebras.com.br/edicoes/N56.pdf.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "PDF aberto SODEBRAS n.56.",
+    "achados": [
+     "44,5% dias nublados, 45,6% parciais, 9,9% ensolarados (2002–2009, CPTEC-INPE)."
+    ]
+   },
+   {
+    "id": "lin-2007-nascimentos",
+    "titulo": "Geoprocessamento aplicado ao perfil de nascimento no Vale do Paraíba",
+    "autores": [
+     "Chen Hau Lin"
+    ],
+    "ano": 2007,
+    "tipo": "dissertação",
+    "instituicao": "UNESP — FEG",
+    "tema": "saúde",
+    "link": "https://hdl.handle.net/11449/97096",
+    "resumo": "SINASC 2004 da DIR Taubaté: escolaridade materna e cesáreas com autocorrelação espacial no Vale.",
+    "aproveitamento": "Exemplo de geoprocessamento em saúde regional; dado de 2004, não é perfil atual do município.",
+    "citacao_abnt": "LIN, C. H. Geoprocessamento aplicado ao perfil de nascimento no Vale do Paraíba. 2007. Dissertação — UNESP/FEG, Guaratinguetá, 2007. Disponível em: https://hdl.handle.net/11449/97096.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/97096).",
+    "achados": [
+     "Escolaridade materna e cesáreas com autocorrelação espacial (SINASC 2004)."
+    ]
+   },
+   {
+    "id": "santos-2015-fatorial-energia",
+    "titulo": "Aplicação da análise fatorial em cidades do Vale do Paraíba considerando os Objetivos do Milênio",
+    "autores": [
+     "Herivelto Tiago Marcondes dos Santos"
+    ],
+    "ano": 2015,
+    "tipo": "tese",
+    "instituicao": "UNESP — FEG",
+    "tema": "indicadores e energia",
+    "link": "https://hdl.handle.net/11449/123417",
+    "resumo": "Intensidade elétrica como vetor de planejamento urbano e qualidade de vida nas cidades do Vale.",
+    "aproveitamento": "Indicador composto regional; entra em Indicadores com limitação de recorte e ano.",
+    "citacao_abnt": "SANTOS, H. T. M. Aplicação da análise fatorial em cidades do Vale do Paraíba considerando os Objetivos do Milênio. 2015. Tese — UNESP/FEG, Guaratinguetá, 2015. Disponível em: https://hdl.handle.net/11449/123417.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/123417).",
+    "achados": [
+     "Intensidade elétrica associada a planejamento urbano/qualidade de vida no Vale."
+    ]
+   },
+   {
+    "id": "silva-2006-energia-escolas",
+    "titulo": "Uso racional de energia elétrica na classe residencial com alunos do ensino médio",
+    "autores": [
+     "Fábio Esteves da Silva"
+    ],
+    "ano": 2006,
+    "tipo": "dissertação",
+    "instituicao": "UNESP — FEG",
+    "tema": "educação e energia",
+    "link": "https://hdl.handle.net/11449/99289",
+    "resumo": "Intervenção em 7 escolas do Vale com aprendizagem por projetos sobre uso racional de energia residencial.",
+    "aproveitamento": "Educação energética local; resultado pedagógico de 2006, sem série atual comparável.",
+    "citacao_abnt": "SILVA, F. E. Uso racional de energia elétrica na classe residencial com alunos do ensino médio. 2006. Dissertação — UNESP/FEG, Guaratinguetá, 2006. Disponível em: https://hdl.handle.net/11449/99289.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/99289).",
+    "achados": [
+     "Intervenção em 7 escolas do Vale; aprendizagem por projetos."
+    ]
+   },
+   {
+    "id": "gandolpho-2021-agua-chuva-feg",
+    "titulo": "Potencial de captação e aproveitamento de água de chuva para fins não potáveis na FEG/UNESP",
+    "autores": [
+     "P. P. Gandolpho"
+    ],
+    "ano": 2021,
+    "tipo": "TCC",
+    "instituicao": "UNESP — FEG, Engenharia Civil",
+    "tema": "água e drenagem",
+    "link": "https://hdl.handle.net/11449/215707",
+    "resumo": "Dimensionamento de captação de água de chuva para fins não potáveis no campus da FEG (detalhe numérico a extrair do PDF).",
+    "aproveitamento": "Aproveitamento de chuva em prédio público; entra em Água/Obras como referência de dimensionamento.",
+    "citacao_abnt": "GANDOLPHO, P. P. Potencial de captação e aproveitamento de água de chuva para fins não potáveis na FEG/UNESP. 2021. TCC (Engenharia Civil) — UNESP/FEG, Guaratinguetá, 2021. Disponível em: https://hdl.handle.net/11449/215707.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Repositório UNESP (handle 11449/215707); detalhe numérico a extrair do PDF.",
+    "achados": [
+     "Dimensionamento de captação de chuva não potável no campus FEG."
+    ]
+   },
+   {
+    "id": "yamashita-2020-biodigestor",
+    "titulo": "Dimensionamento de biodigestor anaeróbio para biogás de resíduos alimentícios",
+    "autores": [
+     "Yamashita",
+     "Trannin",
+     "Souza"
+    ],
+    "ano": 2020,
+    "tipo": "iniciação científica",
+    "instituicao": "UNESP — FEG",
+    "tema": "resíduos e energia",
+    "link": "",
+    "resumo": "Cantina da FEG: perda de 21% do servido; biodigestor de R$ 716,80 e 39,9 kg de resíduo em 8 semanas.",
+    "aproveitamento": "Escala piloto de resíduo orgânico institucional; custo de 2020, não extrapolar sem atualizar.",
+    "citacao_abnt": "YAMASHITA; TRANNIN; SOUZA. Dimensionamento de biodigestor anaeróbio para biogás de resíduos alimentícios. Iniciação científica FEG/UNESP, resumo CIC 2020 (Even3).",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Resumo CIC 2020 (Even3).",
+    "achados": [
+     "Perda de 21% do alimento servido na cantina FEG.",
+     "Biodigestor dimensionado: R$ 716,80; 39,9 kg em 8 semanas."
     ]
    }
   ]

@@ -21,7 +21,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTES = os.path.expanduser('~/workspace/user/clima/alertas/fontes')
 BANCO = os.path.expanduser('~/workspace/user/clima/alertas/alertas.db')
 GEO = os.path.join(RAIZ, 'data', 'geografia')
-VERSAO = 'v1.12 Beta'  # carimbo da ferramenta (= comum.VERSAO; manter igual)
+VERSAO = 'v1.14 Beta'  # carimbo da ferramenta (= comum.VERSAO; manter igual)
 
 
 def ler_csv(caminho):

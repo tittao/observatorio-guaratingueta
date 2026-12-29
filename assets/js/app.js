@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.12 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.14 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.12 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.14 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -484,13 +484,21 @@ function blocoRiscoParaiba(rios, reserv) {
    (achados e números, em síntese própria, com citação ABNT) entra no
    painel. Estudo continua rotulado como estudo, separado de dado
    oficial; acesso/DOI/dados abertos vêm de data/indicadores.json. */
+let ESTUDOS_CRUZ=null;
 function blocoEstudo(e) {
+  const cz = ESTUDOS_CRUZ?.cruzamentos?.[e.id];
   const achados = (e.achados && e.achados.length) ? e.achados : [e.resumo];
-  return `<details class="estudo"><summary>${esc(e.titulo)} <span class="small text-muted">(${e.ano} · ${esc(e.instituicao)})</span></summary>
+  return `<details class="estudo" id="estudo-${esc(e.id)}"><summary>${esc(e.titulo)} <span class="small text-muted">(${e.ano} · ${esc(e.instituicao)})</span></summary>
     <div class="achados">
       <p class="leitura"><strong>O que o estudo encontrou:</strong></p>
       <ul>${achados.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
       ${e.aproveitamento ? `<p class="leitura"><strong>Como entra nesta ferramenta:</strong> ${esc(e.aproveitamento)}</p>` : ''}
+      ${cz ? `<div class="border rounded p-3 my-2"><p class="leitura mb-1"><strong>Como conversa com nossos dados hoje:</strong></p>
+        <p class="leitura mb-1"><strong>Estudo:</strong> ${esc(cz.estudo_numero)}</p>
+        <p class="leitura mb-1"><strong>Ferramenta hoje:</strong> ${esc(cz.ferramenta_hoje)}</p>
+        <p class="leitura mb-1"><strong>Leitura:</strong> ${esc(cz.leitura)}</p>
+        <p class="leitura mb-1"><strong>Decisão que apoia:</strong> ${esc(cz.decisao)}</p>
+        <p class="small mb-0">Ver também: ${cz.paginas.map(pg=>`<a href="${esc(pg.arquivo)}#estudo-${esc(e.id)}">${esc(pg.rotulo)}</a>`).join(' · ')} · <a href="relatorios.html?tipo=${esc(cz.relatorio)}">relatório relacionado</a> · <a href="estudos.html#estudo-${esc(e.id)}">página de Estudos</a></p></div>` : ''}
       ${e.acesso ? `<p class="leitura"><strong>Acesso:</strong> ${esc(e.acesso)}${e.doi ? ` DOI: <a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>.` : ''}</p>` : ''}
       <p class="small text-muted mb-1">${esc(e.citacao_abnt || '')}</p>
       ${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Texto completo / fonte do estudo</a>` : '<span class="small text-muted">Sem link público localizado.</span>'}
@@ -509,11 +517,33 @@ function blocoEstudos(lista, titulo, intro) {
 async function carregarEstudos(ids, elId, titulo, intro) {
   const el = document.getElementById(elId); if (!el) return;
   const ind = await dados('indicadores');
+  if (!ESTUDOS_CRUZ) { try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){} }
   const catalogo = Array.isArray(ind?.estudos?.lista) ? ind.estudos.lista : null;
   if (!catalogo) { el.innerHTML = blocoIndisponivel('estudos acadêmicos deste tema',
     'O catálogo completo fica em Indicadores municipais quando o arquivo voltar.'); return; }
   el.innerHTML = blocoEstudos(ids.map(id => catalogo.find(e => e.id === id)).filter(Boolean), titulo, intro);
 }
+
+
+/* Parque das Nascentes como fonte técnica (v1.14): sem página do grupo,
+   fato × alegação × lacuna separados, atribuição nas fontes. */
+async function carregarNascentes(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  let n; try { n = await dados('nascentes'); } catch(_) { return; }
+  el.innerHTML = `<div class="card-obs mb-3" style="border-top:5px solid #2e7d32">
+    <div class="rotulo"><i class="bi bi-droplet-half"></i> Nascentes urbanas — Parque das Nascentes como fonte, com lacuna declarada</div>
+    <p class="leitura">${esc(n.leitura)}</p>
+    <div class="row g-3">${(n.numeros||[]).map(x=>`<div class="col-md-3"><div class="border rounded p-3 h-100"><div class="fw-semibold">${esc(x.rotulo)}</div><div class="valor">${esc(x.valor)}</div><div class="leitura">${esc(x.nota)}</div></div></div>`).join('')}</div>
+    <p class="leitura mt-3"><strong>Quem atua:</strong> ${(n.quem_cuida||[]).map(q=>esc(q.ator)).join(' · ')}. Sem parque criado nem gestor formal nas fontes públicas.</p>
+    <p class="leitura"><strong>Alegação não verificada:</strong> ${esc(n.alegacao.texto)} ${esc(n.alegacao.confianca)}</p>
+    <p class="leitura"><strong>Não confundir:</strong> Produtor de Água (65 nascentes rurais recuperadas na bacia do ribeirão Guaratinguetá) e Guardiões das Nascentes (autodiagnóstico rural) são outros programas — método e contexto, não dado do Parque.</p>
+    ${blocoLacunas(n.lacunas)}
+    <ul class="leitura">${(n.fontes||[]).map(f=>`<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
+    ${fonte(n.meta)}</div>`;
+}
+
+function abrirEstudoAncora(){ const id=location.hash.replace('#estudo-',''); if(!id||id===location.hash) return;
+  setTimeout(()=>{ const el=document.getElementById('estudo-'+id); if(el){ el.open=true; el.scrollIntoView({behavior:'smooth',block:'start'}); } },600); }
 
 /* ================= PLANOS MUNICIPAIS ================= */
 function blocoTamandare(planos, rios, cem, chuva, fontes, compacto = false, naMottas = false) {
@@ -1123,7 +1153,7 @@ async function paginaChuva() {
     <div id="estudos-chuva"></div>`;
 
   const ult24 = chuva.meses.slice(-24);
-  carregarEstudos(['brandao-fisch-2008-zcas','soares-2008-infiltracao'], 'estudos-chuva', 'O que a pesquisa diz da chuva que vira enchente', 'ZCAS, os bairros que alagam repetidamente e onde a água infiltra no solo do vale — achados dos estudos, com números e citação.');
+  carregarEstudos(['brandao-fisch-2008-zcas','soares-2008-infiltracao','simoes-bernardes-2009-lage'], 'estudos-chuva', 'O que a pesquisa diz da chuva que vira enchente', 'ZCAS, os bairros que alagam repetidamente e onde a água infiltra no solo do vale — achados dos estudos, com números e citação.'); abrirEstudoAncora();
   grafico('g-mensal', 'bar', ult24.map(m => `${(MESES[m.mes - 1] || '—')}/${String(m.ano).slice(2)}`),
     [barra('Medido', ult24.map(m => m.total_mm), CORES.azul), linha('Normal', ult24.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'});
   grafico('g-clim', 'bar', MESES,
@@ -1357,7 +1387,7 @@ async function paginaAlertas() {
       <div class="fonte">Últimos 60 avisos guardados. Abril a outubro de 2026 é amostra; novembro em diante, coleta contínua.</div>
     </div>
     <div id="estudos-alertas"></div>`;
-  carregarEstudos(['brandao-fisch-2008-zcas','benessiuti-2011-instabilidade','simoes-2009-inundacoes-ribeirao'], 'estudos-alertas', 'O que a pesquisa já registrou de enchente e escorregamento', 'Eventos passados estudados bairro a bairro e o mecanismo chuva–saturação–ruptura nas encostas do manancial.');
+  carregarEstudos(['brandao-fisch-2008-zcas','benessiuti-2011-instabilidade','simoes-2009-inundacoes-ribeirao','mattos-2015-desempenho-termico'], 'estudos-alertas', 'O que a pesquisa já registrou de enchente e escorregamento', 'Eventos passados estudados bairro a bairro e o mecanismo chuva–saturação–ruptura nas encostas do manancial.'); abrirEstudoAncora();
   carregarQueimadaUmidade(planos, clima);
   grafico('g-fen', 'bar', alertas.inmet_por_fenomeno_severidade.map(x => `${x.fenomeno} · ${x.severidade}`),
     [barra('Avisos', alertas.inmet_por_fenomeno_severidade.map(x => x.n),
@@ -1406,8 +1436,9 @@ async function paginaTerritorio() {
     ${blocoAbastecimento(planos, chuvaT, riosT)}
     ${blocoPlanoDiretor(pd)}
     ${blocoMacrodrenagem(planos)}
-    <div id="estudos-territorio"></div>`;
-  carregarEstudos(['silva-sanches-2010-erosao-ne','andrade-2021-dutra-dispersao','soares-2008-infiltracao','alvarenga-2018-oculum'], 'estudos-territorio', 'O que a pesquisa diz do crescimento da cidade', 'Erosão e drenagem no nordeste urbano, dispersão no eixo da Dutra, infiltração no vale e habitação social — com números datados.');
+    <div id="nascentes-territorio"></div><div id="estudos-territorio"></div>`;
+  carregarNascentes('nascentes-territorio');
+  carregarEstudos(['silva-sanches-2010-erosao-ne','andrade-2021-dutra-dispersao','soares-2008-infiltracao','alvarenga-2018-oculum','alvarenga-2018-dissertacao-mcmv','mattos-2015-desempenho-termico','santos-2009-plumas-postos'], 'estudos-territorio', 'O que a pesquisa diz do crescimento da cidade', 'Erosão e drenagem no nordeste urbano, dispersão no eixo da Dutra, infiltração no vale e habitação social — com números datados.'); abrirEstudoAncora();
   const principais = ['15', '3', '24', '9', '21'];
   grafico('g-mb', 'line', terr.mapbiomas['15'].serie.map(x => x[0]),
     principais.map((id, i) => linha(nomeClasse[id], terr.mapbiomas[id].serie.map(x => x[1]),
@@ -3061,6 +3092,7 @@ async function paginaRelatorios() {
     ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'cemaden', 'fontes', 'planos', 'indicadores',
      'financas', 'saneamento', 'mobilidade', 'historia-vale', 'areia', 'mottas', 'piagui', 'jardim-rony',
      'barragens', 'plano-diretor', 'inpe', 'internet', 'validacao', 'status'].map(dados));
+  try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){}
   let setorSel = new URLSearchParams(location.search).get('setor') || fontes.bairros_conhecidos[0].setor;
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const carimbo = () => `<div class="carimbo">Emitido em ${new Date().toLocaleString('pt-BR')} |
@@ -3585,9 +3617,12 @@ async function paginaRelatorios() {
          [`<i class="bi bi-trash"></i> Coleta de lixo`, `${nf(t.lixo.agregados.cobertura_coleta_RSD_pct?.valor, 0)}% de cobertura declarada`, 'SAEG/SINISA; Censo 2022: coleta na porta em ' + nf(t.lixo.agregados.domicilios_coleta_na_porta_pct_censo2022) + '% dos domicílios'],
          [`<i class="bi bi-water"></i> Cursos d’água mapeados`, `${nf(t.nascentes.agregados.OSM_waterway_km_total, 0)} km (OSM)`, 'Sem cadastro oficial de nascentes nem de km canalizado']]))}
       ${secaoRel('bi-journal-bookmark', 'Estudos acadêmicos de referência',
-        tabela(['Estudo', 'Ano', 'Instituição'],
-          ind.estudos.lista.slice(0, 10).map(e => [esc(e.titulo), e.ano, esc(e.instituicao)]))
-        + `<p class="small text-muted">Catálogo completo com ${ni(ind.estudos.total)} estudos e citação ABNT na página Indicadores municipais. Estudo é estudo, separado de dado oficial.</p>`)}
+        tabela(['Estudo', 'Estudo × ferramenta hoje', 'Decisão'],
+          ind.estudos.lista.map(e => { const cz=ESTUDOS_CRUZ?.cruzamentos?.[e.id];
+            return [`<a href="indicadores.html#estudo-${esc(e.id)}">${esc(e.titulo)}</a> (${e.ano})`,
+              cz ? esc(cz.estudo_numero)+' × '+esc(cz.ferramenta_hoje)+' '+esc(cz.leitura) : 'Sem cruzamento registrado — lacuna declarada.',
+              cz ? esc(cz.decisao) : '—']; }))
+        + `<p class="small text-muted">Os ${ni(ind.estudos.total)} estudos cruzados com dado atual; catálogo completo com citação ABNT na página Indicadores municipais. Estudo é estudo, separado de dado oficial.</p>`)}
       ${blocoRel('bi-check2-square', 'Conclusão',
         'A cidade tem equipamento e cobertura declarada altos em lixo e atenção básica, mas enxerga mal o próprio ' +
         'território: escola e posto de saúde sem coordenada pública, pavimentação sem cadastro, zoneamento sem mapa ' +
@@ -4655,8 +4690,9 @@ async function paginaAguaCidade() {
       ${idadeDado('carta capturada em dez/2026')}
       ${fonte(saeg.meta)}
     </div>
-    <div id="estudos-agua"></div>`;
-  carregarEstudos(['carvalho-dias-2008-erosivos','carvalho-dias-2009-impacto-erosivo','simoes-2009-inundacoes-ribeirao','camarinha-2015-psa-sig','baia-2023-qualidade-agua'], 'estudos-agua', 'O que a pesquisa já mediu na bacia do manancial', 'Estudos da UNESP e da UNITAU sobre o ribeirão Guaratinguetá: erosão, turbidez na chuva, cheia rápida na cabeceira e esgoto no manancial. Abra cada um para os achados e números.');
+    <div id="nascentes-agua"></div><div id="estudos-agua"></div>`;
+  carregarNascentes('nascentes-agua');
+  carregarEstudos(['carvalho-dias-2008-erosivos','carvalho-dias-2009-impacto-erosivo','simoes-2009-inundacoes-ribeirao','camarinha-2015-psa-sig','baia-2023-qualidade-agua','ferreira-2011-manejo-ribeirao','faria-2012-uso-solo-qualidade','nadur-2023-fossas-biodigestoras','santos-junior-2025-ia-iqa','lamas-2007-mini-ete','gandolpho-2021-agua-chuva-feg'], 'estudos-agua', 'O que a pesquisa já mediu na bacia do manancial', 'Estudos da UNESP e da UNITAU sobre o ribeirão Guaratinguetá: erosão, turbidez na chuva, cheia rápida na cabeceira e esgoto no manancial. Abra cada um para os achados e números.'); abrirEstudoAncora();
   const anosIQA = [...new Set(Object.values(q.series).flatMap(p => (p.IQA || []).map(x => x[0])))].sort();
   grafico('g-iqa', 'line', anosIQA, ['GUAT 02800', 'PARB 02600', 'PARB 02700'].map((p, i) =>
     linha(p, anosIQA.map(ano => ((q.series[p].IQA || []).find(x => x[0] === ano) || [])[1] ?? null),
@@ -4747,7 +4783,7 @@ async function paginaObrasPlanos() {
       ${fonte(fontes.saeg.meta)}
     </div>
     <div id="estudos-obras"></div>`;
-  carregarEstudos(['tamura-2015-pavimentacao-rcd','iwata-2013-pavimentacao-rcd','micena-2024-rsu-energia','mendes-2005-aterro-biogas','morais-2019-rua-completa'], 'estudos-obras', 'O que a pesquisa testou para obra e resíduo da cidade', 'Agregado reciclado de construção para pavimentação, energia dos resíduos e rua completa no centro histórico — potencial e gargalo de qualidade.');
+  carregarEstudos(['tamura-2015-pavimentacao-rcd','iwata-2013-pavimentacao-rcd','micena-2024-rsu-energia','mendes-2005-aterro-biogas','morais-2019-rua-completa','tamura-2015-rcc','yamashita-2020-biodigestor'], 'estudos-obras', 'O que a pesquisa testou para obra e resíduo da cidade', 'Agregado reciclado de construção para pavimentação, energia dos resíduos e rua completa no centro histórico — potencial e gargalo de qualidade.'); abrirEstudoAncora();
 }
 
 /* ================= MATA E RESTAURAÇÃO ================= */
@@ -4816,8 +4852,9 @@ async function paginaMataRestauracao() {
     </div>
     ${blocoPMMA(planos, terr)}
     ${blocoINPE(inpe)}
-    <div id="estudos-mata"></div>`;
-  carregarEstudos(['arguello-2009-app-nascentes','cunha-2025-paraitinga-app','camarinha-2015-psa-sig'], 'estudos-mata', 'O que a pesquisa mediu de mata e APP', 'Eucalipto dentro de APP de nascente, floresta em APP por tipo de propriedade e o mapa de vulnerabilidade do manancial.');
+    <div id="nascentes-mata"></div><div id="estudos-mata"></div>`;
+  carregarNascentes('nascentes-mata');
+  carregarEstudos(['arguello-2009-app-nascentes','cunha-2025-paraitinga-app','camarinha-2015-psa-sig'], 'estudos-mata', 'O que a pesquisa mediu de mata e APP', 'Eucalipto dentro de APP de nascente, floresta em APP por tipo de propriedade e o mapa de vulnerabilidade do manancial.'); abrirEstudoAncora();
   grafico('g-inv', 'bar', inv.por_fitofisionomia.map(x => x.tipo.replace('Floresta ', '')),
     [barra('Hectares', inv.por_fitofisionomia.map(x => x.area_ha), CORES.verde)], {unidade: 'ha'});
 }
@@ -4897,7 +4934,7 @@ async function paginaRioParaibaVivo() {
       turbidez: <a href="extracao-areia.html">Extração de areia</a>.</p></div>
     ${blocoTamandareHistorico(fontes)}
     <div id="estudos-paraiba"></div>`;
-  carregarEstudos(['brandao-fisch-2008-zcas','rondineli-2010-ictiofauna','leite-2024-microplasticos','nascimento-2006-residuos-impactos'], 'estudos-paraiba', 'O que a pesquisa diz do rio e da várzea', 'Enchentes de ZCAS bairro a bairro, peixes dos afluentes, microplásticos ainda sem medição local e o lixão que ficava junto ao rio.');
+  carregarEstudos(['brandao-fisch-2008-zcas','rondineli-2010-ictiofauna','leite-2024-microplasticos','nascimento-2006-residuos-impactos'], 'estudos-paraiba', 'O que a pesquisa diz do rio e da várzea', 'Enchentes de ZCAS bairro a bairro, peixes dos afluentes, microplásticos ainda sem medição local e o lixão que ficava junto ao rio.'); abrirEstudoAncora();
   const s365 = par.serie.slice(-365);
   grafico('g-vivo', 'line', s365.map(x => dataBR(x[0]).slice(0, 5)),
     [linha('Vazão m³/s', s365.map(x => x[2]), CORES.azul),
@@ -4926,6 +4963,7 @@ function lacunasTema(tema) {
 }
 async function paginaIndicadores() {
   const ind = await dados('indicadores');
+  try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){}
   const fin = await dados('financas');
   const mob = await dados('mobilidade');
   const net = await dados('internet'); /* falha vira bloco indisponível, não página morta */
@@ -5355,7 +5393,7 @@ async function paginaMottas() {
       <ul>${m.lacunas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
       ${fonte(m.meta)}
     </div>`;
-  carregarEstudos(['simoes-2007-mottas'], 'estudos-mottas', 'O que a pesquisa mediu nesta bacia',
+  carregarEstudos(['simoes-2007-mottas','murad-ecobarreira-motas'], 'estudos-mottas', 'O que a pesquisa mediu nesta bacia',
     'Estudo da UNESP de Guaratinguetá sobre erosão e assoreamento da bacia dos Mottas — o conteúdo, não só o link.');
   const serieLimpa = serieMottasLimpa(mot.serie);
   grafico('g-mottas-serie', 'line', serieLimpa.map(x => dataBR(x[0]).slice(0, 5)),
@@ -5778,6 +5816,41 @@ async function paginaExtracaoAreia() {
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
 }
 
+
+async function paginaEstudos() {
+  const ind = await dados('indicadores');
+  if (!ESTUDOS_CRUZ) { try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){} }
+  const lista = ind?.estudos?.lista || [];
+  const temas = [...new Set(lista.map(e => e.tema).filter(Boolean))].sort();
+  $('#conteudo').innerHTML = `
+    <h1>Estudos acadêmicos sobre Guaratinguetá</h1>
+    <p class="subtitulo">O que a pesquisa mediu na cidade e no Vale — achado, número e cruzamento com os dados atuais desta ferramenta. Estudo é estudo, separado de dado oficial, e vale para o período e o método de cada trabalho.</p>
+    <div class="mosaico">
+      <div class="painel p4"><div class="rotulo">Estudos catalogados</div><div class="numero-grande">${lista.length}</div><div class="leitura">Principalmente UNESP/FEG Guaratinguetá, com citação ABNT e acesso indicado.</div></div>
+      <div class="painel p4"><div class="rotulo">Temas</div><div class="numero-grande">${temas.length}</div><div class="leitura">${temas.map(t=>esc(t)).join(' · ')}</div></div>
+      <div class="painel p4"><div class="rotulo">Como ler</div><div class="leitura">Abra cada estudo: achados, <strong>como conversa com nossos dados hoje</strong> (estudo × ferramenta, convergência/divergência ou lacuna), decisão que apoia e links para a página temática e o relatório relacionado.</div></div>
+    </div>
+    <div class="card-obs mb-3"><div class="rotulo"><i class="bi bi-search"></i> Buscar e filtrar</div>
+      <div class="row g-2"><div class="col-md-7"><input id="busca-estudos" class="form-control" type="search" placeholder="Buscar por título, autor, tema ou palavra do achado…" aria-label="Buscar estudos"></div>
+      <div class="col-md-5"><select id="filtro-tema-estudos" class="form-select" aria-label="Filtrar por tema"><option value="">Todos os temas</option>${temas.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div></div>
+      <p class="small text-muted mt-2 mb-0" id="conta-estudos"></p></div>
+    <div id="lista-estudos">${lista.map(e=>`<div class="estudo-item" data-tema="${esc(e.tema||'')}" data-texto="${esc((e.titulo+' '+(e.autores||[]).join(' ')+' '+e.tema+' '+e.ano+' '+(e.achados||[]).join(' ')).toLowerCase())}">${blocoEstudo(e)}</div>`).join('')}</div>
+    <div class="fonte">Síntese própria dos achados, com citação; nenhum número de estudo substitui medição oficial atual. Lacuna declarada onde não há dado atual comparável.</div>`;
+  const filtrar = () => {
+    const q = document.getElementById('busca-estudos').value.trim().toLowerCase();
+    const tema = document.getElementById('filtro-tema-estudos').value;
+    let n = 0;
+    document.querySelectorAll('.estudo-item').forEach(el => {
+      const ok = (!tema || el.dataset.tema === tema) && (!q || el.dataset.texto.includes(q));
+      el.style.display = ok ? '' : 'none'; if (ok) n++;
+    });
+    document.getElementById('conta-estudos').textContent = n + ' de ' + lista.length + ' estudos visíveis.';
+  };
+  document.getElementById('busca-estudos').addEventListener('input', filtrar);
+  document.getElementById('filtro-tema-estudos').addEventListener('change', filtrar);
+  filtrar(); abrirEstudoAncora();
+}
+
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
   chuva: paginaChuva, rios: paginaRios, mottas: paginaMottas, piagui: paginaPiagui,
@@ -5786,7 +5859,7 @@ const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: pag
   'mata-restauracao': paginaMataRestauracao, 'obras-planos': paginaObrasPlanos,
   simulacao: paginaSimulacao, cronograma: paginaCronograma, relatorios: paginaRelatorios,
   metodologia: paginaMetodologia, ia: paginaIA, 'dados-brutos': paginaDadosBrutos,
-  indicadores: paginaIndicadores, 'conecte-ia': paginaConecteIA};
+  indicadores: paginaIndicadores, estudos: paginaEstudos, 'conecte-ia': paginaConecteIA};
 document.addEventListener('DOMContentLoaded', async () => {
   const pagina = document.body.dataset.pagina;
   document.querySelectorAll('[data-pagina]').forEach(l => {

@@ -1,6 +1,6 @@
-# Indicadores municipais e cruzamentos (v1.12 Beta)
+# Indicadores municipais e cruzamentos (v1.14 Beta)
 
-Versão documentada: **v1.12 Beta, 28/12/2026**. A base de indicadores entrou na
+Versão documentada: **v1.14 Beta, 28/12/2026**. A base de indicadores entrou na
 v1.2 Beta (capturas com proveniência de 24/12/2026); a v1.8 (frente A) não muda
 número nem fórmula — registra neste documento a metodologia do semáforo
 condicional da leitura cruzada e as limitações abaixo, para a regra não viver
@@ -37,8 +37,8 @@ Relatório: "Relatório de indicadores municipais" na Central de Relatórios.
   GBIF 33.832 ocorrências e 1.073 espécies (esforço, não abundância).
 - **Alagamentos históricos**: Atlas 2006–2024 + PLANCON fev/2024 + episódios
   oficiais de 2026, com chuva ANA do dia quando a série alcança.
-- **Estudos**: 24 estudos verificáveis (14 UNESP incl. FEG), rotulados como
-  estudo, com citação ABNT.
+- **Estudos**: 39 estudos verificáveis (principalmente UNESP/FEG), página própria
+  `estudos.html` com busca/filtro, cruzamento estudo × dado atual e citação ABNT.
 - **Lacunas**: 35 declaradas com rota (zoneamento sem vetor, loteamentos sem
   lista, raios sem valor municipal, ilha de calor sem mapa por bairro etc.).
 

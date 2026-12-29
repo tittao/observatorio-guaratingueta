@@ -1,4 +1,4 @@
-# Central de Relatórios — arquitetura (v1.12 Beta, 28/12/2026)
+# Central de Relatórios — arquitetura (v1.14 Beta, 28/12/2026)
 
 27 relatórios em 12 categorias: operacional diário; hidrológico; clima e
 extremos; território e vulnerabilidade; saneamento e saúde ambiental;

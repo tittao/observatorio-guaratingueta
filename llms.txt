@@ -38,6 +38,7 @@ enxerga o que a página contém; os valores são carregados de `data/*.json`.
 - [Guaratinguetá Hoje](index.html): leitura do dia, semáforos de risco.
 - [Indicadores municipais](indicadores.html): educação, saúde, infraestrutura
   e cruzamentos com risco.
+- [Estudos acadêmicos](estudos.html): 39 estudos com achados, cruzamento estudo × dado atual, decisão e citação ABNT, busca/filtro por tema.
 - [Chuva](chuva.html), [Rios e Represas](rios.html),
   [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
   [Barragem Piagui e o arroz](piagui.html) (último pôlder paulista, maior produção municipal de arroz de SP),
