@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.11 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.15 Beta, 29/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -29,7 +29,7 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
   reservatorios, territorio, planos, fontes, indicadores, financas,
-  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html), estudos-cruzamentos (página estudos.html, 39 estudos),
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html), estudos-cruzamentos (página estudos.html, 47 estudos), saude, educacao, racismo (página racismo.html) e fontes-novas,
   barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
 - Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
   IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações
@@ -114,7 +114,7 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.11 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.15 Beta, 29 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em
@@ -154,3 +154,21 @@ Cavas Roseira–Guaratinguetá, licenciamento CETESB/ANM e efeitos na calha.
 Título minerário não é cava nem licença; Guaratinguetá fora de tabela
 publicada é lacuna declarada, nunca zero. Separar mecanismo físico de
 evidência local medida antes de concluir efeito sobre vazão ou alagamento.
+
+## Racismo estrutural (racismo.html / data/racismo.json)
+
+Página nova na versão 1.15 Beta. Regras de interpretação próprias, que se somam às gerais:
+
+1. Categoria censitária muda entre censos. Nunca monte série contínua de cor ou raça entre 1872 e 2022: 1872 é condição jurídica, 1900 e 1920 não têm quesito cor, indígena geral só volta em 1991. Publique recortes datados com a categoria da época.
+2. Números municipais confirmados: 1872 com 4.352 escravizados de 20.837 habitantes, 20,9 por cento (Marcondes e Motta); Censo 2022 por SIDRA 9605 com branca 76.371, parda 34.286, preta 6.925, amarela 405 e indígena 56, sobre 118.044. População negra, pretos mais pardos, soma 41.211, conta desta ferramenta.
+3. Autodeclaração não mede descendência. Os 56 indígenas de 2022 não são o tamanho da descendência Puri. A publicação específica de povos indígenas registra 55 indígenas e 33 quilombolas com definição própria: recortes não intercambiáveis.
+4. Racismo ambiental no município tem veredito atual inconclusivo, por falta de cor ou raça por setor incorporada. Não afirme desigualdade racial de risco, saneamento, saúde ou educação a partir de agregado municipal ou de mapa. O desenho do teste e o critério estão na página e no relatório do teste.
+5. Jardim Rony não é bairro pobre. O caso dele é dique, bomba e convênio DAEE vencido em 2002. Não use o Jardim Rony como exemplo de vulnerabilidade racial ou social sem dado setorial.
+6. Religião municipal de 2022 ainda não foi lida diretamente no SIDRA nesta base: percentuais que circulam são leitura secundária, com denominador de amostra de 10 anos ou mais.
+7. SINISA canônico é o oficial de referência 2024 em data/saneamento.json. Valores ditos de 2025 vindos de fonte secundária não foram confirmados nas planilhas oficiais e não devem ser citados como SINISA desta ferramenta. Ver data/fontes-novas.json.
+
+## Fontes novas (data/fontes-novas.json)
+
+Levantamento de 29/12/2026 incorporado na versão 1.15 Beta: Hub de Segurança Hídrica da SP Águas, boletim diário ANA SAR, SIGA CEIVAP e Programa Monitorar, SNISB, ANEEL SIGA, cartas de suscetibilidade SGB com IPT, AdaptaBrasil, Sisagua, CEMADEN além do pluviômetro com radar de São José dos Campos, nova API do HidroWeb, ONS em dados abertos, S2iD e CETESB InfoÁguas, SIMQUA e QUALAR. Cada item declara estado de integração, licença e limitação no arquivo. Referência citada não é medição própria: painel sobre a mesma base não é segunda medição. O código ANA de Queluz diverge entre documentos, 58235100 e 58235000, e fica fora de automação até conferência no HidroWeb.
+
+Atualização v1.15.1: a base data/censo-setores.json traz o Censo 2022 por setor (251 setores) com cor ou raça, renda, água, esgoto e alfabetização, e o resultado do teste de racismo ambiental executado: veredito inconclusivo com desproporção bruta medida. Ao responder sobre raça, risco e saneamento no município, use essa base e declare o veredito e os limites dela.

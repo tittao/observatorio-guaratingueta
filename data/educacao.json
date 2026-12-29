@@ -1,0 +1,184 @@
+{
+ "meta": {
+  "fonte": "Prefeitura de Guaratinguetá, INEP, Censo Escolar, IDEB e MEC",
+  "periodo": "rede municipal consultada em 2026, IDEB confirmado até 2023, Censo Escolar 2026 para FUNDEB publicado em 23/12/2026",
+  "gerado_em": "2026-12-29",
+  "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/censo-escolar/mec-publica-resultados-finais-do-censo-escolar-2026-para-repasses-do-fundeb-e-inep-disponibiliza-os-dados-em-formato-de-painel"
+ },
+ "leitura": "Educação em Guaratinguetá com escola, matrícula, fluxo, aprendizagem e financiamento separados. O Censo Escolar 2026 publicado para o FUNDEB traz matrícula bruta por rede e etapa. Ele não é ainda a divulgação analítica completa e não mede fila por vaga.",
+ "numeros": [
+  {
+   "rotulo": "Escolas municipais listadas",
+   "valor": "42",
+   "nota": "Rede municipal na página da Prefeitura. Escolas estaduais, federais e privadas entram pelo Censo Escolar do INEP."
+  },
+  {
+   "rotulo": "IDEB anos iniciais",
+   "valor": "6,4 em 2021 e 6,4 em 2023",
+   "nota": "Rede municipal, série confirmada nesta base. Valor de 2025 segue fora da vitrine até conferência oficial."
+  },
+  {
+   "rotulo": "IDEB anos finais",
+   "valor": "5,5 em 2021 e 5,4 em 2023",
+   "nota": "Rede municipal, série confirmada nesta base."
+  },
+  {
+   "rotulo": "Censo Escolar 2026",
+   "valor": "matrícula bruta para FUNDEB",
+   "nota": "Portaria MEC 875, publicada em 23/12/2026. Sinopses e microdados completos têm cronograma próprio."
+  },
+  {
+   "rotulo": "Analfabetismo de 15 anos ou mais por raça",
+   "valor": "negros 2,75 por cento, brancos 1,58 por cento",
+   "nota": "Censo 2022 por setor somado ao município: pessoas que não sabem ler e escrever. Qui-quadrado 153,5. É o indicador educacional por raça que o Censo permite hoje; desempenho por raça segue dependente do microdado do Censo Escolar e do SAEB."
+  }
+ ],
+ "secoes": [
+  {
+   "titulo": "O que já sabemos",
+   "paragrafos": [
+    "A base atual conhece 42 escolas municipais listadas pela Prefeitura, sem matrícula por escola e sem coordenada oficial validada. Isso permite inventário da rede municipal, mas não permite dizer onde falta vaga, qual escola está cheia ou qual bairro tem pior acesso.",
+    "O IDEB confirmado nesta base é 6,4 nos anos iniciais em 2021 e 2023, e 5,5 e 5,4 nos anos finais. IDEB combina aprendizagem no SAEB e fluxo escolar. Ele não mede sozinho infraestrutura, segurança, transporte, alimentação ou inclusão."
+   ]
+  },
+  {
+   "titulo": "Conectores e bases",
+   "paragrafos": [
+    "O painel do INEP e o anexo da Portaria MEC 875 servem para conferir matrícula bruta municipal por rede, etapa e modalidade usada no FUNDEB de 2027. O microdado do Censo Escolar serve para escola, matrícula, turma, docente e infraestrutura. O IDEB por escola serve para aprendizagem e fluxo, com regra de divulgação e participação mínima.",
+    "Regionalizar exige código da escola e coordenada validada. Depois disso, o cruzamento correto é setor censitário, IPVS, distância viária, transporte escolar e população em idade escolar. Nome de bairro no endereço, sem validação, não basta para ranking territorial."
+   ],
+   "tabela": {
+    "cabecalho": [
+     "Base",
+     "Pergunta que responde",
+     "Recorte possível",
+     "Cuidado principal"
+    ],
+    "linhas": [
+     [
+      "Censo Escolar 2026 FUNDEB",
+      "Quantas matrículas contam para o fundo",
+      "Município, rede, etapa e modalidade",
+      "Matrícula bruta não é fila nem demanda reprimida"
+     ],
+     [
+      "Microdados Censo Escolar",
+      "Onde está a escola e o que ela oferece",
+      "Escola, turma, docente e infraestrutura",
+      "Arquivo pesado exige filtro e versão datada"
+     ],
+     [
+      "IDEB e SAEB",
+      "Como estão aprendizagem e fluxo",
+      "Rede, município e escola divulgável",
+      "Escola sem divulgação não é escola com nota zero"
+     ],
+     [
+      "FNDE e FUNDEB",
+      "Quanto recurso a matrícula gera e repassa",
+      "Município e rede",
+      "Repasse não prova gasto na escola nem qualidade"
+     ],
+     [
+      "Prefeitura",
+      "Qual é a rede municipal conhecida",
+      "Escola e etapa informada",
+      "Lista sem matrícula e sem coordenada validada"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Desigualdade sem chute",
+   "paragrafos": [
+    "Região mais desigual não se define por um indicador isolado. O desenho mínimo cruza população em idade escolar, matrícula, distância, IPVS, infraestrutura, distorção idade série, abandono, aprendizagem e raça/cor quando a base permitir com qualidade e proteção.",
+    "Escola com IDEB menor não é automaticamente escola pior. Ela pode atender território mais vulnerável, receber aluno com maior defasagem e ter menor participação na prova. A leitura correta mostra contexto ao lado do resultado e separa efeito da escola de condição do território."
+   ]
+  }
+ ],
+ "cruzamentos": [
+  [
+   "Território e IPVS",
+   "Com coordenada da escola, medir acesso por setor e comparar infraestrutura e fluxo entre territórios de vulnerabilidade diferente."
+  ],
+  [
+   "Mobilidade e risco",
+   "Cruzar localização escolar com transporte, alagamento, calor e segurança viária. Escola em área de risco exige plano de contingência, não apenas ponto no mapa."
+  ],
+  [
+   "Saneamento e saúde",
+   "Água, esgoto, banheiro, cozinha e internet da escola cruzam com saneamento do bairro e com saúde infantil. Infraestrutura declarada precisa de conferência amostral."
+  ],
+  [
+   "Racismo estrutural futuro",
+   "Matrícula, fluxo e aprendizagem por raça/cor só entram com completude, denominador e controle de território e renda. Agregado municipal não prova desigualdade racial."
+  ],
+  [
+   "Finanças e FUNDEB",
+   "Matrícula bruta de 2026 explica parte do repasse de 2027. O cruzamento com Siconfi mostra execução municipal, sem atribuir gasto a escola sem dado escolar financeiro."
+  ],
+  [
+   "Censo 2022 por setor e alfabetização por raça",
+   "A desigualdade educacional por raça tem agora um número municipal medido no Censo, setor a setor, em data/censo-setores.json. Ele não substitui IDEB por escola nem desempenho por raça, que continuam lacuna declarada, mas separa o que é analfabetismo medido do que é aprendizagem ainda não medida por raça no município."
+  ]
+ ],
+ "indicadores": [
+  {
+   "nome": "Matrícula por etapa e rede",
+   "decisao": "Planejar vaga, transporte e FUNDEB",
+   "formula": "soma das matrículas presenciais do Censo Escolar por rede, etapa e modalidade",
+   "valor": "extração municipal da Portaria MEC 875 pendente",
+   "confianca": "alta para matrícula declarada e validada",
+   "limitacao": "Não mede fila, demanda reprimida, evasão posterior nem aluno fora da escola.",
+   "fontes": "INEP e MEC, Censo Escolar 2026"
+  },
+  {
+   "nome": "IDEB da rede municipal",
+   "decisao": "Acompanhar aprendizagem e fluxo em conjunto",
+   "formula": "nota padronizada do SAEB multiplicada pelo indicador de fluxo do Censo Escolar",
+   "valor": "anos iniciais 6,4 e anos finais 5,4 em 2023",
+   "confianca": "alta para a rede no ano divulgado",
+   "limitacao": "Não compara escola sem contexto e não substitui proficiência, participação e fluxo separados.",
+   "fontes": "INEP IDEB"
+  },
+  {
+   "nome": "Aluno por turma e por docente",
+   "decisao": "Identificar pressão de oferta por escola e etapa",
+   "formula": "matrículas da etapa dividido por turmas ou docentes da mesma etapa e escola",
+   "valor": "microdado por escola pendente",
+   "confianca": "média, depende de vínculo docente e turma multietapa",
+   "limitacao": "Média municipal esconde escola cheia e escola vazia. Publicar distribuição, não só média.",
+   "fontes": "Microdados do Censo Escolar INEP"
+  },
+  {
+   "nome": "Acesso territorial à escola",
+   "decisao": "Definir região prioritária para vaga, transporte ou nova unidade",
+   "formula": "população em idade escolar do setor ponderada pelo tempo viário até a escola pública da etapa",
+   "valor": "aguarda coordenada oficial validada",
+   "confianca": "sem dado territorial hoje",
+   "limitacao": "Proximidade não garante vaga, turno, acessibilidade nem transporte gratuito.",
+   "fontes": "INEP, IBGE, IPVS e rede viária"
+  }
+ ],
+ "lacunas": [
+  "Matrícula municipal detalhada do Censo Escolar 2026 ainda não extraída do painel e do anexo da Portaria MEC 875.",
+  "Microdados por escola com matrícula, turma, docente, infraestrutura e coordenada ainda não coletados nesta base.",
+  "IDEB 2025 municipal e por escola ainda não conferido na planilha oficial do INEP nesta base.",
+  "Fila por vaga, aluno fora da escola e transporte escolar por bairro não estão em base pública integrada.",
+  "Rota de fechamento: extrair o recorte municipal do FUNDEB, baixar microdado anual filtrado pelo código IBGE 3518404, validar coordenada por código INEP e publicar agregados por escola e setor."
+ ],
+ "fontes": [
+  [
+   "INEP, Censo Escolar 2026 e painel do FUNDEB",
+   "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/censo-escolar/mec-publica-resultados-finais-do-censo-escolar-2026-para-repasses-do-fundeb-e-inep-disponibiliza-os-dados-em-formato-de-painel"
+  ],
+  [
+   "MEC, IDEB por escola",
+   "https://www.gov.br/mec/pt-br/assuntos/noticias/2026/agosto/confira-como-acessar-os-resultados-do-ideb-por-escola"
+  ],
+  [
+   "Prefeitura, escolas e PEM",
+   "https://guaratingueta.sp.gov.br/escolas-e-pem/"
+  ]
+ ]
+}

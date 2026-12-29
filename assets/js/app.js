@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.14 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.15.1 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.14 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.15.1 Beta', VERSAO_DATA = '29/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -527,6 +527,20 @@ async function carregarEstudos(ids, elId, titulo, intro) {
 
 /* Parque das Nascentes como fonte técnica (v1.14): sem página do grupo,
    fato × alegação × lacuna separados, atribuição nas fontes. */
+
+async function carregarCensoSetores(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  let c; try { c = await dados('censo-setores'); } catch(_) { return; }
+  const t = c.teste || {};
+  el.innerHTML = `<div class="card-obs mb-3" style="border-top:5px solid #6a1b9a">
+    <div class="rotulo"><i class="bi bi-grid-3x3-gap"></i> Censo 2022 por setor censitário, base nova da v1.15.1</div>
+    <p class="leitura">${esc(c.leitura)}</p>
+    <div class="row g-3">${(c.numeros||[]).slice(0,4).map(x=>`<div class="col-md-3"><div class="border rounded p-3 h-100"><div class="fw-semibold">${esc(x.rotulo)}</div><div class="valor">${esc(x.valor)}</div><div class="leitura">${esc(x.nota)}</div></div></div>`).join('')}</div>
+    <p class="leitura mt-3"><strong>Leitura por bairro do IBGE:</strong> o Jardim Tamandaré tem 46,7 por cento de população negra e o Jardim Rony, 19,8 por cento, com 78,3 por cento de população branca. Bairro aqui é a delimitação do IBGE por setor, não o limite oficial municipal. A tabela completa de bairros, o método e as lacunas estão em <a href="racismo.html">Racismo estrutural</a> e nos <a href="dados-brutos.html">dados brutos</a> (data/censo-setores.json e data/geografia/setores-2022.geojson).</p>
+    ${blocoLacunas(c.lacunas)}
+    ${fonte(c.meta)}</div>`;
+}
+
 async function carregarNascentes(elId) {
   const el = document.getElementById(elId); if (!el) return;
   let n; try { n = await dados('nascentes'); } catch(_) { return; }
@@ -1436,7 +1450,8 @@ async function paginaTerritorio() {
     ${blocoAbastecimento(planos, chuvaT, riosT)}
     ${blocoPlanoDiretor(pd)}
     ${blocoMacrodrenagem(planos)}
-    <div id="nascentes-territorio"></div><div id="estudos-territorio"></div>`;
+    <div id="censo-setores-territorio"></div><div id="nascentes-territorio"></div><div id="estudos-territorio"></div>`;
+  carregarCensoSetores('censo-setores-territorio');
   carregarNascentes('nascentes-territorio');
   carregarEstudos(['silva-sanches-2010-erosao-ne','andrade-2021-dutra-dispersao','soares-2008-infiltracao','alvarenga-2018-oculum','alvarenga-2018-dissertacao-mcmv','mattos-2015-desempenho-termico','santos-2009-plumas-postos'], 'estudos-territorio', 'O que a pesquisa diz do crescimento da cidade', 'Erosão e drenagem no nordeste urbano, dispersão no eixo da Dutra, infiltração no vale e habitação social — com números datados.'); abrirEstudoAncora();
   const principais = ['15', '3', '24', '9', '21'];
@@ -2495,6 +2510,7 @@ async function paginaMetodologia() {
   const [catalogo, fontes, status, registro, validacao] = await Promise.all(
     [...['catalogo', 'fontes', 'status', 'fontes-registro'].map(dados),
      dadosOpcional('validacao')]);
+  const fontesNovas = await dadosOpcional('fontes-novas');
   /* Tabela de fontes: data da última atualização na frente de cada fonte.
      Nas dinâmicas vale o carimbo mais recente entre registro e status. */
   const linhasFontes = (registro.fontes || []).map(f => {
@@ -2521,7 +2537,7 @@ async function paginaMetodologia() {
          ['Aplicação', 'Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — ferramenta pública de dados do município: chuva, rios, alertas, território, mata, água e planos, sempre com fonte, período e limitação declarados.'],
          ['Versão', `<strong>${VERSAO}</strong>, de ${VERSAO_DATA}`],
          ['Licença', 'MIT — código aberto; os dados são das fontes públicas citadas em cada bloco.'],
-         ['Como citar', `FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão ${VERSAO.replace('v', '')}, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ${dataABNT()}.`],
+         ['Como citar', `FONTES, Cristoferson Vila Nova. <em>Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá</em>. Versão ${VERSAO.replace('v', '')}, 29 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: ${dataABNT()}.`],
          ['Atualização automática', 'Coletores no GitHub Actions: o rápido (INMET, CEMADEN, previsão) é agendado de hora em hora, mas o GitHub atrasa o disparo e na prática roda a cada 4–7 horas; o diário (ANA, Mottas, reservatórios, CPTEC, CETESB, queimadas, ERA5, El Niño, SAEG mensal) é agendado para 5h40 e na prática tem rodado perto de 12h40. O selo de frescor abaixo usa essa cadência real, não a do agendamento. Cada rodada fica no log abaixo e carimba a data de cada fonte na tabela. Previsão e umidade também são consultadas ao vivo no navegador (Open-Meteo, modelo).']])}
     </div>
 
@@ -2548,6 +2564,11 @@ async function paginaMetodologia() {
     Âmbar: atrasada. Vermelho: desatualizada — o dado continua visível, mas é o último bom, não o de hoje.
     Fonte estática é retrato datado: a data é a da captura, e ela não muda sozinha.</p>
     ${tabela(['Última atualização', 'Fonte', 'O que fornece', 'Frequência esperada'], linhasFontes)}
+    ${fontesNovas ? `<h2>Fontes novas incorporadas na ${VERSAO}</h2>
+    <p class="subtitulo">Levantamento de redes telemétricas e bases públicas de 29/12/2026. Estado de integração e limitação de cada uma, sem transformar referência citada em medição própria.</p>
+    ${tabela(['Fonte', 'O que fornece', 'Estado e limitação'], (fontesNovas.integradas || []).map(f => [`<strong>${esc(f.nome)}</strong><br><span class="small text-muted">${esc(f.mantenedor)} · ${esc(f.licenca)}</span>`, esc(f.o_que_fornece), esc(f.estado) + ' Limitação: ' + esc(f.limitacao)]))}
+    <div class="card-obs"><p class="leitura"><strong>SINISA, divergência resolvida.</strong> ${esc(fontesNovas.divergencia_sinisa.texto)}</p>
+    ${blocoLacunas(fontesNovas.lacunas)}</div>` : ''}
     <h2>Regras de leitura</h2>
     <div class="card-obs"><ul class="mb-0">
       <li><strong>Chuva oficial é medida</strong>: ANA 58204000 e pluviômetros CEMADEN. ERA5 e Open-Meteo são modelo e aparecem rotulados.</li>
@@ -3076,6 +3097,15 @@ const REFERENCIAS = [
   'MINISTÉRIO DO MEIO AMBIENTE. Cadastro Nacional de Unidades de Conservação (CNUC). Disponível em: https://dados.mma.gov.br/. Acesso em: {data}.',
   'INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. Favelas e Comunidades Urbanas: Censo Demográfico 2022. Disponível em: https://www.ibge.gov.br/. Acesso em: {data}.',
   'SÃO PAULO (Estado). Secretaria de Meio Ambiente, Infraestrutura e Logística. DataGEO: Infraestrutura de Dados Espaciais Ambientais. Disponível em: https://datageo.ambiente.sp.gov.br/. Acesso em: {data}.',
+  'ACSELRAD, Henri; MELLO, Cecilia Campello do Amaral; BEZERRA, Gustavo das Neves. O que é justiça ambiental. Rio de Janeiro: Garamond, 2009.',
+  'ALMEIDA, Silvio Luiz de. Racismo estrutural. São Paulo: Pólen, 2019.',
+  'ANDREWS, George Reid. Negros e brancos em São Paulo (1888-1988). Bauru: EDUSC, 1998.',
+  'BULLARD, Robert D. Dumping in Dixie: race, class, and environmental quality. 3. ed. Boulder: Westview Press, 2000.',
+  'CUTTER, Susan L.; BORUFF, Bryan J.; SHIRLEY, W. Lynn. Social vulnerability to environmental hazards. Social Science Quarterly, v. 84, n. 2, p. 242-261, 2003. DOI: 10.1111/1540-6237.8402002.',
+  'HASENBALG, Carlos. Discriminação e desigualdades raciais no Brasil. 2. ed. Belo Horizonte: Editora UFMG; Rio de Janeiro: IUPERJ, 2005.',
+  'PELLOW, David Naguib. What is critical environmental justice? Cambridge: Polity Press, 2018.',
+  'ROLNIK, Raquel. Guerra dos lugares: a colonização da terra e da moradia na era das finanças. São Paulo: Boitempo, 2015.',
+  'SCHWARCZ, Lilia Moritz. O espetáculo das raças: cientistas, instituições e questão racial no Brasil (1870-1930). São Paulo: Companhia das Letras, 1993.',
   'ASSOCIAÇÃO CORREDOR ECOLÓGICO DO VALE DO PARAÍBA. Mapas do Vale 2026. Disponível em: https://corredordovale.org.br/mapas-do-vale/. Acesso em: {data}.',
   'COMPANHIA DE SERVIÇOS DE ÁGUA, ESGOTO E RESÍDUOS DE GUARATINGUETÁ. Qualidade da água e Carta de Serviços. Disponível em: https://saeg.net.br/. Acesso em: {data}.',
   'COMITÊ DE BACIA HIDROGRÁFICA DO RIO PARAÍBA DO SUL. Plano Diretor de Restauração Florestal da UGRHI 02. Disponível em: https://restauracaovaledoparaiba.org.br/. Acesso em: {data}.'
@@ -3093,6 +3123,7 @@ async function paginaRelatorios() {
      'financas', 'saneamento', 'mobilidade', 'historia-vale', 'areia', 'mottas', 'piagui', 'jardim-rony',
      'barragens', 'plano-diretor', 'inpe', 'internet', 'validacao', 'status'].map(dados));
   try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){}
+  let racismoD = null; try { racismoD = await dados('racismo'); } catch(_){}
   let setorSel = new URLSearchParams(location.search).get('setor') || fontes.bairros_conhecidos[0].setor;
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const carimbo = () => `<div class="carimbo">Emitido em ${new Date().toLocaleString('pt-BR')} |
@@ -3143,7 +3174,7 @@ async function paginaRelatorios() {
   const CATEGORIAS_REL = [
     ['operacional','Operacional diário'],['hidrologico','Hidrológico'],
     ['clima','Clima e extremos'],['territorio','Território e vulnerabilidade'],
-    ['saneamento','Saneamento e saúde ambiental'],['mobilidade','Mobilidade e segurança'],
+    ['saneamento','Saneamento e saúde ambiental'],['mobilidade','Mobilidade e segurança'],['raca','História, raça e justiça territorial'],
     ['financas','Finanças e gestão'],['historia','História e patrimônio'],
     ['barragens','Barragens e pôlderes'],['areia','Areia e calha'],
     ['social','Educação, saúde e social'],['transparencia','Transparência e dados abertos']];
@@ -3164,7 +3195,10 @@ async function paginaRelatorios() {
     {id:'mobilidade-rel',cat:'mobilidade',titulo:'Frota, combustível e pressão viária',decisao:'Planejar via, transporte e fiscalização',formula:'Frota SENATRAN ÷ população estimada; preço ANP × IPCA; km OSM como piso',fontes:'SENATRAN, ANP, IBGE, OSM, SSP-SP',confianca:'Média',limitacao:'Malha OSM voluntária incompleta; Dutra distorce litros/veículo'},
     {id:'seguranca-rel',cat:'mobilidade',titulo:'Segurança pública registrada',decisao:'Priorizar iluminação, via e presença do Estado',formula:'Ocorrências SSP-SP por tipo e ano, sem taxa inventada sem denominador',fontes:'SSP-SP 2001–2025, IBGE',confianca:'Média (subnotificação)',limitacao:'Registro não é incidência total'},
     {id:'financas-rel',cat:'financas',titulo:'Finanças municipais (Siconfi/BCB/IBGE)',decisao:'Planejar obra e contrato dentro do orçamento real',formula:'RREO/RGF/DCA Siconfi; pessoal % da RCL; IPCA/Selic BCB',fontes:'Siconfi, BCB, IBGE/SIDRA',confianca:'Alta no declarado',limitacao:'RCL ajustada e resultados primário/nominal em lacuna declarada'},
-    {id:'historia-rel',cat:'historia',titulo:'O Vale que foi desenhado (síntese)',decisao:'Entender por que a várzea alaga onde alaga',formula:'Planejado × executado do sistema SVP/DAEE; linha do tempo documentada',fontes:'historia-vale.json, DAEE, legislação, estudos citados',confianca:'Alta no documentado; interpretação rotulada',limitacao:'Sem missão holandesa comprovada; arquivos DNOS por pôlder em lacuna'},
+        {id:'racismo-censos',cat:'raca',titulo:'Quem o censo contou: série de cor ou raça e categorias',decisao:'Separar mudança real de população de mudança de formulário antes de qualquer narrativa de branqueamento municipal',formula:'Participação de cada grupo = pessoas do grupo ÷ população do recorte × 100, sempre com a categoria de época ao lado; cobertura do quesito = anos com categoria indígena geral ÷ anos censitários do período',fontes:'IBGE, Recenseamento de 1872, Censo 2022 (SIDRA, município 3518404) e Agregados por Setores Censitários do Censo 2022; data/racismo.json e data/censo-setores.json',confianca:'Alta para 2022 após conferência no SIDRA e soma setorial fechando nos 118.044 moradores; média para 1872 até extração do volume da paróquia',limitacao:'Categoria muda entre censos: a série não é linha contínua de queda ou de alta, e autodeclaração não mede ancestralidade'},
+    {id:'racismo-ambiental',cat:'raca',titulo:'Teste de racismo ambiental: desenho, critério e veredito',decisao:'Só afirmar desigualdade racial de exposição quando o teste por setor passar no critério publicado, com código e dados abertos',formula:'Razão de exposição por grupo com intervalo de confiança; qui-quadrado; regressão logística com renda, IPVS, altitude, distância ao rio e efeito espacial; sensibilidade de fronteiras e correção para múltiplos testes',fontes:'Censo 2022 por setor (251 setores definitivos), risco IG, mancha dos Mottas C1, renda mediana do responsável, altitude Copernicus DSM e distância ao rio FBDS; data/racismo.json e data/censo-setores.json',confianca:'Teste executado na v1.15.1: veredito inconclusivo com desproporção bruta medida (inundação IG, razão de risco 1,33) e efeito independente não demonstrado no modelo ajustado (p igual a 0,58)',limitacao:'Correlação visual de mapa não é teste; centroide de setor e erro de polígono impõem leitura ecológica, não individual'},
+    {id:'memoria-publica',cat:'raca',titulo:'Memória pública: quem a cidade homenageia',decisao:'Medir presença e ausência de homenagens a pessoas negras, indígenas e Puri frente a colonos, fazendeiros e autoridades',formula:'Homenagens por grupo ÷ total de homenagens inventariadas × 100, com protocolo de classificação publicado',fontes:'Cadastro municipal de logradouros, escolas e monumentos (inventário a construir); data/racismo.json',confianca:'Sem inventário hoje: relatório publica o método e a lacuna',limitacao:'Nome de rua é memória oficial, não medida completa de cultura viva'},
+{id:'historia-rel',cat:'historia',titulo:'O Vale que foi desenhado (síntese)',decisao:'Entender por que a várzea alaga onde alaga',formula:'Planejado × executado do sistema SVP/DAEE; linha do tempo documentada',fontes:'historia-vale.json, DAEE, legislação, estudos citados',confianca:'Alta no documentado; interpretação rotulada',limitacao:'Sem missão holandesa comprovada; arquivos DNOS por pôlder em lacuna'},
     {id:'mottas-rel',cat:'barragens',titulo:'Barragem dos Mottas',decisao:'Vigilância, PAM/PAE e comunicação de risco',formula:'Distância bruta à cota SIBH de extravasamento + taxa de elevação; sem classe por metro fixo',fontes:'SIBH 2D-067, PSB 2022 (síntese citada), SNISB',confianca:'Média; datum diverge 5,04 m do PSB',limitacao:'Régua local × cota sem conversão; mancha C1 é cenário hipotético'},
     {id:'piagui-rel',cat:'barragens',titulo:'Piagui, pôlder e arroz',decisao:'Proteger produção e outorga coletiva',formula:'Produção PAM/IBGE e participação estadual; áreas por recorte sem misturar',fontes:'IBGE PAM, CATI/CDRS, SNISB, Coopavalpa',confianca:'Alta na produção; área diverge por recorte',limitacao:'CRI/DPA e mancha do Piagui não localizados'},
     {id:'rony-rel',cat:'barragens',titulo:'Jardim Rony e bombas de drenagem',decisao:'Operar bomba, cobrar convênio e reforçar ponto crítico',formula:'Inventário de bombas × pendências e prazos; histórico 1973–1974–2002',fontes:'Decretos 2.914/1973 e 1.426/1974, convênio DAEE 1997, relatório de drenagem 2026',confianca:'Alta no documentado',limitacao:'Capacidade atual e limiar de acionamento em lacuna'},
@@ -3212,6 +3246,9 @@ async function paginaRelatorios() {
       + '<p class="small text-muted">Carimbo velho é mostrado como velho: automação parada não vira dado novo. Cadência declarada na Metodologia.</p>') : ''; };
 
   const relatorios = {
+    'racismo-censos': relGenerico('racismo-censos', 'Série censitária com a categoria de cada época ao lado do número. Sem categoria comparável, não há linha contínua: há cobertura do quesito e recortes datados.', () => racismoD ? secaoRel('bi-people', 'Números publicados na página Racismo estrutural', tabela(['Número', 'Valor', 'Ressalva'], (racismoD.numeros || []).map(n => [esc(n.rotulo), esc(n.valor), esc(n.nota)]))) : blocoRel('bi-exclamation-circle', 'Base', 'data/racismo.json não carregou nesta emissão.')),
+    'racismo-ambiental': relGenerico('racismo-ambiental', 'O relatório publica o teste executado, com números, modelo, sensibilidade e veredito. Veredito inconclusivo com conta aberta é resultado publicável; afirmação sem teste, não.', () => racismoD ? secaoRel('bi-clipboard2-pulse', 'Veredito e etapas', blocoRel('bi-clipboard2-pulse', 'Veredito atual: ' + esc(racismoD.teste_racismo_ambiental.veredito), esc(racismoD.teste_racismo_ambiental.resumo)) + tabela(['Etapa', 'Como será feito'], (racismoD.teste_racismo_ambiental.etapas || []).map(e => [esc(e[0]), esc(e[1])]))) : blocoRel('bi-exclamation-circle', 'Base', 'data/racismo.json não carregou nesta emissão.')),
+    'memoria-publica': relGenerico('memoria-publica', 'Inventário de memória oficial com protocolo de classificação aberto. Sem inventário, o relatório publica método e lacuna, sem percentual inventado.', () => blocoRel('bi-exclamation-circle', 'Estado', 'Inventário de logradouros, escolas e monumentos ainda não construído. Rota: cadastro municipal, classificação por grupo homenageado com dupla conferência e publicação do protocolo junto com a contagem.')),
     boletim: () => { const [nivel, texto] = aptidao();
       const clsApt = nivel === 'Restrita' ? 'rel-bloco rel-bloco-vermelho'
         : nivel === 'Condicionada' ? 'rel-bloco rel-bloco-ambar' : 'rel-bloco rel-bloco-verde';
@@ -5154,7 +5191,7 @@ async function paginaConecteIA() {
 1. Leia primeiro o manual de conexão e interpretação: https://tittao.github.io/observatorio-guaratingueta/manual-ia.md (resumo em llms.txt, na mesma raiz).
 2. Baixe uma cópia dos dados em https://tittao.github.io/observatorio-guaratingueta/dados-brutos.html — índice legível por máquina em data/indice-dados.json; fontes e última atualização em data/fontes-registro.json; log das coletas em data/status.json.
 3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; OSM é piso colaborativo.
-4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão ${VERSAO.replace('v', '')}, 28 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
+4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão ${VERSAO.replace('v', '')}, 29 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
 5. Se encontrar erro, inconsistência ou dado desatualizado, ou tiver sugestão de melhoria, gere um log claro (onde está, o que foi encontrado x esperado, valores, fonte da correção) e envie para cristoferson@guaratingueta.sp.gov.br com o assunto "Observatório de Guaratinguetá — log de inconsistências/sugestões".`;
   $('#conteudo').innerHTML = `
     <h1>Conecte sua IA pessoal à nossa base de dados</h1>
@@ -5851,6 +5888,82 @@ async function paginaEstudos() {
   filtrar(); abrirEstudoAncora();
 }
 
+async function paginaTemaSocial(slug, titulo, icone, links) {
+  const a = await dados(slug);
+  $('#conteudo').innerHTML = `
+    <h1>${esc(titulo)}</h1>
+    <p class="subtitulo">${esc(a.leitura)}</p>
+    <div class="mosaico">${(a.numeros || []).map((n, i) => `
+      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
+      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
+    </div>
+    ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
+      ${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
+      ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
+      </div>`).join('')}
+    <h2><i class="bi ${icone}"></i> Cruzamentos com o território</h2>
+    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+      <div class="leitura">${links}</div>
+    </div>
+    ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores para decidir')}
+    <div class="card-obs mb-3"><div class="rotulo">Fontes e lacunas</div>
+      <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
+      ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
+}
+async function paginaSaude() {
+  return paginaTemaSocial('saude', 'Saúde em Guaratinguetá', 'bi-hospital',
+    'Veja também <a href="educacao.html">Educação</a>, <a href="territorio.html">Território</a>, <a href="agua-da-cidade.html">Água da cidade</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
+}
+async function paginaEducacao() {
+  return paginaTemaSocial('educacao', 'Educação em Guaratinguetá', 'bi-mortarboard',
+    'Veja também <a href="saude.html">Saúde</a>, <a href="territorio.html">Território</a>, <a href="meu-bairro.html">Meu bairro</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
+}
+
+
+
+async function paginaRacismo() {
+  const a = await dados('racismo');
+  const fn = await dadosOpcional('fontes-novas');
+  $('#conteudo').innerHTML = `
+    <h1>Racismo estrutural em Guaratinguetá</h1>
+    <p class="subtitulo">${esc(a.leitura)}</p>
+    <div class="mosaico">${(a.numeros || []).map((n, i) => `
+      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
+      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
+    </div>
+    ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
+      ${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
+      ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
+      </div>`).join('')}
+    <h2><i class="bi bi-clock-history"></i> Linha do tempo</h2>
+    <div class="card-obs mb-3">${tabela(['Quando', 'Evento', 'Tema', 'Fonte e certeza'],
+      (a.linha_do_tempo || []).map(e => [esc(e.quando), esc(e.evento), esc(e.tema), esc(e.fonte)]))}</div>
+    <h2><i class="bi bi-clipboard2-pulse"></i> Racismo ambiental: hipótese, teste e veredito</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura"><strong>Veredito atual: ${esc(a.teste_racismo_ambiental.veredito)}.</strong> ${esc(a.teste_racismo_ambiental.resumo)}</p>
+      ${tabela(['Etapa do teste', 'Como será feito'], (a.teste_racismo_ambiental.etapas || []).map(e => [esc(e[0]), esc(e[1])]))}
+      <p class="leitura">${esc(a.teste_racismo_ambiental.criterio)}</p>
+    </div>
+    <h2><i class="bi bi-journal-bookmark"></i> O que a pesquisa científica já mediu aqui</h2>
+    <div class="card-obs mb-3">${tabela(['Estudo', 'Recorte', 'Achado e uso nesta página'],
+      (a.estudos_locais || []).map(e => [`<strong>${esc(e.titulo)}</strong><br><span class="small text-muted">${esc(e.autoria)}</span>`, esc(e.recorte), esc(e.achado)]))}
+      <p class="leitura">${esc(a.estudos_locais_nota || '')}</p></div>
+    <h2><i class="bi bi-diagram-3"></i> Cruzamentos com os dados da ferramenta</h2>
+    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+      <div class="leitura">Veja também <a href="territorio.html">Território</a>, <a href="historia-vale.html">O Vale que foi desenhado</a>, <a href="piagui.html">Piagui</a>, <a href="jardim-rony.html">Jardim Rony</a>, <a href="saude.html">Saúde</a>, <a href="educacao.html">Educação</a>, <a href="agua-da-cidade.html">Água da cidade</a>, <a href="estudos.html">Estudos acadêmicos</a> e <a href="relatorios.html?tipo=racismo-ambiental">o relatório do teste</a>.</div>
+    </div>
+    ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores para decidir')}
+    ${fn && fn.divergencia_sinisa ? `<h2>Saneamento: divergência de fonte declarada</h2><div class="card-obs mb-3"><p class="leitura">${esc(fn.divergencia_sinisa.texto)}</p><p class="leitura"><strong>Confiança:</strong> ${esc(fn.divergencia_sinisa.confianca)}. <strong>Limitação:</strong> ${esc(fn.divergencia_sinisa.limitacao)}</p></div>` : ''}
+    <div class="card-obs mb-3"><div class="rotulo">O que esta página não afirma</div>
+      <ul class="leitura">${(a.nao_afirma || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card-obs mb-3"><div class="rotulo">Fontes, referências e lacunas</div>
+      <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
+      <ul class="leitura">${(a.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+      ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
+}
+
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
   chuva: paginaChuva, rios: paginaRios, mottas: paginaMottas, piagui: paginaPiagui,
@@ -5859,7 +5972,7 @@ const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: pag
   'mata-restauracao': paginaMataRestauracao, 'obras-planos': paginaObrasPlanos,
   simulacao: paginaSimulacao, cronograma: paginaCronograma, relatorios: paginaRelatorios,
   metodologia: paginaMetodologia, ia: paginaIA, 'dados-brutos': paginaDadosBrutos,
-  indicadores: paginaIndicadores, estudos: paginaEstudos, 'conecte-ia': paginaConecteIA};
+  indicadores: paginaIndicadores, estudos: paginaEstudos, saude: paginaSaude, educacao: paginaEducacao, racismo: paginaRacismo, 'conecte-ia': paginaConecteIA};
 document.addEventListener('DOMContentLoaded', async () => {
   const pagina = document.body.dataset.pagina;
   document.querySelectorAll('[data-pagina]').forEach(l => {

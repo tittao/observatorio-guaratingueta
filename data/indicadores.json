@@ -3125,7 +3125,7 @@
   "nota_setores_251_236": "Dois recortes, mesma população total do Censo 2022 (118.044 moradores): os agregados definitivos do IBGE por setor somam 251 setores; a malha de polígonos usada na busca por bairro, nos mapas e na simulação tem 236 setores (3 deles sem moradores). A diferença é de recorte/malha, não de população — ao comparar páginas, diga qual dos dois números está usando."
  },
  "estudos": {
-  "total": 39,
+  "total": 47,
   "aviso": "Estudos rotulados como estudo, separados de dado oficial. Metadados conferidos na fonte indicada em link; onde o registro é espelho/Sucupira/eduCapes, isso está dito no campo tipo/instituicao. Achados e acesso conferidos nos textos/resumos públicos em 28/12/2026, em síntese própria.",
   "lista": [
    {
@@ -3987,6 +3987,179 @@
     "achados": [
      "Perda de 21% do alimento servido na cantina FEG.",
      "Biodigestor dimensionado: R$ 716,80; 39,9 kg em 8 semanas."
+    ]
+   },
+   {
+    "id": "marcondes-motta-2001-escravos",
+    "titulo": "Duas fontes documentais para o estudo dos preços dos escravos no Vale do Paraíba paulista",
+    "autores": [
+     "Renato Leite Marcondes",
+     "José Flávio Motta"
+    ],
+    "ano": 2001,
+    "tipo": "artigo",
+    "instituicao": "USP, Revista Brasileira de História, v. 21, n. 42",
+    "tema": "história, escravidão e população negra",
+    "link": "https://www.scielo.br/j/rbh/a/pxdCqqyms6y3QWyFgk8nTYS/?lang=pt",
+    "resumo": "Compara fontes de preços de pessoas escravizadas em quatro localidades do Vale paulista. Para Guaratinguetá, usa escrituras de compra e venda de cativos de 1872 a 1874 e registra a população de 1872: 16.485 livres e 4.352 escravizados.",
+    "aproveitamento": "Base numérica da página Racismo estrutural para 1872: 4.352 escravizados sobre 20.837 habitantes, 20,9 por cento. Condição jurídica de época, não cor ou raça autodeclarada.",
+    "citacao_abnt": "MARCONDES, Renato Leite; MOTTA, José Flávio. Duas fontes documentais para o estudo dos preços dos escravos no Vale do Paraíba paulista. Revista Brasileira de História, São Paulo, v. 21, n. 42, 2001.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Texto completo aberto no SciELO; sem DOI exibido na página consultada.",
+    "achados": [
+     "Guaratinguetá em 1872: 16.485 livres e 4.352 escravizados, total de 20.837.",
+     "Razão de masculinidade entre os escravizados de Guaratinguetá: 111,1.",
+     "Nas quatro localidades estudadas havia 8.528 escravizados."
+    ]
+   },
+   {
+    "id": "hermann-1938-grupos-sociais",
+    "titulo": "Grupos sociais de Guaratinguetá",
+    "autores": [
+     "Lucila Hermann"
+    ],
+    "ano": 1938,
+    "tipo": "artigo",
+    "instituicao": "Revista do Arquivo Municipal, v. XLIX, p. 71-92",
+    "tema": "história, território e segregação",
+    "link": "http://www.scielo.br/j/soc/a/6Y4h6KZbRy6CPJ3z47fzdMC/?lang=pt",
+    "resumo": "Estudo descritivo das áreas naturais da cidade: zona central comercial, zona residencial de casas de luxo, zona suburbana em cinco zonas e áreas ligadas a mendicância e meretrício, em geral de baixo nível econômico. Registra pequenos comércios de donos de minorias étnicas.",
+    "aproveitamento": "Antecedente local mais próximo de um estudo de segregação urbana. É qualitativo e histórico: não é índice contemporâneo de segregação por raça e cor, e a página Racismo estrutural o usa com esse rótulo.",
+    "citacao_abnt": "HERMANN, Lucila. Grupos sociais de Guaratinguetá. Revista do Arquivo Municipal, v. XLIX, p. 71-92, 1938.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Citação e análise reproduzidas em artigo da revista Sociologias (SciELO); sem DOI exibido.",
+    "achados": [
+     "Cidade descrita por zonas sociais e morais já em 1938.",
+     "Não calcula índice de segregação por raça e cor."
+    ]
+   },
+   {
+    "id": "mota-2020-gazeta-paulista",
+    "titulo": "É assim que combatemos: pós abolição e o jornal Gazeta Paulista de Guaratinguetá (1907)",
+    "autores": [
+     "Alice Junqueira Mota",
+     "Maria Aparecida Papali (orientação)"
+    ],
+    "ano": 2020,
+    "tipo": "anais de encontro científico",
+    "instituicao": "UNIVAP, ANPUH São Paulo 2020; iniciação científica PIBIC/CNPq",
+    "tema": "história, escravidão e população negra",
+    "link": "https://www.encontro2020.sp.anpuh.org/resources/anais/14/anpuh-sp-erh2020/1597691685_ARQUIVO_518a87c115084820b0996ac62d9daa7c.pdf",
+    "resumo": "A partir de notícia de 1907 da Gazeta Paulista, de Guaratinguetá, mostra a imprensa local condenando situação envolvendo um homem negro pobre, a polícia e a elite local, quase duas décadas depois da abolição. Os jornais regionais revelam preconceito, desigualdade e direitos negados a ex escravizados.",
+    "aproveitamento": "Evidência local de pós abolição sem igualdade: mecanismo institucional documentado na imprensa da própria cidade, usado na linha do tempo da página Racismo estrutural.",
+    "citacao_abnt": "MOTA, Alice Junqueira. É assim que combatemos: pós abolição e o jornal Gazeta Paulista de Guaratinguetá (1907). In: ENCONTRO DA ANPUH SÃO PAULO, 2020. Anais eletrônicos.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Texto completo aberto nos anais; sem DOI.",
+    "achados": [
+     "Imprensa local de 1907 registra racismo e direitos negados a ex escravizados.",
+     "Capítulo correspondente integra a coletânea Escravidão e pós abolição no Vale do Paraíba Paulista (2022)."
+    ]
+   },
+   {
+    "id": "penteado-2005-jongo-tamandare",
+    "titulo": "Jongueiros do Tamandaré: um estudo antropológico da prática do jongo no Vale do Paraíba Paulista (Guaratinguetá, SP)",
+    "autores": [
+     "Wilson Rogério Penteado Júnior"
+    ],
+    "ano": 2005,
+    "tipo": "dissertação de mestrado",
+    "instituicao": "UNICAMP, Instituto de Filosofia e Ciências Humanas, Antropologia",
+    "tema": "cultura, memória e patrimônio negro",
+    "link": "https://www.repositorio.unicamp.br/acervo/detalhe/329256",
+    "resumo": "Registro etnográfico do jongo no bairro Tamandaré, em Guaratinguetá. O jongo funciona como sinal distintivo dos moradores do Tamandaré e possibilita negociações deles com a sociedade local. Publicado em livro em 2010 pela Annablume e Fapesp.",
+    "aproveitamento": "Memória e patrimônio negro vivo com recorte municipal e de bairro. Usado na seção de memória da página Racismo estrutural, separado de estatística racial do bairro, que não existe publicada.",
+    "citacao_abnt": "PENTEADO JÚNIOR, Wilson Rogério. Jongueiros do Tamandaré: um estudo antropológico da prática do jongo no Vale do Paraíba Paulista (Guaratinguetá, SP). Dissertação (Mestrado em Antropologia) — UNICAMP, Campinas, 2005.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Registro aberto no repositório da UNICAMP; sem DOI. Catálogos divergem entre 2004 e 2005 para o ano da dissertação.",
+    "achados": [
+     "Jongo como sinal distintivo e instrumento de negociação social da comunidade do Tamandaré.",
+     "Comunidade caracterizada na literatura correlata como uma espécie de quilombo urbano."
+    ]
+   },
+   {
+    "id": "silva-2026-jongo-educacao",
+    "titulo": "Pro jongo não se acabar: tensões e resistências no ensino das relações étnico raciais na comunidade do Tamandaré, Guaratinguetá, SP",
+    "autores": [
+     "Luis Henrique Macedo e Silva"
+    ],
+    "ano": 2026,
+    "tipo": "dissertação de mestrado",
+    "instituicao": "UNITAU, Programa de Pós Graduação em Educação",
+    "tema": "educação e relações étnico raciais",
+    "link": "https://ppge.unitau.br/dissertacoes/2026/",
+    "resumo": "Estuda a comunidade do Tamandaré, descrita como comunidade remanescente quilombola, e uma escola municipal dessa comunidade, no ensino das relações étnico raciais. Para desempenho, cita microdados nacionais do SAEB de 2021, sem indicador educacional municipal por raça e cor.",
+    "aproveitamento": "Único estudo localizado que liga educação e raça com objeto em Guaratinguetá, e ele mesmo confirma a lacuna: não há indicador municipal de desempenho por raça e cor. A obra cita pardos de 34.747 para 2022, valor que diverge do SIDRA oficial, 34.286, que é o usado nesta ferramenta.",
+    "citacao_abnt": "SILVA, Luis Henrique Macedo e. Pro jongo não se acabar: tensões e resistências no ensino das relações étnico raciais na comunidade do Tamandaré, Guaratinguetá, SP. Dissertação (Mestrado em Educação) — UNITAU, Taubaté, 2026.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Registro aberto na página do programa da UNITAU; sem DOI exibido.",
+    "achados": [
+     "Objeto municipal: comunidade do Tamandaré e sua escola municipal.",
+     "Desempenho por raça e cor citado é nacional (SAEB 2021), não municipal."
+    ]
+   },
+   {
+    "id": "papali-zanetti-2022-posabolicao",
+    "titulo": "Escravidão e pós abolição no Vale do Paraíba Paulista",
+    "autores": [
+     "Maria Aparecida Papali (org.)",
+     "Valéria Regina Zanetti (org.)"
+    ],
+    "ano": 2022,
+    "tipo": "livro, coletânea",
+    "instituicao": "UNIVAP, Laboratório de Pesquisa e Documentação Histórica; Editora Intermeios",
+    "tema": "história, escravidão e população negra",
+    "link": "https://www.intermeioscultural.com.br/escravidaoeposabolicaonovaledoparaibapaulista",
+    "resumo": "Coletânea sobre a região de maior e mais prolongada resistência à abolição no Brasil, com capítulos sobre escravidão e estratégias de manutenção de relações de trabalho no pós abolição. O capítulo 16 trata do jornal Gazeta Paulista de Guaratinguetá em 1907.",
+    "aproveitamento": "Referência regional com capítulo municipal direto. Recorte declarado: Vale do Paraíba paulista, com Guaratinguetá no capítulo 16.",
+    "citacao_abnt": "PAPALI, Maria Aparecida; ZANETTI, Valéria Regina (org.). Escravidão e pós abolição no Vale do Paraíba Paulista. São Paulo: Intermeios, 2022.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Página da editora; ISBN 9786586255690; sem DOI.",
+    "achados": [
+     "Vale paulista como região de resistência prolongada à abolição.",
+     "Capítulo municipal sobre Guaratinguetá em 1907."
+    ]
+   },
+   {
+    "id": "mendonca-2010-escravidao-indigena",
+    "titulo": "Escravidão indígena no Vale do Paraíba: exploração e conquista dos sertões da Capitania de Nossa Senhora da Conceição de Itanhaém, século XVII",
+    "autores": [
+     "Regina Kátia Rico Santos de Mendonça"
+    ],
+    "ano": 2010,
+    "tipo": "dissertação de mestrado",
+    "instituicao": "USP, História Social",
+    "tema": "história indígena e trabalho compulsório",
+    "link": "https://bdtd.ibict.br/vufind/Record/USP_eb5e1ebec4272880e9697f8968b34c7d",
+    "resumo": "Analisa o sistema de trabalho compulsório indígena no Vale do Paraíba paulista no século XVII, com foco nos sertões de Taubaté e nas bandeiras de apresamento. A região estudada inclui o território que depois formou os municípios do Vale.",
+    "aproveitamento": "Referência regional rotulada: mecanismo de exploração indígena no Vale, sem recorte municipal próprio. Não é evidência direta sobre Guaratinguetá e a página Racismo estrutural o cita com esse limite.",
+    "citacao_abnt": "MENDONÇA, Regina Kátia Rico Santos de. Escravidão indígena no Vale do Paraíba. Dissertação (Mestrado em História Social) — USP, São Paulo, 2010.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Registro aberto na BDTD; sem DOI exibido. Catálogos divergem entre 2009 e 2010.",
+    "achados": [
+     "Trabalho compulsório indígena documentado no Vale do Paraíba no século XVII.",
+     "Foco em Taubaté, não em Guaratinguetá."
+    ]
+   },
+   {
+    "id": "goncalves-strauch-2021-segregacao",
+    "titulo": "Análise das dimensões da segregação espacial no Vale do Paraíba Fluminense para os anos de 2000 e 2010",
+    "autores": [
+     "Ana Paula Gonçalves",
+     "Julia Celia Mercedes Strauch"
+    ],
+    "ano": 2021,
+    "tipo": "artigo",
+    "instituicao": "UERJ e UFF; EURE, v. 47, n. 142, p. 97-120",
+    "tema": "território, segregação e método",
+    "link": "https://www.scielo.cl/pdf/eure/v47n142/0717-6236-eure-47-142-0097.pdf",
+    "resumo": "Com índices de Massey e Denton sobre os Censos de 2000 e 2010, usando renda, escolaridade e cor e raça, conclui que municípios pequenos e médios do Vale do Paraíba Fluminense também apresentam segregação e que as desigualdades se acentuam conforme o local de moradia.",
+    "aproveitamento": "Referência metodológica regional, com rótulo expresso: é o Vale Fluminense, no Rio de Janeiro, e não mede Guaratinguetá. Sustenta o desenho de índices por setor proposto para o teste local, não o resultado local.",
+    "citacao_abnt": "GONÇALVES, Ana Paula; STRAUCH, Julia Celia Mercedes. Análise das dimensões da segregação espacial no Vale do Paraíba Fluminense para os anos de 2000 e 2010. EURE, v. 47, n. 142, p. 97-120, 2021. DOI: 10.7764/eure.47.142.05.",
+    "natureza": "estudo acadêmico (não é dado oficial)",
+    "acesso": "Texto completo aberto; DOI exibido na página consultada.",
+    "achados": [
+     "Segregação mensurável também em cidades pequenas e médias da microrregião fluminense.",
+     "Índices de Massey e Denton com cor e raça, renda e escolaridade por setor."
     ]
    }
   ]

@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.14 Beta, 28/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.15.1 Beta, 29/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -128,4 +128,9 @@ separado de dado oficial; lacuna declarada com rota, nunca inventada.
 
 - **v1.12 Beta (28/12/2026)** — versão discreta no header, correções da revisão v1.11 e 27 relatórios em 12 categorias.
 - **v1.13 Beta (28/12/2026)** — 24 estudos cruzados com dados atuais, links bidirecionais, 24/24 em página temática.
+- **v1.15 Beta (29/12/2026)** — página Racismo estrutural com censos conferidos no SIDRA (1872: 4.352 escravizados de 20.837; 2022: branca 76.371, parda 34.286, preta 6.925, amarela 405, indígena 56), teste de racismo ambiental com critério publicado e veredito inconclusivo por falta de base racial por setor, correção registrada de que Jardim Rony não é bairro pobre; Saúde e Educação integradas ao menu, relatórios, Worker e cruzamentos; fontes novas do levantamento de redes telemétricas em `data/fontes-novas.json` com estado de integração, licença e limitação, e divergência do SINISA resolvida a favor do oficial de referência 2024; CETESB InfoÁguas, SIMQUA e QUALAR com fila de coletor documentada; 8 estudos novos cruzados, total 47; relatórios 30 em 13 categorias com a nova categoria de raça e justiça territorial; auditoria completa antes do zip.
 - **v1.14 Beta (28/12/2026)** — página própria de Estudos Acadêmicos (`estudos.html`, busca/filtro), 15 estudos novos UNESP/FEG incorporados (39 no total) com cruzamentos, e conteúdo técnico do Parque das Nascentes incorporado como fonte nas páginas de mata/água/território, sem página institucional do grupo.
+
+## v1.15.1 Beta, 29/12/2026
+
+Censo 2022 por setor processado e teste de racismo ambiental executado, com veredito inconclusivo fundamentado em números. Páginas Racismo, Território, Saúde, Educação, Metodologia (fontes novas), Estudos (cruzamentos do jongo atualizados) e Relatórios (teste e censos) atualizadas. MUNIC 2024 catalogada, SINISA 2024 conferido completo, PNAD Contínua como contexto sem representatividade municipal. Detalhe em data/censo-setores.json e no relatório de processamento.

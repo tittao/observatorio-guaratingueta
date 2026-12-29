@@ -1,7 +1,7 @@
 {
  "meta": {
   "versao": "v1.14 Beta",
-  "gerado_em": "2026-12-28",
+  "gerado_em": "2026-12-29",
   "nota": "Cruzamento estudo × dado atual da ferramenta; número do estudo vale para seu período/método, número de hoje tem fonte na página indicada. Lacuna declarada onde não há comparável."
  },
  "cruzamentos": {
@@ -599,6 +599,134 @@
    "ferramenta_hoje": "Hoje: coleta domiciliar de resíduos 100% (SINISA); fração orgânica institucional não medida na ferramenta.",
    "leitura": "Piloto pequeno e datado; escalar exige pesar resíduo de escolas/merenda hoje.",
    "decisao": "Pesar orgânicos de instituições municipais antes de dimensionar."
+  },
+  "marcondes-motta-2001-escravos": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "historia-vale.html",
+     "rotulo": "O Vale que foi desenhado"
+    }
+   ],
+   "relatorio": "racismo-censos",
+   "estudo_numero": "Guaratinguetá em 1872: 16.485 livres e 4.352 escravizados; razão de masculinidade dos escravizados de 111,1.",
+   "ferramenta_hoje": "Hoje a ferramenta publica o mesmo recorte com o Censo 2022 ao lado: população negra de 41.211 pessoas, 34,92 por cento, por SIDRA 9605. Entre 1872 e 2022 as categorias mudam e não formam série contínua.",
+   "leitura": "Convergência de mecanismo, não de série: escravidão mensurada em 1872 e composição autodeclarada em 2022, com a mudança de formulário declarada entre os dois pontos.",
+   "decisao": "Usar 1872 como dimensão do trabalho escravizado na formação do município, sem projetar percentual de 1872 sobre a cidade atual."
+  },
+  "hermann-1938-grupos-sociais": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "racismo-censos",
+   "estudo_numero": "Descrição qualitativa das zonas sociais da cidade em 1938, sem índice numérico de segregação.",
+   "ferramenta_hoje": "Hoje não há índice de segregação por raça e cor calculado para os setores de Guaratinguetá nesta ferramenta; o IPVS entra agregado ao município.",
+   "leitura": "Lacuna declarada: o antecedente local é de 1938 e qualitativo. O cálculo contemporâneo por setor segue como desenho publicado, não como resultado.",
+   "decisao": "Não apresentar segregação racial atual como medida; apresentar como lacuna com rota de cálculo por setor."
+  },
+  "mota-2020-gazeta-paulista": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    }
+   ],
+   "relatorio": "racismo-censos",
+   "estudo_numero": "Imprensa local de 1907 documentando racismo e direitos negados a ex escravizados em Guaratinguetá.",
+   "ferramenta_hoje": "Hoje a ferramenta não mede discriminação corrente por raça no município; mede os mecanismos históricos documentados e declara a ausência de indicador racial atual fora do Censo.",
+   "leitura": "Convergência histórica: abolição formal em 1888 e desigualdade documentada na imprensa local duas décadas depois.",
+   "decisao": "Tratar pós abolição como processo local documentado, não como data de encerramento da desigualdade."
+  },
+  "penteado-2005-jongo-tamandare": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "memoria-publica",
+   "estudo_numero": "Etnografia do jongo do Tamandaré: prática como sinal distintivo e instrumento de negociação social da comunidade.",
+   "ferramenta_hoje": "Desde a v1.15.1 a ferramenta publica a composição racial do bairro Tamandaré medida no Censo 2022 por setor: 2.144 moradores nos setores do bairro pelo IBGE, 46,7 por cento de população negra, e exposição estimada a risco de inundação do IG alcançando cerca de 106 pessoas negras do bairro. O Jardim Tamandaré também concentra a maior exposição negra estimada entre os bairros populosos. Cultura jongueira documentada pelo estudo e composição racial medida pelo Censo agora se leem juntas, sem uma substituir a outra.",
+   "leitura": "Convergência nova: o território que a etnografia descreve como comunidade negra de memória viva é também, no Censo 2022 por setor, um bairro de maioria relativa negra e de exposição desproporcional no recorte bruto. O teste municipal completo segue inconclusivo no modelo ajustado, e esta leitura de bairro não vira conclusão isolada.",
+   "decisao": "Valorizar o patrimônio jongueiro como memória viva documentada, sem converter presença cultural em percentual racial do bairro."
+  },
+  "silva-2026-jongo-educacao": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "educacao.html",
+     "rotulo": "Educação"
+    }
+   ],
+   "relatorio": "racismo-ambiental",
+   "estudo_numero": "Objeto municipal, comunidade do Tamandaré e sua escola; desempenho por raça e cor citado apenas em nível nacional, SAEB 2021.",
+   "ferramenta_hoje": "Desde a v1.15.1 a página Educação publica um indicador educacional por raça medido no município: analfabetismo de 15 anos ou mais de 2,75 por cento entre negros e 1,58 por cento entre brancos, do Censo 2022 por setor. Desempenho e aprendizagem por raça seguem sem indicador municipal, porque dependem do microdado do Censo Escolar e do SAEB com completude do campo.",
+   "leitura": "Lacuna confirmada pelo próprio estudo local: não existe indicador municipal de desempenho por raça e cor publicado.",
+   "decisao": "Não afirmar desigualdade educacional racial municipal até o microdado do Censo Escolar e do SAEB ser incorporado com completude declarada."
+  },
+  "papali-zanetti-2022-posabolicao": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "historia-vale.html",
+     "rotulo": "O Vale que foi desenhado"
+    }
+   ],
+   "relatorio": "historia-rel",
+   "estudo_numero": "Vale do Paraíba paulista como região de maior e mais prolongada resistência à abolição; capítulo 16 sobre Guaratinguetá em 1907.",
+   "ferramenta_hoje": "Hoje a ferramenta cruza essa história com os mecanismos municipais documentados: abolição sem reparação, colônia do Piagui em 1892 e censos.",
+   "leitura": "Referência regional com elo municipal direto, citada com o recorte declarado.",
+   "decisao": "Usar a coletânea como moldura regional e o capítulo municipal como evidência local, sem misturar os dois níveis."
+  },
+  "mendonca-2010-escravidao-indigena": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    }
+   ],
+   "relatorio": "racismo-censos",
+   "estudo_numero": "Trabalho compulsório indígena no Vale do Paraíba no século XVII, com foco em Taubaté.",
+   "ferramenta_hoje": "Hoje não há estudo científico localizado centrado nos Puri de Guaratinguetá; a produção Puri localizada concentra se em Minas Gerais.",
+   "leitura": "Lacuna declarada: mecanismo regional documentado, evidência municipal direta ausente nas buscas desta versão.",
+   "decisao": "Citar como referência regional rotulada e manter a busca municipal como lacuna, nunca como dado local."
+  },
+  "goncalves-strauch-2021-segregacao": {
+   "paginas": [
+    {
+     "arquivo": "racismo.html",
+     "rotulo": "Racismo estrutural"
+    },
+    {
+     "arquivo": "territorio.html",
+     "rotulo": "Território"
+    }
+   ],
+   "relatorio": "racismo-ambiental",
+   "estudo_numero": "Índices de segregação de Massey e Denton para o Vale do Paraíba Fluminense, Censos 2000 e 2010.",
+   "ferramenta_hoje": "Hoje Guaratinguetá não tem índice equivalente calculado; o desenho do teste local usa o mesmo repertório de índices por setor.",
+   "leitura": "Referência metodológica de outra região com o mesmo nome de vale, no Rio de Janeiro. Rótulo expresso para não virar dado local.",
+   "decisao": "Importar o método, não o resultado."
   }
  }
 }

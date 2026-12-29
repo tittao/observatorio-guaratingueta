@@ -55,7 +55,7 @@ const TIMEOUT_TENTATIVA_MS = 20000;
 const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
   'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
   'piagui', 'jardim-rony', 'historia-vale', 'areia', 'barragens', 'saneamento', 'plano-diretor',
-  'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos'];
+  'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos', 'saude', 'educacao', 'racismo', 'fontes-novas', 'nascentes', 'censo-setores'];
 // NENHUM arquivo é obrigatório: 404/ilegível degrada por bloco, com a
 // ausência declarada no contexto (v1.6). Só se TODOS falharem a IA
 // responde que não conseguiu consultar os dados.
@@ -283,6 +283,9 @@ const TEMAS = [
   ['internet', /internet|banda larga|celular|4g|5g|cobertura.*(m[óo]vel|sinal)|anatel/i],
   ['inpe', /inpe|prodes|deter|desmatamento|terrabrasilis|sisam|data cube/i],
   ['plano-diretor', /plano diretor|zoneamento|macrozona|zeis|zepam|lc 56/i],
+  ['racismo', /racismo|ra[çc]a|racial|escrav|puri|ind[íi]gena|quilomb|segrega|jongo|branqueamento|pardo|popula[çc][ãa]o negra/i],
+  ['saude', /sa[úu]de|ubs|esf|cnes|datasus|mortalidade|nascimento|sinasc|sinan|vacina|covid|sus\b/i],
+  ['educacao', /educa|escola|ideb|censo escolar|fundeb|matr[íi]cula|saeb|inep/i],
   ['indicadores', /escola|educa|sa[úu]de|hospital|ubs|posto|cras|creas|seguran|crime|furto|roubo|emprego|empresa|pavimenta|rua|asfalto|[ôo]nibus|ilumina|lixo|coleta|zoneamento|loteamento|arboriz|fauna|flora|raio|indicador|estudo|unesp/i],
 ];
 function avisosPorData(alertas) {
@@ -464,6 +467,8 @@ function montarContextoIA(D, pergunta) {
     internet: generico('internet'),
     inpe: generico('inpe'),
     'plano-diretor': generico('plano-diretor'),
+    racismo: generico('racismo'), saude: generico('saude'), educacao: generico('educacao'),
+    'fontes-novas': generico('fontes-novas'),
     catalogo: () => resumoMeta('catalogo', catalogo)
       + '\nCATÁLOGO de tabelas: ' + J(catalogo.tabelas),
   };
@@ -474,7 +479,7 @@ function montarContextoIA(D, pergunta) {
     territorio: terr, planos, fontes, indicadores, catalogo,
     piagui: D.piagui, 'jardim-rony': D['jardim-rony'], 'historia-vale': D['historia-vale'], areia: D.areia, saneamento: D.saneamento,
     mobilidade: D.mobilidade, internet: D.internet, inpe: D.inpe,
-    'plano-diretor': D['plano-diretor']};
+    'plano-diretor': D['plano-diretor'], racismo: D.racismo, saude: D.saude, educacao: D.educacao, 'fontes-novas': D['fontes-novas']};
   for (const [nome, construir] of Object.entries(construtores)) {
     try {
       blocos[nome] = arquivoDoBloco[nome] ? construir()

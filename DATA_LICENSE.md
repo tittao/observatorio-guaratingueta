@@ -1,6 +1,6 @@
 # Licenças: código × dados
 
-Versão documentada: **v1.12 Beta, 28/12/2026**. Autor do software:
+Versão documentada: **v1.15 Beta, 29/12/2026**. Autor do software:
 Cristoferson Vila Nova Fontes.
 
 Este repositório mistura duas coisas com regimes diferentes. Não confunda:
@@ -63,6 +63,16 @@ deve ser atualizado com o link.
 | SP Águas / SIBH (ex-DAEE) | Cota da Barragem dos Mottas (2D-067), Rio Comprido (2D-006), pluviômetro D2-088; pôlder do Jardim Rony | Atribuir "SP Águas/SIBH" com código da estação. Cota tem datum próprio — declarar divergência de datum ao reutilizar |
 | SNISB / ANA | Inventário de barragens cadastradas (uso, CRI, DPA, completude) | Atribuir "SNISB/ANA". Cadastro declaratório: completude e classificação são as do sistema, não vistoria do Observatório |
 | SINISA (Ministério das Cidades) | Água, esgoto, coleta, tratamento, perdas, resíduos | Atribuir "SINISA — Ministério das Cidades" com ano de referência. Dado declarado pelo prestador/município |
+| IBGE, Censos e SIDRA | Cor ou raça 2010 e 2022 (tabela 9605), religião (amostra), setores | Atribuir "IBGE" com censo, tabela e recorte. Autodeclaração não é ancestralidade |
+| Recenseamento de 1872 via literatura | Livres e escravizados de Guaratinguetá em 1872 | Citar o volume e a síntese acadêmica (Marcondes e Motta, 2001). Condição jurídica de época |
+| SP Águas, Hub de Segurança Hídrica | Diagrama da bacia e reservatórios, leitura sobre base ONS | Dado público sem licença expressa na página; citar a fonte e a data de acesso |
+| ANA SAR e SIGA CEIVAP/AGEVAP | Boletim diário de reservatórios; pontos de controle da bacia | Dados abertos da ANA; licença do portal CEIVAP não declarada, citar a fonte |
+| ANEEL SIGA | Cadastro de empreendimentos de geração | Dados abertos da ANEEL |
+| SGB com IPT | Cartas de suscetibilidade municipais | Dado público do SGB; suscetibilidade não é mancha de inundação |
+| AdaptaBrasil MCTI/INPE | Índices municipais de risco e estresse hídrico | Dados abertos; índice modelado, não medição local |
+| Sisagua, Ministério da Saúde | Qualidade da água tratada por município | Dados abertos; controle do prestador e vigilância são séries distintas |
+| S2iD, MIDR | Reconhecimentos de emergência | CC BY; reconhecimento administrativo não é censo de danos |
+| Estudos acadêmicos | Achados e números de estudos citados com recorte declarado | Síntese própria com citação ABNT; estudo não é dado oficial e não se republica o texto do estudo |
 | ANATEL | Cobertura móvel por tecnologia e banda larga fixa | Atribuir "ANATEL" com período. Cobertura é declarada pelas prestadoras no sistema da agência |
 | SENATRAN | Frota de veículos por tipo | Atribuir "SENATRAN" com mês/ano de referência |
 | ANP | Preços de combustíveis nos postos | Atribuir "ANP" com período da coleta. Preço é amostral, não censo de postos |

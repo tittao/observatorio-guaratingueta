@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.14 Beta'
-DATA_VERSAO = '28/12/2026'
+VERSAO = 'v1.15.1 Beta'
+DATA_VERSAO = '29/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.14-beta'
+ASSET_VERSAO = '1.15.1-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -61,6 +61,9 @@ PAGINAS = [
     ('ia', 'ia.html', 'Pergunte aos dados'),
     ('indicadores', 'indicadores.html', 'Indicadores municipais'),
     ('estudos', 'estudos.html', 'Estudos acadêmicos'),
+    ('saude', 'saude.html', 'Saúde'),
+    ('educacao', 'educacao.html', 'Educação'),
+    ('racismo', 'racismo.html', 'Racismo estrutural'),
     ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal'),
     ('metodologia', 'metodologia.html', 'Metodologia e Fontes'),
 ]
@@ -93,6 +96,9 @@ MENU = [
         ('obras-planos', 'obras-planos.html', 'Obras e planos', 'bi-clipboard-data'),
         ('indicadores', 'indicadores.html', 'Indicadores municipais', 'bi-bar-chart-line'),
         ('estudos', 'estudos.html', 'Estudos acadêmicos', 'bi-journal-bookmark'),
+        ('saude', 'saude.html', 'Saúde', 'bi-hospital'),
+        ('educacao', 'educacao.html', 'Educação', 'bi-mortarboard'),
+        ('racismo', 'racismo.html', 'Racismo estrutural', 'bi-diagram-3'),
     ]),
     ('Dados e relatórios', 'bi-database', [
         ('relatorios', 'relatorios.html', 'Central de Relatórios', 'bi-file-earmark-text'),
@@ -150,8 +156,8 @@ RESUMOS = {
                   ['Triagem de exposição', 'Premissas e fórmula na tela', 'Sem modelo hidráulico: limitação declarada']),
     'cronograma': ('Cronograma operacional de Guaratinguetá: clima por frente de trabalho — céu aberto, altura, terra, escavação, pavimentação e drenagem.',
                    ['Previsão por frente de trabalho', 'Impacto do clima em cada frente', 'Segurança do trabalho (NRs)']),
-    'relatorios': ('Central de Relatórios do Observatório de Guaratinguetá: 12 categorias e mais de 20 relatórios para leigos, cada um com decisão apoiada, fórmula, fontes, confiança, limitação e referências ABNT.',
-                   ['12 categorias: operacional, hidrologia, clima, território, saneamento, mobilidade, finanças, história, barragens, areia, social e transparência', 'Busca e filtro por categoria', 'Decisão, fórmula, confiança e limitação em cada relatório', 'Print/PDF e citação ABNT']),
+    'relatorios': ('Central de Relatórios do Observatório de Guaratinguetá: 13 categorias e 30 relatórios para leigos, cada um com decisão apoiada, fórmula, fontes, confiança, limitação e referências ABNT.',
+                   ['13 categorias: operacional, hidrologia, clima, território, saneamento, mobilidade, raça e justiça territorial, finanças, história, barragens, areia, social e transparência', 'Busca e filtro por categoria', 'Decisão, fórmula, confiança e limitação em cada relatório', 'Print/PDF e citação ABNT']),
     'dados-brutos': ('Baixar dados brutos do Observatório de Guaratinguetá: JSON e GeoJSON públicos com formato, tamanho, data, fonte e licença.',
                      ['Snapshots data/*.json', 'Séries históricas completas', 'Camadas data/geografia/*.geojson', 'Registro de fontes e status das coletas']),
     'ia': ('Pergunte aos dados do Observatório de Guaratinguetá: chat de IA sobre a base pública, citando fonte, período e limitação de cada resposta.',
@@ -162,6 +168,12 @@ RESUMOS = {
                    ['Manual obrigatório de interpretação', 'Dados brutos sem cadastro', 'Regras: sem leitura não é zero; medição x modelo']),
     'estudos': ('Estudos acadêmicos sobre Guaratinguetá e o Vale do Paraíba: achados, números, cruzamento com os dados atuais da ferramenta, decisão apoiada e citação ABNT, com busca e filtro por tema.',
                 ['Catálogo de estudos UNESP/FEG e parceiros','Estudo × dado atual: convergência, divergência ou lacuna','Links para páginas temáticas e relatórios']),
+    'saude': ('Saúde em Guaratinguetá: rede municipal, CNES, DATASUS, SIM, SINASC, SINAN, SIH, SIA e COVID com data, fórmula, confiança e limitação.',
+                ['Rede municipal e CNES', 'Mortalidade, nascimentos e agravos', 'COVID com recorte datado', 'Acesso territorial quando houver coordenada validada']),
+    'educacao': ('Educação em Guaratinguetá: escolas, matrícula do Censo Escolar 2026 para FUNDEB, IDEB, infraestrutura e acesso territorial com limitação declarada.',
+                ['Escolas municipais e rede completa pelo INEP', 'Matrícula bruta para FUNDEB', 'IDEB confirmado e lacuna de 2025', 'Desigualdade territorial sem chute']),
+    'racismo': ('Racismo estrutural em Guaratinguetá: mecanismos documentados de escravidão, abolição sem reparação, imigração seletiva, reclassificação censitária e distribuição atual de risco, saneamento e investimento, com teste de racismo ambiental de veredito aberto.',
+                ['Escravidão cafeeira e abolição sem reparação', 'Censos e categorias: quem foi contado e quem foi apagado', 'Terra para quem: café, abolição e colônia do Piagui', 'Racismo ambiental como hipótese testável, com veredito declarado', 'Linha do tempo com fonte e grau de certeza']),
     'metodologia': ('Metodologia e fontes do Observatório de Guaratinguetá: como os dados são coletados e cruzados, limitações, governança e como citar.',
                     ['Fontes com data da última atualização', 'Limitações declaradas', 'Governança e canal de correção', 'Como citar (ABNT)']),
 }

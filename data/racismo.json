@@ -1,0 +1,457 @@
+{
+ "cruzamentos": [
+  [
+   "Território e IPVS",
+   "O IPVS agregado mostra 15.980 pessoas em alta ou muito alta vulnerabilidade. Com o Censo 2022 por setor, a pergunta racial foi respondida na exposição e nos serviços: desproporção bruta de exposição a inundação e escorregamento, déficit de esgoto e de alfabetização por raça. O IPVS por setor segue sem download, então a vulnerabilidade composta por setor continua agregada ao município."
+  ],
+  [
+   "Saneamento e Água da cidade",
+   "O SINISA oficial de referência 2024 mede água de 98,12 por cento, esgoto atendido de 88,7 por cento e tratamento de 23,95 por cento do coletado no município inteiro. Déficit racial de saneamento só pode ser calculado com Censo por setor. Divergência de fonte sobre o SINISA está declarada nesta página e na Metodologia."
+  ],
+  [
+   "Saúde",
+   "SIM e SINASC têm campo de raça ou cor com completude variável. A página Saúde já declara o desenho: taxa com denominador, intervalo de confiança e controle etário. Sem completude conferida do campo no município, nenhum indicador racial de saúde é publicado."
+  ],
+  [
+   "Educação",
+   "Matrícula, fluxo e aprendizagem por raça ou cor exigem microdado do Censo Escolar com completude do campo. A página Educação declara a mesma regra. Agregado municipal de IDEB não prova desigualdade racial."
+  ],
+  [
+   "Jardim Rony, Mottas e Alertas",
+   "O Jardim Rony entra por dique, bomba e convênio vencido, não por pobreza presumida. A mancha dos Mottas é cenário hipotético de planejamento. Cruzar mancha com população por setor mede exposição potencial de quem mora no trajeto, e o resultado só vira leitura racial depois do teste desta página."
+  ],
+  [
+   "História do Vale e Piagui",
+   "A narrativa técnica dos pôlderes ganha o antes de 1892: escravidão, abolição sem reparação e colonização europeia subsidiada. Piagui segue como infraestrutura viva de arroz, sem virar origem única da cidade nem vilão simplificado."
+  ],
+  [
+   "Extração de areia e Rio Paraíba vivo",
+   "Cavas, retificação e barragens redistribuíram margem, pesca, água e segurança ao longo do rio. Quem lucrou e quem perdeu, por trecho e por grupo, exige evidência local; o mecanismo está documentado, a distribuição racial local segue em teste."
+  ],
+  [
+   "Finanças e gestão",
+   "Receita e investimento municipais permitem perguntar onde o dinheiro público chegou. Sem despesa georreferenciada por território, finanças agregadas não provam discriminação de investimento, e esta página declara isso em vez de insinuar."
+  ]
+ ],
+ "estudos_locais": [
+  {
+   "titulo": "Duas fontes documentais para o estudo dos preços dos escravos no Vale do Paraíba paulista",
+   "autoria": "Marcondes e Motta, Revista Brasileira de História, 2001",
+   "recorte": "Local direto, Guaratinguetá dentro de comparação regional",
+   "achado": "Registra 16.485 livres e 4.352 escravizados em Guaratinguetá em 1872. É a base numérica desta página para a escravidão municipal."
+  },
+  {
+   "titulo": "Grupos sociais de Guaratinguetá, e Evolução da estrutura social de Guaratinguetá num período de trezentos anos",
+   "autoria": "Lucila Hermann, 1938 e 1948",
+   "recorte": "Local direto, municipal",
+   "achado": "Descreve as zonas sociais da cidade e sua estrutura em três séculos. Antecedente local de estudo de segregação, qualitativo e histórico, sem índice por raça e cor."
+  },
+  {
+   "titulo": "Homens livres na ordem escravocrata",
+   "autoria": "Maria Sylvia de Carvalho Franco, obra clássica com circunscrição empírica na comarca de Guaratinguetá, conforme Botelho, Lua Nova, 2013",
+   "recorte": "Local direto, comarca de Guaratinguetá, 1830 a 1899",
+   "achado": "Usa atas, correspondências e processos criminais da Câmara de Guaratinguetá para analisar a ordem escravocrata e os homens livres pobres dentro dela."
+  },
+  {
+   "titulo": "É assim que combatemos: pós abolição e o jornal Gazeta Paulista de Guaratinguetá, 1907",
+   "autoria": "Alice Junqueira Mota, orientação de Maria Aparecida Papali, UNIVAP, 2020",
+   "recorte": "Local direto, municipal",
+   "achado": "Mostra a imprensa local de 1907 diante de racismo, desigualdade e direitos negados a ex escravizados, quase vinte anos depois da abolição."
+  },
+  {
+   "titulo": "Escravidão e pós abolição no Vale do Paraíba Paulista",
+   "autoria": "Papali e Zanetti, organizadoras, UNIVAP e Intermeios, 2022",
+   "recorte": "Regional, Vale paulista, com capítulo municipal",
+   "achado": "Trata o Vale como região de prolongada resistência à abolição. O capítulo 16 é sobre Guaratinguetá em 1907. Referência regional com elo municipal, citada com o recorte declarado."
+  },
+  {
+   "titulo": "Jongueiros do Tamandaré, dissertação e livro",
+   "autoria": "Wilson Rogério Penteado Júnior, UNICAMP, 2005 e 2010",
+   "recorte": "Local direto, bairro Tamandaré",
+   "achado": "Etnografia do jongo do Tamandaré: sinal distintivo da comunidade e instrumento de negociação com a sociedade local. Memória negra viva documentada, sem estatística racial do bairro."
+  },
+  {
+   "titulo": "Juventude, música e ancestralidade na comunidade jongueira do Tamandaré",
+   "autoria": "Carolina dos Santos Bezerra Perez, USP",
+   "recorte": "Local direto, bairro Tamandaré",
+   "achado": "Dois anos de campo com jovens jongueiros e transmissão entre gerações. Reproduz a caracterização do Tamandaré como uma espécie de quilombo urbano, nas palavras de Paulo Dias."
+  },
+  {
+   "titulo": "Jongueiros do Tamandaré: o jongo é da nação, e os jongueiros aonde vão?",
+   "autoria": "Andréia da Silva Netto, UFSCar, 2010",
+   "recorte": "Local direto, bairro Tamandaré",
+   "achado": "Examina a legitimação nacional do jongo do Tamandaré como afirmação de identidade afro brasileira, em contraste com o mito da democracia racial."
+  },
+  {
+   "titulo": "Pro jongo não se acabar: ensino das relações étnico raciais na comunidade do Tamandaré",
+   "autoria": "Luis Henrique Macedo e Silva, UNITAU, 2026",
+   "recorte": "Local direto no objeto, comunidade do Tamandaré e escola municipal",
+   "achado": "Único estudo localizado ligando educação e raça com objeto no município. Confirma a lacuna: o desempenho por raça e cor que cita é nacional, do SAEB, e não municipal. Cita pardos de 34.747 em 2022, valor divergente do SIDRA oficial de 34.286 usado nesta ferramenta."
+  },
+  {
+   "titulo": "Escravidão indígena no Vale do Paraíba, século XVII",
+   "autoria": "Regina Kátia Rico Santos de Mendonça, USP, 2010",
+   "recorte": "Regional, Vale paulista, foco em Taubaté",
+   "achado": "Documenta o trabalho compulsório indígena no Vale. Referência regional rotulada, sem recorte municipal próprio. Nenhum estudo científico centrado nos Puri de Guaratinguetá foi localizado nesta varredura."
+  },
+  {
+   "titulo": "Re existência e ressurgência indígena: diáspora e transformações do povo Puri",
+   "autoria": "Melissa Ferreira Ramos, UFV, 2017",
+   "recorte": "Regional ampliado, Sudeste, campo principal na Zona da Mata mineira",
+   "achado": "Descreve a ressurgência Puri e a luta por reconhecimento. Referência para o processo de ressurgência, não evidência municipal de Guaratinguetá."
+  },
+  {
+   "titulo": "Análise das dimensões da segregação espacial no Vale do Paraíba Fluminense, 2000 e 2010",
+   "autoria": "Gonçalves e Strauch, EURE, 2021, DOI 10.7764/eure.47.142.05",
+   "recorte": "Regional de outra unidade da federação, Vale Fluminense, Rio de Janeiro",
+   "achado": "Calcula índices de segregação com cor e raça por setor em cidades pequenas e médias. Entra como método para o teste proposto nesta página, com rótulo expresso de que não mede Guaratinguetá."
+  },
+  {
+   "titulo": "Segregação racial e econômica no Brasil, análise nacional",
+   "autoria": "Sousa Filho e colaboradores, Revista Brasileira de Estudos de População, 2023, DOI 10.20947/S0102-3098a0247",
+   "recorte": "Nacional",
+   "achado": "Com o Censo 2010, a segregação racial é mais evidente nas cidades do Sul e do Sudeste e recai principalmente sobre a população preta. Referência nacional, não dado local."
+  },
+  {
+   "titulo": "A interseccionalidade no acesso a água e ao saneamento básico",
+   "autoria": "Ana Carolina Silva Cabral de Oliveira, UTFPR, 2023",
+   "recorte": "Nacional",
+   "achado": "Em 2018, a falta de acesso à rede de água afetava cerca de 17,9 por cento da população preta ou parda e 11,5 por cento da branca; sem coleta de esgoto, 44,5 por cento contra 27,9 por cento. É o contraste nacional que o dado municipal por setor ainda não permite repetir aqui."
+  }
+ ],
+ "estudos_locais_nota": "Leitura honesta da varredura de 29/12/2026: a produção científica local direta é forte em escravidão, pós abolição e memória negra do Tamandaré, e fraca ou inexistente nos cruzamentos contemporâneos por raça e cor em saneamento, saúde, educação e inundação dentro do município. Nenhum estudo localizado desagrega saúde, educação, saneamento ou risco de inundação por raça e cor em Guaratinguetá. Referência regional e nacional entra rotulada com o seu recorte e nunca como dado local. A lista completa da varredura, com o que foi buscado e não encontrado, acompanha o relatório desta versão.",
+ "fontes": [
+  [
+   "IBGE, SIDRA tabela 9605, cor ou raça 2010 e 2022",
+   "https://sidra.ibge.gov.br/Tabela/9605"
+  ],
+  [
+   "IBGE Cidades, Guaratinguetá",
+   "https://www.ibge.gov.br/cidades-e-estados/sp/guaratingueta.html"
+  ],
+  [
+   "Marcondes e Motta, preços de escravos no Vale do Paraíba paulista, Revista Brasileira de História",
+   "https://www.scielo.br/j/rbh/a/pxdCqqyms6y3QWyFgk8nTYS/?lang=pt"
+  ],
+  [
+   "SEADE, IPVS 2022",
+   "https://ipvs.seade.gov.br/"
+  ],
+  [
+   "Ministério das Cidades, SINISA resultados de referência 2024",
+   "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa/resultados-sinisa-2025"
+  ],
+  [
+   "IBGE, Censo Demográfico 2022, Agregados por Setores Censitários e malha de setores com atributos (251 setores de Guaratinguetá), processamento e teste próprios publicados em data/censo-setores.json",
+   "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/"
+  ]
+ ],
+ "indicadores": [
+  {
+   "confianca": "alta nos absolutos publicados; o percentual é cálculo sobre eles",
+   "decisao": "Dimensionar o peso do trabalho escravizado na formação do município",
+   "fontes": "Recenseamento de 1872; Marcondes e Motta, Revista Brasileira de História",
+   "formula": "pessoas escravizadas divididas pela população total, vezes 100",
+   "limitacao": "Condição jurídica não é cor ou raça autodeclarada, e o município de 1872 incluía territórios hoje emancipados.",
+   "nome": "Participação escravizada em 1872",
+   "valor": "20,9 por cento, 4.352 de 20.837"
+  },
+  {
+   "confianca": "alta, valores lidos na API do SIDRA e conferidos em página espelho",
+   "decisao": "Linha de base racial atual para todos os cruzamentos por setor",
+   "fontes": "IBGE, Censo 2022, SIDRA tabela 9605, município 3518404",
+   "formula": "pessoas de cada grupo divididas pela população residente, vezes 100",
+   "limitacao": "Autodeclaração em contexto de estigma e de ressurgência não mede ancestralidade nem descendência.",
+   "nome": "Composição municipal por cor ou raça em 2022",
+   "valor": "branca 64,70 por cento; parda 29,05; preta 5,87; amarela 0,34; indígena 0,05; população negra, pretos mais pardos, 34,92 por cento"
+  },
+  {
+   "confianca": "alta",
+   "decisao": "Impedir leitura de série contínua onde o formulário mudou",
+   "fontes": "Volumes censitários e literatura censitária do IBGE",
+   "formula": "anos censitários com categoria indígena geral divididos pelos anos censitários do período",
+   "limitacao": "Mede o formulário, não a existência das pessoas.",
+   "nome": "Cobertura do quesito cor ou raça",
+   "valor": "categoria indígena geral ausente ou restrita entre 1900 e 1980; retorno geral em 1991"
+  },
+  {
+   "confianca": "alta para o estado",
+   "decisao": "Mostrar o mecanismo estadual sem transferir o número ao município",
+   "fontes": "Censos de 1872 e 1940, São Paulo",
+   "formula": "participação de pretos e pardos em 1940 menos a participação em 1872, em pontos percentuais",
+   "limitacao": "Número estadual. Não é medida de Guaratinguetá.",
+   "nome": "Branqueamento proporcional paulista",
+   "valor": "de cerca de 43 por cento para cerca de 12 por cento no estado de São Paulo"
+  },
+  {
+   "confianca": "média",
+   "decisao": "Ponto de partida territorial dos cruzamentos por setor",
+   "fontes": "IPVS e SEADE 2022, já publicados nesta ferramenta",
+   "formula": "pessoas em IPVS alto ou muito alto divididas pela população, vezes 100",
+   "limitacao": "Agregado municipal esconde distribuição por bairro e por raça.",
+   "nome": "Vulnerabilidade social atual agregada",
+   "valor": "15.980 pessoas no agregado municipal, IPVS 2022"
+  },
+  {
+   "confianca": "sem cálculo hoje",
+   "decisao": "Testar racismo ambiental com critério publicado antes do resultado",
+   "fontes": "Censo 2022 por setor, risco IG e SGB com IPT, mancha dos Mottas",
+   "formula": "população de cada grupo em polígono de risco dividida pela população total do grupo, comparada entre grupos, com intervalo de confiança e controles",
+   "limitacao": "Centroide de setor, erro de polígono e falácia ecológica; ver desenho completo do teste nesta página.",
+   "nome": "Exposição racial ao risco",
+   "valor": "não calculado: veredito inconclusivo por falta de cor ou raça por setor incorporada"
+  }
+ ],
+ "lacunas": [
+  "Série municipal histórica por cor ou raça entre 1872 e 2010 incompleta: falta extrair os volumes provinciais e as tabelas municipais de cada censo com a categoria de época.",
+  "Religião municipal de 2022 lida apenas em página secundária: falta leitura direta nas tabelas do SIDRA de amostra, com denominador de 10 anos ou mais e detalhamento por grupo religioso.",
+  "Lista primária de lotes e famílias do núcleo colonial do Piagui não localizada: o acesso colonial a lote usa síntese histórica até a fonte primária.",
+  "Inventário de memória pública, logradouros, escolas, monumentos e festas, ainda não construído; método publicado no relatório de memória pública.",
+  "Despesa pública georreferenciada por território não localizada: sem ela, discriminação de investimento não é testável.",
+  "Estudos científicos com recorte racial direto em Guaratinguetá são raros; a varredura desta versão separa estudo local, referência regional e lacuna, sem promover referência regional a dado local.",
+  "IPVS 2022 por setor (SEADE) segue sem download nesta máquina por bloqueio de conexão registrado em 24/12/2026: o controle socioeconômico do teste usa a renda mediana do responsável do próprio Censo.",
+  "Atlas de Desastres não traz setor censitário nos registros do município: desastre ocorrido por setor e por raça não é calculável com essa base."
+ ],
+ "leitura": "A história oficial costuma começar no café, na colônia italiana e no santuário. Esta página começa antes e pergunta quem trabalhava a terra, quem podia receber lote, quem o censo deixou de contar e quem hoje mora onde a água, o esgoto e o risco chegam primeiro. Cada mecanismo aparece com número, fonte e limite. Onde o número ainda não existe, a página declara a lacuna e a rota de fechamento.",
+ "linha_do_tempo": [
+  {
+   "evento": "Presença Puri no Vale do Paraíba, aldeamentos, guerras e destribalização progressiva dos povos originários da região",
+   "fonte": "Literatura histórica regional citada nas referências; grau de certeza alto para o processo, variável por episódio",
+   "quando": "Séculos XVI a XIX",
+   "tema": "Povos originários"
+  },
+  {
+   "evento": "Recenseamento conta 4.352 pessoas escravizadas em Guaratinguetá, 20,9 por cento dos 20.837 habitantes",
+   "fonte": "Recenseamento de 1872, conforme Marcondes e Motta; certeza alta nos absolutos",
+   "quando": "1872",
+   "tema": "Escravidão e café"
+  },
+  {
+   "evento": "Abolição da escravidão sem reparação territorial, fundiária ou financeira aos libertos",
+   "fonte": "Lei Áurea e literatura citada; certeza alta",
+   "quando": "1888",
+   "tema": "Abolição"
+  },
+  {
+   "evento": "Decreto número 528 regula a imigração com seleção racial, restringindo africanos e asiáticos",
+   "fonte": "Texto do decreto; certeza alta",
+   "quando": "1890",
+   "tema": "Imigração seletiva"
+  },
+  {
+   "evento": "Instalação do núcleo colonial europeu do Piagui, com acesso estatal a lote, quatro anos depois da abolição",
+   "fonte": "Síntese histórica da página do Piagui; lista primária de lotes segue como lacuna",
+   "quando": "1892",
+   "tema": "Terra e colônia"
+  },
+  {
+   "evento": "Censos sem quesito cor: a contagem racial some do formulário por duas décadas",
+   "fonte": "Volumes e literatura censitária do IBGE; certeza alta",
+   "quando": "1900 e 1920",
+   "tema": "Censos e categorias"
+  },
+  {
+   "evento": "Pretos e pardos somam cerca de 12 por cento da população paulista, contra cerca de 43 por cento em 1872, com crescimento absoluto",
+   "fonte": "Censos de 1872 e 1940 para o estado de São Paulo; número estadual, não municipal",
+   "quando": "1940",
+   "tema": "Branqueamento proporcional"
+  },
+  {
+   "evento": "Decreto estadual do pôlder de Guaratinguetá em 1973 e loteamento do Jardim Rony aprovado em 1974, bairro nascendo sob proteção prometida de dique e bomba",
+   "fonte": "Decreto Estadual 2.914 de 1973 e Decreto Municipal 1.426 de 1974; certeza alta",
+   "quando": "1973 e 1974",
+   "tema": "Várzea e cidade"
+  },
+  {
+   "evento": "Censo volta a admitir indígena como resposta geral no quesito cor ou raça",
+   "fonte": "Literatura censitária do IBGE; certeza alta",
+   "quando": "1991",
+   "tema": "Censos e categorias"
+  },
+  {
+   "evento": "Convênio DAEE 97/34/00303.7 de operação do pôlder vigora por cinco anos e vence em novembro de 2002 sem prorrogação registrada",
+   "fonte": "Extrato no Diário Oficial de 22/11/1997 e inventário documental desta ferramenta; certeza alta",
+   "quando": "1997 a 2002",
+   "tema": "Manutenção estatal"
+  },
+  {
+   "evento": "Indígenas autodeclarados por cor ou raça: 64 em 2010 e 56 em 2022, em contexto de ressurgência Puri organizada no Vale",
+   "fonte": "SIDRA tabela 9605; certeza alta no número, com a ressalva de que autodeclaração não mede descendência",
+   "quando": "2010 e 2022",
+   "tema": "Ressurgência"
+  }
+ ],
+ "meta": {
+  "fonte": "IBGE (Recenseamento de 1872 e Censo 2022, SIDRA tabela 9605), SEADE IPVS 2022, SINISA ano de referência 2024 e literatura acadêmica citada em lista",
+  "gerado_em": "2026-12-29",
+  "periodo": "1872 a 2022, com conferência dos números municipais em 29/12/2026",
+  "url": "https://sidra.ibge.gov.br/Tabela/9605"
+ },
+ "nao_afirma": [
+  "Não afirma queda contínua e direta de negros e indígenas nos censos municipais, porque a série é descontínua e muda de categoria.",
+  "Não diz que todo pardo é descendente de indígena ou de negro em proporção conhecida.",
+  "Não trata 56 indígenas autodeclarados como tamanho da descendência Puri no município.",
+  "Não atribui a composição racial atual apenas à colônia italiana do Piagui.",
+  "Não chama bairro pobre de bairro negro ou indígena sem dado racial do recorte, e não usa o Jardim Rony como exemplo de pobreza.",
+  "Não acusa empresa, órgão ou pessoa de racismo com base em mapa agregado.",
+  "Não usa genética para definir pertencimento étnico de ninguém.",
+  "Não publica percentual municipal de religião como oficial antes da leitura direta nas tabelas do SIDRA."
+ ],
+ "numeros": [
+  {
+   "nota": "De um total de 20.837 habitantes, com 16.485 livres. Fonte: Recenseamento de 1872 conforme Marcondes e Motta, Revista Brasileira de História. O município de 1872 era maior que o atual: Aparecida só se emancipou em 1928.",
+   "rotulo": "População escravizada em 1872",
+   "valor": "4.352 pessoas, 20,9 por cento do total"
+  },
+  {
+   "nota": "Soma de pretos, 6.925, e pardos, 34.286, do Censo 2022, SIDRA tabela 9605, município 3518404. Soma calculada nesta ferramenta a partir dos valores oficiais por categoria.",
+   "rotulo": "População negra em 2022, critério IBGE",
+   "valor": "41.211 pessoas, 34,92 por cento"
+  },
+  {
+   "nota": "Censo 2022, SIDRA tabela 9605. Amarela: 405 pessoas, 0,34 por cento. Indígena por cor ou raça: 56 pessoas, 0,05 por cento. A soma das categorias é 118.043 e o total oficial é 118.044, porque o total inclui os ignorados.",
+   "rotulo": "População branca em 2022",
+   "valor": "76.371 pessoas, 64,70 por cento"
+  },
+  {
+   "nota": "SIDRA tabela 9605. Autodeclaração em contexto de apagamento histórico não mede descendência. A publicação específica de povos indígenas do Censo 2022 usa definição própria e registra 55 pessoas indígenas e 33 pessoas quilombolas no município: são recortes diferentes e não intercambiáveis.",
+   "rotulo": "Indígenas autodeclarados por cor ou raça",
+   "valor": "64 em 2010 e 56 em 2022"
+  },
+  {
+   "nota": "Agregado municipal do IPVS 2022 já publicado nesta ferramenta: 15.248 pessoas em alta vulnerabilidade e 732 em muito alta. O agregado não diz a cor ou a raça dessas pessoas; essa distribuição exige o cruzamento por setor descrito nesta página.",
+   "rotulo": "Vulnerabilidade social, IPVS 2022",
+   "valor": "15.980 pessoas em alta ou muito alta vulnerabilidade"
+  },
+  {
+   "rotulo": "Exposição a risco de inundação por raça, Censo 2022 por setor",
+   "valor": "negros 3,27 por cento, brancos 2,46 por cento",
+   "nota": "Razão de risco 1,33 (intervalo de 1,24 a 1,43), por interpolação areal sobre polígonos do IG. No modelo ajustado o efeito independente não se sustenta: veredito do teste segue inconclusivo, agora com número."
+  },
+  {
+   "rotulo": "Esgoto em rede por raça do responsável",
+   "valor": "negros 86,88 por cento, brancos 90,12 por cento",
+   "nota": "Censo 2022, domicílios por cor ou raça da pessoa responsável, 41.822 domicílios. Água em rede quase iguala (95,29 contra 95,80 por cento); o déficit racial medido está no esgoto e na alfabetização."
+  }
+ ],
+ "referencias": [
+  "ACSELRAD, Henri; MELLO, Cecilia Campello do Amaral; BEZERRA, Gustavo das Neves. O que é justiça ambiental. Rio de Janeiro: Garamond, 2009.",
+  "ALMEIDA, Silvio Luiz de. Racismo estrutural. São Paulo: Pólen, 2019.",
+  "ANDREWS, George Reid. Negros e brancos em São Paulo (1888-1988). Bauru: EDUSC, 1998.",
+  "BULLARD, Robert D. Dumping in Dixie: race, class, and environmental quality. 3. ed. Boulder: Westview Press, 2000.",
+  "CUTTER, Susan L.; BORUFF, Bryan J.; SHIRLEY, W. Lynn. Social vulnerability to environmental hazards. Social Science Quarterly, v. 84, n. 2, p. 242-261, 2003. DOI: 10.1111/1540-6237.8402002.",
+  "HASENBALG, Carlos. Discriminação e desigualdades raciais no Brasil. 2. ed. Belo Horizonte: Editora UFMG; Rio de Janeiro: IUPERJ, 2005.",
+  "MARICATO, Ermínia. Brasil, cidades: alternativas para a crise urbana. Petrópolis: Vozes, 2001.",
+  "MUNANGA, Kabengele. Rediscutindo a mestiçagem no Brasil: identidade nacional versus identidade negra. 5. ed. Belo Horizonte: Autêntica, 2019.",
+  "PELLOW, David Naguib. What is critical environmental justice? Cambridge: Polity Press, 2018.",
+  "ROLNIK, Raquel. Guerra dos lugares: a colonização da terra e da moradia na era das finanças. São Paulo: Boitempo, 2015.",
+  "SANTOS, Milton. A natureza do espaço: técnica e tempo, razão e emoção. 4. ed. São Paulo: Edusp, 2006.",
+  "SCHWARCZ, Lilia Moritz. O espetáculo das raças: cientistas, instituições e questão racial no Brasil (1870-1930). São Paulo: Companhia das Letras, 1993."
+ ],
+ "secoes": [
+  {
+   "paragrafos": [
+    "A série censitária brasileira muda de categoria quase a cada levantamento. Em 1872 e 1890 existe a categoria caboclo. Em 1900 e 1920 o quesito cor some do formulário. A partir de 1940, pardo vira destino residual de quem não se encaixa nas demais categorias. Em 1960, a categoria índia fica restrita a quem vive em reserva ou posto indígena. Só em 1991 o quesito volta a admitir indígena como resposta geral. Comparar os anos como se fossem a mesma pergunta produz uma queda ou uma alta que o formulário fabricou.",
+    "Por isso esta página publica cobertura do quesito, e não gráfico de queda contínua. O que se pode afirmar com documento é o mecanismo: gente indígena destribalizada foi sendo reclassificada como cabocla, depois como parda, e por gerações respondeu ao censo dentro das categorias que o Estado oferecia. O caso Puri no Vale do Paraíba é o exemplo regional desse mecanismo, estudado na literatura citada nas referências.",
+    "No plano estadual, o branqueamento proporcional é mensurável: pretos e pardos somavam cerca de 43 por cento da população paulista em 1872 e cerca de 12 por cento em 1940, embora tenham crescido em número absoluto. Esse número é do estado de São Paulo e não se transfere ao município. Para Guaratinguetá, os recortes municipais confirmados são 1872, com condição jurídica, e 2010 e 2022, com cor ou raça autodeclarada."
+   ],
+   "tabela": {
+    "cabecalho": [
+     "Ano",
+     "Recorte de Guaratinguetá",
+     "Valor",
+     "Categoria da época"
+    ],
+    "linhas": [
+     [
+      "1872",
+      "Escravizados sobre o total de 20.837",
+      "4.352 pessoas, 20,9 por cento",
+      "Condição jurídica, não é cor ou raça autodeclarada"
+     ],
+     [
+      "2010",
+      "Branca, preta, amarela, parda e indígena sobre 112.072",
+      "78.622, 4.603, 567, 28.216 e 64",
+      "Cor ou raça autodeclarada, SIDRA 9605"
+     ],
+     [
+      "2022",
+      "Branca, preta, amarela, parda e indígena sobre 118.044",
+      "76.371, 6.925, 405, 34.286 e 56",
+      "Cor ou raça autodeclarada, SIDRA 9605"
+     ],
+     [
+      "2022",
+      "Pessoas indígenas e quilombolas, publicação específica",
+      "55 indígenas e 33 quilombolas",
+      "Definição própria da publicação de povos indígenas e quilombolas, não comparar com o quesito cor ou raça"
+     ]
+    ]
+   },
+   "titulo": "Quem o censo contou e quem ele apagou"
+  },
+  {
+   "paragrafos": [
+    "A economia do café no Vale se apoiou em trabalho escravizado até 1888. A abolição libertou sem reparação: nenhum lote, nenhum crédito e nenhuma terra foram destinados a quem tinha sido escravizado, nem aos indígenas destribalizados da região. Quatro anos depois, em 1892, o Estado instalou no Piagui um núcleo colonial europeu, com lote e estrutura, dentro do mesmo município. O contraste entre os dois tratamentos é o fato histórico central desta seção, e ele é documental, não retórico.",
+    "O Decreto número 528, de 1890, regulou a imigração com seleção racial explícita, restringindo a entrada de africanos e asiáticos sem autorização do Congresso. A política de colonização europeia no Vale, com o Piagui em Guaratinguetá e núcleos vizinhos como Quiririm e Canas, fez parte de um projeto declarado de povoamento e de branqueamento. A colônia não explica sozinha a composição racial atual da cidade, e esta página não afirma isso. Ela prova acesso estatal desigual a lote e a crédito no exato momento em que libertos e indígenas não receberam reparação equivalente.",
+    "O Piagui de hoje é outra história que convive com essa origem: último sistema de pôlder do estado de São Paulo, arroz irrigado e outorga coletiva de produtores. A página do Piagui nesta ferramenta conta a infraestrutura viva. Esta página conta quem teve direito a começar com terra."
+   ],
+   "titulo": "Terra para quem: café, abolição e colônia"
+  },
+  {
+   "paragrafos": [
+    "Em 1872, o Brasil recenseou 99,7 por cento da população como católica, incluindo as pessoas escravizadas, contadas como católicas por imposição do regime. No corredor entre Aparecida e Guaratinguetá, a devoção católica organizou calendário, nome, festa e pertencimento por séculos. Religião, aqui, é tratada como classificação e como governo social, com o mecanismo histórico ao lado do número.",
+    "Para 2022, percentuais municipais de religião circularam em página secundária atribuindo ao IBGE 65,64 por cento de católicos e 23,09 por cento de evangélicos. A base oficial do quesito é a amostra de pessoas de 10 anos ou mais, e os valores municipais ainda não foram lidos diretamente nas tabelas do SIDRA nesta ferramenta. Por isso eles entram como leitura secundária a confirmar, e não como número oficial desta página. Detalhamento por religião de matriz africana e por tradições indígenas no município segue como lacuna declarada.",
+    "Permanência e recriação afro-indígenas são fatos separados da imposição: congadas, jongos, terreiros e festas populares do Vale mantiveram práticas que o registro oficial não media. A página não mede fé íntima de ninguém e não transforma percentual religioso em prova isolada de apagamento cultural."
+   ],
+   "titulo": "Fé, nome e pertencimento"
+  },
+  {
+   "paragrafos": [
+    "O que a ferramenta já mede hoje é municipal: vulnerabilidade agregada do IPVS, saneamento do SINISA, risco de inundação e de escorregamento, equipamentos de saúde, educação e assistência, e a mancha hipotética da Barragem dos Mottas. Nenhum desses agregados, sozinho, permite dizer como risco e déficit se distribuem por cor ou raça. Quem afirmar isso a partir de mapa agregado está fazendo leitura ecológica sem teste.",
+    "Dois territórios ajudam a não confundir as coisas. O Jardim Rony não é bairro pobre: sua população é melhor estruturada que a do Jardim Tamandaré, por exemplo. O caso do Jardim Rony é de dependência histórica de dique, de bomba e de um convênio de operação vencido em 2002 sem prorrogação registrada, ou seja, de manutenção estatal prometida e interrompida. Já o Jardim Tamandaré concentra registros de risco e de resgate em cheia, como os mais de 60 resgates de fevereiro de 2024 documentados no plano de contingência local. Vulnerabilidade se compara com IPVS e Censo por setor, nunca com impressão sobre o bairro.",
+    "O Núcleo Urbano da Rua Eufrásio Fernandes, com 1.011 pessoas e 360 domicílios no Censo 2022, entra como território a estudar com a comunidade que nele vive. Comunidade urbana não é sinônimo automático de população negra ou indígena, e nenhum cruzamento racial será publicado sobre ele sem dado de cor ou raça do próprio recorte."
+   ],
+   "titulo": "A cidade de hoje nos mesmos lugares"
+  },
+  {
+   "paragrafos": [
+    "A última medida desta página é a memória oficial: nomes de ruas, praças, escolas, monumentos e festas do calendário municipal. Contar quem a cidade homenageia, colonos europeus, fazendeiros, santos, autoridades, pessoas negras, indígenas e Puri, mostra a narrativa que o poder público escolheu gravar no espaço. O inventário ainda não foi construído; o método de contagem está publicado no relatório de memória pública e a ausência do inventário é lacuna declarada, não número estimado.",
+    "Reparação possível, nesta ferramenta, significa decisão nomeável: medir o que falta por setor, nomear o que foi apagado, proteger o que restou e publicar o resultado, inclusive quando ele for nulo. Nenhuma promessa é feita em nome de órgão público."
+   ],
+   "titulo": "Memória pública e reparação possível"
+  }
+ ],
+ "teste_racismo_ambiental": {
+  "criterio": "Critério operacional publicado antes do teste: há evidência municipal de racismo ambiental quando a população negra e indígena estiver desproporcionalmente exposta a risco ou a déficit ambiental, com diferença estatisticamente robusta, persistente em mais de um recorte e não explicada apenas por renda, altitude, distância ao rio e tamanho do setor, acompanhada de mecanismo histórico ou institucional documentado. Intenção individual não precisa ser provada, porque o conceito é estrutural. Mecanismo e desproporção precisam ser demonstrados. Os três vereditos possíveis, confirmado, não confirmado e inconclusivo, são publicáveis.",
+  "etapas": [
+   [
+    "Descritivo por setor",
+    "Executado: razões de exposição por grupo racial com intervalos de confiança, usando Censo 2022 por setor (251 setores definitivos), polígonos de risco do Instituto Geológico e mancha dos Mottas C1. População exposta por interpolação areal, leitura ecológica declarada."
+   ],
+   [
+    "Teste de tabela",
+    "Executado: qui-quadrado com tamanho de efeito. Inundação IG 65,7; escorregamento IG 21,2; Mottas C1 23,3, este em direção contrária. Correção de Bonferroni na família de três exposições não muda as conclusões brutas."
+   ],
+   [
+    "Regressão com controles",
+    "Executada: regressão logística com o setor como unidade, exposição de 10 por cento ou mais da área em risco de inundação, controles de renda mediana do responsável, altitude e distância ao rio. IPVS por setor segue como lacuna e a renda do Censo faz o controle."
+   ],
+   [
+    "Dependência espacial",
+    "Medida: I de Moran da participação negra igual a 0,514, p igual a 0,001 por permutação. Autocorrelação forte, declarada como limite do modelo setorial."
+   ],
+   [
+    "Sensibilidade",
+    "Executada: limiares de 1, 10, 25 e 50 por cento, recorte urbano e mancha dos Mottas como exposição alternativa. O efeito ajustado varia de 0,78 a 1,50 e perde significância em todos os recortes setoriais."
+   ],
+   [
+    "Múltiplos testes e abertura",
+    "Código, denominadores e arquivos de entrada publicados com a ferramenta: scripts em scripts/censo2022/ e base processada em data/censo-setores.json e data/geografia/setores-2022.geojson."
+   ]
+  ],
+  "resumo": "A base que faltava entrou na v1.15.1: cor ou raça do Censo 2022 por setor censitário, 251 setores definitivos, cruzada com risco do Instituto Geológico, mancha dos Mottas C1, renda mediana do responsável, altitude do Copernicus DSM e distância ao rio FBDS. Na exposição bruta, a população negra está desproporcionalmente exposta ao risco de inundação do IG (3,27 por cento contra 2,46 por cento da população branca; razão de risco 1,33, intervalo de confiança de 95 por cento de 1,24 a 1,43) e ao risco de escorregamento (0,74 contra 0,52 por cento; razão 1,42). No modelo ajustado por renda, altitude e distância ao rio, com o setor como unidade, o efeito racial independente não se sustenta: razão de chances de 1,24 por 10 pontos percentuais de população negra, com p igual a 0,58, e instável entre limiares de exposição (0,78 a 1,50). A mancha dos Mottas C1 aponta na direção contrária: expõe 3,96 por cento da população branca e 3,40 por cento da negra. A composição racial é fortemente agrupada no espaço (I de Moran 0,514, p igual a 0,001), o que reduz a independência entre setores. Fora da exposição a risco, a desigualdade racial de serviços é medida e significativa no mesmo Censo: esgoto em rede em 86,88 por cento dos domicílios com responsável negro contra 90,12 por cento com responsável branco, e analfabetismo de 15 anos ou mais de 2,75 contra 1,58 por cento. Pelo critério publicado, que exige desproporção robusta e não explicada apenas pelos controles, o veredito é inconclusivo: nem confirmado, porque o modelo ajustado não sustenta efeito independente e uma exposição relevante inverte o sinal, nem refutado, porque a desproporção bruta e o déficit de serviços estão medidos.",
+  "veredito": "inconclusivo, com desproporção bruta medida e efeito independente não demonstrado"
+ }
+}

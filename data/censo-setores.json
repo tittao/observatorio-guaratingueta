@@ -1,0 +1,485 @@
+{
+ "meta": {
+  "fonte": "IBGE, Censo Demográfico 2022, Agregados por Setores Censitários (arquivos Básico, Cor ou raça, Demografia, Características do domicílio 2, Alfabetização e Rendimento do responsável, versões de 2025 e 2026) e malha de setores com atributos; Instituto Geológico de São Paulo, polígonos de risco de inundação e escorregamento; Copernicus DSM para altitude; FBDS para distância ao rio",
+  "periodo": "Censo 2022 (data de referência 31/07/2022); risco IG mapeado em 2012; processamento próprio em 29/12/2026",
+  "municipio": "Guaratinguetá",
+  "codigo_ibge": 3518404
+ },
+ "leitura": "A base que faltava entrou: cor ou raça, renda do responsável, água, esgoto e alfabetização setor a setor, cruzados com risco, altitude e distância ao rio. O teste de racismo ambiental desenhado na v1.15 foi executado com código aberto e o veredito continua inconclusivo, agora por motivo medido: há desproporção bruta de exposição e desigualdade racial confirmada em esgoto e alfabetização, mas o efeito racial independente não se sustenta no modelo ajustado por renda, altitude e distância ao rio, e a mancha dos Mottas aponta na direção contrária.",
+ "numeros": [
+  {
+   "rotulo": "Setores censitários definitivos",
+   "valor": "251 setores",
+   "nota": "245 com atributos temáticos completos e 241 na análise espacial. A malha preliminar usada até a v1.15 tinha 236 setores e foi substituída pela definitiva."
+  },
+  {
+   "rotulo": "População negra por setor, critério IBGE",
+   "valor": "41.192 pessoas, 34,9 por cento",
+   "nota": "Soma de pretos e pardos setor a setor. O total municipal do SIDRA é 41.211: a diferença de 19 pessoas vem do sigilo do IBGE em células pequenas, que substitui valores por X nos arquivos por setor."
+  },
+  {
+   "rotulo": "Exposição a risco de inundação do IG",
+   "valor": "negros 3,27 por cento, brancos 2,46 por cento",
+   "nota": "População exposta estimada por interpolação areal: 1.345 pessoas negras e 1.874 brancas. Razão de risco 1,33, com intervalo de confiança de 95 por cento de 1,24 a 1,43 e qui-quadrado 65,7."
+  },
+  {
+   "rotulo": "Esgoto em rede por raça do responsável",
+   "valor": "negros 86,88 por cento, brancos 90,12 por cento",
+   "nota": "Domicílios particulares permanentes ocupados com destinação do esgoto para rede geral ou pluvial, por cor ou raça da pessoa responsável: 41.822 domicílios. Diferença de 3,24 pontos percentuais, qui-quadrado 102,4."
+  },
+  {
+   "rotulo": "Analfabetismo de 15 anos ou mais",
+   "valor": "negros 2,75 por cento, brancos 1,58 por cento",
+   "nota": "Pessoas que não sabem ler e escrever, Censo 2022 por setor somado ao município. Qui-quadrado 153,5. A taxa negra é 1,74 vez a branca."
+  },
+  {
+   "rotulo": "Veredito do teste de racismo ambiental",
+   "valor": "Inconclusivo, com desproporção bruta medida",
+   "nota": "O modelo ajustado por renda mediana, altitude e distância ao rio não sustenta efeito racial independente (razão de chances 1,24 por 10 pontos percentuais de população negra, p igual a 0,58), e a mancha dos Mottas expõe mais brancos. Critério completo nem confirmado nem refutado."
+  }
+ ],
+ "teste": {
+  "primario_inundacao": {
+   "exp_branca_pct": 2.46,
+   "exp_negros_pct": 3.27,
+   "rr": 1.33,
+   "ic95": [
+    1.242,
+    1.425
+   ],
+   "qui2": 65.7,
+   "p": 5.230456887872757e-16,
+   "exp_branca_n": 1874,
+   "exp_negros_n": 1345
+  },
+  "mottas_c1": {
+   "exp_branca_pct": 3.96,
+   "exp_negros_pct": 3.4,
+   "rr": 0.858,
+   "ic95": [
+    0.806,
+    0.913
+   ],
+   "qui2": 23.3,
+   "p": 1.3997977814854249e-06,
+   "exp_branca_n": 3026,
+   "exp_negros_n": 1401
+  },
+  "escorregamento": {
+   "exp_branca_pct": 0.52,
+   "exp_negros_pct": 0.74,
+   "rr": 1.421,
+   "ic95": [
+    1.224,
+    1.649
+   ],
+   "qui2": 21.2,
+   "p": 4.073136780090083e-06,
+   "exp_branca_n": 396,
+   "exp_negros_n": 304
+  },
+  "logistica": {
+   "n_setores": 224,
+   "n_expostos": 18,
+   "or_pct_negros_10pp": 1.24,
+   "p_pct_negros": 0.5831818970566198,
+   "or_renda_log": 0.222,
+   "or_alt_10m": 0.646,
+   "or_dist_100m": 1.024
+  },
+  "logistica_ponderada_pop": {
+   "n_setores": 224,
+   "n_expostos": 18,
+   "or_pct_negros_10pp": 1.347,
+   "p_pct_negros": 0.0,
+   "or_renda_log": 0.188,
+   "or_alt_10m": 0.4,
+   "or_dist_100m": 1.168
+  },
+  "sensibilidade": {
+   "limiar_0.01": {
+    "n_setores": 224,
+    "n_expostos": 52,
+    "or_pct_negros_10pp": 1.502,
+    "p_pct_negros": 0.11347490047528863,
+    "or_renda_log": 1.031,
+    "or_alt_10m": 0.713,
+    "or_dist_100m": 0.977
+   },
+   "limiar_0.25": {
+    "n_setores": 224,
+    "n_expostos": 7,
+    "or_pct_negros_10pp": 0.778,
+    "p_pct_negros": 0.76169239143417,
+    "or_renda_log": 0.021,
+    "or_alt_10m": 0.0,
+    "or_dist_100m": 2.205
+   },
+   "limiar_0.5": {
+    "n_setores": 224,
+    "n_expostos": 2,
+    "or_pct_negros_10pp": 1.083,
+    "p_pct_negros": 0.9544469144697858,
+    "or_renda_log": 0.038,
+    "or_alt_10m": 0.001,
+    "or_dist_100m": 1.101
+   },
+   "urbano": {
+    "n_setores": 212,
+    "n_expostos": 18,
+    "or_pct_negros_10pp": 1.35,
+    "p_pct_negros": 0.46087133806327385,
+    "or_renda_log": 0.259,
+    "or_alt_10m": 0.663,
+    "or_dist_100m": 1.019
+   },
+   "mottas": {
+    "n_setores": 224,
+    "n_expostos": 28,
+    "or_pct_negros_10pp": 0.801,
+    "p_pct_negros": 0.5191916319794321,
+    "or_renda_log": 1.02,
+    "or_alt_10m": 0.267,
+    "or_dist_100m": 0.873
+   }
+  },
+  "moran_pct_negros": {
+   "I": 0.514,
+   "p_permutacao": 0.001
+  },
+  "n_setores": 241
+ },
+ "saneamento_raca": {
+  "resp": {
+   "branca": 26657.0,
+   "preta": 2811.0,
+   "parda": 12277.0,
+   "amarela": 74.0,
+   "indigena": 3.0
+  },
+  "agua": {
+   "branca": 25538.0,
+   "preta": 2735.0,
+   "parda": 11642.0,
+   "amarela": 74.0,
+   "indigena": 3.0
+  },
+  "esgoto": {
+   "branca": 24022.0,
+   "preta": 2534.0,
+   "parda": 10574.0,
+   "amarela": 74.0,
+   "indigena": 3.0
+  },
+  "sabe": {
+   "branca": 61643.0,
+   "preta": 5899.0,
+   "parda": 27264.0,
+   "amarela": 273.0,
+   "indigena": 14.0
+  },
+  "nao_sabe": {
+   "branca": 990.0,
+   "preta": 127.0,
+   "parda": 810.0,
+   "amarela": 0,
+   "indigena": 0
+  }
+ },
+ "bairros": [
+  {
+   "bairro": "(sem bairro)",
+   "pessoas": 8888,
+   "pct_negros": 37.5,
+   "pct_branca": 62.2,
+   "negros_expostos_inundacao": 20
+  },
+  {
+   "bairro": "Santa Clara",
+   "pessoas": 6978,
+   "pct_negros": 36.1,
+   "pct_branca": 63.7,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Jardim do Vale",
+   "pessoas": 5785,
+   "pct_negros": 36.7,
+   "pct_branca": 63.1,
+   "negros_expostos_inundacao": 134
+  },
+  {
+   "bairro": "Santa Luzia",
+   "pessoas": 4918,
+   "pct_negros": 45.6,
+   "pct_branca": 54.3,
+   "negros_expostos_inundacao": 1
+  },
+  {
+   "bairro": "Clube dos 500",
+   "pessoas": 4443,
+   "pct_negros": 35.6,
+   "pct_branca": 64.3,
+   "negros_expostos_inundacao": 33
+  },
+  {
+   "bairro": "São Manoel",
+   "pessoas": 4411,
+   "pct_negros": 38.9,
+   "pct_branca": 60.9,
+   "negros_expostos_inundacao": 117
+  },
+  {
+   "bairro": "Vila Brasil",
+   "pessoas": 4386,
+   "pct_negros": 54.1,
+   "pct_branca": 45.7,
+   "negros_expostos_inundacao": 152
+  },
+  {
+   "bairro": "Alto Pedregulho",
+   "pessoas": 4047,
+   "pct_negros": 33.4,
+   "pct_branca": 66.0,
+   "negros_expostos_inundacao": 39
+  },
+  {
+   "bairro": "Alto Jardim do Vale",
+   "pessoas": 3777,
+   "pct_negros": 45.2,
+   "pct_branca": 54.8,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Aeroporto",
+   "pessoas": 3773,
+   "pct_negros": 28.3,
+   "pct_branca": 71.2,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Jardim Esperança",
+   "pessoas": 3758,
+   "pct_negros": 40.7,
+   "pct_branca": 59.2,
+   "negros_expostos_inundacao": 412
+  },
+  {
+   "bairro": "Nova Guará",
+   "pessoas": 3708,
+   "pct_negros": 40.9,
+   "pct_branca": 58.6,
+   "negros_expostos_inundacao": 39
+  },
+  {
+   "bairro": "Parque do Sol",
+   "pessoas": 3012,
+   "pct_negros": 32.6,
+   "pct_branca": 66.7,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Vila Paraíba",
+   "pessoas": 2910,
+   "pct_negros": 10.9,
+   "pct_branca": 87.8,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Beira Rio",
+   "pessoas": 2888,
+   "pct_negros": 25.2,
+   "pct_branca": 74.3,
+   "negros_expostos_inundacao": 43
+  },
+  {
+   "bairro": "Bela Vista",
+   "pessoas": 2848,
+   "pct_negros": 19.4,
+   "pct_branca": 79.8,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Centro Histórico",
+   "pessoas": 2846,
+   "pct_negros": 23.8,
+   "pct_branca": 75.7,
+   "negros_expostos_inundacao": 12
+  },
+  {
+   "bairro": "São Dimas",
+   "pessoas": 2596,
+   "pct_negros": 32.3,
+   "pct_branca": 66.8,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Pedreira",
+   "pessoas": 2585,
+   "pct_negros": 45.1,
+   "pct_branca": 54.7,
+   "negros_expostos_inundacao": 2
+  },
+  {
+   "bairro": "Campo do Galvão",
+   "pessoas": 2500,
+   "pct_negros": 31.2,
+   "pct_branca": 68.6,
+   "negros_expostos_inundacao": 91
+  },
+  {
+   "bairro": "Engenheiro Neiva",
+   "pessoas": 2462,
+   "pct_negros": 44.5,
+   "pct_branca": 55.3,
+   "negros_expostos_inundacao": 2
+  },
+  {
+   "bairro": "Santa Edwiges",
+   "pessoas": 2403,
+   "pct_negros": 29.9,
+   "pct_branca": 69.6,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Cohab",
+   "pessoas": 2383,
+   "pct_negros": 31.5,
+   "pct_branca": 67.7,
+   "negros_expostos_inundacao": 12
+  },
+  {
+   "bairro": "Rio Comprido",
+   "pessoas": 2358,
+   "pct_negros": 38.8,
+   "pct_branca": 60.9,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Pingo de Ouro",
+   "pessoas": 2251,
+   "pct_negros": 38.6,
+   "pct_branca": 61.3,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "São Benedito",
+   "pessoas": 2225,
+   "pct_negros": 26.2,
+   "pct_branca": 73.5,
+   "negros_expostos_inundacao": 14
+  },
+  {
+   "bairro": "São Francisco",
+   "pessoas": 2163,
+   "pct_negros": 33.1,
+   "pct_branca": 66.2,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Tamandaré",
+   "pessoas": 2144,
+   "pct_negros": 46.7,
+   "pct_branca": 53.0,
+   "negros_expostos_inundacao": 106
+  },
+  {
+   "bairro": "Jardim Rony",
+   "pessoas": 2046,
+   "pct_negros": 19.8,
+   "pct_branca": 78.3,
+   "negros_expostos_inundacao": 36
+  },
+  {
+   "bairro": "Portal das Colinas",
+   "pessoas": 1842,
+   "pct_negros": 11.5,
+   "pct_branca": 86.6,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Pedregulho",
+   "pessoas": 1781,
+   "pct_negros": 27.1,
+   "pct_branca": 72.2,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Vila Conselheiro Rodrigues Alves",
+   "pessoas": 1776,
+   "pct_negros": 24.1,
+   "pct_branca": 75.6,
+   "negros_expostos_inundacao": 24
+  },
+  {
+   "bairro": "São Bento",
+   "pessoas": 1750,
+   "pct_negros": 44.9,
+   "pct_branca": 55.0,
+   "negros_expostos_inundacao": 7
+  },
+  {
+   "bairro": "Figueira",
+   "pessoas": 1728,
+   "pct_negros": 29.5,
+   "pct_branca": 70.0,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Santa Rita",
+   "pessoas": 1709,
+   "pct_negros": 33.1,
+   "pct_branca": 66.2,
+   "negros_expostos_inundacao": 39
+  },
+  {
+   "bairro": "Piedade",
+   "pessoas": 1514,
+   "pct_negros": 38.0,
+   "pct_branca": 61.8,
+   "negros_expostos_inundacao": 6
+  },
+  {
+   "bairro": "Piagui",
+   "pessoas": 1327,
+   "pct_negros": 26.8,
+   "pct_branca": 73.0,
+   "negros_expostos_inundacao": 4
+  },
+  {
+   "bairro": "Retiro",
+   "pessoas": 1270,
+   "pct_negros": 39.9,
+   "pct_branca": 59.9,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Aeronáutica",
+   "pessoas": 1206,
+   "pct_negros": 27.9,
+   "pct_branca": 69.5,
+   "negros_expostos_inundacao": 0
+  },
+  {
+   "bairro": "Pinheiral",
+   "pessoas": 649,
+   "pct_negros": 41.4,
+   "pct_branca": 58.6,
+   "negros_expostos_inundacao": 0
+  }
+ ],
+ "metodo": [
+  "População exposta estimada por interpolação areal: pessoas do setor multiplicadas pela fração da área do setor dentro do polígono de risco. É leitura ecológica de setor, não endereço de morador.",
+  "Setores com menos de 50 moradores saem dos modelos. Setor pequeno demais não sustenta taxa e pode expor dado frágil.",
+  "Modelo principal: regressão logística com o setor como unidade, exposição igual a fração de área em risco de inundação de 10 por cento ou mais, controles de renda mediana do responsável (log), altitude do centroide no Copernicus DSM e distância do centroide ao curso de água FBDS mais próximo.",
+  "Autocorrelação espacial medida pelo I de Moran da participação negra: 0,514, com p igual a 0,001 em 999 permutações. Setores vizinhos se parecem, e isso reduz a independência das observações.",
+  "Sensibilidade por limiar de exposição (1, 10, 25 e 50 por cento), por recorte urbano e pela mancha dos Mottas C1 como exposição alternativa. Correção de Bonferroni aplicada à família de três exposições brutas.",
+  "Bairro nesta base é o NM_BAIRRO do IBGE por setor, delimitação do instituto, que pode não coincidir com o limite usado pela Prefeitura ou pela percepção local."
+ ],
+ "lacunas": [
+  "IPVS 2022 por setor censitário (SEADE) segue sem download nesta máquina: a fonte registra bloqueio de conexão a partir desta VM em 24/12/2026. O IPVS entra agregado ao município, e a renda mediana do Censo faz o controle socioeconômico por setor.",
+  "Atlas de Desastres não traz setor censitário nos registros de Guaratinguetá (campo vazio nos 13 registros): desastre por setor não é calculável com essa base.",
+  "Equipamentos de saúde e de educação não têm coordenadas oficiais validadas na base atual: distância por setor a UBS e escola segue fora do teste até a geocodificação ser conferida.",
+  "Células pequenas do Censo por setor vêm omitidas por sigilo (X): somas por setor diferem dos totais municipais do SIDRA em até 173 pessoas nas categorias de cor ou raça."
+ ]
+}

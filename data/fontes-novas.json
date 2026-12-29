@@ -1,0 +1,167 @@
+{
+ "divergencia_sinisa": {
+  "confianca": "alta para o ano de referência 2024 oficial; não confirmado para os valores ditos de 2025",
+  "limitacao": "Indicadores com denominadores diferentes não são comparáveis entre si: coleta referida à água consumida não é população atendida, e tratamento do coletado não é tratamento do gerado.",
+  "texto": "O número canônico desta ferramenta é o SINISA oficial de ano de referência 2024, extraído das planilhas do Ministério das Cidades com hash registrado em data/saneamento.json: água 98,12 por cento, esgoto atendido 88,7 por cento, tratamento de 23,95 por cento do coletado e perdas de 38,27 por cento. Valores divulgados por fonte secundária como sendo de 2025, com água de 96,0 por cento, coleta de esgoto de 76,9 por cento, tratamento de 16,8 por cento e perdas de 45,6 por cento, não foram confirmados nas planilhas oficiais municipais e não entram em nenhum painel. Se a edição oficial de referência 2025 for publicada com planilhas municipais, os dois anos serão mostrados lado a lado, com ano e indicador de cada um, sem média e sem troca silenciosa de série.",
+  "titulo": "SINISA: qual número vale nesta ferramenta"
+ },
+ "integradas": [
+  {
+   "acesso": "https://hub.spaguas.sp.gov.br/painel-seguranca-hidrica/paraiba-do-sul",
+   "estado": "integrado como referência de leitura em Rios e Represas e no relatório de reservatórios",
+   "licenca": "dado público, sem licença expressa na página",
+   "limitacao": "É painel de leitura sobre a mesma base ONS já coletada; não é segunda medição e não entra em média com o coletor próprio.",
+   "mantenedor": "SP Águas",
+   "nome": "Hub de Segurança Hídrica da SP Águas, página do Paraíba do Sul",
+   "o_que_fornece": "Diagrama da bacia com volume útil, vazão defluente e transposição do Jaguari, a partir de dados diários do ONS"
+  },
+  {
+   "acesso": "https://www.gov.br/ana/pt-br/sala-de-situacao/paraiba-do-sul",
+   "estado": "integrado como conferência oficial do coletor de reservatórios",
+   "licenca": "dados abertos da ANA",
+   "limitacao": "PDF diário serve para conferir o coletor programático do ONS; divergência entre boletim e coletor deve ser mostrada, não resolvida em silêncio.",
+   "mantenedor": "ANA, com dados do ONS",
+   "nome": "Boletim diário ANA SAR do Sistema Hidráulico Paraíba do Sul",
+   "o_que_fornece": "Volume útil, vazão afluente e defluente de Paraibuna, Santa Branca, Jaguari e Funil em PDF diário"
+  },
+  {
+   "acesso": "https://www.sigaceivap.org.br/saibaMais",
+   "estado": "integrado como referência de bacia em Rios e Rio Paraíba vivo",
+   "licenca": "não declarada no portal",
+   "limitacao": "Pontos de controle citados: PC-05 Lorena e Piquete, código 58214000, e PC-06 Queluz, código 58235100 segundo a AGEVAP. Outro documento cita 58235000 para Queluz. O código divergente fica fora de qualquer automação até conferência no inventário do HidroWeb.",
+   "mantenedor": "CEIVAP e AGEVAP",
+   "nome": "SIGA CEIVAP e Programa Monitorar",
+   "o_que_fornece": "Sala de situação com pontos de controle da bacia e campanhas qualiquantitativas trimestrais"
+  },
+  {
+   "acesso": "https://www.snirh.gov.br/portal/snisb",
+   "estado": "integrado como fonte do inventário de barragens já publicado e da página de Racismo estrutural apenas como cadastro, sem leitura racial",
+   "licenca": "dados abertos do governo federal",
+   "limitacao": "Cadastro declarado pelo empreendedor e pelo fiscalizador. Uso cadastral pode não descrever a função real da estrutura, caso já documentado da Barragem Piagui.",
+   "mantenedor": "ANA",
+   "nome": "SNISB, segurança de barragens",
+   "o_que_fornece": "Cadastro nacional de barragens com classe de risco e dano potencial associado, consultável por município"
+  },
+  {
+   "acesso": "https://dadosabertos.aneel.gov.br/dataset/siga-sistema-de-informacoes-de-geracao-da-aneel",
+   "estado": "integrado como referência cadastral dos reservatórios",
+   "licenca": "dados abertos da ANEEL",
+   "limitacao": "Cadastro de geração não é telemetria de nível nem de vazão.",
+   "mantenedor": "ANEEL",
+   "nome": "ANEEL SIGA e fiscalização de segurança de barragens",
+   "o_que_fornece": "Cadastro diário dos empreendimentos de geração, incluindo as hidrelétricas Paraibuna, Santa Branca, Jaguari e Funil"
+  },
+  {
+   "acesso": "https://geoservicos.sgb.gov.br/ogcapi/",
+   "estado": "integrado como camada oficial de suscetibilidade ao lado do risco do Instituto Geológico já usado",
+   "licenca": "dado público do SGB",
+   "limitacao": "Suscetibilidade é potencial do terreno em escala de planejamento, não é mancha de inundação nem probabilidade de evento no endereço.",
+   "mantenedor": "Serviço Geológico do Brasil, execução do IPT em 2014",
+   "nome": "Cartas de suscetibilidade do SGB executadas pelo IPT",
+   "o_que_fornece": "Polígonos municipais de suscetibilidade a corrida de massa, enxurrada e deslizamento, em API aberta"
+  },
+  {
+   "acesso": "https://adaptabrasil.mcti.gov.br/",
+   "estado": "integrado como referência de cenário em Alertas e na página de Racismo estrutural, separado do risco medido",
+   "licenca": "dados abertos do governo federal",
+   "limitacao": "Índice municipal modelado não desce ao bairro nem ao setor e não substitui polígono de risco nem medição.",
+   "mantenedor": "MCTI e INPE",
+   "nome": "AdaptaBrasil",
+   "o_que_fornece": "Índices municipais de risco de deslizamento, inundação e estresse hídrico para presente, 2030 e 2050"
+  },
+  {
+   "acesso": "https://www.gov.br/saude/pt-br/composicao/svsa/saude-ambiental/vigiagua/sisagua",
+   "estado": "integrado como fonte declarada da página Saúde e do cruzamento com Água da cidade; coleta municipal entra na fila do coletor de saúde",
+   "licenca": "dados abertos do governo federal",
+   "limitacao": "Qualidade da água tratada não é qualidade do rio na captação. Controle do prestador e vigilância são séries distintas e não se somam.",
+   "mantenedor": "Ministério da Saúde",
+   "nome": "Sisagua e Vigiagua",
+   "o_que_fornece": "Qualidade da água tratada para consumo humano, com controle do prestador e vigilância da secretaria de saúde, em CSV aberto por município"
+  },
+  {
+   "acesso": "https://mapainterativo.cemaden.gov.br/",
+   "estado": "integrado parcialmente: radar citado como cobertura regional em Alertas; estações hidrológicas, geotécnicas e de solo dentro de Guaratinguetá seguem como lacuna até individualização no mapa interativo",
+   "licenca": "dado público, webservice sob solicitação ao CEMADEN",
+   "limitacao": "Produto de radar é estimativa de área, não é pluviômetro no bairro. Não foi confirmada estação hidrológica ou geotécnica dentro do município nesta passada.",
+   "mantenedor": "CEMADEN",
+   "nome": "CEMADEN além do pluviômetro",
+   "o_que_fornece": "Radar meteorológico RMT 0200 em São José dos Campos com raio de 400 km, estações hidrológicas e geotécnicas e plataformas de umidade do solo na rede nacional"
+  },
+  {
+   "acesso": "https://www.snirh.gov.br/hidroweb/acesso-api",
+   "estado": "integrado como rota de migração documentada dos coletores ANA; o serviço legado de telemetria está em aposentadoria anunciada",
+   "licenca": "dados abertos da ANA",
+   "limitacao": "A migração exige credencial do autor. Enquanto ela não existir, os coletores seguem no serviço atual e qualquer interrupção aparece no status como erro, nunca como zero.",
+   "mantenedor": "ANA",
+   "nome": "Nova API do HidroWeb",
+   "o_que_fornece": "Acesso programático atual às séries da Rede Hidrometeorológica Nacional, com credencial pedida por correio eletrônico"
+  },
+  {
+   "acesso": "https://dados.ons.org.br/",
+   "estado": "integrado como fonte programática do coletor de reservatórios, mesma base do boletim ANA SAR",
+   "licenca": "CC BY",
+   "limitacao": "Reservatório equivalente da bacia não é nível do rio em Guaratinguetá; a correlação local medida segue fraca e declarada.",
+   "mantenedor": "ONS",
+   "nome": "ONS em dados abertos programáticos",
+   "o_que_fornece": "Arquivos diários e horários de volume útil e energia armazenada, sem autenticação"
+  },
+  {
+   "acesso": "https://dados.gov.br/dados/conjuntos-dados/s2id_sedec",
+   "estado": "integrado como série histórica oficial de eventos em Alertas, ao lado do Atlas de Desastres",
+   "licenca": "CC BY",
+   "limitacao": "Reconhecimento administrativo depende de pedido do município e de decreto; ausência de reconhecimento não é ausência de dano.",
+   "mantenedor": "Defesa Civil nacional, MIDR",
+   "nome": "S2iD, registro oficial de desastres",
+   "o_que_fornece": "Reconhecimentos federais de situação de emergência e estado de calamidade, em CSV aberto, incluindo o reconhecimento de Guaratinguetá por chuvas em março de 2024"
+  },
+  {
+   "acesso": "https://sistemainfoaguas.cetesb.sp.gov.br",
+   "estado": "integrado conforme adendo próprio: índices anuais já estavam na base; parâmetros brutos por campanha, SIMQUA de Pindamonhangaba e Queluz e série horária do QUALAR entram como fila de coletor com rota documentada",
+   "licenca": "catálogo de dados abertos da CETESB, uso livre com citação da fonte",
+   "limitacao": "InfoÁguas exige cadastro pessoal e não tem API pública documentada. Dentro do município só há o ponto GUAT 02800, no rio Guaratinguetá na captação. SIMQUA mede trecho de rio em outro município, nunca o município.",
+   "mantenedor": "CETESB",
+   "nome": "CETESB InfoÁguas, SIMQUA e QUALAR",
+   "o_que_fornece": "Rede Básica de qualidade das águas desde 1974, estações automáticas contínuas do SIMQUA e rede automática de ar do QUALAR com a estação de Guaratinguetá ativa"
+  },
+  {
+   "nome": "Censo Demográfico 2022 por setor censitário",
+   "mantenedor": "IBGE",
+   "licenca": "Dados públicos do IBGE, citação da fonte",
+   "o_que_fornece": "Cor ou raça, sexo, idade, domicílios, água, esgoto, alfabetização e rendimento do responsável para os 251 setores definitivos de Guaratinguetá, com malha oficial e bairro do IBGE por setor",
+   "estado": "Integrado na v1.15.1: base processada em data/censo-setores.json e data/geografia/setores-2022.geojson, teste de racismo ambiental executado e páginas Racismo, Território, Saúde e Educação atualizadas.",
+   "limitacao": "Células pequenas omitidas por sigilo (X), com somas por setor até 173 pessoas abaixo dos totais do SIDRA; bairro é a delimitação do IBGE; leitura ecológica de setor, não individual."
+  },
+  {
+   "nome": "MUNIC, Pesquisa de Informações Básicas Municipais 2024",
+   "mantenedor": "IBGE",
+   "licenca": "Dados públicos do IBGE, citação da fonte",
+   "o_que_fornece": "Gestão municipal declarada pela Prefeitura em blocos temáticos: recursos humanos, governança, habitação, transporte e mobilidade, agropecuária, gestão migratória, informática e igualdade racial",
+   "estado": "Catalogada na v1.15.1: base nacional baixada e linha de Guaratinguetá extraída para conferência. Os blocos clássicos de assistência social, meio ambiente e gestão de risco são de edições anteriores da MUNIC e entram como contexto, não como série.",
+   "limitacao": "Dado declarado pelo município, sem verificação de campo; temas mudam a cada edição, o que impede série longa por tema."
+  },
+  {
+   "nome": "PNAD Contínua",
+   "mantenedor": "IBGE",
+   "licenca": "Dados públicos do IBGE, citação da fonte",
+   "o_que_fornece": "Séries trimestrais e anuais de trabalho, rendimento, educação, saúde suplementar, tecnologia da informação e outras características, por Brasil, grandes regiões, UF e regiões metropolitanas",
+   "estado": "Contexto estadual e nacional citado onde ajuda a ler o dado municipal. Não gera número de Guaratinguetá.",
+   "limitacao": "Amostra desenhada para Brasil, região, UF e região metropolitana: não tem representatividade municipal nem por setor. Usar PNAD como número de Guaratinguetá seria erro de escala, e esta ferramenta não faz isso."
+  }
+ ],
+ "lacunas": [
+  "Código ANA de Queluz diverge entre documentos, 58235100 e 58235000: fora de automação até conferência no HidroWeb.",
+  "Estações hidrológicas, geotécnicas e de umidade do solo do CEMADEN dentro de Guaratinguetá não individualizadas nesta passada.",
+  "Contagem de barragens do SNISB por situação individual no município depende de consulta ao portal dinâmico; o inventário publicado segue o já extraído e citado.",
+  "Sensores cidadãos de qualidade do ar não localizados no município; ausência não provada e nenhum sensor entra como dado.",
+  "Umidade do solo local só existe como grade de satélite e modelo, rotulada como modelo onde for usada.",
+  "Valores de SINISA ditos de 2025 por fonte secundária não confirmados nas planilhas oficiais; ver divergência registrada neste arquivo.",
+  "IPVS 2022 por setor censitário (SEADE) segue sem download a partir desta máquina, bloqueio de conexão registrado desde 24/12/2026; o agregado municipal e a renda do Censo por setor cobrem o uso atual."
+ ],
+ "leitura": "Fontes novas incorporadas na v1.15 Beta. Cada item declara estado de integração: integrado como referência citada, integrado como camada de leitura ou lacuna com rota. Nada aqui substitui medição local já coletada. Fonte sem licença expressa é citada como dado público sem licença declarada na página, nunca como licença aberta inventada.",
+ "meta": {
+  "fonte": "Pesquisa de redes telemétricas e bases públicas de 29/12/2026, com conferência nas páginas oficiais citadas em cada item",
+  "gerado_em": "2026-12-29",
+  "periodo": "levantamento de 29/12/2026",
+  "url": "https://tittao.github.io/observatorio-guaratingueta/metodologia.html"
+ }
+}
