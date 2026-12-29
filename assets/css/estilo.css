@@ -286,6 +286,7 @@ footer.rodape .rodape-versao strong{background:var(--petroleo);color:#fff;
   .relatorio{border:none;padding:0;max-width:none}
   .logo-relatorio{max-width:420px}
   .card-obs,.painel{box-shadow:none;break-inside:avoid}
+  .tabela-contida{max-height:none!important;overflow:visible!important}
   .mosaico{display:block}
   .painel{margin-bottom:1rem}
   h2{break-after:avoid}
@@ -370,3 +371,40 @@ body[data-tema="metodologia"]{--tema:#4e5d68;--tema-suave:#ebeff1}
 .legenda-mapa{font-size:.85rem;color:#33454f}
 .legenda-mapa .legenda-cor{border-radius:50%;width:12px;height:12px;border:1px solid #fff;
   box-shadow:0 0 0 1px #888}
+
+/* ===== v1.18: sistema de design (docs/sistema-design.md) =====
+   Anatomia única do cartão principal, tamanhos fixos de gráfico,
+   layout editorial de duas colunas, lista de estudos com busca,
+   linha do tempo e tabela contida. Bootstrap entra com progress,
+   accordion, badge, card e utilitários; estas classes só cobrem o
+   que o Bootstrap não tem pronto. */
+.grafico-mini{position:relative;height:120px;margin-top:.55rem}
+.grafico-rosca{position:relative;height:240px;max-width:320px;margin:0 auto;width:100%}
+.layout-viz{display:grid;grid-template-columns:1fr;gap:1rem;align-items:center}
+@media (min-width:992px){.layout-viz{grid-template-columns:7fr 5fr}}
+.cartao-v18{display:flex;flex-direction:column}
+.cartao-v18 .cartao-cab{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.cartao-v18 .cartao-cab .bi{font-size:1.15rem;color:var(--tema)}
+.cartao-v18 .numero-cartao{font-size:1.9rem;font-weight:800;line-height:1.12;color:var(--tema)}
+.cartao-v18 .viz-zona{margin-top:auto;padding-top:.35rem}
+.viz-proporcao .progress{height:1.05rem;background:#e7eef2}
+.viz-proporcao .progress-bar{background:var(--tema)}
+.viz-rotulo{font-size:.85rem;color:#33454f;margin-top:.3rem}
+.nota-larga{border:1px dashed var(--borda);border-radius:var(--raio);background:#fbfbf7;
+  padding:.9rem 1.1rem;margin-bottom:1.25rem}
+.tabela-contida{max-height:420px;overflow:auto;border:1px solid var(--borda);border-radius:.5rem}
+.tabela-contida table{margin-bottom:0}
+.tabela-contida thead th{position:sticky;top:0;background:#e9f0f4;z-index:1}
+.lista-estudos .busca{max-width:420px}
+.estudo-item{border:1px solid var(--borda);border-left:5px solid var(--tema);border-radius:.6rem;
+  background:#fff;padding:.7rem .9rem;margin-bottom:.6rem}
+.estudo-item .titulo{font-weight:700;line-height:1.3}
+.estudo-item .autoria{font-size:.82rem;color:var(--muted)}
+.estudo-item .achado{font-size:.92rem;color:#33454f;margin-top:.25rem}
+.linha-tempo{list-style:none;margin:0;padding:0 0 0 1.1rem;border-left:3px solid var(--tema-suave)}
+.linha-tempo li{position:relative;padding:0 0 1rem .6rem}
+.linha-tempo li::before{content:"";position:absolute;left:-1.32rem;top:.3rem;width:.75rem;height:.75rem;
+  border-radius:50%;background:var(--tema);box-shadow:0 0 0 3px #fff}
+.linha-tempo .quando{font-weight:800;color:var(--tema)}
+.linha-tempo .evento{font-size:.95rem;color:#22333d}
+.linha-tempo .fonte-lt{font-size:.8rem;color:var(--muted)}

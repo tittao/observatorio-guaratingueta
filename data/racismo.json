@@ -301,37 +301,138 @@
   {
    "nota": "De um total de 20.837 habitantes, com 16.485 livres. Fonte: Recenseamento de 1872 conforme Marcondes e Motta, Revista Brasileira de História. O município de 1872 era maior que o atual: Aparecida só se emancipou em 1928.",
    "rotulo": "População escravizada em 1872",
-   "valor": "4.352 pessoas, 20,9% do total"
+   "valor": "4.352 pessoas, 20,9% do total",
+   "manchete": "Quantas pessoas viviam escravizadas em 1872?",
+   "icone": "bi-people",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Livres",
+     "Escravizadas"
+    ],
+    "valores": [
+     16485,
+     4352
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "nota": "Soma de pretos, 6.925, e pardos, 34.286, do Censo 2022, SIDRA tabela 9605, município 3518404. Soma calculada nesta ferramenta a partir dos valores oficiais por categoria.",
    "rotulo": "População negra em 2022, critério IBGE",
-   "valor": "41.211 pessoas, 34,92%"
+   "valor": "41.211 pessoas, 34,92%",
+   "manchete": "Quantas pessoas se declaram pretas ou pardas hoje?",
+   "icone": "bi-pie-chart",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Pardas",
+     "Pretas"
+    ],
+    "valores": [
+     34286,
+     6925
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "nota": "Censo 2022, SIDRA tabela 9605. Amarela: 405 pessoas, 0,34%. Indígena por cor ou raça: 56 pessoas, 0,05%. A soma das categorias é 118.043 e o total oficial é 118.044, porque o total inclui os ignorados.",
    "rotulo": "População branca em 2022",
-   "valor": "76.371 pessoas, 64,70%"
+   "valor": "76.371 pessoas, 64,70%",
+   "manchete": "E quantas se declaram brancas?",
+   "icone": "bi-pie-chart",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Brancas",
+     "Negras",
+     "Amarelas",
+     "Indígenas"
+    ],
+    "valores": [
+     76371,
+     41211,
+     405,
+     56
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "nota": "SIDRA tabela 9605. Autodeclaração em contexto de apagamento histórico não mede descendência. A publicação específica de povos indígenas do Censo 2022 usa definição própria e registra 55 pessoas indígenas e 33 pessoas quilombolas no município: são recortes diferentes e não intercambiáveis.",
    "rotulo": "Indígenas autodeclarados por cor ou raça",
-   "valor": "64 em 2010 e 56 em 2022"
+   "valor": "64 em 2010 e 56 em 2022",
+   "manchete": "Os indígenas quase somem da contagem oficial?",
+   "icone": "bi-feather",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "2010",
+     "2022"
+    ],
+    "valores": [
+     64,
+     56
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "nota": "Agregado municipal do IPVS 2022 já publicado nesta ferramenta: 15.248 pessoas em alta vulnerabilidade e 732 em muito alta. O agregado não diz a cor ou a raça dessas pessoas; essa distribuição exige o cruzamento por setor descrito nesta página.",
    "rotulo": "Vulnerabilidade social, IPVS 2022",
-   "valor": "15.980 pessoas em alta ou muito alta vulnerabilidade"
+   "valor": "15.980 pessoas em alta ou muito alta vulnerabilidade",
+   "manchete": "Quantas pessoas vivem em vulnerabilidade alta ou muito alta?",
+   "icone": "bi-house-exclamation",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Alta",
+     "Muito alta"
+    ],
+    "valores": [
+     15248,
+     732
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "rotulo": "Exposição a risco de inundação por raça, Censo 2022 por setor",
    "valor": "negros 3,27%, brancos 2,46%",
-   "nota": "Razão de risco 1,33 (intervalo de 1,24 a 1,43), por interpolação areal sobre polígonos do IG. No modelo ajustado o efeito independente não se sustenta: veredito do teste segue inconclusivo, agora com número."
+   "nota": "Razão de risco 1,33 (intervalo de 1,24 a 1,43), por interpolação areal sobre polígonos do IG. No modelo ajustado o efeito independente não se sustenta: veredito do teste segue inconclusivo, agora com número.",
+   "manchete": "Quem mora onde a água chega primeiro?",
+   "icone": "bi-water",
+   "viz": {
+    "tipo": "comparacao",
+    "a": [
+     "População negra",
+     3.27
+    ],
+    "b": [
+     "População branca",
+     2.46
+    ]
+   }
   },
   {
    "rotulo": "Esgoto em rede por raça do responsável",
    "valor": "negros 86,88%, brancos 90,12%",
-   "nota": "Censo 2022, domicílios por cor ou raça da pessoa responsável, 41.822 domicílios. Água em rede quase iguala (95,29 contra 95,80%); o déficit racial medido está no esgoto e na alfabetização."
+   "nota": "Censo 2022, domicílios por cor ou raça da pessoa responsável, 41.822 domicílios. Água em rede quase iguala (95,29 contra 95,80%); o déficit racial medido está no esgoto e na alfabetização.",
+   "manchete": "O esgoto em rede chega igual para todos?",
+   "icone": "bi-droplet-half",
+   "viz": {
+    "tipo": "comparacao",
+    "a": [
+     "Responsável negro",
+     86.88
+    ],
+    "b": [
+     "Responsável branco",
+     90.12
+    ],
+    "max": 100
+   }
   }
  ],
  "referencias": [

@@ -275,22 +275,22 @@ inds.append(IND('populacao', 'Território e setores', 'territorio.html', 'Popula
                 POP, 'Estimativa do IBGE para 2026: 122.100 pessoas (estimativa, não contagem).',
                 FONTE_CENSO, '2022', None, 'alta (contagem oficial)',
                 'Contagem de 2022; o crescimento posterior só aparece como estimativa rotulada.'))
-inds.append(IND('composicao_negra', 'Racismo e desigualdade', 'racismo.html', 'População negra (pretos e pardos)',
+inds.append(IND('composicao_negra', 'Desigualdades', 'racismo.html', 'População negra (pretos e pardos)',
                 '41.211 pessoas, 34,92%',
                 'Brancos: 76.371 pessoas, 64,70%. Por setor, o total é 41.192 por sigilo em células pequenas.',
                 FONTE_CENSO + ', SIDRA tabela 9605', '2022', None, 'alta',
                 'Autodeclaração de cor ou raça; não mede descendência.'))
-inds.append(IND('esgoto_raca', 'Racismo e desigualdade', 'racismo.html', 'Esgoto em rede por raça do responsável',
+inds.append(IND('esgoto_raca', 'Desigualdades', 'racismo.html', 'Esgoto em rede por raça do responsável',
                 'negros 86,88%, brancos 90,12%',
                 'Diferença de 3,24 pontos percentuais. Água em rede quase iguala: 95,29% e 95,80%.',
                 FONTE_CENSO + ', agregados por setor', '2022', None, 'alta',
                 'Domicílios particulares permanentes ocupados; rede geral ou pluvial.'))
-inds.append(IND('analfabetismo_raca', 'Racismo e desigualdade', 'educacao.html', 'Analfabetismo de 15 anos ou mais',
+inds.append(IND('analfabetismo_raca', 'Desigualdades', 'educacao.html', 'Analfabetismo de 15 anos ou mais',
                 'negros 2,75%, brancos 1,58%',
                 'A taxa da população negra é 1,74 vez a da população branca.',
                 FONTE_CENSO + ', agregados por setor', '2022', None, 'alta',
                 'Pessoas que declararam não saber ler e escrever.'))
-inds.append(IND('veredito_racismo_ambiental', 'Racismo e desigualdade', 'racismo.html',
+inds.append(IND('veredito_racismo_ambiental', 'Desigualdades', 'racismo.html',
                 'Teste de racismo ambiental (exposição a inundação)',
                 'Inconclusivo, com desproporção bruta medida',
                 'Exposição bruta: negros 3,27%, brancos 2,46% (razão de risco 1,33). No modelo ajustado o efeito não se sustenta (p igual a 0,58). Na mancha C1 dos Mottas a direção inverte: brancos 3,96%, negros 3,40%.',

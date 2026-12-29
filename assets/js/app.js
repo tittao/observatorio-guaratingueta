@@ -328,6 +328,7 @@ function grafico(id, tipo, rotulos, conjuntos, opcoes = {}) {
   const radial = tipo === 'doughnut' || tipo === 'radar' || tipo === 'polarArea';
   new Chart(el, {type: tipo, data: {labels: rotulos, datasets: conjuntos},
     options: {responsive: true, maintainAspectRatio: false,
+      ...(opcoes.indexAxis ? {indexAxis: opcoes.indexAxis} : {}),
       interaction: {mode: radial ? 'nearest' : 'index', intersect: false},
       plugins: {legend: {display: radial || conjuntos.length > 1,
         position: tipo === 'doughnut' ? 'right' : 'top',
@@ -346,7 +347,11 @@ function tabela(cabecalho, linhas) {
   /* Tabela larga ganha largura mínima e rola na horizontal no celular,
      em vez de espremer colunas até cortar texto (v1.7.1). */
   const minW = cabecalho.length >= 5 ? 640 : cabecalho.length === 4 ? 520 : 0;
-  return `<div class="table-responsive"><table class="table table-sm tabela"${minW ? ` style="min-width:${minW}px"` : ''}><thead><tr>${cabecalho.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+  /* v1.18 (sistema de design, seção 6): tabela com mais de 8 linhas
+     nasce contida, com rolagem interna e cabeçalho fixo, em qualquer
+     página. Na impressão a contenção é liberada no CSS. */
+  const contida = linhas.length > 8 ? ' tabela-contida' : '';
+  return `<div class="table-responsive${contida}"><table class="table table-sm tabela"${minW ? ` style="min-width:${minW}px"` : ''}><thead><tr>${cabecalho.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${linhas.map(l => `<tr>${(Array.isArray(l) ? l : [l]).map(c => `<td>${c === null || c === undefined || ehVazio(c) ? '—' : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function estagioChuva(pctNormal) {
@@ -849,7 +854,7 @@ function detalheTecnico(it) {
 const TEMAS_VITRINE = {
   'Clima e chuva': ['#1565c0', 'bi-cloud-rain-heavy'],
   'Território e setores': ['#6a4c93', 'bi-bounding-box'],
-  'Racismo e desigualdade': ['#7b1f3d', 'bi-diagram-3'],
+  'Desigualdades': ['#7b1f3d', 'bi-diagram-3'],
   'Saneamento e água': ['#0277bd', 'bi-droplet-half'],
   'Finanças e gestão': ['#ad1457', 'bi-cash-coin'],
   'Educação': ['#283593', 'bi-mortarboard'],
@@ -889,7 +894,9 @@ function cartaoMotor(it, idx = 0) {
     : g.tipo === 'medidor'
       ? `<div class="barra-progresso barra-tema mt-2" role="img" aria-label="${esc(g.legenda || '')}"><div style="width:${Math.min(100, Math.max(0, Number(g.pct) || 0))}%;background:${cor}"></div></div>
          <div class="leitura"><strong>${nf(g.pct, 1)}%</strong> ${esc(g.legenda || '')}</div>`
-      : `<div class="mini-graf"><canvas id="mg-${idx}"></canvas></div>`;
+      : g.tipo === 'rosca'
+        ? `<div class="grafico-rosca" style="height:210px"><canvas id="mg-${idx}"></canvas></div>`
+        : `<div class="mini-graf"><canvas id="mg-${idx}"></canvas></div>`;
   return `<div class="painel p4 cartao-motor" style="border-top:5px solid ${cor}"><span class="tema-chip" style="background:${cor}1a;color:${cor}"><i class="bi ${icone}"></i> ${esc(it.tema)}</span>
     <div class="cartao-titulo">${esc(it.titulo)}</div>
     <div class="numero-grande" style="color:${cor}">${esc(it.valor ?? '—')}</div>
@@ -900,6 +907,98 @@ function cartaoMotor(it, idx = 0) {
     <div class="leitura small">Fonte: ${esc(it.fonte)}${it.carimbo ? ' · coleta de ' + esc(it.carimbo) : ''}</div>
     <div class="mt-2"><a href="${esc(it.pagina)}">Página do tema →</a></div></div>`;
 }
+
+/* ===== v1.18: anatomia única do cartão principal =====
+   Sistema de design em docs/sistema-design.md. O cartão nasce com
+   ícone, selo do tema, manchete, número, zona de visualização de
+   tamanho fixo, contexto e fonte. A visualização é declarada no
+   próprio dado (campo viz do número): barras, comparação, proporção
+   (Progress do Bootstrap) ou medidor. Nada de cartão só com cor. */
+function vizNumeroHTML(n, prefixo, i) {
+  const v = n.viz; if (!v) return '';
+  if (v.tipo === 'barras')
+    return `<div class="viz-zona"><div class="grafico-mini"><canvas id="viz-${prefixo}-${i}"></canvas></div></div>`;
+  if (v.tipo === 'comparacao')
+    return `<div class="viz-zona">${barraComp(v.a[0], v.a[1], v.b[0], v.b[1], v.max || null)}</div>`;
+  if (v.tipo === 'proporcao') {
+    const pct = Math.min(100, 100 * (Number(v.valor) || 0) / (Number(v.total) || 1));
+    return `<div class="viz-zona viz-proporcao"><div class="progress" role="img"
+      aria-label="${esc(v.rotulo || '')}: ${ni(v.valor)} de ${ni(v.total)}">
+      <div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="viz-rotulo"><strong>${ni(v.valor)} de ${ni(v.total)}</strong> ${esc(v.rotulo || '')} (${nf(pct, 1)}%)</div></div>`;
+  }
+  if (v.tipo === 'medidor') {
+    const pct = Math.min(100, 100 * (Number(v.valor) || 0) / (Number(v.max) || 1));
+    return `<div class="viz-zona viz-proporcao"><div class="progress" role="img"
+      aria-label="${esc(v.rotulo || '')}: ${nf(v.valor, 1)} de ${nf(v.max, 0)}">
+      <div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="viz-rotulo"><strong>${nf(v.valor, 1)} de ${nf(v.max, 0)}</strong> ${esc(v.rotulo || '')}</div></div>`;
+  }
+  return '';
+}
+function ligarVizNumeros(numeros, prefixo) {
+  (numeros || []).forEach((n, i) => {
+    if (!n.viz || n.viz.tipo !== 'barras') return;
+    const cor = getComputedStyle(document.body).getPropertyValue('--tema').trim() || '#0d3b4c';
+    grafico(`viz-${prefixo}-${i}`, 'bar', n.viz.rotulos,
+      [barra(n.viz.unidade || 'valor', n.viz.valores,
+        n.viz.valores.map((_, j) => j === 0 ? cor : PALETA_GRAF[(j + 1) % PALETA_GRAF.length]))],
+      {indexAxis: 'y', unidade: n.viz.unidade || '', yMin: 0, maxTicks: 6});
+  });
+}
+function cartaoNumero(n, prefixo, i, span) {
+  return `<div class="painel ${span} cartao-v18"><div class="cartao-cab">
+      <i class="bi ${esc(n.icone || 'bi-grid')}" aria-hidden="true"></i>
+      <span class="rotulo">${esc(n.rotulo)}</span></div>
+    <div class="cartao-titulo">${esc(n.manchete || n.rotulo)}</div>
+    <div class="numero-cartao">${esc(n.valor)}</div>
+    <div class="cartao-contexto">${esc(n.nota)}</div>
+    ${vizNumeroHTML(n, prefixo, i)}</div>`;
+}
+function mosaicoNumeros(numeros, prefixo) {
+  const principais = (numeros || []).filter(n => n.principal !== false);
+  const notas = (numeros || []).filter(n => n.principal === false);
+  return `<div class="mosaico">${principais.map((n, i) =>
+      cartaoNumero(n, prefixo, (numeros || []).indexOf(n), i === 0 && principais.length > 4 ? 'p8' : 'p4')).join('')}</div>
+    ${notas.map(n => `<div class="nota-larga"><div class="rotulo">${esc(n.rotulo)}</div>
+      <div class="cartao-contexto mb-0"><strong>${esc(n.valor)}.</strong> ${esc(n.nota)}</div></div>`).join('')}`;
+}
+/* Lista longa de estudos: busca e cartões compactos, nunca parede
+   de tabela (sistema de design, seção 6). */
+function listaEstudosHTML(estudos, prefixo) {
+  return `<div class="lista-estudos"><div class="busca mb-3">
+      <label class="form-label" for="busca-${prefixo}">Buscar nos estudos</label>
+      <input class="form-control" id="busca-${prefixo}" type="search" placeholder="Título, autor, tema ou bairro"></div>
+    <div id="lista-${prefixo}">${(estudos || []).map(e => `
+      <div class="estudo-item" data-busca="${esc(((e.titulo || '') + ' ' + (e.autoria || '') + ' ' + (e.recorte || '')).toLowerCase())}">
+        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+          <span class="titulo">${esc(e.titulo)}</span>
+          <span class="badge text-bg-light border">${esc(e.recorte || '')}</span></div>
+        <div class="autoria">${esc(e.autoria || '')}</div>
+        <div class="achado">${esc(e.achado || '')}</div></div>`).join('')}</div>
+    <p class="leitura d-none" id="vazio-${prefixo}">Nenhum estudo bate com a busca.</p></div>`;
+}
+function ligarBuscaEstudos(prefixo) {
+  const inp = document.getElementById('busca-' + prefixo); if (!inp) return;
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase(); let vis = 0;
+    document.querySelectorAll(`#lista-${prefixo} .estudo-item`).forEach(el => {
+      const ok = !q || el.dataset.busca.includes(q);
+      el.classList.toggle('d-none', !ok); if (ok) vis++;
+    });
+    const vazio = document.getElementById('vazio-' + prefixo);
+    if (vazio) vazio.classList.toggle('d-none', vis > 0);
+  });
+}
+/* Linha do tempo em trilho, nunca em tabela. */
+function linhaTempoHTML(eventos) {
+  return `<ol class="linha-tempo">${(eventos || []).map(e => `<li>
+    <span class="quando">${esc(e.quando)}</span>
+    <div class="evento">${esc(e.evento)}</div>
+    <div class="fonte-lt">${esc(e.tema || '')}${e.tema && e.fonte ? ' · ' : ''}${esc(e.fonte || '')}</div></li>`).join('')}</ol>`;
+}
+/* Tabela longa contida: rolagem interna e cabeçalho fixo. */
+const tabelaContida = html => `<div class="tabela-contida">${html}</div>`;
 
 /* ================= DASHBOARD (v1.3 Beta) =================
    Vitrine da ferramenta: mosaico de painéis de tamanhos variados com os
@@ -6374,17 +6473,14 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
   $('#conteudo').innerHTML = `
     <h1>${esc(titulo)}</h1>
     <p class="subtitulo">${esc(a.leitura)}</p>
-    <div class="mosaico">${(a.numeros || []).map((n, i) => `
-      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
-      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
-    </div>
+    ${mosaicoNumeros(a.numeros, slug)}
     ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
       ${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
-      ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
+      ${s.tabela ? tabelaContida(tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c))))) : ''}
       </div>`).join('')}
     <h2><i class="bi ${icone}"></i> Cruzamentos com o território</h2>
-    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
-      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+    <div class="card-obs mb-3">${tabelaContida(tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])])))}
       <div class="leitura">${links}</div>
     </div>
     ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores para decidir')}
@@ -6392,6 +6488,7 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
       <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
 
+  ligarVizNumeros(a.numeros, slug);
   /* Séries reais (v1.16): quando a extração DATASUS ou INEP existe, ela
      entra como bloco principal com número, série e comparação. Sem
      extração, nenhum card principal é fabricado: vale a lacuna. */
@@ -6405,8 +6502,8 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
           ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
           ${(b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null)
             ? `<div class="grafico"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}
-          ${(b.serie || []).length ? tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])])) : ''}
-          ${(b.tabela_linhas || []).length ? tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c)))) : ''}
+          ${(b.serie || []).length ? tabelaContida(tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])]))) : ''}
+          ${(b.tabela_linhas || []).length ? tabelaContida(tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c))))) : ''}
           ${b.texto ? `<p class="leitura">${esc(b.texto)}</p>` : ''}
           ${detalheTecnico(b)}</div>`).join('') +
         (series.meta ? fonte(series.meta) : '');
@@ -6456,30 +6553,25 @@ async function paginaRacismo() {
     <h1>Desigualdades em Guaratinguetá</h1>
     <p class="subtitulo">O eixo que organiza esta página é o racismo estrutural: a pergunta de quem trabalhava a terra, quem podia receber lote, quem o censo deixou de contar e quem hoje mora onde a água, o esgoto e o risco chegam primeiro. O título mudou para a página ser encontrada pelo que ela mede; o fundamento continua nomeado aqui e no texto, com número, fonte e limite.</p>
     <p class="subtitulo">${esc(a.leitura)}</p>
-    <div class="mosaico">${(a.numeros || []).map((n, i) => `
-      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
-      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
-    </div>
+    ${mosaicoNumeros(a.numeros, 'racismo')}
     ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
       ${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
-      ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
+      ${s.tabela ? tabelaContida(tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c))))) : ''}
       </div>`).join('')}
     <h2><i class="bi bi-clock-history"></i> Linha do tempo</h2>
-    <div class="card-obs mb-3">${tabela(['Quando', 'Evento', 'Tema', 'Fonte e certeza'],
-      (a.linha_do_tempo || []).map(e => [esc(e.quando), esc(e.evento), esc(e.tema), esc(e.fonte)]))}</div>
+    <div class="card-obs mb-3">${linhaTempoHTML(a.linha_do_tempo)}</div>
     <h2><i class="bi bi-clipboard2-pulse"></i> Racismo ambiental: hipótese, teste e veredito</h2>
     <div class="card-obs mb-3">
       <p class="leitura"><strong>Veredito atual: ${esc(a.teste_racismo_ambiental.veredito)}.</strong> ${esc(a.teste_racismo_ambiental.resumo)}</p>
-      ${tabela(['Etapa do teste', 'Como será feito'], (a.teste_racismo_ambiental.etapas || []).map(e => [esc(e[0]), esc(e[1])]))}
+      ${tabelaContida(tabela(['Etapa do teste', 'Como será feito'], (a.teste_racismo_ambiental.etapas || []).map(e => [esc(e[0]), esc(e[1])])))}
       <p class="leitura">${esc(a.teste_racismo_ambiental.criterio)}</p>
     </div>
     <h2><i class="bi bi-journal-bookmark"></i> O que a pesquisa científica já mediu aqui</h2>
-    <div class="card-obs mb-3">${tabela(['Estudo', 'Recorte', 'Achado e uso nesta página'],
-      (a.estudos_locais || []).map(e => [`<strong>${esc(e.titulo)}</strong><br><span class="small text-muted">${esc(e.autoria)}</span>`, esc(e.recorte), esc(e.achado)]))}
+    <div class="card-obs mb-3">${listaEstudosHTML(a.estudos_locais, 'estudos-pagina')}
       <p class="leitura">${esc(a.estudos_locais_nota || '')}</p></div>
     <h2><i class="bi bi-diagram-3"></i> Cruzamentos com os dados da ferramenta</h2>
-    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
-      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+    <div class="card-obs mb-3">${tabelaContida(tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])])))}
       <div class="leitura">Veja também <a href="territorio.html">Território</a>, <a href="historia-vale.html">O Vale que foi desenhado</a>, <a href="piagui.html">Piagui</a>, <a href="jardim-rony.html">Jardim Rony</a>, <a href="saude.html">Saúde</a>, <a href="educacao.html">Educação</a>, <a href="agua-da-cidade.html">Água da cidade</a>, <a href="estudos.html">Estudos acadêmicos</a> e <a href="relatorios.html?tipo=racismo-ambiental">o relatório do teste</a>.</div>
     </div>
     ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores para decidir')}
@@ -6491,8 +6583,9 @@ async function paginaRacismo() {
       <ul class="leitura">${(a.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
 
-  /* Padrão visual novo (v1.16): comparações em barras com % direto,
-     lidas do registro canônico; o texto dos cartões segue abaixo. */
+  ligarVizNumeros(a.numeros, 'racismo');
+  ligarBuscaEstudos('estudos-pagina');
+  /* Comparações em barras com % direto, lidas do registro canônico. */
   try {
     const can = await dados('canonico');
     const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
@@ -6500,9 +6593,17 @@ async function paginaRacismo() {
     bloco.innerHTML = `<h2><i class="bi bi-bar-chart"></i> As desigualdades medidas, em gráfico</h2>
       <div class="card-obs mb-3"><span class="tema-chip">Composição da população, Censo 2022</span>
         <div class="cartao-titulo">Quem é Guaratinguetá, por cor ou raça declarada</div>
-        <div class="mini-graf" style="height:190px"><canvas id="g-rac-composicao"></canvas></div>
-        <div class="cartao-contexto">A rosca é a foto de partida de todas as comparações desta página:
-        cada desigualdade abaixo compara grupos dentro desta mesma população de 118.044 moradores contados.</div></div>
+        <div class="layout-viz"><div>
+          <p class="cartao-contexto">A rosca ao lado é a foto de partida de todas as comparações
+          desta página: cada desigualdade abaixo compara grupos dentro desta mesma população
+          de 118.044 moradores contados no Censo 2022.</p>
+          ${tabela(['Cor ou raça', 'Pessoas', '%'], [
+            ['Brancas', '76.371', '64,70%'], ['Negras (pretas e pardas)', '41.211', '34,92%'],
+            ['Amarelas', '405', '0,34%'], ['Indígenas', '56', '0,05%']])}
+          <p class="cartao-contexto">De cada 100 moradores, cerca de 65 se declaram brancos e 35,
+          pretos ou pardos. É sobre essa base que esgoto, alfabetização e exposição a inundação
+          são comparados nos cartões abaixo.</p></div>
+          <div class="grafico-rosca"><canvas id="g-rac-composicao"></canvas></div></div></div>
       <div class="row g-3">
         <div class="col-md-6"><div class="card-obs"><div class="rotulo">Esgoto em rede, por raça do responsável</div>
           ${barraComp('Responsável negro', cv('esgoto_rede_resp_negro'), 'Responsável branco', cv('esgoto_rede_resp_branco'), 100)}

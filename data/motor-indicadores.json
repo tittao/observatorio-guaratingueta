@@ -84,7 +84,7 @@
   },
   {
    "id": "composicao_negra",
-   "tema": "Racismo e desigualdade",
+   "tema": "Desigualdades",
    "pagina": "racismo.html",
    "titulo": "População negra (pretos e pardos)",
    "valor": "41.211 pessoas, 34,92%",
@@ -110,7 +110,7 @@
   },
   {
    "id": "esgoto_raca",
-   "tema": "Racismo e desigualdade",
+   "tema": "Desigualdades",
    "pagina": "racismo.html",
    "titulo": "Esgoto em rede por raça do responsável",
    "valor": "negros 86,88%, brancos 90,12%",
@@ -136,7 +136,7 @@
   },
   {
    "id": "analfabetismo_raca",
-   "tema": "Racismo e desigualdade",
+   "tema": "Desigualdades",
    "pagina": "educacao.html",
    "titulo": "Analfabetismo de 15 anos ou mais",
    "valor": "negros 2,75%, brancos 1,58%",
@@ -161,7 +161,7 @@
   },
   {
    "id": "veredito_racismo_ambiental",
-   "tema": "Racismo e desigualdade",
+   "tema": "Desigualdades",
    "pagina": "racismo.html",
    "titulo": "Teste de racismo ambiental (exposição a inundação)",
    "valor": "Inconclusivo, com desproporção bruta medida",

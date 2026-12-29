@@ -10,27 +10,67 @@
   {
    "rotulo": "Escolas municipais listadas",
    "valor": "42",
-   "nota": "Rede municipal na página da Prefeitura. Escolas estaduais, federais e privadas entram pelo Censo Escolar do INEP."
+   "nota": "Rede municipal na página da Prefeitura. Escolas estaduais, federais e privadas entram pelo Censo Escolar do INEP.",
+   "manchete": "Quantas escolas a rede municipal tem?",
+   "icone": "bi-mortarboard",
+   "viz": {
+    "tipo": "proporcao",
+    "valor": 42,
+    "total": 92,
+    "rotulo": "escolas municipais entre as 92 escolas da cidade (Censo Escolar 2025)"
+   }
   },
   {
    "rotulo": "IDEB anos iniciais",
    "valor": "6,4 em 2021 e 6,4 em 2023",
-   "nota": "Rede municipal, série confirmada nesta base. Valor de 2025 segue fora da vitrine até conferência oficial."
+   "nota": "Rede municipal, série confirmada nesta base. Valor de 2025 segue fora da vitrine até conferência oficial.",
+   "manchete": "Como está o IDEB dos anos iniciais?",
+   "icone": "bi-bar-chart",
+   "viz": {
+    "tipo": "medidor",
+    "valor": 6.4,
+    "max": 10,
+    "rotulo": "IDEB em escala de 0 a 10"
+   }
   },
   {
    "rotulo": "IDEB anos finais",
    "valor": "5,5 em 2021 e 5,4 em 2023",
-   "nota": "Rede municipal, série confirmada nesta base."
+   "nota": "Rede municipal, série confirmada nesta base.",
+   "manchete": "E o IDEB dos anos finais?",
+   "icone": "bi-bar-chart",
+   "viz": {
+    "tipo": "medidor",
+    "valor": 5.4,
+    "max": 10,
+    "rotulo": "IDEB em escala de 0 a 10"
+   }
   },
   {
    "rotulo": "Censo Escolar 2026",
    "valor": "matrícula bruta para FUNDEB",
-   "nota": "Portaria MEC 875, publicada em 23/12/2026. Sinopses e microdados completos têm cronograma próprio."
+   "nota": "Portaria MEC 875, publicada em 23/12/2026. Sinopses e microdados completos têm cronograma próprio.",
+   "manchete": "O que muda com o Censo Escolar de 2026?",
+   "icone": "bi-calendar3",
+   "principal": false
   },
   {
    "rotulo": "Analfabetismo de 15 anos ou mais por raça",
-   "valor": "negros 2,75 por cento, brancos 1,58 por cento",
-   "nota": "Censo 2022 por setor somado ao município: pessoas que não sabem ler e escrever. Qui-quadrado 153,5. É o indicador educacional por raça que o Censo permite hoje; desempenho por raça segue dependente do microdado do Censo Escolar e do SAEB."
+   "valor": "negros 2,75%, brancos 1,58%",
+   "nota": "Censo 2022 por setor somado ao município: pessoas que não sabem ler e escrever. Qui-quadrado 153,5. É o indicador educacional por raça que o Censo permite hoje; desempenho por raça segue dependente do microdado do Censo Escolar e do SAEB.",
+   "manchete": "Quem não sabe ler e escrever, por raça?",
+   "icone": "bi-book",
+   "viz": {
+    "tipo": "comparacao",
+    "a": [
+     "População negra",
+     2.75
+    ],
+    "b": [
+     "População branca",
+     1.58
+    ]
+   }
   }
  ],
  "secoes": [

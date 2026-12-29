@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.17 Beta'
+VERSAO = 'v1.18 Beta'
 DATA_VERSAO = '29/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.17-beta'
+ASSET_VERSAO = '1.18-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -173,7 +173,7 @@ RESUMOS = {
                 ['Rede municipal e CNES', 'Mortalidade, nascimentos e agravos', 'COVID com recorte datado', 'Acesso territorial quando houver coordenada validada']),
     'educacao': ('Educação em Guaratinguetá: escolas, matrícula do Censo Escolar 2026 para FUNDEB, IDEB, infraestrutura e acesso territorial com limitação declarada.',
                 ['Escolas municipais e rede completa pelo INEP', 'Matrícula bruta para FUNDEB', 'IDEB confirmado e lacuna de 2025', 'Desigualdade territorial sem chute']),
-    'racismo': ('Racismo estrutural em Guaratinguetá: mecanismos documentados de escravidão, abolição sem reparação, imigração seletiva, reclassificação censitária e distribuição atual de risco, saneamento e investimento, com teste de racismo ambiental de veredito aberto.',
+    'racismo': ('Desigualdades em Guaratinguetá: mecanismos documentados de escravidão, abolição sem reparação, imigração seletiva, reclassificação censitária e distribuição atual de risco, saneamento e investimento, com teste de racismo ambiental de veredito aberto.',
                 ['Escravidão cafeeira e abolição sem reparação', 'Censos e categorias: quem foi contado e quem foi apagado', 'Terra para quem: café, abolição e colônia do Piagui', 'Racismo ambiental como hipótese testável, com veredito declarado', 'Linha do tempo com fonte e grau de certeza']),
     'metodologia': ('Metodologia e fontes do Observatório de Guaratinguetá: como os dados são coletados e cruzados, limitações, governança e como citar.',
                     ['Fontes com data da última atualização', 'Limitações declaradas', 'Governança e canal de correção', 'Como citar (ABNT)']),

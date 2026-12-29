@@ -10,27 +10,93 @@
   {
    "rotulo": "Unidades municipais listadas",
    "valor": "27",
-   "nota": "8 UBS, 9 ESF, 1 Centro de Saúde, 1 CAPS, 1 AME de especialidades e 7 outras unidades. Lista deduplicada da Prefeitura."
+   "nota": "8 UBS, 9 ESF, 1 Centro de Saúde, 1 CAPS, 1 AME de especialidades e 7 outras unidades. Lista deduplicada da Prefeitura.",
+   "manchete": "Quantas unidades de saúde o município mantém?",
+   "icone": "bi-hospital",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "ESF",
+     "UBS",
+     "Outras",
+     "Centro de Saúde",
+     "CAPS",
+     "AME"
+    ],
+    "valores": [
+     9,
+     8,
+     7,
+     1,
+     1,
+     1
+    ],
+    "unidade": "unidades"
+   }
   },
   {
    "rotulo": "Com código CNES na página municipal",
    "valor": "25 de 27",
-   "nota": "Código permite cruzar com o CNES nacional. As demais exigem conferência cadastral."
+   "nota": "Código permite cruzar com o CNES nacional. As demais exigem conferência cadastral.",
+   "manchete": "Quantas já têm código nacional para cruzar os dados?",
+   "icone": "bi-patch-check",
+   "viz": {
+    "tipo": "proporcao",
+    "valor": 25,
+    "total": 27,
+    "rotulo": "unidades com código CNES"
+   }
   },
   {
    "rotulo": "COVID em 21/02/2022",
    "valor": "20.396 casos e 349 óbitos",
-   "nota": "Recorte histórico do painel municipal. Não é total final da pandemia."
+   "nota": "Recorte histórico do painel municipal. Não é total final da pandemia.",
+   "manchete": "O que a pandemia deixou registrado até fevereiro de 2022?",
+   "icone": "bi-virus",
+   "viz": {
+    "tipo": "proporcao",
+    "valor": 349,
+    "total": 20396,
+    "rotulo": "óbitos entre os casos registrados"
+   }
   },
   {
    "rotulo": "Doses COVID em recorte municipal",
    "valor": "257.349 doses",
-   "nota": "Divulgação da Prefeitura sem data final consolidada nesta página. Cobertura exige denominador etário datado."
+   "nota": "Divulgação da Prefeitura sem data final consolidada nesta página. Cobertura exige denominador etário datado.",
+   "manchete": "Quantas doses de vacina contra covid foram aplicadas?",
+   "icone": "bi-shield-plus",
+   "viz": {
+    "tipo": "barras",
+    "rotulos": [
+     "Doses aplicadas",
+     "Moradores contados em 2022"
+    ],
+    "valores": [
+     257349,
+     118044
+    ],
+    "unidade": ""
+   }
   },
   {
    "rotulo": "Esgoto em rede por raça do responsável",
-   "valor": "86,88 por cento (negros) e 90,12 por cento (brancos)",
-   "nota": "Censo 2022 por setor somado ao município, 41.822 domicílios por cor ou raça da pessoa responsável. Déficit sanitário racial medido, com qui-quadrado 102,4. Água em rede: 95,29 contra 95,80 por cento."
+   "valor": "86,88% (negros) e 90,12% (brancos)",
+   "nota": "Censo 2022 por setor somado ao município, 41.822 domicílios por cor ou raça da pessoa responsável. Déficit sanitário racial medido, com qui-quadrado 102,4. Água em rede: 95,29 contra 95,80 %.",
+   "manchete": "O saneamento também separa por raça?",
+   "icone": "bi-droplet-half",
+   "viz": {
+    "tipo": "comparacao",
+    "a": [
+     "Responsável negro",
+     86.88
+    ],
+    "b": [
+     "Responsável branco",
+     90.12
+    ],
+    "max": 100
+   }
   }
  ],
  "secoes": [

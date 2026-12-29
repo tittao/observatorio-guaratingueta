@@ -1,7 +1,7 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.17 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
- * v1.17: a página racismo.html se chama Desigualdades (o eixo analítico
+ * v1.18 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.18: a página racismo.html se chama Desigualdades (o eixo analítico
  * dela é o racismo estrutural, fundamentado no texto da página);
  * contexto do motor de indicadores passa a trazer também a frase de
  * contexto e a especificação do gráfico de cada cartão.
