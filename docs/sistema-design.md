@@ -1,0 +1,156 @@
+# Sistema de design do Observatório (v1.18)
+
+Documento normativo de diagramação. Vale para todas as páginas e para
+qualquer bloco novo. Foi escrito antes do código da v1.18, a pedido do
+autor, depois da reprovação da v1.17: mudar a cor do cartão não é
+redesign. Redesign é anatomia, hierarquia, ritmo e tamanho de gráfico.
+
+## 1. Princípios
+
+1. Cada bloco responde a uma pergunta do leitor. Se o bloco não
+   responde a pergunta nenhuma, ele sai ou vira detalhe recolhível.
+2. Número sem contexto é ruído. Todo número principal carrega, na
+   mesma tela e sem clique: o que ele mede, comparado a quê, e por
+   que importa para quem mora na cidade.
+3. Gráfico é parte do cartão, não enfeite da página. O gráfico mora
+   dentro do cartão do número que ele explica, com tamanho fixo e
+   proporcional à quantidade de dados que mostra.
+4. Cor de tema é parcimônia: uma cor por tema, usada no selo, no
+   número e na série principal do gráfico. O resto é neutro. Página
+   inteira pintada da cor do tema cansa e apaga a hierarquia.
+5. Texto longo se organiza, não se despeja. Lista com mais de seis
+   itens vira cartões compactos com busca, acordeão ou linha do
+   tempo. Tabela só para dado tabular de verdade, e sempre contida.
+6. O leitor médio lê a manchete e o número. O técnico abre o detalhe.
+   As duas camadas existem, nessa ordem.
+
+## 2. Anatomia única do cartão principal (cartao-v18)
+
+Todo cartão principal de indicador segue esta ordem, sem exceção:
+
+1. Cabeçalho: ícone do tema (Bootstrap Icons) e selo curto do tema,
+   em caixa alta, na cor do tema. Selo nomeia o tema, nunca o
+   conceito analítico interno. Exemplo: o tema da página racismo.html
+   se chama Desigualdades em selo, menu, título e metadado.
+2. Manchete: uma pergunta ou afirmação curta em linguagem comum
+   (até 90 caracteres). É a frase que o leitor retém.
+3. Número: o valor em destaque, com unidade e símbolo direto
+   (%, R$, mm). Formato brasileiro, tabular.
+4. Zona de visualização: altura fixa conforme a classe (ver seção
+   3). Contém gráfico de verdade: barras de comparação, rosca,
+   linha de série, barra de proporção ou medidor. Visualização
+   proporcional ao dado: comparação pede barras lado a lado na
+   mesma escala; parte de um todo pede rosca ou barra empilhada;
+   série temporal pede linha; fração de um total pede barra de
+   proporção com o total nomeado.
+5. Contexto: uma ou duas frases leigas. Diz o que o número significa
+   na prática e qual é a comparação que o torna legível.
+6. Rodapé do cartão: fonte e período, em corpo menor, separado por
+   linha tracejada. Detalhe técnico (fórmula, confiança, limitação)
+   em elemento recolhível, fechado por padrão.
+
+Cartão sem visualização só é permitido em dois casos: lacuna
+declarada (cartão tracejado, com a rota de fechamento) e nota de
+status sem número (vai para bloco de texto, não para a grade de
+cartões).
+
+## 3. Tamanhos de gráfico (classes fixas)
+
+- `grafico-mini` (120 px): dentro de cartão de grade, até 6 pontos
+  ou 4 barras.
+- `grafico` (190 px): cartão largo ou bloco de série principal.
+- `grafico-medio` (250 px): bloco editorial com texto ao lado.
+- `grafico-rosca` (240 px de altura, largura máxima de 320 px,
+  centralizado na sua coluna): rosca nunca ocupa sozinha um bloco
+  de largura total. Rosca vive em layout de duas colunas
+  (`layout-viz`): texto e barras de um lado, rosca do outro.
+- Barra de comparação em CSS (`barra-comp`): duas a quatro linhas,
+  mesma escala, valor ao fim da linha.
+- Barra de proporção: componente Progress do Bootstrap, com o total
+  nomeado no contexto (exemplo: 25 de 27 unidades).
+- Medidor: Progress do Bootstrap com máximo declarado na manchete
+  ou no contexto (exemplo: IDEB em escala de 0 a 10).
+
+Gráfico com menos de 3 pontos não vira linha: vira barras ou
+medidor. Gráfico nunca fica menor que a sua legenda.
+
+## 4. Escala tipográfica
+
+- h1: 1,65 rem, peso 750. Um por página.
+- h2 de seção: 1,15 rem, peso 700, com ícone do tema.
+- Manchete do cartão: 1,05 rem, peso 700.
+- Número do cartão: 1,9 rem, peso 800, cor do tema.
+- Número herói (painel de abertura): 3,2 rem.
+- Contexto: 0,95 rem, cor de texto secundária forte.
+- Fonte e detalhe: 0,8 rem, cor muted. Nada abaixo de 0,8 rem.
+
+## 5. Cores por tema
+
+A cor do tema vive na variável `--tema` (definida por
+`body[data-tema]`) e aparece em: selo, número, borda superior fina
+do cartão, série principal dos gráficos e links de seção. Fundos
+suaves (`--tema-suave`) só em selo e em faixa de destaque, nunca no
+cartão inteiro. Severidade (risco, alerta) tem paleta própria e
+não se mistura com a cor do tema.
+
+## 6. Tabelas e blocos longos
+
+- Tabela de até 6 linhas e 4 colunas pode viver aberta.
+- Tabela maior entra em `tabela-contida`: altura máxima de 420 px,
+  rolagem interna, cabeçalho fixo, zebra suave. A página não rola
+  quilômetros por causa de uma tabela.
+- Lista de estudos, referências ou itens com título e descrição
+  vira `lista-estudos`: busca no topo e cartões compactos de uma
+  linha de título, autoria, selo de recorte e uma frase de achado.
+- Sequência cronológica vira `linha-tempo`: trilho vertical, ano em
+  destaque na cor do tema, evento ao lado. Nunca tabela.
+- Texto corrido de seção: no máximo dois parágrafos abertos por
+  bloco. O resto vai para acordeão do Bootstrap ou detalhe técnico.
+
+## 7. Componentes do Bootstrap adotados
+
+O site já carrega Bootstrap 5.3 e Bootstrap Icons. A v1.18 passa a
+usar de fato, onde cada um ajuda:
+
+- Grade (`row`, `col-*`) e utilitários de espaçamento e flex
+  (`d-flex`, `gap-*`, `mt-*`, `mb-*`) em vez de CSS próprio
+  equivalente.
+- `card` como base estrutural dos cartões compactos de lista.
+- `progress` para proporção e medidor (seção 3).
+- `accordion` para blocos longos de perguntas, etapas e detalhes
+  que não precisam nascer abertos.
+- `badge` para selos de recorte e de estado, sempre com texto.
+- `list-group` para listas curtas de leitura rápida.
+- `table` com `table-striped` e `table-sm` dentro de
+  `tabela-contida` e de `table-responsive`.
+- `details` nativo continua apenas no detalhe técnico curto.
+
+## 8. Ritmo de página
+
+Ordem padrão de uma página temática:
+
+1. Título, subtítulo de uma frase e, quando houver, painel herói.
+2. Grade de cartões principais (a resposta rápida da página).
+3. Blocos editoriais com gráfico ao lado do texto (`layout-viz`).
+4. Mapa temático da página, quando o dado tem território.
+5. Séries e comparações completas.
+6. Listas longas organizadas (estudos, linha do tempo, cruzamentos).
+7. Indicadores para decidir, lacunas, fontes e detalhe técnico.
+
+Nenhuma seção nova entra no fim por padrão: ela entra na posição
+que esta ordem manda.
+
+## 9. Checklist de revisão de página
+
+Antes de fechar uma página, conferir no resultado renderizado:
+
+- [ ] Todo cartão principal tem ícone, manchete, número,
+      visualização, contexto e fonte.
+- [ ] Nenhum gráfico está pequeno demais para a sua legenda, nem
+      sozinho num bloco largo vazio.
+- [ ] Nenhuma tabela aberta passa de 6 linhas sem contenção.
+- [ ] Nenhum selo, menu ou título usa nome interno de conceito no
+      lugar do nome do tema.
+- [ ] A cor do tema aparece com parcimônia e a hierarquia se lê
+      em preto e branco.
+- [ ] Em 360 px de largura, nada estoura e nenhum gráfico some.
