@@ -1,6 +1,6 @@
 # Coletores autônomos
 
-Versão documentada: **v1.11 Beta, 28/12/2026**.
+Versão documentada: **v1.12 Beta, 28/12/2026**.
 
 A ferramenta se atualiza sozinha no GitHub Actions, sem depender de máquina
 local. Nenhum segredo de coleta: todas as fontes são públicas.

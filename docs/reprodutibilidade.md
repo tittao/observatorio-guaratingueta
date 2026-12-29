@@ -1,6 +1,6 @@
 # Reprodutibilidade — pacote congelado, hashes e DOI
 
-Versão documentada: **v1.11 Beta, 28/12/2026**. Autor: Cristoferson Vila Nova
+Versão documentada: **v1.12 Beta, 28/12/2026**. Autor: Cristoferson Vila Nova
 Fontes. Este documento diz como congelar uma versão do Observatório para
 citação acadêmica, gerar e conferir os hashes do pacote, rerodar a validação
 e — quando o autor decidir — registrar um DOI no Zenodo. **Nenhuma conta é

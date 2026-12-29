@@ -1,6 +1,6 @@
 # Licenças: código × dados
 
-Versão documentada: **v1.11 Beta, 28/12/2026**. Autor do software:
+Versão documentada: **v1.12 Beta, 28/12/2026**. Autor do software:
 Cristoferson Vila Nova Fontes.
 
 Este repositório mistura duas coisas com regimes diferentes. Não confunda:
@@ -102,7 +102,7 @@ período e data de acesso; ao citar um cruzamento ou indicador derivado, cite
 também o Observatório com a versão consultada. Exemplo de atribuição mínima
 numa republicação: "Chuva: ANA, estação 58204000, 2018–2026; previsão:
 Open-Meteo (CC BY 4.0); base cartográfica: © OpenStreetMap contributors
-(ODbL); cruzamento: Observatório de Guaratinguetá, v1.11 Beta".
+(ODbL); cruzamento: Observatório de Guaratinguetá, v1.12 Beta".
 
 ## Sem garantia sobre os dados
 

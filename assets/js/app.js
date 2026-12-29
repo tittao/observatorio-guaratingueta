@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.11 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.12 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.11 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.12 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -3055,8 +3055,12 @@ function dataABNT(hoje = new Date()) {
   return `${hoje.getDate()} ${meses[hoje.getMonth()]} ${hoje.getFullYear()}`;
 }
 async function paginaRelatorios() {
-  const [chuva, rios, reserv, alertas, clima, terr, cem, fontes, planosRel, ind] = await Promise.all(
-    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'cemaden', 'fontes', 'planos', 'indicadores'].map(dados));
+  const [chuva, rios, reserv, alertas, clima, terr, cem, fontes, planosRel, ind,
+    financas, saneamento, mobilidade, historia, areia, mottasD, piaguiD, ronyD,
+    barragensD, planoDiretor, inpeD, internetD, validacaoD, statusD] = await Promise.all(
+    ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'cemaden', 'fontes', 'planos', 'indicadores',
+     'financas', 'saneamento', 'mobilidade', 'historia-vale', 'areia', 'mottas', 'piagui', 'jardim-rony',
+     'barragens', 'plano-diretor', 'inpe', 'internet', 'validacao', 'status'].map(dados));
   let setorSel = new URLSearchParams(location.search).get('setor') || fontes.bairros_conhecidos[0].setor;
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const carimbo = () => `<div class="carimbo">Emitido em ${new Date().toLocaleString('pt-BR')} |
@@ -3098,6 +3102,83 @@ async function paginaRelatorios() {
      [`<i class="bi bi-exclamation-octagon"></i> Cota de extravasamento`, '582,14 m'],
      [`<i class="bi bi-arrows-expand"></i> Distância até o extravasamento`, `<strong>${nf(mot.distancia_extravasamento_m, 2)} m</strong>`],
      [`<i class="bi bi-bar-chart"></i> Percentil na série`, `${nf(mot.percentil_atual, 0)} (série curta, desde mai/2025; ${mot.atual.leituras} leituras no dia)`]]);
+
+  /* ===== Arquitetura de relatórios v1.12: 12 categorias =====
+     Cada relatório declara decisão apoiada, fórmula, fontes/período,
+     confiança e limitação. Texto por regra, sem IA. Os 10 relatórios
+     clássicos entram no catálogo; os novos são gerados dos snapshots
+     temáticos com tabelas de valores escalares e listas resumidas. */
+  const CATEGORIAS_REL = [
+    ['operacional','Operacional diário'],['hidrologico','Hidrológico'],
+    ['clima','Clima e extremos'],['territorio','Território e vulnerabilidade'],
+    ['saneamento','Saneamento e saúde ambiental'],['mobilidade','Mobilidade e segurança'],
+    ['financas','Finanças e gestão'],['historia','História e patrimônio'],
+    ['barragens','Barragens e pôlderes'],['areia','Areia e calha'],
+    ['social','Educação, saúde e social'],['transparencia','Transparência e dados abertos']];
+  const CATALOGO_REL = [
+    {id:'boletim',cat:'operacional',titulo:'Boletim técnico diário',decisao:'Manter, condicionar ou suspender frente sensível a chuva hoje',formula:'Motor único decisaoOperacional: avisos INMET vigentes + acumulados ANA/CEMADEN + solo saturado (>300 mm/30d ou >150 mm/15d)',fontes:'ANA 58204000, CEMADEN, INMET, SIBH, ONS; snapshot corrente',confianca:'Alta para medido; média para previsão guardada',limitacao:'Percentil não é cota oficial; previsão do snapshot pode estar defasada'},
+    {id:'cronograma-rel',cat:'operacional',titulo:'Aptidão por frente de trabalho',decisao:'Programar céu aberto, altura, terra, escavação e pavimentação na semana',formula:'Mesmo motor único aplicado à previsão por dia e frente; calor como triagem, sem IBUTG',fontes:'Open-Meteo/CPTEC, INMET, ANA; previsão corrente',confianca:'Média (modelo)',limitacao:'NR-15 exige IBUTG medido; aqui é triagem, não laudo'},
+    {id:'mensal',cat:'clima',titulo:'Relatório mensal de precipitação',decisao:'Comparar o mês com o normal e planejar drenagem e obra',formula:'% da normal = medido ANA ÷ normal modelado × 100; mês com <25 dias é parcial, sem percentual',fontes:'ANA 58204000 desde dez/2018; normais climate-data.org (modelo)',confianca:'Alta no medido; normal é referência modelada',limitacao:'2021/2022 incompletos; sem leitura nunca é zero'},
+    {id:'evento',cat:'clima',titulo:'Eventos extremos e desastres',decisao:'Priorizar pontos que já alagaram e dimensionar resposta',formula:'Ranking de chuvas diárias medidas × registros do Atlas, tabelas separadas',fontes:'ANA 2018–2026; Atlas de Desastres 2006–2024',confianca:'Alta no medido; registro de desastre é incompleto',limitacao:'Extremo sem registro não é extremo sem dano'},
+    {id:'validacao-rel',cat:'clima',titulo:'Validação dos semáforos e modelos',decisao:'Saber quanto confiar no alerta antes de agir',formula:'Hindcast POD/FAR/CSI, sensibilidade ±15%, ERA5×ANA viés/RMSE, correlação pré-branqueada',fontes:'validacao.json (ANA, CEMADEN, ERA5, ONS) 2019–2026',confianca:'Declarada por métrica, com intervalo',limitacao:'Poucos eventos avaliáveis; POD teto otimista, FAR teto pessimista'},
+    {id:'rios-rel',cat:'hidrologico',titulo:'Paraíba e afluentes hoje',decisao:'Vigiar margem, retorno de afluente e área baixa',formula:'Percentil da vazão/nivel na própria série; distância e taxa nos Mottas sem classe normativa',fontes:'ANA Paraíba/Piagui, SIBH 2D-067; série 2018–2026',confianca:'Alta no medido',limitacao:'Percentil é raridade estatística, não cota de inundação'},
+    {id:'reservatorios',cat:'hidrologico',titulo:'Reservatórios e defluência',decisao:'Antecipar base de vazão vinda de montante',formula:'Volume útil e defluência ONS; correlação pré-branqueada com defasagem 3–4 dias',fontes:'ONS Paraibuna, Santa Branca, Jaguari, Funil',confianca:'Média; r pré-branqueado 0,155',limitacao:'Montante é base, não gatilho diário; chuva local manda'},
+    {id:'ficha',cat:'territorio',titulo:'Ficha territorial do município',decisao:'Visão única para reunião, ofício e planejamento',formula:'Agregação dos snapshots temáticos sem média entre fontes divergentes',fontes:'IBGE, SEADE, MapBiomas, FBDS, planos municipais',confianca:'Variável por tema, declarada',limitacao:'Recortes e anos diferentes lado a lado'},
+    {id:'ficha-v2',cat:'territorio',titulo:'Ficha territorial v2 (UCs, ottobacias, IQA)',decisao:'Licenciamento, restauração e fiscalização territorial',formula:'Cruzamento espacial UC/APP/ottobacia × qualidade e estações',fontes:'CNUC/MMA, ANA ottobacias, CETESB, DataGEO',confianca:'Média-alta',limitacao:'Sem shapefile oficial de zoneamento legal'},
+    {id:'boletim-bairro',cat:'territorio',titulo:'Boletim do bairro (setor censitário)',decisao:'Vistoria e priorização por bairro/setor',formula:'Setor × risco IG × equipamentos, centroide declarado',fontes:'Censo 2022, IPT/CPRM, equipamentos georreferenciados',confianca:'Média (MAUP do centroide)',limitacao:'Setor grande não é bairro; população do setor não é população exposta'},
+    {id:'plano-diretor-rel',cat:'territorio',titulo:'Plano Diretor e prazos vencidos',decisao:'Cobrar leis complementares e orientar ocupação',formula:'Prazos do art. 289 da LC 56/2022 contados da vigência',fontes:'LC 56/2022 e mapas anexos da Câmara',confianca:'Alta no texto legal',limitacao:'Anexo VI é divisão geográfica, não zoneamento legal'},
+    {id:'saneamento-rel',cat:'saneamento',titulo:'Água, esgoto, resíduos e drenagem',decisao:'Priorizar investimento em tratamento e perdas',formula:'Indicadores SINISA diretos; divergência SAEG declarada, sem média',fontes:'SINISA 2024, SAEG, Censo 2022',confianca:'Alta no declarado; perdas divergem entre fontes',limitacao:'Tratamento é % do coletado, não do gerado, quando assim rotulado'},
+    {id:'qualidade-agua',cat:'saneamento',titulo:'Qualidade da água anual',decisao:'Proteger captação e uso do rio',formula:'IQA/IAP CETESB e séries SAEG por ponto e período',fontes:'CETESB, SAEG',confianca:'Média; pontos e frequência limitados',limitacao:'Sem monitoramento contínuo de todos os afluentes'},
+    {id:'mobilidade-rel',cat:'mobilidade',titulo:'Frota, combustível e pressão viária',decisao:'Planejar via, transporte e fiscalização',formula:'Frota SENATRAN ÷ população estimada; preço ANP × IPCA; km OSM como piso',fontes:'SENATRAN, ANP, IBGE, OSM, SSP-SP',confianca:'Média',limitacao:'Malha OSM voluntária incompleta; Dutra distorce litros/veículo'},
+    {id:'seguranca-rel',cat:'mobilidade',titulo:'Segurança pública registrada',decisao:'Priorizar iluminação, via e presença do Estado',formula:'Ocorrências SSP-SP por tipo e ano, sem taxa inventada sem denominador',fontes:'SSP-SP 2001–2025, IBGE',confianca:'Média (subnotificação)',limitacao:'Registro não é incidência total'},
+    {id:'financas-rel',cat:'financas',titulo:'Finanças municipais (Siconfi/BCB/IBGE)',decisao:'Planejar obra e contrato dentro do orçamento real',formula:'RREO/RGF/DCA Siconfi; pessoal % da RCL; IPCA/Selic BCB',fontes:'Siconfi, BCB, IBGE/SIDRA',confianca:'Alta no declarado',limitacao:'RCL ajustada e resultados primário/nominal em lacuna declarada'},
+    {id:'historia-rel',cat:'historia',titulo:'O Vale que foi desenhado (síntese)',decisao:'Entender por que a várzea alaga onde alaga',formula:'Planejado × executado do sistema SVP/DAEE; linha do tempo documentada',fontes:'historia-vale.json, DAEE, legislação, estudos citados',confianca:'Alta no documentado; interpretação rotulada',limitacao:'Sem missão holandesa comprovada; arquivos DNOS por pôlder em lacuna'},
+    {id:'mottas-rel',cat:'barragens',titulo:'Barragem dos Mottas',decisao:'Vigilância, PAM/PAE e comunicação de risco',formula:'Distância bruta à cota SIBH de extravasamento + taxa de elevação; sem classe por metro fixo',fontes:'SIBH 2D-067, PSB 2022 (síntese citada), SNISB',confianca:'Média; datum diverge 5,04 m do PSB',limitacao:'Régua local × cota sem conversão; mancha C1 é cenário hipotético'},
+    {id:'piagui-rel',cat:'barragens',titulo:'Piagui, pôlder e arroz',decisao:'Proteger produção e outorga coletiva',formula:'Produção PAM/IBGE e participação estadual; áreas por recorte sem misturar',fontes:'IBGE PAM, CATI/CDRS, SNISB, Coopavalpa',confianca:'Alta na produção; área diverge por recorte',limitacao:'CRI/DPA e mancha do Piagui não localizados'},
+    {id:'rony-rel',cat:'barragens',titulo:'Jardim Rony e bombas de drenagem',decisao:'Operar bomba, cobrar convênio e reforçar ponto crítico',formula:'Inventário de bombas × pendências e prazos; histórico 1973–1974–2002',fontes:'Decretos 2.914/1973 e 1.426/1974, convênio DAEE 1997, relatório de drenagem 2026',confianca:'Alta no documentado',limitacao:'Capacidade atual e limiar de acionamento em lacuna'},
+    {id:'barragens-rel',cat:'barragens',titulo:'Inventário SNISB das barragens',decisao:'Fiscalizar cadastro e priorizar inspeção',formula:'Contagem por CRI/DPA/uso/completude, anomalia flaggeada',fontes:'SNISB/ANA dados abertos',confianca:'Média (cadastro)',limitacao:'Uso cadastral pode não descrever função real, caso Piagui'},
+    {id:'areia-rel',cat:'areia',titulo:'Extração de areia e calha do Paraíba',decisao:'Fiscalizar cava, margem e recuperação',formula:'Área de lagos/cavas por ano e município; título ≠ cava ≠ licença',fontes:'areia.json, CETESB, ANM, estudos citados',confianca:'Média; Guaratinguetá fora de tabela é lacuna',limitacao:'Mecanismo físico separado de evidência local medida'},
+    {id:'restauracao',cat:'saneamento',titulo:'Restauração florestal e mata',decisao:'Priorizar APP, nascente e corredor',formula:'Cobertura por método/ano, passivo APP e potencial ACEVP',fontes:'MapBiomas, Inventário Florestal, ACEVP, PMMA',confianca:'Média-alta por método declarado',limitacao:'Métodos divergem; PMMA sem meta numérica'},
+    {id:'indicadores',cat:'social',titulo:'Indicadores municipais e cruzamentos',decisao:'Política social cruzada com risco territorial',formula:'Equipamentos × polígono de risco; contadores com denominador na tela',fontes:'INEP, CNES, SUAS, SSP-SP, IBGE, IPVS/SEADE',confianca:'Variável, declarada por tema',limitacao:'Equipamento sem coordenada pública não entra no cruzamento'},
+    {id:'internet-rel',cat:'social',titulo:'Conectividade e inclusão digital',decisao:'Levar serviço digital e alerta a quem está fora',formula:'Cobertura ANATEL ponderada por moradores/domicílios da mesma base',fontes:'ANATEL, Censo 2022',confianca:'Média-alta',limitacao:'Cobertura declarada não é qualidade medida no domicílio'},
+    {id:'inpe-rel',cat:'clima',titulo:'INPE: desmate, fogo e ar',decisao:'Fiscalizar supressão e preparar estiagem',formula:'PRODES área/ano, focos por satélite e episódio, SISAM snapshot',fontes:'INPE PRODES/BDQueimadas/SISAM/CPTEC',confianca:'Média; satélite subconta fogo pequeno',limitacao:'DETER municipal é lacuna estrutural declarada'},
+    {id:'transparencia-rel',cat:'transparencia',titulo:'Fontes, coletas e reprodutibilidade',decisao:'Auditar a ferramenta e reutilizar os dados',formula:'Carimbo por fonte (última coleta OK), versão, hashes e licenças',fontes:'status.json, indice-dados.json, CITATION.cff, DATA_LICENSE.md',confianca:'Alta no carimbo; coleta velha aparece como velha',limitacao:'Carimbo congelado é sinal de automação parada, não de dado novo'},
+  ];
+  const metaRel = id => CATALOGO_REL.find(r => r.id === id);
+  const blocoMetaRel = id => { const m = metaRel(id); if (!m) return '';
+    return `<section class="rel-meta"><h2>Ficha do relatório</h2>${tabela(['Campo','Conteúdo'],
+      [['Categoria', esc((CATEGORIAS_REL.find(c=>c[0]===m.cat)||[])[1]||m.cat)],
+       ['Decisão apoiada', esc(m.decisao)],['Fórmula / regra', esc(m.formula)],
+       ['Fontes e período', esc(m.fontes)],['Nível de confiança', esc(m.confianca)],
+       ['Limitação', esc(m.limitacao)],
+       ['Como citar', `FONTES, Cristoferson Vila Nova. ${esc(m.titulo)}. In: Observatório de Guaratinguetá, ${VERSAO}, ${VERSAO_DATA}. Disponível em: https://tittao.github.io/observatorio-guaratingueta/relatorios.html. Acesso em: ${dataABNT()}.`]])}</section>`; };
+  const fmtVal = v => v === null || v === undefined ? '— (sem dado)'
+    : typeof v === 'number' ? nf(v, Number.isInteger(v) ? 0 : 2)
+    : typeof v === 'boolean' ? (v ? 'sim' : 'não') : esc(String(v).slice(0, 220));
+  const tabelaEscalares = (titulo, obj, max = 24) => {
+    const linhas = Object.entries(obj || {}).filter(([,v]) => ['number','string','boolean'].includes(typeof v))
+      .slice(0, max).map(([k,v]) => [esc(k.replace(/_/g,' ')), fmtVal(v)]);
+    return linhas.length ? secaoRel('bi-table', titulo, tabela(['Indicador','Valor'], linhas)) : ''; };
+  const tabelaLista = (titulo, lista, max = 15) => {
+    if (!Array.isArray(lista) || !lista.length) return '';
+    const linhas = lista.slice(0, max).map(x => typeof x === 'object'
+      ? [esc(String(x.titulo||x.nome||x.tema||x.ano||x.data||Object.values(x)[0]||'').slice(0,120)),
+         esc(Object.entries(x).filter(([,v])=>['number','string','boolean'].includes(typeof v)).slice(0,4)
+           .map(([k,v])=>`${k.replace(/_/g,' ')}: ${v}`).join(' · ').slice(0,260))]
+      : [esc(String(x).slice(0,160)), '']);
+    return secaoRel('bi-list-ul', titulo, tabela(['Item','Detalhe'], linhas)); };
+  const relGenerico = (id, intro, corpo) => () => `<h2>${esc(metaRel(id).titulo)}</h2>
+    ${blocoRel('bi-info-circle','Como ler este relatório', esc(intro))}${corpo()}
+    ${blocoRel('bi-exclamation-circle','Limitações', esc(metaRel(id).limitacao))}${refs()}${carimbo()}`;
+  const carimbosFontes = () => {
+    const fontesStatus = statusD?.fontes || {};
+    const linhas = Object.entries(fontesStatus).slice(0, 40).map(([k,v]) =>
+      [esc(k), esc(v.status||'—'), v.ultima_coleta_ok ? dataHoraBR(v.ultima_coleta_ok) : '— sem coleta OK registrada',
+       esc(String(v.detalhe||v.erro||'').slice(0,140))]);
+    return linhas.length ? secaoRel('bi-clock-history','Carimbo por fonte (última coleta OK)',
+      tabela(['Fonte','Status','Última coleta OK','Detalhe'], linhas)
+      + '<p class="small text-muted">Carimbo velho é mostrado como velho: automação parada não vira dado novo. Cadência declarada na Metodologia.</p>') : ''; };
+
   const relatorios = {
     boletim: () => { const [nivel, texto] = aptidao();
       const clsApt = nivel === 'Restrita' ? 'rel-bloco rel-bloco-vermelho'
@@ -3518,43 +3599,108 @@ async function paginaRelatorios() {
             : [l.lacuna.lacuna || l.lacuna.descricao || '', l.lacuna.rota || ''].filter(Boolean).join(' Rota: '))])))}
       ${refs()}${carimbo()}`; }
   };
+
+  Object.assign(relatorios, {
+    'cronograma-rel': relGenerico('cronograma-rel','Aptidão resumida pelo mesmo motor do boletim diário; detalhe por frente e dia está no Cronograma operacional.', () =>
+      tabelaAlertas() + tabelaPrevisaoGuardada()),
+    'validacao-rel': relGenerico('validacao-rel','Quanto o alerta acerta, quanto erra e quanto o modelo desvia do medido, em linguagem comum antes do número.', () =>
+      tabelaLista('Conclusões da validação', validacaoD.conclusoes) +
+      tabelaEscalares('Hindcast do semáforo', validacaoD.hindcast_semaforo) +
+      tabelaEscalares('ERA5 × ANA (diário)', validacaoD.era5_x_ana?.diario) +
+      tabelaEscalares('Open-Meteo × ANA', validacaoD.openmeteo_x_ana)),
+    'rios-rel': relGenerico('rios-rel','Rio alto ou baixo para o próprio histórico; percentil é raridade, não cota de inundação.', () =>
+      tabelaEscalares('Rio Paraíba (atual)', par.atual) + tabelaMottas()),
+    'plano-diretor-rel': relGenerico('plano-diretor-rel','O que a lei manda, o que venceu e o que falta regulamentar.', () =>
+      tabelaEscalares('Lei', planoDiretor.lei) + tabelaLista('Prazos do art. 289', planoDiretor.prazos_art289) +
+      tabelaLista('Macrozonas', planoDiretor.macrozonas) + tabelaLista('Zonas urbanas', planoDiretor.zonas_urbanas)),
+    'saneamento-rel': relGenerico('saneamento-rel','Água chega, esgoto coletado nem sempre é tratado; divergência entre fontes aparece lado a lado.', () =>
+      tabelaEscalares('Água (SINISA)', saneamento.agua) + tabelaEscalares('Esgoto (SINISA)', saneamento.esgoto) +
+      tabelaEscalares('Resíduos', saneamento.residuos) + tabelaEscalares('Drenagem', saneamento.drenagem) +
+      tabelaLista('Lacunas', saneamento.lacunas)),
+    'mobilidade-rel': relGenerico('mobilidade-rel','Quantos veículos, quanto custa rodar e onde a pressão viária aperta.', () =>
+      tabelaEscalares('Frota', mobilidade.frota) + tabelaEscalares('Município e malha', mobilidade.municipio) +
+      tabelaLista('Cruzamentos', mobilidade.cruzamentos) + tabelaLista('Lacunas', mobilidade.lacunas)),
+    'seguranca-rel': relGenerico('seguranca-rel','Ocorrência registrada não é tudo que acontece; serve para priorizar, não para rotular bairro.', () =>
+      tabelaLista('Temas e cruzamentos de segurança nos indicadores', ind.lacunas?.filter(l=>/segur/i.test(l.tema||'')))),
+    'financas-rel': relGenerico('financas-rel','Receita, despesa, pessoal e dívida do município, com inflação e juros de fundo.', () =>
+      tabelaEscalares('RREO', financas.rreo) + tabelaEscalares('RGF pessoal', financas.rgf?.pessoal_lrf) +
+      tabelaEscalares('RGF dívida', financas.rgf?.divida_lrf) + tabelaEscalares('DCA', financas.dca) +
+      tabelaEscalares('BCB', financas.bcb)),
+    'historia-rel': relGenerico('historia-rel','A várzea foi desenhada por um projeto de Estado; entender isso explica a enchente de hoje.', () =>
+      `<p class="leitura">${esc(historia.leitura||'')}</p>` + tabelaLista('Números do sistema', historia.numeros) +
+      tabelaLista('Mito × fato', historia.mito_fato) + tabelaLista('Dois destinos: Piagui × Jardim Rony', historia.dois_destinos) +
+      tabelaLista('Lacunas e rota', historia.lacunas)),
+    'mottas-rel': relGenerico('mottas-rel','Barragem de amortecimento normalmente vazia; distância bruta e taxa, sem classe inventada sobre datum divergente.', () =>
+      tabelaMottas() + tabelaEscalares('Identificação', mottasD.identificacao) +
+      tabelaEscalares('Hidrologia', mottasD.hidrologia) + tabelaLista('Lacunas', mottasD.lacunas)),
+    'piagui-rel': relGenerico('piagui-rel','Último pôlder paulista sustentando o maior arroz municipal do estado.', () =>
+      tabelaEscalares('Pôlder', piaguiD.polder) + tabelaEscalares('Barragem', piaguiD.barragem) +
+      tabelaLista('Indicadores', piaguiD.indicadores)),
+    'rony-rel': relGenerico('rony-rel','Bairro loteado sob proteção prometida; bomba, dique e convênio vencido decidem a cheia.', () =>
+      `<p class="leitura">${esc(ronyD.leitura||'')}</p>` + tabelaEscalares('Sistema', ronyD.sistema) +
+      tabelaLista('Histórico', ronyD.historico) + tabelaLista('Lacunas', ronyD.lacunas)),
+    'barragens-rel': relGenerico('barragens-rel','Cadastro não é inspeção; anomalia flaggeada pede conferência, não conclusão.', () =>
+      tabelaEscalares('Resumo SNISB', barragensD.resumo) + tabelaLista('Barragens cadastradas', barragensD.barragens)),
+    'areia-rel': relGenerico('areia-rel','Cava, título e licença são coisas diferentes; efeito na calha separa mecanismo de evidência local.', () =>
+      `<p class="leitura">${esc(areia.leitura||'')}</p>` + tabelaLista('Números', areia.numeros) +
+      tabelaLista('Cruzamentos', areia.cruzamentos) + tabelaLista('Lacunas', areia.lacunas)),
+    'internet-rel': relGenerico('internet-rel','Cobertura declarada ponderada por quem mora; qualidade no domicílio é outra medição.', () =>
+      tabelaEscalares('Cobertura móvel', internetD.cobertura_movel) +
+      tabelaEscalares('Banda larga fixa', internetD.banda_larga_fixa)),
+    'inpe-rel': relGenerico('inpe-rel','Satélite enxerga o grande e subconta o pequeno; ausência de foco não é ausência de fogo.', () =>
+      tabelaEscalares('PRODES', inpeD.prodes) + tabelaEscalares('BDQueimadas', inpeD.bdqueimadas) +
+      tabelaEscalares('DETER (lacuna)', inpeD.deter)),
+    'transparencia-rel': relGenerico('transparencia-rel','Como auditar esta ferramenta: versão, carimbo por fonte, licenças e reprodução.', () =>
+      carimbosFontes() + tabelaLista('Conclusões de validação', validacaoD.conclusoes)),
+  });
+
   $('#conteudo').innerHTML = `
     <h1>Central de relatórios</h1>
-    <p class="subtitulo nao-imprimir">Relatórios técnicos gerados dos snapshots, com tabelas, gráfico, conclusão, limitações, referências ABNT e carimbo.
-    Imprimir gera o PDF pela caixa do navegador.</p>
+    <p class="subtitulo nao-imprimir">Uma enciclopédia de dados de Guaratinguetá em relatórios: ${CATALOGO_REL.length} relatórios em ${CATEGORIAS_REL.length} categorias, gerados dos snapshots por regra, sem IA. Cada um declara decisão apoiada, fórmula, fontes e período, confiança e limitação, em linguagem comum antes do número. Imprimir gera o PDF pela caixa do navegador.</p>
+    <div class="row g-2 nao-imprimir mb-2">
+      <div class="col-md-5"><label class="form-label" for="busca-relatorio">Buscar relatório</label>
+        <input id="busca-relatorio" class="form-control" placeholder="Ex.: areia, finanças, bomba, chuva…"></div>
+      <div class="col-md-4"><label class="form-label" for="categoria-relatorio">Categoria</label>
+        <select id="categoria-relatorio" class="form-select"><option value="">Todas as categorias</option>
+        ${CATEGORIAS_REL.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></div>
+      <div class="col-md-3"><label class="form-label" for="responsavel">Responsável (opcional)</label>
+        <input id="responsavel" class="form-control" placeholder="Nome do servidor"></div>
+    </div>
+    <div class="rel-catalogo nao-imprimir mb-3" id="catalogo-relatorios" role="listbox" aria-label="Catálogo de relatórios"></div>
     <div class="row g-2 nao-imprimir mb-3">
-      <div class="col-md-5"><label class="form-label">Tipo de relatório</label>
-        <select id="tipo-relatorio" class="form-select">
-          <option value="boletim">Boletim técnico diário</option>
-          <option value="mensal">Relatório mensal de precipitação</option>
-          <option value="evento">Relatório de eventos extremos e desastres</option>
-          <option value="ficha">Ficha territorial do município</option>
-          <option value="reservatorios">Reservatórios e defluência</option>
-          <option value="boletim-bairro">Boletim do bairro (setor censitário)</option>
-          <option value="restauracao">Relatório de restauração florestal</option>
-          <option value="qualidade-agua">Relatório anual de qualidade da água</option>
-          <option value="ficha-v2">Ficha territorial v2 (UCs, FCU, ottobacias, IQA, estações)</option>
-          <option value="indicadores">Relatório de indicadores municipais</option>
-        </select></div>
       <div class="col-md-5" id="campo-setor" style="display:none"><label class="form-label" for="setor-relatorio">Setor do boletim do bairro</label>
         <select id="setor-relatorio" class="form-select">
           ${fontes.bairros_conhecidos.map(b => `<option value="${esc(b.setor)}">${esc(b.nome)} — setor ${esc(b.setor.slice(-4))}</option>`).join('')}
           ${fontes.setores.lista.map(s => `<option value="${esc(s.setor)}">Setor ${esc(s.setor.slice(-4))} — ${ni(s.moradores)} moradores</option>`).join('')}
         </select></div>
-      <div class="col-md-5"><label class="form-label">Responsável (opcional)</label>
-        <input id="responsavel" class="form-control" placeholder="Nome do servidor"></div>
-      <div class="col-md-2 d-flex align-items-end gap-2">
+      <div class="col-md-4 d-flex align-items-end gap-2">
         <button class="btn btn-primary" id="btn-imprimir">Imprimir / PDF</button>
         <button class="btn btn-outline-secondary" id="btn-copiar">Copiar texto</button></div>
     </div>
     <div class="relatorio" id="relatorio"></div>`;
+  let tipoAtual = new URLSearchParams(location.search).has('setor') ? 'boletim-bairro'
+    : (metaRel(new URLSearchParams(location.search).get('tipo'))?.id || 'boletim');
+  function desenharCatalogo() {
+    const busca = ($('#busca-relatorio').value || '').toLowerCase();
+    const cat = $('#categoria-relatorio').value;
+    const itens = CATALOGO_REL.filter(r => (!cat || r.cat === cat) &&
+      (!busca || (r.titulo+' '+r.decisao+' '+r.fontes).toLowerCase().includes(busca)));
+    $('#catalogo-relatorios').innerHTML = itens.length ? itens.map(r =>
+      `<button type="button" class="rel-card ${r.id===tipoAtual?'ativo':''}" data-rel="${r.id}" role="option" aria-selected="${r.id===tipoAtual}">
+       <span class="cat">${esc((CATEGORIAS_REL.find(c=>c[0]===r.cat)||[])[1]||r.cat)}</span>
+       <strong class="d-block">${esc(r.titulo)}</strong><span class="small text-muted">${esc(r.decisao)}</span></button>`).join('')
+      : '<p class="text-muted">Nenhum relatório com esse filtro.</p>';
+    document.querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => { tipoAtual = b.dataset.rel; render(); }));
+  }
   function render() {
-    const tipo = $('#tipo-relatorio').value;
+    const tipo = tipoAtual;
     const resp = $('#responsavel').value.trim();
     document.getElementById('campo-setor').style.display = tipo === 'boletim-bairro' ? '' : 'none';
+    desenharCatalogo();
     $('#relatorio').innerHTML = '<img class="logo-relatorio" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá">'
       + faixaDefasagem(alertas.meta, 36, 'os dados deste relatório')
-      + (resp ? `<p class="text-muted">Responsável: ${esc(resp)}</p>` : '') + relatorios[tipo]();
+      + (resp ? `<p class="text-muted">Responsável: ${esc(resp)}</p>` : '')
+      + blocoMetaRel(tipo) + relatorios[tipo]() + carimbosFontes();
     if (tipo === 'mensal') { const ult = chuva.meses.slice(-12);
       grafico('g-rel-mensal', 'bar', ult.map(m => `${(MESES[m.mes - 1] || '—')}/${String(m.ano).slice(2)}`),
         [barra('Medido', ult.map(m => m.total_mm), CORES.azul), linha('Normal', ult.map(m => m.normal_mm), CORES.vermelho)], {unidade: 'mm'}); }
@@ -3564,8 +3710,9 @@ async function paginaRelatorios() {
         linha(reserv.reservatorios[n].nome, reserv.reservatorios[n].serie_mensal.slice(-60).map(x => x[1]),
           [CORES.azul, CORES.verde, CORES.ambar, CORES.cinza][i])), {unidade: '%'}); }
   }
-  if (setorSel) { $('#setor-relatorio').value = setorSel; $('#tipo-relatorio').value = new URLSearchParams(location.search).has('setor') ? 'boletim-bairro' : $('#tipo-relatorio').value; }
-  $('#tipo-relatorio').addEventListener('change', render);
+  if (setorSel) { $('#setor-relatorio').value = setorSel; }
+  $('#busca-relatorio').addEventListener('input', desenharCatalogo);
+  $('#categoria-relatorio').addEventListener('change', desenharCatalogo);
   $('#setor-relatorio').addEventListener('change', ev => { setorSel = ev.target.value; render(); });
   $('#responsavel').addEventListener('input', render);
   $('#btn-imprimir').addEventListener('click', () => window.print());

@@ -300,3 +300,12 @@ footer.rodape .rodape-versao strong{background:var(--petroleo);color:#fff;
 .grupo-camadas summary::after{content:"▸";float:right;color:var(--muted)}
 .grupo-camadas[open] summary::after{content:"▾"}
 .grupo-camadas .camada{margin-left:.4rem}
+
+.versao-header{font-size:.72rem;font-weight:600;color:var(--muted,#5a6b72);border:1px solid var(--borda,#d8e0e3);border-radius:999px;padding:.12rem .5rem;white-space:nowrap;background:rgba(255,255,255,.65)}
+@media(max-width:575px){.versao-header{font-size:.65rem;padding:.08rem .4rem}}
+.rel-catalogo{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem}
+.rel-card{text-align:left;border:1px solid var(--borda);border-radius:.75rem;padding:.85rem;background:#fff;cursor:pointer}
+.rel-card:hover,.rel-card.ativo{border-color:var(--petroleo);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.rel-card .cat{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--petroleo);font-weight:700}
+.rel-meta{border:1px solid var(--borda);border-radius:.75rem;padding:.85rem;margin:1rem 0;background:#f7fafb}
+@media print{.rel-catalogo,.nao-imprimir{display:none!important}}

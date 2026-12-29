@@ -57,6 +57,8 @@ DESCRICOES_ARQUIVO = {
     'data/plano-diretor.json': 'Plano Diretor LC 56/2022: macrozonas, zonas, diretrizes e prazos do art. 289.',
     'data/mobilidade.json': 'Frota SENATRAN e preços/vendas de combustível ANP, com cruzamentos.',
     'data/internet.json': 'Cobertura de internet e telefonia móvel ANATEL por tecnologia.',
+    'data/areia.json': 'Extração de areia Roseira–Guaratinguetá: cavas, licenciamento CETESB/ANM e efeitos na calha.',
+    'data/historia-vale.json': 'História do SVP/DAEE, pôlderes e retificação do Paraíba, linha do tempo 1892–2026.',
     'data/inpe.json': 'INPE: PRODES/DETER, BDQueimadas, SISAM, Brazil Data Cube e CPTEC sazonal.',
     'data/financas.json': 'Finanças e índices gerados do histórico: Siconfi (receita, despesa, pessoal, dívida), BCB IPCA/Selic e IBGE população/PIB.',
     'data/validacao.json': 'Validação metodológica: QC pluviométrico, hindcast do semáforo (POD/FAR/CSI), ERA5/Open-Meteo × ANA e correlação montante pré-branqueada.',

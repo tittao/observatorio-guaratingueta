@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.11 Beta'
+VERSAO = 'v1.12 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.11-beta'
+ASSET_VERSAO = '1.12-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -148,8 +148,8 @@ RESUMOS = {
                   ['Triagem de exposição', 'Premissas e fórmula na tela', 'Sem modelo hidráulico: limitação declarada']),
     'cronograma': ('Cronograma operacional de Guaratinguetá: clima por frente de trabalho — céu aberto, altura, terra, escavação, pavimentação e drenagem.',
                    ['Previsão por frente de trabalho', 'Impacto do clima em cada frente', 'Segurança do trabalho (NRs)']),
-    'relatorios': ('Central de Relatórios do Observatório de Guaratinguetá: relatórios para leigos com tabelas, conclusão, limitações e referências ABNT.',
-                   ['Relatórios por tema e bairro', 'Tabelas e conclusão em linguagem comum', 'Limitações e referências ABNT']),
+    'relatorios': ('Central de Relatórios do Observatório de Guaratinguetá: 12 categorias e mais de 20 relatórios para leigos, cada um com decisão apoiada, fórmula, fontes, confiança, limitação e referências ABNT.',
+                   ['12 categorias: operacional, hidrologia, clima, território, saneamento, mobilidade, finanças, história, barragens, areia, social e transparência', 'Busca e filtro por categoria', 'Decisão, fórmula, confiança e limitação em cada relatório', 'Print/PDF e citação ABNT']),
     'dados-brutos': ('Baixar dados brutos do Observatório de Guaratinguetá: JSON e GeoJSON públicos com formato, tamanho, data, fonte e licença.',
                      ['Snapshots data/*.json', 'Séries históricas completas', 'Camadas data/geografia/*.geojson', 'Registro de fontes e status das coletas']),
     'ia': ('Pergunte aos dados do Observatório de Guaratinguetá: chat de IA sobre a base pública, citando fonte, período e limitação de cada resposta.',
@@ -177,12 +177,19 @@ def resumo_estatico_html(slug, titulo):
             f'<h2>{esc(titulo)} — Observatório de Guaratinguetá</h2>'
             f'<p>{esc(descricao)}</p>'
             f'<p><strong>Principais temas desta página:</strong></p><ul>{itens}</ul>'
+            f'<p><strong>Como ler, mesmo sem JavaScript:</strong> cada indicador '
+            f'desta ferramenta declara a decisão que apoia, a fórmula, as fontes '
+            f'e o período, o nível de confiança e a limitação. Sem leitura não é '
+            f'zero; medição não é modelo; percentil não é cota de alerta; estudo '
+            f'acadêmico é rotulado como estudo, separado de dado oficial.</p>'
             f'<p><strong>Conteúdo dinâmico:</strong> os valores, gráficos e mapas '
             f'desta página são carregados no navegador a partir de arquivos de '
             f'dados públicos (data/*.json) e exigem JavaScript. Sem JavaScript, '
-            f'veja o <a href="dados-brutos.html">download dos dados brutos</a>, a '
-            f'<a href="metodologia.html">metodologia e as fontes</a> e o '
-            f'<a href="manual-ia.md">manual de interpretação</a>. '
+            f'veja a <a href="relatorios.html">Central de Relatórios</a> por '
+            f'categoria, o <a href="dados-brutos.html">download dos dados brutos</a>, '
+            f'a <a href="metodologia.html">metodologia, fontes, limitações e como '
+            f'citar</a>, o <a href="manual-ia.md">manual de interpretação</a> e o '
+            f'<a href="llms.txt">llms.txt</a>. '
             f'Versão {VERSAO}, {DATA_VERSAO}. Licença MIT.</p>'
             f'</section></noscript>')
 
@@ -317,7 +324,7 @@ def pagina_html(slug, arquivo, titulo):
 <body data-pagina="{slug}">
 <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
 <nav class="navbar navbar-expand-lg navbar-obs"><div class="container-fluid">
-<a class="navbar-brand" href="index.html"><img class="logo-header" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá"></a>
+<a class="navbar-brand d-flex align-items-center gap-2" href="index.html"><img class="logo-header" src="assets/img/logo.svg" alt="Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá"><span class="versao-header" title="Versão da ferramenta, de {DATA_VERSAO}">{VERSAO}</span></a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
 <div class="collapse navbar-collapse" id="menu"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">{menu_html()}</ul></div></div></nav>
 <!-- h1 único da casca enquanto carrega; o app.js substitui o #conteudo

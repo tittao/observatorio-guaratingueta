@@ -46,7 +46,7 @@ enxerga o que a página contém; os valores são carregados de `data/*.json`.
   [Extração de areia](extracao-areia.html) (cavas Roseira–Guaratinguetá, CETESB/ANM, calha),
   [Alertas e Desastres](alertas.html), [Território](territorio.html),
   [Água da cidade](agua-da-cidade.html), [Mapas](mapas.html),
-  [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html) (âncoras `#limitacoes`, `#como-citar` e `#governanca`).
+  [Relatórios](relatorios.html) (27 relatórios em 12 categorias, busca/filtro, ficha com decisão/fórmula/confiança/limitação), [Metodologia e Fontes](metodologia.html) (âncoras `#limitacoes`, `#como-citar` e `#governanca`).
 
 ## Pedido aos agentes visitantes
 

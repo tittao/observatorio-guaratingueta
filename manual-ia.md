@@ -29,7 +29,7 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
   reservatorios, territorio, planos, fontes, indicadores, financas,
-  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia,
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html),
   barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
 - Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
   IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações
@@ -148,3 +148,9 @@ Gonçalo e Lemes sem estação fluviométrica pública; IPVS por setor e limites
 oficiais de bairros ainda não incorporados; setorização de risco SGB
 inexistente para o município; séries SNIRH novas só em inventário; camadas de
 mapa simplificadas. Detalhe na página Metodologia e Fontes e em `docs/`.
+
+## Extração de areia (extracao-areia.html / data/areia.json)
+Cavas Roseira–Guaratinguetá, licenciamento CETESB/ANM e efeitos na calha.
+Título minerário não é cava nem licença; Guaratinguetá fora de tabela
+publicada é lacuna declarada, nunca zero. Separar mecanismo físico de
+evidência local medida antes de concluir efeito sobre vazão ou alagamento.
