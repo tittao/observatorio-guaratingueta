@@ -1,6 +1,10 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.7 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.17 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.17: a página racismo.html se chama Desigualdades (o eixo analítico
+ * dela é o racismo estrutural, fundamentado no texto da página);
+ * contexto do motor de indicadores passa a trazer também a frase de
+ * contexto e a especificação do gráfico de cada cartão.
  *
  * v1.6 (auditoria da v1.5 ao vivo, 28/12/2026): a IA enxerga finanças
  * municipais (data/financas.json: Siconfi, BCB/IPCA/Selic, IBGE); a busca

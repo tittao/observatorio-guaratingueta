@@ -73,6 +73,32 @@
   },
   {
    "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/equipamentos-saude.geojson",
+   "dct:description": "Unidades municipais de saúde (CNES e Prefeitura) com coordenada por geocodificação declarada do endereço oficial, para o mapa dentro da página Saúde. Precisão e método por ponto no meta do arquivo.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/equipamentos-saude.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/escolas-municipais.geojson",
+   "dct:description": "Escolas municipais de Guaratinguetá com coordenada por geocodificação declarada do endereço oficial (Prefeitura), para o mapa dentro da página Educação. Precisão e método por ponto no meta do arquivo.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/escolas-municipais.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
    "dct:title": "data/geografia/estacoes-snirh.geojson",
    "dct:description": "Estações de monitoramento SNIRH/ANA no entorno.",
    "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
@@ -1133,6 +1159,19 @@
     {
      "@type": "dcat:Distribution",
      "dcat:accessURL": "data/territorio.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/usina-sodre.json",
+   "dct:description": "CGH Sodré: cadastro atual da ANEEL SIGA (operação desde 2013, 1.012 kW, titular SZO), barragem no SNISB, história do acervo Memória da Eletricidade e divergências declaradas entre as fontes.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/usina-sodre.json",
      "dct:format": "JSON ou GeoJSON"
     }
    ]

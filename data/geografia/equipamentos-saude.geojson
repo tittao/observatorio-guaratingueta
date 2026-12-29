@@ -1,0 +1,439 @@
+{
+ "type": "FeatureCollection",
+ "meta": {
+  "metodo": "Geocodificação por endereço oficial (Prefeitura) via Nominatim/OpenStreetMap, validada contra a caixa do município. Precisão típica de rua ou quadra, não é coordenada oficial do cadastro de origem. Segunda passada (rua sem número, nome ou centróide de bairro, sempre declarado por ponto) para parte dos registros.",
+  "gerado_em": "2026-12-29",
+  "fonte": "CNES e Prefeitura de Guaratinguetá, página Unidades de Atendimento (27 unidades municipais, 25 com código CNES no registro de origem)",
+  "total_registros": 27,
+  "geocodificados": 25,
+  "sem_coordenada": [
+   "Estratégia Saúde da Família da Rocinha",
+   "Unidade Estratégia Saúde da Família do Vista Alegre"
+  ]
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2016918,
+     -22.8038161
+    ]
+   },
+   "properties": {
+    "nome": "AME – Assistência Médica Especializada",
+    "tipo": "AME/especialidades",
+    "codigo_cnes": "2031027",
+    "endereco": "Rua Guaranis, 35 – Pedregulho",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/clinic)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1996742,
+     -22.8062866
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Pedregulho",
+    "tipo": "UBS",
+    "codigo_cnes": "9958746",
+    "endereco": "Avenida João Pessoa, 1123 – Pedregulho",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/secondary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1658455,
+     -22.785985
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Engenheiro Neiva",
+    "tipo": "UBS",
+    "codigo_cnes": "2044471",
+    "endereco": "Avenida Basf, nº 862 – Engenheiro Neiva",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/clinic)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1938419,
+     -22.820835
+    ]
+   },
+   "properties": {
+    "nome": "Centro de Saúde",
+    "tipo": "Centro de Saúde",
+    "codigo_cnes": "2072505",
+    "endereco": "Rua Tamandaré, 191 – Centro",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/tertiary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.192787,
+     -22.8208062
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Dr. Oswaldo Cruz",
+    "tipo": "UBS",
+    "codigo_cnes": "5626552",
+    "endereco": "Rua Marcílio Dias, nº 95 – Centro",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1792289,
+     -22.8047114
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Cohab",
+    "tipo": "UBS",
+    "codigo_cnes": "2038536",
+    "endereco": "Rua Haydee de Castro Oliveira, 06 – Cohab",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2203225,
+     -22.8005548
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Parque São Francisco",
+    "tipo": "UBS",
+    "codigo_cnes": "2060256",
+    "endereco": "Estrada Vicinal Tancredo Neves, s/nº – Parque São Francisco",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/clinic)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1941614,
+     -22.7593591
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Colônia do Piagui",
+    "tipo": "UBS",
+    "codigo_cnes": "2036207",
+    "endereco": "Rua Oswaldo Zangrandi, s/nº – Colônia do Piagui",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1827905,
+     -22.8177515
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Campinho",
+    "tipo": "UBS",
+    "codigo_cnes": "2031728",
+    "endereco": "Rua Barão do Rio Branco, nº 695 – Campinho",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/tertiary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2370439,
+     -22.8082835
+    ]
+   },
+   "properties": {
+    "nome": "Equipe de Atenção Primária – Santa Luzia",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "0397695",
+    "endereco": "Rua Geraldo Resende, 10 – Santa Luzia",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.211131,
+     -22.7704061
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Estratégia Saúde da Família do São Manoel",
+    "tipo": "ESF",
+    "codigo_cnes": "2060248",
+    "endereco": "Rua Professora Rosemira de Paula Santos, nº 213 – São Manoel",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1983714,
+     -22.7842132
+    ]
+   },
+   "properties": {
+    "nome": "Estratégia Saúde da Família São Dimas",
+    "tipo": "ESF",
+    "codigo_cnes": "3931897",
+    "endereco": "Rua: Professor Antônio de Tolosa, 122 – São Dimas.",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1959408,
+     -22.826799
+    ]
+   },
+   "properties": {
+    "nome": "Estratégia Saúde da Família Tamandaré",
+    "tipo": "ESF",
+    "codigo_cnes": "3937976",
+    "endereco": "Rua Barão da Bocaina, 65 – Tamandaré",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2486086,
+     -22.7829258
+    ]
+   },
+   "properties": {
+    "nome": "Estratégia Saúde da Família Pingo de Ouro",
+    "tipo": "ESF",
+    "codigo_cnes": "7077130",
+    "endereco": "Dr Ribeiro de Castilho, nº 51 – Pingo de Ouro",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1983897,
+     -22.8178265
+    ]
+   },
+   "properties": {
+    "nome": "Ambulatório de Saúde Mental de Guaratinguetá",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "3943011",
+    "endereco": "Rua José de Castro e Silva, 40 – Vila Alves",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1864212,
+     -22.7936785
+    ]
+   },
+   "properties": {
+    "nome": "Centro de Especialidade Odontológica",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "3697908",
+    "endereco": "Rua Antonio da Cunha, 297 – Beira Rio",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/secondary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1864212,
+     -22.7936785
+    ]
+   },
+   "properties": {
+    "nome": "Centro de Controle de Zoonozes",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "3697908",
+    "endereco": "Rua Antonio da Cunha, 297 – Beira Rio",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/secondary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1648255,
+     -22.7828685
+    ]
+   },
+   "properties": {
+    "nome": "SAMU REGULAÇÃO",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "6913474",
+    "endereco": "Avenida Basf, 750 – Engenheiro Neiva",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/tertiary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.191513,
+     -22.8202989
+    ]
+   },
+   "properties": {
+    "nome": "UPA III",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "3840537",
+    "endereco": "Rua Rangel Pestana, 195 – Centro – Guaratinguetá",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2001389,
+     -22.8163847
+    ]
+   },
+   "properties": {
+    "nome": "CAPS Infantil",
+    "tipo": "CAPS",
+    "endereco": "Rua João Alves Macedo, s/n – Campo do Galvão",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1797368,
+     -22.8042138
+    ]
+   },
+   "properties": {
+    "nome": "Unidade Básica de Saúde – Pedrinha",
+    "tipo": "UBS",
+    "codigo_cnes": "2060264",
+    "endereco": "Praça Nossa Senhora da Piedade, nº 100 – Pedrinha",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1794718,
+     -22.7864691
+    ]
+   },
+   "properties": {
+    "nome": "Estratégia Saúde da Família Jardim Esperança",
+    "tipo": "ESF",
+    "codigo_cnes": "5720494",
+    "endereco": "Rua Thereza Barreira Leite Motta, nº 37 – Jardim Esperança",
+    "geocodificacao": "Segunda passada, precisão de bairro, centróide aproximado (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1845148,
+     -22.7795206
+    ]
+   },
+   "properties": {
+    "nome": "Estratégia Saúde da Família do Jardim do Vale I e II",
+    "tipo": "ESF",
+    "codigo_cnes": "2044463",
+    "endereco": "Rua Professora Dinah Motta Runha, nº 36 – Jardim do Vale I",
+    "geocodificacao": "Segunda passada, precisão de bairro, centróide aproximado (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1788477,
+     -22.7903888
+    ]
+   },
+   "properties": {
+    "nome": "Posto de Atendimento dos Pilões",
+    "tipo": "outra unidade municipal",
+    "codigo_cnes": "2060248",
+    "endereco": "Capela do Santana – Pilões",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2396997,
+     -22.8083314
+    ]
+   },
+   "properties": {
+    "nome": "ESF Santa Luzia",
+    "tipo": "ESF",
+    "endereco": "Rua Jose Benedito de Aquino, n° 100 – Jd Santa Luzia",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  }
+ ]
+}

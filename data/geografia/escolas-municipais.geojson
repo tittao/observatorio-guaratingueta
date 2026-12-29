@@ -1,0 +1,722 @@
+{
+ "type": "FeatureCollection",
+ "meta": {
+  "metodo": "Geocodificação por endereço oficial (Prefeitura) via Nominatim/OpenStreetMap, validada contra a caixa do município. Precisão típica de rua ou quadra, não é coordenada oficial do cadastro de origem. Segunda passada (rua sem número, nome ou centróide de bairro, sempre declarado por ponto) para parte dos registros.",
+  "gerado_em": "2026-12-29",
+  "fonte": "Prefeitura de Guaratinguetá, página Escolas e PEM (42 escolas municipais com endereço). As demais escolas do Censo Escolar 2025 (estaduais e privadas) ainda não têm coordenada validada nesta base.",
+  "total_registros": 42,
+  "geocodificados": 37,
+  "sem_coordenada": [
+   "EMEF Rural Prof. Antônio Vieira Filho",
+   "EMEF Rural Profa. Gilda Conceta Caltabiano",
+   "PEM Profª. Thereza Barreira Leite Motta",
+   "PEM Profª. Maria José de Tolosa Cipro",
+   "EMEF Rural Mariana Dinamarco Ferreira Leite"
+  ]
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1478098,
+     -22.7760051
+    ]
+   },
+   "properties": {
+    "nome": "Emei Prof. João Roberto Guimarães",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Aluisio de Azevedo, 271 – Vila Bela",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/kindergarten)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.181519,
+     -22.8032274
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª. ALCINA SOARES NOVAES",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua Princesa Izabel, 1030 – Bairro Cohab Bandeirantes",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1815031,
+     -22.8025131
+    ]
+   },
+   "properties": {
+    "nome": "PEM Profª. Maria Aparecida Rodrigues Ribeiro",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua José de Castro Rangel s/n – Bairro Cohab Bandeirantes",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2107087,
+     -22.7888281
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª ANA FAUSTA DE MORAES",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua Manoel Alvin T. Bitencourt, 90, Bairro Jardim Aeroporto",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2084001,
+     -22.7860784
+    ]
+   },
+   "properties": {
+    "nome": "PEM Juscelene de Paula Santos",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Topázio s/n – Jardim Aeroporto",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1861075,
+     -22.8182731
+    ]
+   },
+   "properties": {
+    "nome": "EMEI PROFª. ANNA FAUSTA DE MORAES",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Santa Clara, 301 – Campinho",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.239909,
+     -22.8089192
+    ]
+   },
+   "properties": {
+    "nome": "Emeief Fernando Alencar Pinto",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Manoel Cassemiro Filho, s/n – Bairro: Santa Luzia.",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1845375,
+     -22.7765156
+    ]
+   },
+   "properties": {
+    "nome": "Emei Prof. Germano Antunes Figueiredo",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Avenida dos Expedicionários s/n – Jardim do Vale",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/tertiary)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1639364,
+     -22.7803939
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª. HELOISA HELENA RODRIGUES ALVES SANCHES",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Praça Guilherme de Almeida s/n – Engenheiro Neiva",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1500345,
+     -22.7850569
+    ]
+   },
+   "properties": {
+    "nome": "Emeief Prof. João Mendes Filho",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Cuiabá, 239 – Jardim Vista Alegre",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.162857,
+     -22.7948418
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF Profª. Olympia Leite Carrijo",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua das Gardênias, 282 – Vila Rosa",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1504459,
+     -22.7763407
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª ELVIRA MARIA GIANNICO",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua Guimarães Rosa, 25 – Vila Bela",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.248849,
+     -22.7832431
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF PROFª. MARIA CONCEIÇÃO FREIRE SALLES",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Dr. Luiz Ribeiro de Castilho, 385 – Pingo de Ouro",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2711767,
+     -22.7937015
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF Profª. Deosdete Mendes França Silva",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua L, 150 – Parque das Garças",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2007258,
+     -22.7816172
+    ]
+   },
+   "properties": {
+    "nome": "Emef Ramão Gomes Portão",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Avenida São Dimas, 505, Bairro: São Dimas",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1748946,
+     -22.8074242
+    ]
+   },
+   "properties": {
+    "nome": "Emef Prof. Virgilio Rosas Da Silva",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Av. Rui Barbosa, 1573 – Bairro São Bento.",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1959943,
+     -22.8244618
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF PROFª. ZEZÉ FIGUEIREDO",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Prof. Gastão Strang, 100 – Bairro: Jardim Tamandaré.",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1875859,
+     -22.7846555
+    ]
+   },
+   "properties": {
+    "nome": "Emefi Doutor Guilherme Eugênio Filippo Fernandes",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Avenida Antônio da Cunha, 1253 – Bairro: Parque do Sol",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1696948,
+     -22.8791161
+    ]
+   },
+   "properties": {
+    "nome": "EMEF Rural Profª. Nair Figueiredo Alves",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "não informado na fonte",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/school)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.162857,
+     -22.7948418
+    ]
+   },
+   "properties": {
+    "nome": "Emei Dolores Rodrigues De Souza",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Gardenias, 282 – Vila Rosa",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (highway/residential)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1660631,
+     -22.7863852
+    ]
+   },
+   "properties": {
+    "nome": "Emei Dona Maria Tavares De Mello",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Avenida Basf, 882 – Engenheiro Neiva",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/childcare)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1874332,
+     -22.7840962
+    ]
+   },
+   "properties": {
+    "nome": "Emei Professora Euterpe Silva Quissak Bartelega",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Avenida Antônio da Cunha, 1301 – Parque do Sol",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/kindergarten)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2400391,
+     -22.8084439
+    ]
+   },
+   "properties": {
+    "nome": "Emei Municipal Professora Marlene Do Nascimento",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Manoel Cassemiro Filho, 70 – Jardim Santa Luzia",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/childcare)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2004932,
+     -22.780388
+    ]
+   },
+   "properties": {
+    "nome": "Emei Professora Virgulina Machado",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Avenida São Dimas, 463 – São Dimas",
+    "geocodificacao": "Nominatim/OpenStreetMap, consulta por endereço (amenity/childcare)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.211131,
+     -22.7704061
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF PROFª. ALIETE FERREIRA GONÇALVES",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Profª Rosemira de Paula Santos, 213 – Bairro São Manoel.",
+    "geocodificacao": "Segunda passada, precisão de rua (Nominatim/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1810587,
+     -22.7527789
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF Rural PROF. ANDRÉ FREIRE",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Estrada Vicinal Vicente de Paula Penido s/n – Colônia do Piaguí",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.3572886,
+     -22.7624824
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF Rural PROFª. FRANCISCA ALMEIDA CALOI",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Praça Otávio de Oliveira Mello s/n – Bairro da Pedrinha",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2216864,
+     -22.7951361
+    ]
+   },
+   "properties": {
+    "nome": "Emeief — nome não informado na fonte",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Duilia Scottini Darrigo, s/n – Parque Santa Clara.",
+    "geocodificacao": "Segunda passada, precisão de bairro, centróide aproximado (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2022085,
+     -22.7965019
+    ]
+   },
+   "properties": {
+    "nome": "Emef Prof. José Benedito Averaldo Galhardo",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua José Luiz de Carli, 30 – Pedregulho.",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.18296,
+     -22.8172131
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª. LUZIA DE CASTRO MITTIDIERI",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua Santa Clara, 301 – Bairro Campinho",
+    "geocodificacao": "Segunda passada, precisão de rua (Nominatim/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2007744,
+     -22.8157618
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª. MARIA APARECIDA BROCA MEIRELLES",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua Álvares Cabral, 321 – Bairro Campo do Galvão.",
+    "geocodificacao": "Segunda passada, precisão de rua (Nominatim/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1995363,
+     -22.8160969
+    ]
+   },
+   "properties": {
+    "nome": "PEM Profª. Genny de Castro Vergueiro",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Nenê Figueiredo, s/n – Bairro Campo do Galvão.",
+    "geocodificacao": "Segunda passada, precisão de rua (Nominatim/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.2107087,
+     -22.7888281
+    ]
+   },
+   "properties": {
+    "nome": "EMEIEF PROFª. MARIA CARMELITA DE MORAES",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil + Ensino fundamental"
+    ],
+    "endereco": "Rua Benedito de Toledo, s/n – Jardim Primavera.",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.182642,
+     -22.7772683
+    ]
+   },
+   "properties": {
+    "nome": "EMEF PROFª. MARIA JULIA ANTUNES DO AMARAL MOREIRA",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rua José Lino Coelho, 85 – Bairro: Jardim do Vale.",
+    "geocodificacao": "Segunda passada, precisão de rua (Nominatim/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.257233,
+     -22.8366397
+    ]
+   },
+   "properties": {
+    "nome": "PEM Profª. Deonice Gomes Corrêa Carvalho",
+    "rede": "Municipal",
+    "etapas": [
+     "Educação infantil (pré-escola)"
+    ],
+    "endereco": "Rua Dr. Oswaldo Damasceno, s/n – Bairro CECAP",
+    "geocodificacao": "Segunda passada, precisão de nome do equipamento (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.0921508,
+     -22.9212418
+    ]
+   },
+   "properties": {
+    "nome": "Emef Prof Antonio Da Cruz Payão",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Rodovia Estadual Paulo Virgilio – Km 21- Bairro da Rocinha",
+    "geocodificacao": "Segunda passada, precisão de bairro, centróide aproximado (Photon/OpenStreetMap)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.3020745,
+     -22.6733909
+    ]
+   },
+   "properties": {
+    "nome": "EMEF Rural Profª. Geny Gama Pereira da Silva",
+    "rede": "Municipal",
+    "etapas": [
+     "Ensino fundamental"
+    ],
+    "endereco": "Bairro: Paiol",
+    "geocodificacao": "Segunda passada, precisão de bairro, centróide aproximado (Photon/OpenStreetMap)"
+   }
+  }
+ ]
+}

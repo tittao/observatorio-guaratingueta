@@ -6,7 +6,7 @@
   ],
   [
    "Saneamento e Água da cidade",
-   "O SINISA oficial de referência 2024 mede água de 98,12 por cento, esgoto atendido de 88,7 por cento e tratamento de 23,95 por cento do coletado no município inteiro. Déficit racial de saneamento só pode ser calculado com Censo por setor. Divergência de fonte sobre o SINISA está declarada nesta página e na Metodologia."
+   "O SINISA oficial de referência 2024 mede água de 98,12%, esgoto atendido de 88,7% e tratamento de 23,95% do coletado no município inteiro. Déficit racial de saneamento só pode ser calculado com Censo por setor. Divergência de fonte sobre o SINISA está declarada nesta página e na Metodologia."
   ],
   [
    "Saúde",
@@ -116,7 +116,7 @@
    "titulo": "A interseccionalidade no acesso a água e ao saneamento básico",
    "autoria": "Ana Carolina Silva Cabral de Oliveira, UTFPR, 2023",
    "recorte": "Nacional",
-   "achado": "Em 2018, a falta de acesso à rede de água afetava cerca de 17,9 por cento da população preta ou parda e 11,5 por cento da branca; sem coleta de esgoto, 44,5 por cento contra 27,9 por cento. É o contraste nacional que o dado municipal por setor ainda não permite repetir aqui."
+   "achado": "Em 2018, a falta de acesso à rede de água afetava cerca de 17,9% da população preta ou parda e 11,5% da branca; sem coleta de esgoto, 44,5% contra 27,9%. É o contraste nacional que o dado municipal por setor ainda não permite repetir aqui."
   }
  ],
  "estudos_locais_nota": "Leitura honesta da varredura de 29/12/2026: a produção científica local direta é forte em escravidão, pós abolição e memória negra do Tamandaré, e fraca ou inexistente nos cruzamentos contemporâneos por raça e cor em saneamento, saúde, educação e inundação dentro do município. Nenhum estudo localizado desagrega saúde, educação, saneamento ou risco de inundação por raça e cor em Guaratinguetá. Referência regional e nacional entra rotulada com o seu recorte e nunca como dado local. A lista completa da varredura, com o que foi buscado e não encontrado, acompanha o relatório desta versão.",
@@ -154,7 +154,7 @@
    "formula": "pessoas escravizadas divididas pela população total, vezes 100",
    "limitacao": "Condição jurídica não é cor ou raça autodeclarada, e o município de 1872 incluía territórios hoje emancipados.",
    "nome": "Participação escravizada em 1872",
-   "valor": "20,9 por cento, 4.352 de 20.837"
+   "valor": "20,9%, 4.352 de 20.837"
   },
   {
    "confianca": "alta, valores lidos na API do SIDRA e conferidos em página espelho",
@@ -163,7 +163,7 @@
    "formula": "pessoas de cada grupo divididas pela população residente, vezes 100",
    "limitacao": "Autodeclaração em contexto de estigma e de ressurgência não mede ancestralidade nem descendência.",
    "nome": "Composição municipal por cor ou raça em 2022",
-   "valor": "branca 64,70 por cento; parda 29,05; preta 5,87; amarela 0,34; indígena 0,05; população negra, pretos mais pardos, 34,92 por cento"
+   "valor": "branca 64,70%; parda 29,05; preta 5,87; amarela 0,34; indígena 0,05; população negra, pretos mais pardos, 34,92%"
   },
   {
    "confianca": "alta",
@@ -181,7 +181,7 @@
    "formula": "participação de pretos e pardos em 1940 menos a participação em 1872, em pontos percentuais",
    "limitacao": "Número estadual. Não é medida de Guaratinguetá.",
    "nome": "Branqueamento proporcional paulista",
-   "valor": "de cerca de 43 por cento para cerca de 12 por cento no estado de São Paulo"
+   "valor": "de cerca de 43% para cerca de 12% no estado de São Paulo"
   },
   {
    "confianca": "média",
@@ -221,7 +221,7 @@
    "tema": "Povos originários"
   },
   {
-   "evento": "Recenseamento conta 4.352 pessoas escravizadas em Guaratinguetá, 20,9 por cento dos 20.837 habitantes",
+   "evento": "Recenseamento conta 4.352 pessoas escravizadas em Guaratinguetá, 20,9% dos 20.837 habitantes",
    "fonte": "Recenseamento de 1872, conforme Marcondes e Motta; certeza alta nos absolutos",
    "quando": "1872",
    "tema": "Escravidão e café"
@@ -251,7 +251,7 @@
    "tema": "Censos e categorias"
   },
   {
-   "evento": "Pretos e pardos somam cerca de 12 por cento da população paulista, contra cerca de 43 por cento em 1872, com crescimento absoluto",
+   "evento": "Pretos e pardos somam cerca de 12% da população paulista, contra cerca de 43% em 1872, com crescimento absoluto",
    "fonte": "Censos de 1872 e 1940 para o estado de São Paulo; número estadual, não municipal",
    "quando": "1940",
    "tema": "Branqueamento proporcional"
@@ -301,17 +301,17 @@
   {
    "nota": "De um total de 20.837 habitantes, com 16.485 livres. Fonte: Recenseamento de 1872 conforme Marcondes e Motta, Revista Brasileira de História. O município de 1872 era maior que o atual: Aparecida só se emancipou em 1928.",
    "rotulo": "População escravizada em 1872",
-   "valor": "4.352 pessoas, 20,9 por cento do total"
+   "valor": "4.352 pessoas, 20,9% do total"
   },
   {
    "nota": "Soma de pretos, 6.925, e pardos, 34.286, do Censo 2022, SIDRA tabela 9605, município 3518404. Soma calculada nesta ferramenta a partir dos valores oficiais por categoria.",
    "rotulo": "População negra em 2022, critério IBGE",
-   "valor": "41.211 pessoas, 34,92 por cento"
+   "valor": "41.211 pessoas, 34,92%"
   },
   {
-   "nota": "Censo 2022, SIDRA tabela 9605. Amarela: 405 pessoas, 0,34 por cento. Indígena por cor ou raça: 56 pessoas, 0,05 por cento. A soma das categorias é 118.043 e o total oficial é 118.044, porque o total inclui os ignorados.",
+   "nota": "Censo 2022, SIDRA tabela 9605. Amarela: 405 pessoas, 0,34%. Indígena por cor ou raça: 56 pessoas, 0,05%. A soma das categorias é 118.043 e o total oficial é 118.044, porque o total inclui os ignorados.",
    "rotulo": "População branca em 2022",
-   "valor": "76.371 pessoas, 64,70 por cento"
+   "valor": "76.371 pessoas, 64,70%"
   },
   {
    "nota": "SIDRA tabela 9605. Autodeclaração em contexto de apagamento histórico não mede descendência. A publicação específica de povos indígenas do Censo 2022 usa definição própria e registra 55 pessoas indígenas e 33 pessoas quilombolas no município: são recortes diferentes e não intercambiáveis.",
@@ -325,13 +325,13 @@
   },
   {
    "rotulo": "Exposição a risco de inundação por raça, Censo 2022 por setor",
-   "valor": "negros 3,27 por cento, brancos 2,46 por cento",
+   "valor": "negros 3,27%, brancos 2,46%",
    "nota": "Razão de risco 1,33 (intervalo de 1,24 a 1,43), por interpolação areal sobre polígonos do IG. No modelo ajustado o efeito independente não se sustenta: veredito do teste segue inconclusivo, agora com número."
   },
   {
    "rotulo": "Esgoto em rede por raça do responsável",
-   "valor": "negros 86,88 por cento, brancos 90,12 por cento",
-   "nota": "Censo 2022, domicílios por cor ou raça da pessoa responsável, 41.822 domicílios. Água em rede quase iguala (95,29 contra 95,80 por cento); o déficit racial medido está no esgoto e na alfabetização."
+   "valor": "negros 86,88%, brancos 90,12%",
+   "nota": "Censo 2022, domicílios por cor ou raça da pessoa responsável, 41.822 domicílios. Água em rede quase iguala (95,29 contra 95,80%); o déficit racial medido está no esgoto e na alfabetização."
   }
  ],
  "referencias": [
@@ -353,7 +353,7 @@
    "paragrafos": [
     "A série censitária brasileira muda de categoria quase a cada levantamento. Em 1872 e 1890 existe a categoria caboclo. Em 1900 e 1920 o quesito cor some do formulário. A partir de 1940, pardo vira destino residual de quem não se encaixa nas demais categorias. Em 1960, a categoria índia fica restrita a quem vive em reserva ou posto indígena. Só em 1991 o quesito volta a admitir indígena como resposta geral. Comparar os anos como se fossem a mesma pergunta produz uma queda ou uma alta que o formulário fabricou.",
     "Por isso esta página publica cobertura do quesito, e não gráfico de queda contínua. O que se pode afirmar com documento é o mecanismo: gente indígena destribalizada foi sendo reclassificada como cabocla, depois como parda, e por gerações respondeu ao censo dentro das categorias que o Estado oferecia. O caso Puri no Vale do Paraíba é o exemplo regional desse mecanismo, estudado na literatura citada nas referências.",
-    "No plano estadual, o branqueamento proporcional é mensurável: pretos e pardos somavam cerca de 43 por cento da população paulista em 1872 e cerca de 12 por cento em 1940, embora tenham crescido em número absoluto. Esse número é do estado de São Paulo e não se transfere ao município. Para Guaratinguetá, os recortes municipais confirmados são 1872, com condição jurídica, e 2010 e 2022, com cor ou raça autodeclarada."
+    "No plano estadual, o branqueamento proporcional é mensurável: pretos e pardos somavam cerca de 43% da população paulista em 1872 e cerca de 12% em 1940, embora tenham crescido em número absoluto. Esse número é do estado de São Paulo e não se transfere ao município. Para Guaratinguetá, os recortes municipais confirmados são 1872, com condição jurídica, e 2010 e 2022, com cor ou raça autodeclarada."
    ],
    "tabela": {
     "cabecalho": [
@@ -366,7 +366,7 @@
      [
       "1872",
       "Escravizados sobre o total de 20.837",
-      "4.352 pessoas, 20,9 por cento",
+      "4.352 pessoas, 20,9%",
       "Condição jurídica, não é cor ou raça autodeclarada"
      ],
      [
@@ -401,8 +401,8 @@
   },
   {
    "paragrafos": [
-    "Em 1872, o Brasil recenseou 99,7 por cento da população como católica, incluindo as pessoas escravizadas, contadas como católicas por imposição do regime. No corredor entre Aparecida e Guaratinguetá, a devoção católica organizou calendário, nome, festa e pertencimento por séculos. Religião, aqui, é tratada como classificação e como governo social, com o mecanismo histórico ao lado do número.",
-    "Para 2022, percentuais municipais de religião circularam em página secundária atribuindo ao IBGE 65,64 por cento de católicos e 23,09 por cento de evangélicos. A base oficial do quesito é a amostra de pessoas de 10 anos ou mais, e os valores municipais ainda não foram lidos diretamente nas tabelas do SIDRA nesta ferramenta. Por isso eles entram como leitura secundária a confirmar, e não como número oficial desta página. Detalhamento por religião de matriz africana e por tradições indígenas no município segue como lacuna declarada.",
+    "Em 1872, o Brasil recenseou 99,7% da população como católica, incluindo as pessoas escravizadas, contadas como católicas por imposição do regime. No corredor entre Aparecida e Guaratinguetá, a devoção católica organizou calendário, nome, festa e pertencimento por séculos. Religião, aqui, é tratada como classificação e como governo social, com o mecanismo histórico ao lado do número.",
+    "Para 2022, percentuais municipais de religião circularam em página secundária atribuindo ao IBGE 65,64% de católicos e 23,09% de evangélicos. A base oficial do quesito é a amostra de pessoas de 10 anos ou mais, e os valores municipais ainda não foram lidos diretamente nas tabelas do SIDRA nesta ferramenta. Por isso eles entram como leitura secundária a confirmar, e não como número oficial desta página. Detalhamento por religião de matriz africana e por tradições indígenas no município segue como lacuna declarada.",
     "Permanência e recriação afro-indígenas são fatos separados da imposição: congadas, jongos, terreiros e festas populares do Vale mantiveram práticas que o registro oficial não media. A página não mede fé íntima de ninguém e não transforma percentual religioso em prova isolada de apagamento cultural."
    ],
    "titulo": "Fé, nome e pertencimento"
@@ -436,7 +436,7 @@
    ],
    [
     "Regressão com controles",
-    "Executada: regressão logística com o setor como unidade, exposição de 10 por cento ou mais da área em risco de inundação, controles de renda mediana do responsável, altitude e distância ao rio. IPVS por setor segue como lacuna e a renda do Censo faz o controle."
+    "Executada: regressão logística com o setor como unidade, exposição de 10% ou mais da área em risco de inundação, controles de renda mediana do responsável, altitude e distância ao rio. IPVS por setor segue como lacuna e a renda do Censo faz o controle."
    ],
    [
     "Dependência espacial",
@@ -444,14 +444,14 @@
    ],
    [
     "Sensibilidade",
-    "Executada: limiares de 1, 10, 25 e 50 por cento, recorte urbano e mancha dos Mottas como exposição alternativa. O efeito ajustado varia de 0,78 a 1,50 e perde significância em todos os recortes setoriais."
+    "Executada: limiares de 1, 10, 25 e 50%, recorte urbano e mancha dos Mottas como exposição alternativa. O efeito ajustado varia de 0,78 a 1,50 e perde significância em todos os recortes setoriais."
    ],
    [
     "Múltiplos testes e abertura",
     "Código, denominadores e arquivos de entrada publicados com a ferramenta: scripts em scripts/censo2022/ e base processada em data/censo-setores.json e data/geografia/setores-2022.geojson."
    ]
   ],
-  "resumo": "A base que faltava entrou na v1.15.1: cor ou raça do Censo 2022 por setor censitário, 251 setores definitivos, cruzada com risco do Instituto Geológico, mancha dos Mottas C1, renda mediana do responsável, altitude do Copernicus DSM e distância ao rio FBDS. Na exposição bruta, a população negra está desproporcionalmente exposta ao risco de inundação do IG (3,27 por cento contra 2,46 por cento da população branca; razão de risco 1,33, intervalo de confiança de 95 por cento de 1,24 a 1,43) e ao risco de escorregamento (0,74 contra 0,52 por cento; razão 1,42). No modelo ajustado por renda, altitude e distância ao rio, com o setor como unidade, o efeito racial independente não se sustenta: razão de chances de 1,24 por 10 pontos percentuais de população negra, com p igual a 0,58, e instável entre limiares de exposição (0,78 a 1,50). A mancha dos Mottas C1 aponta na direção contrária: expõe 3,96 por cento da população branca e 3,40 por cento da negra. A composição racial é fortemente agrupada no espaço (I de Moran 0,514, p igual a 0,001), o que reduz a independência entre setores. Fora da exposição a risco, a desigualdade racial de serviços é medida e significativa no mesmo Censo: esgoto em rede em 86,88 por cento dos domicílios com responsável negro contra 90,12 por cento com responsável branco, e analfabetismo de 15 anos ou mais de 2,75 contra 1,58 por cento. Pelo critério publicado, que exige desproporção robusta e não explicada apenas pelos controles, o veredito é inconclusivo: nem confirmado, porque o modelo ajustado não sustenta efeito independente e uma exposição relevante inverte o sinal, nem refutado, porque a desproporção bruta e o déficit de serviços estão medidos.",
+  "resumo": "A base que faltava entrou na v1.15.1: cor ou raça do Censo 2022 por setor censitário, 251 setores definitivos, cruzada com risco do Instituto Geológico, mancha dos Mottas C1, renda mediana do responsável, altitude do Copernicus DSM e distância ao rio FBDS. Na exposição bruta, a população negra está desproporcionalmente exposta ao risco de inundação do IG (3,27% contra 2,46% da população branca; razão de risco 1,33, intervalo de confiança de 95% de 1,24 a 1,43) e ao risco de escorregamento (0,74 contra 0,52%; razão 1,42). No modelo ajustado por renda, altitude e distância ao rio, com o setor como unidade, o efeito racial independente não se sustenta: razão de chances de 1,24 por 10 pontos percentuais de população negra, com p igual a 0,58, e instável entre limiares de exposição (0,78 a 1,50). A mancha dos Mottas C1 aponta na direção contrária: expõe 3,96% da população branca e 3,40% da negra. A composição racial é fortemente agrupada no espaço (I de Moran 0,514, p igual a 0,001), o que reduz a independência entre setores. Fora da exposição a risco, a desigualdade racial de serviços é medida e significativa no mesmo Censo: esgoto em rede em 86,88% dos domicílios com responsável negro contra 90,12% com responsável branco, e analfabetismo de 15 anos ou mais de 2,75 contra 1,58%. Pelo critério publicado, que exige desproporção robusta e não explicada apenas pelos controles, o veredito é inconclusivo: nem confirmado, porque o modelo ajustado não sustenta efeito independente e uma exposição relevante inverte o sinal, nem refutado, porque a desproporção bruta e o déficit de serviços estão medidos.",
   "veredito": "inconclusivo, com desproporção bruta medida e efeito independente não demonstrado"
  }
 }

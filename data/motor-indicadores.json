@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-29T12:54:39-03:00",
+  "gerado_em": "2026-12-29T13:52:47-03:00",
   "gerador": "scripts/gerar_canonico.py",
   "regra": "Dashboard, Indicadores, Relatórios e o Worker da IA leem este arquivo. Nenhum número de síntese é digitado à mão em página."
  },
@@ -17,7 +17,40 @@
    "carimbo": "2026-12-23",
    "confianca": "alta para dias com leitura completa",
    "limitacao": "Dia sem leitura é null, nunca zero; 2021 e 2022 têm falhas longas. A leitura diária da estação (série separada) pode estar à frente deste snapshot.",
-   "formula": "Soma dos intervalos de 15 minutos com leitura, por dia civil."
+   "formula": "Soma dos intervalos de 15 minutos com leitura, por dia civil.",
+   "contexto": "É tudo que a estação oficial mediu de chuva na cidade neste ano, dia a dia. Serve para comparar com os anos anteriores e com o que seria normal para Guaratinguetá.",
+   "grafico": {
+    "tipo": "linha",
+    "rotulos": [
+     "jan",
+     "fev",
+     "mar",
+     "abr",
+     "mai",
+     "jun",
+     "jul",
+     "ago",
+     "set",
+     "out",
+     "nov",
+     "dez"
+    ],
+    "valores": [
+     222.2,
+     255.6,
+     221.6,
+     100.8,
+     28.8,
+     57.2,
+     5.2,
+     52.2,
+     210.2,
+     195.4,
+     296.8,
+     223.2
+    ],
+    "unidade": "mm por mês"
+   }
   },
   {
    "id": "populacao",
@@ -30,7 +63,24 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "alta (contagem oficial)",
-   "limitacao": "Contagem de 2022; o crescimento posterior só aparece como estimativa rotulada."
+   "limitacao": "Contagem de 2022; o crescimento posterior só aparece como estimativa rotulada.",
+   "contexto": "É a contagem oficial de quem morava em Guaratinguetá em 2022. Estimativa é projeção; contagem é o número que vale para comparar bairros, setores e políticas.",
+   "grafico": {
+    "tipo": "rosca",
+    "rotulos": [
+     "Brancos",
+     "Negros (pretos e pardos)",
+     "Amarelos",
+     "Indígenas"
+    ],
+    "valores": [
+     76371,
+     41211,
+     405,
+     56
+    ],
+    "unidade": "pessoas"
+   }
   },
   {
    "id": "composicao_negra",
@@ -43,7 +93,20 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "alta",
-   "limitacao": "Autodeclaração de cor ou raça; não mede descendência."
+   "limitacao": "Autodeclaração de cor ou raça; não mede descendência.",
+   "contexto": "De cada 100 moradores, cerca de 35 se declararam pretos ou pardos no Censo 2022. É a base de comparação de todas as desigualdades medidas nesta plataforma.",
+   "grafico": {
+    "tipo": "barras_pct",
+    "max": 100,
+    "rotulos": [
+     "Brancos",
+     "Negros"
+    ],
+    "valores": [
+     64.7,
+     34.91
+    ]
+   }
   },
   {
    "id": "esgoto_raca",
@@ -56,7 +119,20 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "alta",
-   "limitacao": "Domicílios particulares permanentes ocupados; rede geral ou pluvial."
+   "limitacao": "Domicílios particulares permanentes ocupados; rede geral ou pluvial.",
+   "contexto": "Quase 9 em cada 10 domicílios de responsáveis negros têm esgoto em rede, contra pouco mais de 9 em cada 10 dos de responsáveis brancos. Em percentual a diferença parece pequena; em famílias, é o déficit medido do saneamento.",
+   "grafico": {
+    "tipo": "barras_pct",
+    "max": 100,
+    "rotulos": [
+     "Responsável negro",
+     "Responsável branco"
+    ],
+    "valores": [
+     86.88,
+     90.12
+    ]
+   }
   },
   {
    "id": "analfabetismo_raca",
@@ -69,7 +145,19 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "alta",
-   "limitacao": "Pessoas que declararam não saber ler e escrever."
+   "limitacao": "Pessoas que declararam não saber ler e escrever.",
+   "contexto": "Entre as pessoas de 15 anos ou mais, a taxa de analfabetismo da população negra é quase o dobro da branca, no mesmo censo e no mesmo município.",
+   "grafico": {
+    "tipo": "barras_pct",
+    "rotulos": [
+     "População negra",
+     "População branca"
+    ],
+    "valores": [
+     2.75,
+     1.58
+    ]
+   }
   },
   {
    "id": "veredito_racismo_ambiental",
@@ -82,7 +170,19 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "média (método aberto, resultado instável na sensibilidade)",
-   "limitacao": "Risco do IG é mapeamento de 2012; exposição por interpolação areal, não contagem de atingidos."
+   "limitacao": "Risco do IG é mapeamento de 2012; exposição por interpolação areal, não contagem de atingidos.",
+   "contexto": "A pergunta é se morar em área que alaga depende da raça, e não só da renda ou do relevo. A desproporção existe na conta bruta, mas não se sustenta quando renda, altitude e distância ao rio entram no modelo.",
+   "grafico": {
+    "tipo": "barras_pct",
+    "rotulos": [
+     "População negra exposta",
+     "População branca exposta"
+    ],
+    "valores": [
+     3.27,
+     2.46
+    ]
+   }
   },
   {
    "id": "ipvs",
@@ -95,7 +195,13 @@
    "periodo": "2022",
    "carimbo": null,
    "confianca": "alta no agregado municipal",
-   "limitacao": "O agregado não traz cor ou raça; IPVS por setor depende de rota alternativa à SEADE."
+   "limitacao": "O agregado não traz cor ou raça; IPVS por setor depende de rota alternativa à SEADE.",
+   "contexto": "É o tamanho do grupo prioritário de qualquer política social ou plano de emergência da cidade: cerca de 1 em cada 7 moradores.",
+   "grafico": {
+    "tipo": "medidor",
+    "pct": 13.54,
+    "legenda": "da população contada em 2022 está em alta ou muito alta vulnerabilidade"
+   }
   },
   {
    "id": "sinisa_esgoto",
@@ -108,7 +214,20 @@
    "periodo": "2024",
    "carimbo": "2026-12-23",
    "confianca": "média",
-   "limitacao": "SAEG divulga percentual diferente no plano de abastecimento; divergência declarada na página do tema."
+   "limitacao": "SAEG divulga percentual diferente no plano de abastecimento; divergência declarada na página do tema.",
+   "contexto": "A cidade coleta o esgoto da maior parte da população, mas trata menos de um quarto do que coleta. O gargalo do saneamento em Guaratinguetá é o tratamento, não a coleta.",
+   "grafico": {
+    "tipo": "barras_pct",
+    "max": 100,
+    "rotulos": [
+     "População com coleta de esgoto",
+     "Esgoto coletado que é tratado"
+    ],
+    "valores": [
+     88.7,
+     23.95
+    ]
+   }
   },
   {
    "id": "financas_receita",
@@ -121,7 +240,20 @@
    "periodo": "jan a out de 2026",
    "carimbo": null,
    "confianca": "alta",
-   "limitacao": "Exercício em curso: valores parciais até o bimestre, não o ano fechado."
+   "limitacao": "Exercício em curso: valores parciais até o bimestre, não o ano fechado.",
+   "contexto": "É o dinheiro que efetivamente entrou no caixa municipal até outubro de 2026, lido ao lado do que foi liquidado no mesmo período.",
+   "grafico": {
+    "tipo": "barras",
+    "unidade": "R$ milhões",
+    "rotulos": [
+     "Receita realizada",
+     "Despesa liquidada"
+    ],
+    "valores": [
+     591.3,
+     558.8
+    ]
+   }
   },
   {
    "id": "ideb",
@@ -134,7 +266,21 @@
    "periodo": "2023",
    "carimbo": null,
    "confianca": "alta para 2021 e 2023",
-   "limitacao": "Índice bienal; não mede escola a escola nesta síntese."
+   "limitacao": "Índice bienal; não mede escola a escola nesta síntese.",
+   "contexto": "O IDEB resume aprendizagem e aprovação na rede pública. Os anos iniciais sustentam o índice; os anos finais são o ponto fraco.",
+   "grafico": {
+    "tipo": "barras",
+    "max": 10,
+    "unidade": "IDEB (0 a 10)",
+    "rotulos": [
+     "Anos iniciais",
+     "Anos finais"
+    ],
+    "valores": [
+     6.4,
+     5.4
+    ]
+   }
   },
   {
    "id": "saude_sintese",
@@ -147,7 +293,45 @@
    "periodo": "2010 a 2024 conforme o sistema",
    "carimbo": null,
    "confianca": "alta para agregados extraídos e conferidos por soma",
-   "limitacao": "FTP do DATASUS e OpenDataSUS não responderam desta rede; a rota que funcionou foi o TabNet. Vacinação não extraída e COVID sem total reconciliado, como registrado."
+   "limitacao": "FTP do DATASUS e OpenDataSUS não responderam desta rede; a rota que funcionou foi o TabNet. Vacinação não extraída e COVID sem total reconciliado, como registrado.",
+   "contexto": "Mortes de moradores por ano, na série oficial do SIM. É o termômetro mais duro da saúde da cidade e a base das comparações por causa e por idade.",
+   "grafico": {
+    "tipo": "linha",
+    "rotulos": [
+     "2010",
+     "2011",
+     "2012",
+     "2013",
+     "2014",
+     "2015",
+     "2016",
+     "2017",
+     "2018",
+     "2019",
+     "2020",
+     "2021",
+     "2022",
+     "2023",
+     "2024"
+    ],
+    "valores": [
+     854.0,
+     911.0,
+     923.0,
+     891.0,
+     933.0,
+     935.0,
+     1008.0,
+     952.0,
+     1017.0,
+     985.0,
+     1059.0,
+     1292.0,
+     1078.0,
+     997.0,
+     1084.0
+    ]
+   }
   },
   {
    "id": "educacao_sintese",
@@ -160,7 +344,33 @@
    "periodo": "2025",
    "carimbo": null,
    "confianca": "média (conferência direta no host do INEP pendente)",
-   "limitacao": "O host download.inep.gov.br recusou as conexões deste ambiente em 29/12/2026; os números vieram de republicações integrais efetivamente lidas, com a ressalva registrada no arquivo."
+   "limitacao": "O host download.inep.gov.br recusou as conexões deste ambiente em 29/12/2026; os números vieram de republicações integrais efetivamente lidas, com a ressalva registrada no arquivo.",
+   "contexto": "Matrículas de todas as redes somadas, ano a ano. A série mostra uma rede estável em tamanho, com queda no ano mais recente.",
+   "grafico": {
+    "tipo": "linha",
+    "rotulos": [
+     "2017",
+     "2018",
+     "2019",
+     "2020",
+     "2021",
+     "2022",
+     "2023",
+     "2024",
+     "2025"
+    ],
+    "valores": [
+     26029.0,
+     25434.0,
+     25488.0,
+     25376.0,
+     24646.0,
+     26288.0,
+     26502.0,
+     26213.0,
+     25168.0
+    ]
+   }
   },
   {
    "id": "estudos",
@@ -173,7 +383,28 @@
    "periodo": "2026",
    "carimbo": null,
    "confianca": "alta",
-   "limitacao": "Cruzamento é leitura datada; o dado vivo pode ter andado desde o cruzamento."
+   "limitacao": "Cruzamento é leitura datada; o dado vivo pode ter andado desde o cruzamento.",
+   "contexto": "São os trabalhos acadêmicos já lidos e cruzados com os números atuais da plataforma, cada um com convergência, divergência ou lacuna declarada.",
+   "grafico": {
+    "tipo": "barras",
+    "unidade": "estudos",
+    "rotulos": [
+     "Saneamento",
+     "Clima",
+     "Água",
+     "Enchentes",
+     "Rio paraíba",
+     "Mata atlântica"
+    ],
+    "valores": [
+     6,
+     4,
+     4,
+     3,
+     3,
+     3
+    ]
+   }
   },
   {
    "id": "mottas_c1_perfil",
@@ -186,7 +417,20 @@
    "periodo": "2022",
    "carimbo": "2026-12-23",
    "confianca": "média (interpolação areal)",
-   "limitacao": "Estimativa por interpolação areal sobre setores, não contagem de atingidos; cenário hipotético de ruptura em dia seco."
+   "limitacao": "Estimativa por interpolação areal sobre setores, não contagem de atingidos; cenário hipotético de ruptura em dia seco.",
+   "contexto": "Se a barragem rompesse em dia seco, esta é a estimativa de quem estaria dentro da mancha de inundação, calculada dos setores do Censo. É a conta que orienta plano de evacuação e de aviso.",
+   "grafico": {
+    "tipo": "rosca",
+    "rotulos": [
+     "Brancas",
+     "Negras"
+    ],
+    "valores": [
+     3026,
+     1401
+    ],
+    "unidade": "pessoas estimadas"
+   }
   }
  ]
 }

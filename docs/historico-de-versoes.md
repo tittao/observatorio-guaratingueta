@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.16 Beta, 29/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.17 Beta, 29/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -150,3 +150,28 @@ Censo 2022 por setor processado e teste de racismo ambiental executado, com vere
   por bairro em Território. Menus reorganizados com critério
   declarado. Saúde e Educação com séries reais de DATASUS e INEP.
   Worker com registro canônico e bateria de perguntas de ouro.
+
+- **v1.17 Beta (29/12/2026)**: reforma visual e de conteúdo a partir da
+  reprovação do autor à v1.16. Sistema de cores por tema com identidade
+  por página (body[data-tema] no CSS e no roteador). Cartão principal
+  passa a exigir título que significa, frase de contexto em linguagem
+  comum e gráfico: o motor de indicadores ganha os campos contexto e
+  grafico, gerados por scripts/gerar_canonico.py das mesmas bases de
+  cada indicador, e o Dashboard desenha um gráfico por cartão da
+  vitrine. Mapas temáticos dentro das páginas: escolas municipais
+  (data/geografia/escolas-municipais.geojson) na página Educação e
+  equipamentos de saúde (data/geografia/equipamentos-saude.geojson)
+  na página Saúde, por geocodificação declarada dos endereços oficiais
+  da Prefeitura e do CNES, com precisão por ponto e falhas contadas no
+  meta de cada arquivo (scripts/geocodificar_equipamentos.py e
+  scripts/geocodificar_pass2.py). Séries de Saúde e Educação viram
+  gráfico de linha na própria página. Rio Piagui: corrigido o vínculo
+  da vazão, que a v1.16 exibia vazia quando o bloco atual do snapshot
+  vinha sem vazão média, com régua de recurso ao último dia da série
+  com vazão, e bloco novo da CGH Sodré (data/usina-sodre.json) com
+  cadastro SIGA, SNISB e divergências declaradas. A página
+  racismo.html passa a se chamar Desigualdades no título, no menu, no
+  llms.txt, no manual da IA e no Worker; o arquivo e os links não
+  mudam e o racismo estrutural segue como eixo analítico fundamentado
+  no texto da página. Mantida a fundação da v1.16: registro canônico,
+  motor, matriz de cruzamentos, carimbos e fontes.

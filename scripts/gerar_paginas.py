@@ -16,22 +16,23 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.16 Beta'
+VERSAO = 'v1.17 Beta'
 DATA_VERSAO = '29/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.16-beta'
+ASSET_VERSAO = '1.17-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
 # Mapas e Simulação (Meu bairro não tem mapa). Chart.js apenas nas
 # páginas que desenham gráfico (grafico()/cardGrafico()).
-PAGINAS_COM_MAPA = {'mapas', 'mottas', 'piagui', 'jardim-rony'}
+PAGINAS_COM_MAPA = {'mapas', 'mottas', 'piagui', 'jardim-rony', 'saude', 'educacao'}
 PAGINAS_COM_GRAFICO = {'dashboard', 'chuva', 'rios', 'alertas', 'territorio',
                        'cronograma', 'relatorios', 'agua-da-cidade',
                        'mata-restauracao', 'indicadores',
-                       'mottas', 'piagui', 'jardim-rony'}
+                       'mottas', 'piagui', 'jardim-rony',
+                       'saude', 'educacao', 'racismo'}
 
 # (data-pagina, arquivo, título da aba)
 PAGINAS = [
@@ -60,7 +61,7 @@ PAGINAS = [
     ('estudos', 'estudos.html', 'Estudos acadêmicos'),
     ('saude', 'saude.html', 'Saúde'),
     ('educacao', 'educacao.html', 'Educação'),
-    ('racismo', 'racismo.html', 'Racismo estrutural'),
+    ('racismo', 'racismo.html', 'Desigualdades'),
     ('metodologia', 'metodologia.html', 'Metodologia e Fontes'),
 ]
 
@@ -94,7 +95,7 @@ MENU = [
         ('obras-planos', 'obras-planos.html', 'Obras e planos', 'bi-clipboard-data'),
     ]),
     ('Sociedade, história e estudos', 'bi-people', [
-        ('racismo', 'racismo.html', 'Racismo estrutural', 'bi-diagram-3'),
+        ('racismo', 'racismo.html', 'Desigualdades', 'bi-diagram-3'),
         ('saude', 'saude.html', 'Saúde', 'bi-hospital'),
         ('educacao', 'educacao.html', 'Educação', 'bi-mortarboard'),
         ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado', 'bi-clock-history'),

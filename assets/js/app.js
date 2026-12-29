@@ -26,7 +26,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.16 Beta', VERSAO_DATA = '29/12/2026';
+const VERSAO = 'v1.17 Beta', VERSAO_DATA = '29/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -541,7 +541,7 @@ async function carregarCensoSetores(elId) {
     <div class="rotulo"><i class="bi bi-grid-3x3-gap"></i> Censo 2022 por setor censitário, base nova da v1.15.1</div>
     <p class="leitura">${esc(c.leitura)}</p>
     <div class="row g-3">${(c.numeros||[]).slice(0,4).map(x=>`<div class="col-md-3"><div class="border rounded p-3 h-100"><div class="fw-semibold">${esc(x.rotulo)}</div><div class="valor">${esc(x.valor)}</div><div class="leitura">${esc(x.nota)}</div></div></div>`).join('')}</div>
-    <p class="leitura mt-3"><strong>Leitura por bairro do IBGE:</strong> o Jardim Tamandaré tem 46,7 por cento de população negra e o Jardim Rony, 19,8 por cento, com 78,3 por cento de população branca. Bairro aqui é a delimitação do IBGE por setor, não o limite oficial municipal. A tabela completa de bairros, o método e as lacunas estão em <a href="racismo.html">Racismo estrutural</a> e nos <a href="dados-brutos.html">dados brutos</a> (data/censo-setores.json e data/geografia/setores-2022.geojson).</p>
+    <p class="leitura mt-3"><strong>Leitura por bairro do IBGE:</strong> o Jardim Tamandaré tem 46,7 por cento de população negra e o Jardim Rony, 19,8 por cento, com 78,3 por cento de população branca. Bairro aqui é a delimitação do IBGE por setor, não o limite oficial municipal. A tabela completa de bairros, o método e as lacunas estão em <a href="racismo.html">Desigualdades</a> e nos <a href="dados-brutos.html">dados brutos</a> (data/censo-setores.json e data/geografia/setores-2022.geojson).</p>
     ${blocoLacunas(c.lacunas)}
     ${fonte(c.meta)}</div>`;
 }
@@ -842,13 +842,60 @@ function detalheTecnico(it) {
   if (!partes.length) return '';
   return `<details class="tecnico"><summary>Como este número é feito</summary>${partes.join('')}</details>`;
 }
-function cartaoMotor(it) {
-  if (it.lacuna) return `<div class="painel p4 cartao-motor lacuna"><div class="rotulo">${esc(it.tema)}</div>
-    <div class="leitura"><strong>${esc(it.titulo)}: dado ainda não calculado.</strong> ${esc(it.comparacao || '')}</div>
+/* Temas da vitrine (v1.17): cor e ícone por tema, os mesmos do CSS
+   (body[data-tema]). O cartão do motor usa chip do tema, título que
+   diz o que o número significa, frase de contexto em linguagem comum
+   e um gráfico calculado da mesma base do indicador. */
+const TEMAS_VITRINE = {
+  'Clima e chuva': ['#1565c0', 'bi-cloud-rain-heavy'],
+  'Território e setores': ['#6a4c93', 'bi-bounding-box'],
+  'Racismo e desigualdade': ['#7b1f3d', 'bi-diagram-3'],
+  'Saneamento e água': ['#0277bd', 'bi-droplet-half'],
+  'Finanças e gestão': ['#ad1457', 'bi-cash-coin'],
+  'Educação': ['#283593', 'bi-mortarboard'],
+  'Saúde': ['#00796b', 'bi-hospital'],
+  'História e estudos': ['#6a1b9a', 'bi-journal-bookmark'],
+  'Água, rios e barragens': ['#00798c', 'bi-water'],
+};
+const PALETA_GRAF = ['#1565c0', '#7b1f3d', '#558b2f', '#a84300', '#6a4c93', '#00796b', '#8d6e00', '#37474f'];
+function graficoMotor(id, g, cor) {
+  if (!g || !Array.isArray(g.valores) || !g.valores.some(v => Number.isFinite(Number(v)))) return;
+  if (g.tipo === 'rosca') {
+    grafico(id, 'doughnut', g.rotulos,
+      [{label: g.unidade || 'valor', data: g.valores, backgroundColor: PALETA_GRAF, borderWidth: 1}],
+      {unidade: g.unidade || ''});
+  } else if (g.tipo === 'barras_pct') {
+    grafico(id, 'bar', g.rotulos,
+      [barra(g.unidade || '%', g.valores, g.valores.map((_, i) => i === 0 ? cor : PALETA_GRAF[i % PALETA_GRAF.length]))],
+      {unidade: '%', yMin: 0, ...(g.max ? {yMax: g.max} : {})});
+  } else if (g.tipo === 'barras') {
+    grafico(id, 'bar', g.rotulos,
+      [barra(g.unidade || 'valor', g.valores, g.valores.map((_, i) => i === 0 ? cor : PALETA_GRAF[i % PALETA_GRAF.length]))],
+      {unidade: g.unidade || '', yMin: 0, ...(g.max ? {yMax: g.max} : {})});
+  } else {
+    grafico(id, 'line', g.rotulos,
+      [linha(g.unidade || 'valor', g.valores, cor, {fill: true, pointRadius: 1.5})],
+      {unidade: g.unidade || '', maxTicks: 8});
+  }
+}
+function cartaoMotor(it, idx = 0) {
+  const [cor, icone] = TEMAS_VITRINE[it.tema] || ['#0d3b4c', 'bi-grid'];
+  if (it.lacuna) return `<div class="painel p4 cartao-motor lacuna" style="border-top-color:${cor}"><span class="tema-chip" style="background:${cor}1a;color:${cor}"><i class="bi ${icone}"></i> ${esc(it.tema)}</span>
+    <div class="cartao-titulo">${esc(it.titulo)}</div>
+    <div class="cartao-contexto"><strong>Dado ainda não calculado.</strong> ${esc(it.contexto || it.comparacao || '')}</div>
     ${detalheTecnico(it)}<div class="mt-2"><a href="${esc(it.pagina)}">Página do tema →</a></div></div>`;
-  return `<div class="painel p4 cartao-motor"><div class="rotulo">${esc(it.tema)}</div>
-    <div class="numero-grande">${esc(it.valor ?? '—')}</div>
+  const g = it.grafico;
+  const grafHtml = !g ? ''
+    : g.tipo === 'medidor'
+      ? `<div class="barra-progresso barra-tema mt-2" role="img" aria-label="${esc(g.legenda || '')}"><div style="width:${Math.min(100, Math.max(0, Number(g.pct) || 0))}%;background:${cor}"></div></div>
+         <div class="leitura"><strong>${nf(g.pct, 1)}%</strong> ${esc(g.legenda || '')}</div>`
+      : `<div class="mini-graf"><canvas id="mg-${idx}"></canvas></div>`;
+  return `<div class="painel p4 cartao-motor" style="border-top:5px solid ${cor}"><span class="tema-chip" style="background:${cor}1a;color:${cor}"><i class="bi ${icone}"></i> ${esc(it.tema)}</span>
+    <div class="cartao-titulo">${esc(it.titulo)}</div>
+    <div class="numero-grande" style="color:${cor}">${esc(it.valor ?? '—')}</div>
+    <div class="cartao-contexto">${esc(it.contexto || '')}</div>
     <div class="leitura det-gestor">${esc(it.comparacao || '')}</div>
+    ${grafHtml}
     <div class="det-tecnico">${detalheTecnico(it)}</div>
     <div class="leitura small">Fonte: ${esc(it.fonte)}${it.carimbo ? ' · coleta de ' + esc(it.carimbo) : ''}</div>
     <div class="mt-2"><a href="${esc(it.pagina)}">Página do tema →</a></div></div>`;
@@ -1042,9 +1089,13 @@ async function paginaDashboard() {
         <button class="btn btn-primary btn-sm dens-btn" data-dens="gestor">Gestor</button>
         <button class="btn btn-outline-primary btn-sm dens-btn" data-dens="tecnico">Técnico</button>
       </div>
-      <div class="mosaico vitrine" data-dens="gestor">${motorDash.indicadores.map(cartaoMotor).join('')}</div>`;
+      <div class="mosaico vitrine" data-dens="gestor">${motorDash.indicadores.map((it, i) => cartaoMotor(it, i)).join('')}</div>`;
     const sub = document.querySelector('#conteudo .subtitulo');
     if (sub) sub.insertAdjacentElement('afterend', vitrine);
+    motorDash.indicadores.forEach((it, i) => {
+      const [cor] = TEMAS_VITRINE[it.tema] || ['#0d3b4c'];
+      graficoMotor('mg-' + i, it.grafico, cor);
+    });
     vitrine.querySelectorAll('.dens-btn').forEach(b => b.addEventListener('click', () => {
       vitrine.querySelector('.vitrine').dataset.dens = b.dataset.dens;
       vitrine.querySelectorAll('.dens-btn').forEach(x => x.classList.toggle('btn-primary', x === b));
@@ -1517,7 +1568,7 @@ async function paginaAlertas() {
       <div class="leitura">Estimativa por setor (Censo 2022 cruzado com polígonos IG): ${ni(t.exp_negros_n)} pessoas negras
       (${nf(t.exp_negros_pct, 2)}% dos negros da cidade) e ${ni(t.exp_branca_n)} brancas (${nf(t.exp_branca_pct, 2)}%).
       É a exposição estrutural do território, não a população do polígono de um aviso específico: o INMET não publica
-      a geometria dos avisos em formato aberto. Detalhe e método em <a href="racismo.html">Racismo estrutural</a> e
+      a geometria dos avisos em formato aberto. Detalhe e método em <a href="racismo.html">Desigualdades</a> e
       na <a href="metodologia.html">Metodologia</a>.</div></div>`;
     $('#conteudo').appendChild(sec);
   } catch (e) { /* exposição é acréscimo */ }
@@ -3434,7 +3485,7 @@ async function paginaRelatorios() {
       + '<p class="small text-muted">Carimbo velho é mostrado como velho: automação parada não vira dado novo. Cadência declarada na Metodologia.</p>') : ''; };
 
   const relatorios = {
-    'racismo-censos': relGenerico('racismo-censos', 'Série censitária com a categoria de cada época ao lado do número. Sem categoria comparável, não há linha contínua: há cobertura do quesito e recortes datados.', () => racismoD ? secaoRel('bi-people', 'Números publicados na página Racismo estrutural', tabela(['Número', 'Valor', 'Ressalva'], (racismoD.numeros || []).map(n => [esc(n.rotulo), esc(n.valor), esc(n.nota)]))) : blocoRel('bi-exclamation-circle', 'Base', 'data/racismo.json não carregou nesta emissão.')),
+    'racismo-censos': relGenerico('racismo-censos', 'Série censitária com a categoria de cada época ao lado do número. Sem categoria comparável, não há linha contínua: há cobertura do quesito e recortes datados.', () => racismoD ? secaoRel('bi-people', 'Números publicados na página Desigualdades', tabela(['Número', 'Valor', 'Ressalva'], (racismoD.numeros || []).map(n => [esc(n.rotulo), esc(n.valor), esc(n.nota)]))) : blocoRel('bi-exclamation-circle', 'Base', 'data/racismo.json não carregou nesta emissão.')),
     'racismo-ambiental': relGenerico('racismo-ambiental', 'O relatório publica o teste executado, com números, modelo, sensibilidade e veredito. Veredito inconclusivo com conta aberta é resultado publicável; afirmação sem teste, não.', () => racismoD ? secaoRel('bi-clipboard2-pulse', 'Veredito e etapas', blocoRel('bi-clipboard2-pulse', 'Veredito atual: ' + esc(racismoD.teste_racismo_ambiental.veredito), esc(racismoD.teste_racismo_ambiental.resumo)) + tabela(['Etapa', 'Como será feito'], (racismoD.teste_racismo_ambiental.etapas || []).map(e => [esc(e[0]), esc(e[1])]))) : blocoRel('bi-exclamation-circle', 'Base', 'data/racismo.json não carregou nesta emissão.')),
     'memoria-publica': relGenerico('memoria-publica', 'Inventário de memória oficial com protocolo de classificação aberto. Sem inventário, o relatório publica método e lacuna, sem percentual inventado.', () => blocoRel('bi-exclamation-circle', 'Estado', 'Inventário de logradouros, escolas e monumentos ainda não construído. Rota: cadastro municipal, classificação por grupo homenageado com dupla conferência e publicação do protocolo junto com a contagem.')),
     boletim: () => { const [nivel, texto] = aptidao();
@@ -4945,7 +4996,7 @@ async function paginaAguaCidade() {
       <div class="card-obs mb-3">
       ${barraComp('Esgoto em rede, responsável negro', cv('esgoto_rede_resp_negro'), 'Esgoto em rede, responsável branco', cv('esgoto_rede_resp_branco'), 100)}
       ${barraComp('Água em rede, responsável negro', cv('agua_rede_resp_negro'), 'Água em rede, responsável branco', cv('agua_rede_resp_branco'), 100)}
-      <div class="leitura">Mesmos números canônicos da página de <a href="racismo.html">Racismo estrutural</a>:
+      <div class="leitura">Mesmos números canônicos da página de <a href="racismo.html">Desigualdades</a>:
       o déficit racial medido do saneamento está no esgoto (86,88% contra 90,12%), não na água (95,29% contra 95,80%).
       Para o gestor de saneamento, é aqui que a desigualdade aparece como obra e ligação pendente.</div></div>`;
     $('#conteudo').appendChild(sec);
@@ -5945,17 +5996,79 @@ async function paginaPiagui() {
   try {
     const riosP = await dados('rios');
     const pg = riosP.piagui;
-    if (pg?.atual) {
+    /* Correção v1.17: o snapshot vivo pode trazer o dia atual sem
+       vazão média calculada (foi o "— m³/s" da v1.16) mesmo com a
+       série completa no mesmo arquivo. A régua é: usa o bloco atual
+       quando ele tem vazão; senão, o último dia da série com vazão.
+       Dia sem vazão continua sem vazão, nunca zero. */
+    const seriePg = (pg?.serie || []).filter(l => l && l[2] !== null && l[2] !== undefined);
+    const ultSerie = seriePg.at(-1);
+    const temAtual = pg?.atual && pg.atual.vazao_media !== null && pg.atual.vazao_media !== undefined;
+    const vazao = temAtual ? pg.atual.vazao_media : ultSerie?.[2];
+    const nivelCm = temAtual ? pg.atual.nivel_medio : ultSerie?.[1];
+    const dataRef = temAtual ? pg.atual.data : ultSerie?.[0];
+    if (pg && vazao !== undefined && vazao !== null) {
       const sec = document.createElement('div');
       sec.innerHTML = `<h2><i class="bi bi-water"></i> O rio Piagui medido (ANA 58212150)</h2>
-        <div class="card-obs mb-3"><div class="numero-grande">${nf(pg.atual.vazao_media, 2)} m³/s</div>
-        <div class="leitura">Vazão média em ${dataBR(pg.atual.data)}; nível médio de ${nf(pg.atual.nivel_medio / 100, 2)} m.
-        Série desde 2024 com ${ni(pg.nivel_cm?.n)} dias. O uso cadastral da barragem no SNISB contrasta com a função
-        real de regularização do pôlder: a divergência cadastral está tratada no texto desta página.</div>
-        ${fonte(pg.meta)}</div>`;
+        <div class="mosaico">
+          <div class="painel p4"><span class="tema-chip">Vazão do rio</span>
+            <div class="cartao-titulo">Quanta água o Piagui está levando agora</div>
+            <div class="numero-grande">${nf(vazao, 2)} m³/s</div>
+            <div class="cartao-contexto">Vazão média de ${dataBR(dataRef)}. A mediana da série desde 2024 é
+            ${nf(pg.vazao_m3s?.mediana, 2)} m³/s: acima dela, o rio está cheio para o padrão dele;
+            o percentil atual é ${nf(pg.vazao_percentil_geral, 0)}.</div>
+            <div class="mini-graf"><canvas id="g-piagui-vazao"></canvas></div>
+            ${fonte(pg.meta)}</div>
+          <div class="painel p4"><span class="tema-chip">Nível do rio</span>
+            <div class="cartao-titulo">A altura da água na régua da estação</div>
+            <div class="numero-grande">${nf(Number(nivelCm) / 100, 2)} m</div>
+            <div class="cartao-contexto">Nível médio de ${dataBR(dataRef)} na estação que fica no próprio
+            rio Piagui. É este rio que a Barragem Piagui regulariza para irrigar o pôlder do arroz.</div>
+            <div class="mini-graf"><canvas id="g-piagui-nivel"></canvas></div>
+            ${fonte(pg.meta)}</div>
+          <div class="painel p4"><span class="tema-chip">A série inteira</span>
+            <div class="cartao-titulo">O comportamento do rio desde 2024</div>
+            <div class="numero-grande">${ni(pg.nivel_cm?.n)} dias</div>
+            <div class="cartao-contexto">Maior vazão da série: ${nf(pg.vazao_m3s?.max, 1)} m³/s;
+            maior nível: ${nf((pg.nivel_cm?.max || 0) / 100, 2)} m. O uso cadastral da barragem no SNISB
+            contrasta com a função real de regularização do pôlder: a divergência cadastral está
+            tratada no texto desta página.</div>
+            ${fonte(pg.meta)}</div>
+        </div>`;
       $('#conteudo').appendChild(sec);
+      const ult365 = seriePg.slice(-365);
+      grafico('g-piagui-vazao', 'line', ult365.map(l => dataBR(l[0]).slice(0, 5)),
+        [linha('Vazão m³/s', ult365.map(l => l[2]), '#558b2f', {fill: true})], {unidade: 'm³/s', maxTicks: 8});
+      const ult365n = (pg.serie || []).filter(l => l && l[1] !== null && l[1] !== undefined).slice(-365);
+      grafico('g-piagui-nivel', 'line', ult365n.map(l => dataBR(l[0]).slice(0, 5)),
+        [linha('Nível m', ult365n.map(l => Number(l[1]) / 100), '#0277bd', {fill: true})], {unidade: 'm', maxTicks: 8});
     }
   } catch (e) { /* série viva é acréscimo */ }
+  try {
+    const sod = await dadosOpcional('usina-sodre');
+    if (sod) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-lightning-charge"></i> A usina do rio: CGH Sodré</h2>
+        <div class="card-obs mb-3">
+          <span class="tema-chip">Energia no Piagui desde 1912</span>
+          <div class="cartao-titulo">A primeira usina da cidade ainda está no cadastro oficial, e em operação</div>
+          <div class="numero-grande">${ni(sod.potencia_kw)} kW</div>
+          <div class="cartao-contexto">Potência outorgada e fiscalizada no cadastro atual da ANEEL (SIGA),
+          contra ${ni(sod.potencia_original_kw)} kW da usina original de 1912. A titular atual é
+          ${esc(sod.titular)}. Código do empreendimento (CEG): ${esc(sod.ceg)}. ${esc(sod.fase_siga)}.</div>
+          <p class="leitura">${esc(sod.historia)}</p>
+          <p class="leitura"><strong>A barragem no SNISB:</strong> ${nf(sod.barragem_snisb.altura_m, 1)} m de altura,
+          coroamento de ${ni(sod.barragem_snisb.coroamento_m)} m, ${esc(sod.barragem_snisb.material)},
+          categoria de risco ${esc(sod.barragem_snisb.cri)} e dano potencial ${esc(sod.barragem_snisb.dpa)},
+          fiscalizada pela ${esc(sod.barragem_snisb.fiscalizador)}.</p>
+          <p class="leitura"><strong>Telemetria:</strong> ${esc(sod.telemetria)}</p>
+          ${(sod.divergencias || []).map(d => `<div class="alert alert-warning py-2"><strong>Divergência declarada:</strong> ${esc(d)}</div>`).join('')}
+          <ul class="leitura">${(sod.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+          ${fonte(sod.meta)}
+        </div>`;
+      $('#conteudo').appendChild(sec);
+    }
+  } catch (e) { /* bloco da Sodré é acréscimo */ }
 }
 
 /* Inventário SNISB das barragens do município (v1.7): nome, uso,
@@ -6209,6 +6322,53 @@ async function paginaEstudos() {
   } catch (e) { /* bloco canônico é acréscimo */ }
 }
 
+/* Número em texto pt-BR ("1.084", "12,13") para número de gráfico.
+   Devolve null quando não é número: vazio nunca vira zero. */
+const numBR = v => {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const n = Number(String(v).replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+
+/* Mapa temático dentro da página (v1.17): equipamentos do tema com
+   coordenada por geocodificação declarada no meta do GeoJSON. Quem
+   não geocodificou fica fora do mapa e contado na legenda, nunca
+   posicionado por chute. */
+async function mapaEquipamentos(arquivo, tituloMapa, corPor) {
+  try {
+    const gj = await dadosGeo(arquivo);
+    const feats = (gj.features || []).filter(f => f.geometry?.type === 'Point');
+    if (!feats.length || typeof L === 'undefined') return;
+    const meta = gj.meta || {};
+    const sec = document.createElement('div');
+    const cores = {};
+    feats.forEach(f => { const k = corPor(f.properties); if (!(k in cores)) cores[k] = PALETA_GRAF[Object.keys(cores).length % PALETA_GRAF.length]; });
+    sec.innerHTML = `<h2><i class="bi bi-geo-alt"></i> ${esc(tituloMapa)}</h2>
+      <div class="card-obs mb-3"><div id="mapa-equip" class="mapa mapa-menor"></div>
+      <div class="legenda-mapa mt-2">${Object.entries(cores).map(([k, c]) =>
+        `<span class="me-3"><span class="legenda-cor" style="background:${c}"></span> ${esc(k)}</span>`).join('')}</div>
+      <div class="leitura">${ni(feats.length)} de ${ni(meta.total_registros || feats.length)} registros com coordenada neste mapa.
+      ${meta.sem_coordenada?.length ? `Sem coordenada validada e fora do mapa: ${meta.sem_coordenada.map(esc).join('; ')}.` : ''}
+      ${esc(meta.metodo || '')}</div>
+      <div class="fonte">Fonte: ${esc(meta.fonte || '')}</div></div>`;
+    const cruz = [...document.querySelectorAll('#conteudo h2')].find(h => h.textContent.includes('Cruzamentos'));
+    if (cruz) cruz.insertAdjacentElement('beforebegin', sec); else $('#conteudo').appendChild(sec);
+    const mapa = novoMapa('mapa-equip');
+    const grupo = L.featureGroup();
+    feats.forEach(f => {
+      const [lon, lat] = f.geometry.coordinates;
+      const pr = f.properties;
+      L.circleMarker([lat, lon], {radius: 7, color: '#fff', weight: 1.5,
+        fillColor: cores[corPor(pr)], fillOpacity: .9})
+        .bindPopup(`<strong>${esc(pr.nome || '')}</strong><br>${esc(corPor(pr))}<br>${esc(pr.endereco || '')}`)
+        .addTo(grupo);
+    });
+    grupo.addTo(mapa);
+    if (feats.length) mapa.fitBounds(grupo.getBounds().pad(0.08));
+  } catch (e) { /* mapa é acréscimo: sem GeoJSON, a página segue sem ele */ }
+}
+
 async function paginaTemaSocial(slug, titulo, icone, links) {
   const a = await dados(slug);
   $('#conteudo').innerHTML = `
@@ -6240,9 +6400,11 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
     if (series && (series.blocos || []).length) {
       const sec = document.createElement('div');
       sec.innerHTML = `<h2><i class="bi bi-graph-up"></i> Números e séries</h2>` +
-        series.blocos.map(b => `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
+        series.blocos.map((b, bi) => `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
           ${b.valor_destaque ? `<div class="numero-grande">${esc(b.valor_destaque)}</div>` : ''}
           ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
+          ${(b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null)
+            ? `<div class="grafico"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}
           ${(b.serie || []).length ? tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])])) : ''}
           ${(b.tabela_linhas || []).length ? tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c)))) : ''}
           ${b.texto ? `<p class="leitura">${esc(b.texto)}</p>` : ''}
@@ -6250,14 +6412,27 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
         (series.meta ? fonte(series.meta) : '');
       const mos = document.querySelector('#conteudo .mosaico');
       if (mos) mos.insertAdjacentElement('afterend', sec);
+      series.blocos.forEach((b, bi) => {
+        if ((b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null)) {
+          const cor = slug === 'saude' ? '#00796b' : '#283593';
+          grafico('serie-' + slug + '-' + bi, 'line', b.serie.map(l => String(l[0])),
+            [linha(b.titulo, b.serie.map(l => numBR(l[1])), cor, {fill: true, pointRadius: 2})], {maxTicks: 10});
+        }
+      });
     }
+    if (slug === 'educacao')
+      await mapaEquipamentos('data/geografia/escolas-municipais.geojson',
+        'Onde ficam as escolas municipais', pr => pr.rede || 'Municipal');
+    if (slug === 'saude')
+      await mapaEquipamentos('data/geografia/equipamentos-saude.geojson',
+        'Onde fica a rede municipal de saúde', pr => pr.tipo || 'Unidade');
     if (slug === 'educacao') {
       const can = await dados('canonico');
       const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
       const esp = document.createElement('div');
       esp.innerHTML = `<h2>Analfabetismo por raça, medido no Censo 2022</h2>
         <div class="card-obs mb-3">${barraComp('População negra', cv('analfabetismo_15mais_negros'), 'População branca', cv('analfabetismo_15mais_brancos'))}
-        <div class="leitura">Mesmo número canônico da página de <a href="racismo.html">Racismo estrutural</a>: negros 2,75%, brancos 1,58%.</div></div>`;
+        <div class="leitura">Mesmo número canônico da página de <a href="racismo.html">Desigualdades</a>: negros 2,75%, brancos 1,58%.</div></div>`;
       const h2s = document.querySelectorAll('#conteudo h2');
       if (h2s.length) h2s[0].insertAdjacentElement('beforebegin', esp);
     }
@@ -6265,11 +6440,11 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
 }
 async function paginaSaude() {
   return paginaTemaSocial('saude', 'Saúde em Guaratinguetá', 'bi-hospital',
-    'Veja também <a href="educacao.html">Educação</a>, <a href="territorio.html">Território</a>, <a href="agua-da-cidade.html">Água da cidade</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
+    'Veja também <a href="educacao.html">Educação</a>, <a href="territorio.html">Território</a>, <a href="agua-da-cidade.html">Água da cidade</a>, <a href="racismo.html">Desigualdades</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
 }
 async function paginaEducacao() {
   return paginaTemaSocial('educacao', 'Educação em Guaratinguetá', 'bi-mortarboard',
-    'Veja também <a href="saude.html">Saúde</a>, <a href="territorio.html">Território</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
+    'Veja também <a href="saude.html">Saúde</a>, <a href="territorio.html">Território</a>, <a href="racismo.html">Desigualdades</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
 }
 
 
@@ -6278,7 +6453,8 @@ async function paginaRacismo() {
   const a = await dados('racismo');
   const fn = await dadosOpcional('fontes-novas');
   $('#conteudo').innerHTML = `
-    <h1>Racismo estrutural em Guaratinguetá</h1>
+    <h1>Desigualdades em Guaratinguetá</h1>
+    <p class="subtitulo">O eixo que organiza esta página é o racismo estrutural: a pergunta de quem trabalhava a terra, quem podia receber lote, quem o censo deixou de contar e quem hoje mora onde a água, o esgoto e o risco chegam primeiro. O título mudou para a página ser encontrada pelo que ela mede; o fundamento continua nomeado aqui e no texto, com número, fonte e limite.</p>
     <p class="subtitulo">${esc(a.leitura)}</p>
     <div class="mosaico">${(a.numeros || []).map((n, i) => `
       <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
@@ -6322,6 +6498,11 @@ async function paginaRacismo() {
     const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
     const bloco = document.createElement('div');
     bloco.innerHTML = `<h2><i class="bi bi-bar-chart"></i> As desigualdades medidas, em gráfico</h2>
+      <div class="card-obs mb-3"><span class="tema-chip">Composição da população, Censo 2022</span>
+        <div class="cartao-titulo">Quem é Guaratinguetá, por cor ou raça declarada</div>
+        <div class="mini-graf" style="height:190px"><canvas id="g-rac-composicao"></canvas></div>
+        <div class="cartao-contexto">A rosca é a foto de partida de todas as comparações desta página:
+        cada desigualdade abaixo compara grupos dentro desta mesma população de 118.044 moradores contados.</div></div>
       <div class="row g-3">
         <div class="col-md-6"><div class="card-obs"><div class="rotulo">Esgoto em rede, por raça do responsável</div>
           ${barraComp('Responsável negro', cv('esgoto_rede_resp_negro'), 'Responsável branco', cv('esgoto_rede_resp_branco'), 100)}
@@ -6338,6 +6519,9 @@ async function paginaRacismo() {
       </div>`;
     const mos = document.querySelector('#conteudo .mosaico');
     if (mos) mos.insertAdjacentElement('afterend', bloco);
+    grafico('g-rac-composicao', 'doughnut', ['Brancos', 'Negros (pretos e pardos)', 'Amarelos', 'Indígenas'],
+      [{label: 'pessoas', data: [cv('composicao_branca'), (cv('composicao_preta') || 0) + (cv('composicao_parda') || 0), cv('composicao_amarela'), cv('composicao_indigena')],
+        backgroundColor: PALETA_GRAF, borderWidth: 1}], {unidade: 'pessoas'});
     /* % direto nos cartões desta página, como Titão pediu. */
     document.querySelectorAll('#conteudo .mosaico .numero-grande, #conteudo .mosaico .leitura')
       .forEach(el => { el.textContent = el.textContent.replace(/por cento/g, '%'); });
@@ -6355,6 +6539,9 @@ const PAGINAS = {hoje: paginaHoje, dashboard: paginaDashboard, mapas: paginaMapa
   indicadores: paginaIndicadores, estudos: paginaEstudos, saude: paginaSaude, educacao: paginaEducacao, racismo: paginaRacismo};
 document.addEventListener('DOMContentLoaded', async () => {
   const pagina = document.body.dataset.pagina;
+  /* Identidade visual por tema (v1.17): a cor da página mora no CSS em
+     body[data-tema]; aqui só ligamos o tema da página atual. */
+  document.body.dataset.tema = pagina || '';
   document.querySelectorAll('[data-pagina]').forEach(l => {
     if (l.dataset.pagina === pagina && l.tagName === 'A') l.classList.add('active');
   });

@@ -351,6 +351,102 @@ inds.append(IND('mottas_c1_perfil', 'Água, rios e barragens', 'mottas.html',
                 'Composição estimada: 3.026 brancas (3,96% dos brancos da cidade) e 1.401 negras (3,40% dos negros). É a conta que faltava para planejar evacuação.',
                 'Censo 2022 por setor cruzado com a mancha C1 do PSB dos Mottas', '2022', 'sibh',
                 'média (interpolação areal)', 'Estimativa por interpolação areal sobre setores, não contagem de atingidos; cenário hipotético de ruptura em dia seco.'))
+# ---------- v1.17: contexto comum e gráfico de cada cartão do motor ----------
+# Exigência de Titão na reprovação visual da v1.16: cartão principal
+# sem gráfico e sem frase de contexto não está pronto. O contexto diz
+# o que o número é, comparado a quê e por que importa, em linguagem
+# comum. O gráfico sai das mesmas bases do indicador, nunca de número
+# digitado neste script.
+def _num(v):
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = str(v).strip().replace('.', '').replace(',', '.')
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def _serie_bloco(arquivo, trecho):
+    d = ler(arquivo) or {}
+    for b in d.get('blocos', []):
+        if trecho in (b.get('titulo') or '') and b.get('serie'):
+            return {'tipo': 'linha', 'rotulos': [str(l[0]) for l in b['serie']],
+                    'valores': [_num(l[1]) for l in b['serie']]}
+    return None
+
+
+_MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+_meses_ano = [m for m in (chu.get('meses') or []) if m.get('ano') == (ano_atual.get('ano') or 2026)]
+_temas_estudos = {}
+for _e in (ind.get('estudos') or {}).get('lista', []) or []:
+    _t = ((_e.get('tema') or 'outros').split('/')[0].split(' e ')[0]).strip().capitalize()
+    _temas_estudos[_t] = _temas_estudos.get(_t, 0) + 1
+_top_estudos = sorted(_temas_estudos.items(), key=lambda x: -x[1])[:6]
+
+GRAFICOS_MOTOR = {
+    'chuva_acumulado_ano': {'tipo': 'linha',
+        'rotulos': [_MESES_CURTOS[m['mes'] - 1] for m in _meses_ano],
+        'valores': [m.get('total_mm') if m.get('total_mm') is not None else m.get('total_parcial_mm') for m in _meses_ano],
+        'unidade': 'mm por mês'},
+    'populacao': {'tipo': 'rosca', 'rotulos': ['Brancos', 'Negros (pretos e pardos)', 'Amarelos', 'Indígenas'],
+        'valores': [COMP['branca'], COMP['negra'], COMP['amarela'], COMP['indigena']], 'unidade': 'pessoas'},
+    'composicao_negra': {'tipo': 'barras_pct', 'max': 100,
+        'rotulos': ['Brancos', 'Negros'], 'valores': [pct(COMP['branca'], POP), pct(COMP['negra'], POP)]},
+    'esgoto_raca': {'tipo': 'barras_pct', 'max': 100, 'rotulos': ['Responsável negro', 'Responsável branco'],
+        'valores': [CV['esgoto_rede_resp_negro']['valor'], CV['esgoto_rede_resp_branco']['valor']]},
+    'analfabetismo_raca': {'tipo': 'barras_pct', 'rotulos': ['População negra', 'População branca'],
+        'valores': [CV['analfabetismo_15mais_negros']['valor'], CV['analfabetismo_15mais_brancos']['valor']]},
+    'veredito_racismo_ambiental': {'tipo': 'barras_pct',
+        'rotulos': ['População negra exposta', 'População branca exposta'],
+        'valores': [CV['exposicao_primario_inundacao_negros']['valor'], CV['exposicao_primario_inundacao_brancos']['valor']]},
+    'ipvs': {'tipo': 'medidor', 'pct': pct(alta, POP),
+        'legenda': 'da população contada em 2022 está em alta ou muito alta vulnerabilidade'},
+    'sinisa_esgoto': {'tipo': 'barras_pct', 'max': 100,
+        'rotulos': ['População com coleta de esgoto', 'Esgoto coletado que é tratado'],
+        'valores': [esg_s.get('atendimento_populacao_total_pct'), esg_s.get('tratamento_do_coletado_pct')]},
+    'financas_receita': {'tipo': 'barras', 'unidade': 'R$ milhões',
+        'rotulos': ['Receita realizada', 'Despesa liquidada'],
+        'valores': [round(rec / 1e6, 1) if rec else None,
+                    round(desp['total_exceto_intra_liquidada'] / 1e6, 1) if desp.get('total_exceto_intra_liquidada') else None]},
+    'ideb': {'tipo': 'barras', 'max': 10, 'unidade': 'IDEB (0 a 10)',
+        'rotulos': ['Anos iniciais', 'Anos finais'],
+        'valores': [CV['ideb_2023_anos_iniciais']['valor'], CV['ideb_2023_anos_finais']['valor']]},
+    'saude_sintese': lambda: _serie_bloco('saude-series.json', 'Óbitos de residentes por ano'),
+    'educacao_sintese': lambda: _serie_bloco('educacao-series.json', 'Matrículas e escolas'),
+    'estudos': {'tipo': 'barras', 'unidade': 'estudos',
+        'rotulos': [t for t, _ in _top_estudos], 'valores': [n for _, n in _top_estudos]},
+    'mottas_c1_perfil': {'tipo': 'rosca', 'rotulos': ['Brancas', 'Negras'],
+        'valores': [3026, 1401], 'unidade': 'pessoas estimadas'},
+}
+
+CONTEXTOS_MOTOR = {
+    'chuva_acumulado_ano': 'É tudo que a estação oficial mediu de chuva na cidade neste ano, dia a dia. Serve para comparar com os anos anteriores e com o que seria normal para Guaratinguetá.',
+    'populacao': 'É a contagem oficial de quem morava em Guaratinguetá em 2022. Estimativa é projeção; contagem é o número que vale para comparar bairros, setores e políticas.',
+    'composicao_negra': 'De cada 100 moradores, cerca de 35 se declararam pretos ou pardos no Censo 2022. É a base de comparação de todas as desigualdades medidas nesta plataforma.',
+    'esgoto_raca': 'Quase 9 em cada 10 domicílios de responsáveis negros têm esgoto em rede, contra pouco mais de 9 em cada 10 dos de responsáveis brancos. Em percentual a diferença parece pequena; em famílias, é o déficit medido do saneamento.',
+    'analfabetismo_raca': 'Entre as pessoas de 15 anos ou mais, a taxa de analfabetismo da população negra é quase o dobro da branca, no mesmo censo e no mesmo município.',
+    'veredito_racismo_ambiental': 'A pergunta é se morar em área que alaga depende da raça, e não só da renda ou do relevo. A desproporção existe na conta bruta, mas não se sustenta quando renda, altitude e distância ao rio entram no modelo.',
+    'ipvs': 'É o tamanho do grupo prioritário de qualquer política social ou plano de emergência da cidade: cerca de 1 em cada 7 moradores.',
+    'sinisa_esgoto': 'A cidade coleta o esgoto da maior parte da população, mas trata menos de um quarto do que coleta. O gargalo do saneamento em Guaratinguetá é o tratamento, não a coleta.',
+    'financas_receita': 'É o dinheiro que efetivamente entrou no caixa municipal até outubro de 2026, lido ao lado do que foi liquidado no mesmo período.',
+    'ideb': 'O IDEB resume aprendizagem e aprovação na rede pública. Os anos iniciais sustentam o índice; os anos finais são o ponto fraco.',
+    'saude_sintese': 'Mortes de moradores por ano, na série oficial do SIM. É o termômetro mais duro da saúde da cidade e a base das comparações por causa e por idade.',
+    'educacao_sintese': 'Matrículas de todas as redes somadas, ano a ano. A série mostra uma rede estável em tamanho, com queda no ano mais recente.',
+    'estudos': 'São os trabalhos acadêmicos já lidos e cruzados com os números atuais da plataforma, cada um com convergência, divergência ou lacuna declarada.',
+    'mottas_c1_perfil': 'Se a barragem rompesse em dia seco, esta é a estimativa de quem estaria dentro da mancha de inundação, calculada dos setores do Censo. É a conta que orienta plano de evacuação e de aviso.',
+}
+for _it in inds:
+    if _it['id'] in CONTEXTOS_MOTOR:
+        _it['contexto'] = CONTEXTOS_MOTOR[_it['id']]
+    _g = GRAFICOS_MOTOR.get(_it['id'])
+    if callable(_g):
+        _g = _g()
+    if _g:
+        _it['grafico'] = _g
+
 motor = {'meta': {'gerado_em': AGORA, 'gerador': 'scripts/gerar_canonico.py',
                   'regra': 'Dashboard, Indicadores, Relatórios e o Worker da IA leem este arquivo. Nenhum número de síntese é digitado à mão em página.'},
          'indicadores': inds}

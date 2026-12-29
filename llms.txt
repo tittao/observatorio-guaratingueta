@@ -36,7 +36,7 @@ Cada página HTML traz meta description/Open Graph e resumo estático `<noscript
 enxerga o que a página contém; os valores são carregados de `data/*.json`.
 
 - [Guaratinguetá Hoje](index.html): leitura do dia, semáforos de risco.
-- [Racismo estrutural](racismo.html): censos de 1872, 2010 e 2022 com categoria de época, mecanismos documentados, estudos locais, teste de racismo ambiental com veredito inconclusivo declarado e lacunas. Regras próprias no manual, seção Racismo estrutural.
+- [Desigualdades](racismo.html): censos de 1872, 2010 e 2022 com categoria de época, mecanismos documentados, estudos locais, teste de racismo ambiental com veredito inconclusivo declarado e lacunas. Regras próprias no manual, seção Desigualdades. O eixo analítico da página é o racismo estrutural, fundamentado no texto dela.
 - [Saúde](saude.html) e [Educação](educacao.html): DATASUS, CNES, SIM, SINASC, SINAN e INEP, Censo Escolar 2026 e IDEB, com indicadores, cruzamentos e lacunas.
 - [Fontes novas](data/fontes-novas.json): levantamento de redes e bases públicas de 29/12/2026, com estado de integração, licença, limitação e a divergência do SINISA resolvida.
 - [Indicadores municipais](indicadores.html): educação, saúde, infraestrutura

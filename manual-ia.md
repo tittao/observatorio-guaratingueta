@@ -155,7 +155,9 @@ Título minerário não é cava nem licença; Guaratinguetá fora de tabela
 publicada é lacuna declarada, nunca zero. Separar mecanismo físico de
 evidência local medida antes de concluir efeito sobre vazão ou alagamento.
 
-## Racismo estrutural (racismo.html / data/racismo.json)
+## Desigualdades (racismo.html / data/racismo.json)
+
+A página se chama Desigualdades desde a v1.17; o eixo analítico dela é o racismo estrutural, fundamentado no texto da página. Responda sobre ela pelo nome Desigualdades.
 
 Página nova na versão 1.15 Beta. Regras de interpretação próprias, que se somam às gerais:
 
