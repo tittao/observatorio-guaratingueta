@@ -1,6 +1,6 @@
 # Arquitetura
 
-Versão documentada: **v1.10 Beta, 28/12/2026**.
+Versão documentada: **v1.11 Beta, 28/12/2026**.
 
 ## Visão geral
 

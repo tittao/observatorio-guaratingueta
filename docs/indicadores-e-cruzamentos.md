@@ -1,6 +1,6 @@
-# Indicadores municipais e cruzamentos (v1.10 Beta)
+# Indicadores municipais e cruzamentos (v1.11 Beta)
 
-Versão documentada: **v1.10 Beta, 28/12/2026**. A base de indicadores entrou na
+Versão documentada: **v1.11 Beta, 28/12/2026**. A base de indicadores entrou na
 v1.2 Beta (capturas com proveniência de 24/12/2026); a v1.8 (frente A) não muda
 número nem fórmula — registra neste documento a metodologia do semáforo
 condicional da leitura cruzada e as limitações abaixo, para a regra não viver

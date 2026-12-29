@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.10 Beta, 28/12/2026.
+> Versão 1.11 Beta, 28/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 
@@ -42,6 +42,8 @@ enxerga o que a página contém; os valores são carregados de `data/*.json`.
   [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
   [Barragem Piagui e o arroz](piagui.html) (último pôlder paulista, maior produção municipal de arroz de SP),
   [Jardim Rony e o pôlder urbano](jardim-rony.html) (diques e bombas desde 1973, retorno Paraíba+ribeirão),
+  [O Vale que foi desenhado](historia-vale.html) (SVP/DAEE, pôlderes, retificação, mito holandês),
+  [Extração de areia](extracao-areia.html) (cavas Roseira–Guaratinguetá, CETESB/ANM, calha),
   [Alertas e Desastres](alertas.html), [Território](territorio.html),
   [Água da cidade](agua-da-cidade.html), [Mapas](mapas.html),
   [Relatórios](relatorios.html), [Metodologia e Fontes](metodologia.html) (âncoras `#limitacoes`, `#como-citar` e `#governanca`).

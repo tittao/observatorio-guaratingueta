@@ -16,12 +16,12 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.10 Beta'
+VERSAO = 'v1.11 Beta'
 DATA_VERSAO = '28/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.8-beta'
+ASSET_VERSAO = '1.11-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
@@ -45,6 +45,8 @@ PAGINAS = [
     ('piagui', 'piagui.html', 'Barragem Piagui e o arroz'),
     ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano'),
     ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo'),
+    ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado'),
+    ('extracao-areia', 'extracao-areia.html', 'Extração de areia Roseira–Guaratinguetá'),
     ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade'),
     ('alertas', 'alertas.html', 'Alertas e Desastres'),
     ('territorio', 'territorio.html', 'Território'),
@@ -78,6 +80,8 @@ MENU = [
         ('piagui', 'piagui.html', 'Barragem Piagui e o arroz', 'bi-water'),
         ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano', 'bi-house-exclamation'),
         ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo', 'bi-activity'),
+        ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado', 'bi-clock-history'),
+        ('extracao-areia', 'extracao-areia.html', 'Extração de areia', 'bi-cone-striped'),
         ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-droplet')  # bi-faucet não existe no bootstrap-icons 1.11.3,
     ]),
     ('Território e cidade', 'bi-geo-alt', [
@@ -126,6 +130,10 @@ RESUMOS = {
                     ['Diques e bombas de drenagem', 'Histórico desde 1973', 'Cheia urbana e retorno dos cursos d’água']),
     'rio-paraiba-vivo': ('Rio Paraíba vivo em Guaratinguetá: nível, vazão, qualidade da água e vida no rio, com fonte, período e limitação de cada dado.',
                          ['Nível e vazão', 'Qualidade da água (CETESB/SAEG)', 'Estudos rotulados como estudo']),
+    'historia-vale': ('O Vale que foi desenhado: história do SVP/DAEE, dos pôlderes e da retificação do Paraíba, e o que isso significa para a vazão e a enchente de hoje em Guaratinguetá.',
+                      ['Linha do tempo 1892–2026', 'Planejado × executado', 'Mito × fato: o holandês', 'Piagui × Jardim Rony, dois destinos']),
+    'extracao-areia': ('Extração de areia de Roseira a Guaratinguetá: cavas na várzea, licenciamento CETESB/ANM, efeitos na calha do Paraíba e cruzamento com vazão, alagamento e qualidade da água.',
+                       ['Cavas e licenciamento', 'Efeitos na calha e nas margens', 'Fiscalização e recuperação', 'Lacunas declaradas']),
     'agua-da-cidade': ('Água da cidade em Guaratinguetá: abastecimento, esgoto e saneamento (SAEG/SINISA), com divergências entre fontes declaradas lado a lado.',
                        ['Abastecimento e esgoto', 'SINISA direto, com hash de proveniência', 'Divergências entre fontes sem média inventada']),
     'alertas': ('Alertas e desastres em Guaratinguetá: avisos vigentes do INMET, monitoramento CEMADEN, histórico de desastres e emergências 199/193.',

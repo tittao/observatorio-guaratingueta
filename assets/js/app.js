@@ -1,6 +1,6 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.8 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.11 Beta (28/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +21,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.10 Beta', VERSAO_DATA = '28/12/2026';
+const VERSAO = 'v1.11 Beta', VERSAO_DATA = '28/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -1270,7 +1270,10 @@ async function paginaRios() {
     <a href="piagui.html">Barragem Piagui e o arroz</a> (irriga o último pôlder paulista) e
     <a href="jardim-rony.html">Jardim Rony e o pôlder urbano</a> (diques e bombas contra o retorno
     do Paraíba e do ribeirão Guaratinguetá). O inventário das seis barragens cadastradas no município
-    (SNISB) está na página do Piagui.</div></div>`;
+    (SNISB) está na página do Piagui. Por que a vazão de montante avisa pouco a cheia local, e como
+    retificação e barragens de cabeceira redesenharam este rio: <a href="historia-vale.html">O Vale que
+    foi desenhado</a>. Como a mineração de areia mexeu na calha: <a href="extracao-areia.html">Extração
+    de areia</a>.</div></div>`;
   const serie = (id, r, cor) => { const s = (Array.isArray(r.serie) ? r.serie : []).slice(-365);
     grafico(id, 'line', s.map(x => dataBR(x[0]).slice(0, 5)), [linha('Vazão m³/s', s.map(x => x[2]), cor)], {unidade: 'm³/s'}); };
   serie('g-par', par, CORES.azul); serie('g-pia', pia, CORES.verde);
@@ -4737,6 +4740,14 @@ async function paginaRioParaibaVivo() {
           e.area_drenagem_km2 ? `${ni(e.area_drenagem_km2)} km²` : '—', e.ja_no_banco ? 'sim' : 'não']))}
       ${fonte(est.meta)}
     </div>
+    <div class="card-obs mb-3"><div class="rotulo">O rio foi desenhado, e a calha também</div>
+      <p class="leitura">Retificação nos anos 1950–1960 encurtou o Paraíba em cerca de 30% entre Cachoeira
+      Paulista e Caçapava e as barragens de cabeceira regularizam a vazão para energia e transposição ao
+      Guandu — interpretação rotulada: é por isso que a correlação montante × Guaratinguetá é fraca
+      (r pré-branqueado 0,155) e a chuva local manda no alagamento. A história completa está em
+      <a href="historia-vale.html">O Vale que foi desenhado</a>. A extração de areia nas cavas da várzea,
+      de Roseira a Guaratinguetá, aprofundou trechos da calha e mexeu com margem, lençol freático e
+      turbidez: <a href="extracao-areia.html">Extração de areia</a>.</p></div>
     ${blocoTamandareHistorico(fontes)}
     <div id="estudos-paraiba"></div>`;
   carregarEstudos(['brandao-fisch-2008-zcas','rondineli-2010-ictiofauna','leite-2024-microplasticos','nascimento-2006-residuos-impactos'], 'estudos-paraiba', 'O que a pesquisa diz do rio e da várzea', 'Enchentes de ZCAS bairro a bairro, peixes dos afluentes, microplásticos ainda sem medição local e o lixão que ficava junto ao rio.');
@@ -5422,7 +5433,11 @@ async function paginaPiagui() {
       <div class="rotulo">Para acompanhar</div>
       <div class="leitura">Nível do rio Piagui na estação ANA 58212150 está na página
       <a href="rios.html">Rios e Represas</a> — mede o rio, não a barragem. O pôlder urbano do
-      <a href="jardim-rony.html">Jardim Rony</a> é outro sistema, de proteção contra cheia, não de irrigação.</div>
+      <a href="jardim-rony.html">Jardim Rony</a> é outro sistema, de proteção contra cheia, não de irrigação.
+      O Piagui nasceu do projeto estadual de pôlderes do SVP/DAEE contado em
+      <a href="historia-vale.html">O Vale que foi desenhado</a>: de 41–42 pôlderes planejados, este é o último
+      funcional do Estado — e a várzea vizinha também foi redesenhada pela
+      <a href="extracao-areia.html">extração de areia</a>.</div>
       ${fonte(p.meta)}
     </div>`;
   grafico('g-piagui-arroz', 'bar', a.serie.map(x => String(x[0])),
@@ -5532,15 +5547,94 @@ async function paginaJardimRony() {
     <div class="card-obs mb-3">
       ${blocoLacunas(r.lacunas)}
       <div class="leitura">O outro pôlder da cidade, o da Colônia do Piagui, irriga o arroz e tem página
-      própria: <a href="piagui.html">Barragem Piagui e o arroz</a>.</div>
+      própria: <a href="piagui.html">Barragem Piagui e o arroz</a>. O bairro é filho do projeto de pôlderes
+      do SVP/DAEE e da retificação do Paraíba: a história completa, e por que o retorno dos afluentes trava
+      quando o rio está alto, está em <a href="historia-vale.html">O Vale que foi desenhado</a>; a calha
+      também mudou com a <a href="extracao-areia.html">extração de areia</a> de Roseira a Guaratinguetá.</div>
       ${fonte(r.meta)}
     </div>`;
+}
+
+
+/* ================= HISTÓRIA DO VALE E EXTRAÇÃO DE AREIA (v1.11) =================
+   Conteúdo estático versionado em data/historia-vale.json e
+   data/areia.json (pesquisa com fontes citadas, fato x interpretação
+   x lacuna separados). Não são dados voláteis de coleta. */
+async function paginaHistoriaVale() {
+  const h = await dados('historia-vale');
+  const cat = {agricultura: 'Agricultura', rio: 'Rio', cidade: 'Cidade', governanca: 'Governança'};
+  $('#conteudo').innerHTML = `
+    <h1>O Vale que foi desenhado</h1>
+    <p class="subtitulo">${esc(h.leitura)}</p>
+    <div class="mosaico">${h.numeros.map((n, i) => `
+      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
+      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
+    </div>
+    <h2><i class="bi bi-clock-history"></i> Linha do tempo 1892–2026</h2>
+    <div class="card-obs mb-3">
+      <div class="leitura">Filtre por tema:
+      ${['todos', ...Object.keys(cat)].map(c => `<button type="button" class="btn btn-outline-primary btn-sm me-1 filtro-tempo" data-tema="${c}">${c === 'todos' ? 'Todos' : cat[c]}</button>`).join('')}</div>
+      ${tabela(['Quando', 'Marco', 'Tema'], h.linha_tempo.map(x =>
+        [`<strong>${esc(x[0])}</strong>`, esc(x[1]), `<span data-tema="${esc(x[2])}">${esc(cat[x[2]] || x[2])}</span>`]))}
+      ${fonte(h.meta)}
+    </div>
+    <h2><i class="bi bi-question-circle"></i> “Holandês?” Mito × fato</h2>
+    <div class="card-obs mb-3">${tabela(['O que se diz', 'O que a evidência mostra'],
+      h.mito_fato.map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}</div>
+    <h2><i class="bi bi-signpost-split"></i> Dois destinos da várzea</h2>
+    <div class="row g-3 mb-3">${h.dois_destinos.map(d => `
+      <div class="col-lg-6"><div class="card-obs h-100"><div class="rotulo">${esc(d.titulo)}</div>
+      <p class="leitura">${esc(d.texto)}</p><a href="${esc(d.link)}">Abrir a página →</a></div></div>`).join('')}
+    </div>
+    <h2><i class="bi bi-water"></i> O que isso explica hoje: vazão, alagamento e semáforos</h2>
+    <div class="card-obs mb-3">${tabela(['Leitura', 'Fato e interpretação, rotulados'],
+      h.hoje.map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+      <div class="leitura">Veja também <a href="rios.html">Rios e Represas</a>,
+      <a href="rio-paraiba-vivo.html">Rio Paraíba vivo</a>, <a href="mottas.html">Barragem dos Mottas</a> e
+      <a href="extracao-areia.html">Extração de areia</a>, que redesenhou a calha por outro caminho.</div>
+    </div>
+    ${blocoIndicadoresDecisao(h.indicadores, 'Indicadores históricos para decidir')}
+    <div class="card-obs mb-3"><div class="rotulo">Fontes e lacunas</div>
+      <ul class="leitura">${h.fontes.map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
+      ${blocoLacunas(h.lacunas)}${fonte(h.meta)}</div>`;
+  document.querySelectorAll('.filtro-tempo').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#conteudo table tbody tr').forEach(tr => {
+      const span = tr.querySelector('[data-tema]');
+      if (span) tr.style.display = (b.dataset.tema === 'todos' || span.dataset.tema === b.dataset.tema) ? '' : 'none';
+    });
+  }));
+}
+async function paginaExtracaoAreia() {
+  const a = await dados('areia');
+  $('#conteudo').innerHTML = `
+    <h1>Extração de areia: Roseira a Guaratinguetá</h1>
+    <p class="subtitulo">${esc(a.leitura)}</p>
+    <div class="mosaico">${(a.numeros || []).map((n, i) => `
+      <div class="painel ${i === 0 ? 'p8' : 'p4'}"><div class="rotulo">${esc(n.rotulo)}</div>
+      <div class="numero-grande">${esc(n.valor)}</div><div class="leitura">${esc(n.nota)}</div></div>`).join('')}
+    </div>
+    ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
+      ${(s.paragrafos || []).map(p => `<p class="leitura">${esc(p)}</p>`).join('')}
+      ${s.tabela ? tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c)))) : ''}
+      </div>`).join('')}
+    <h2><i class="bi bi-water"></i> Cruzamento com vazão, alagamento e qualidade da água</h2>
+    <div class="card-obs mb-3">${tabela(['Cruzamento', 'Leitura, com fato e interpretação rotulados'],
+      (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
+      <div class="leitura">Contexto histórico em <a href="historia-vale.html">O Vale que foi desenhado</a>;
+      nível e vazão atuais em <a href="rios.html">Rios e Represas</a> e
+      <a href="rio-paraiba-vivo.html">Rio Paraíba vivo</a>; pôlderes em
+      <a href="piagui.html">Piagui</a> e <a href="jardim-rony.html">Jardim Rony</a>.</div>
+    </div>
+    ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores da areia para decidir')}
+    <div class="card-obs mb-3"><div class="rotulo">Fontes e lacunas</div>
+      <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
+      ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
 }
 
 /* ================= ROTEADOR ================= */
 const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
   chuva: paginaChuva, rios: paginaRios, mottas: paginaMottas, piagui: paginaPiagui,
-  'jardim-rony': paginaJardimRony, 'rio-paraiba-vivo': paginaRioParaibaVivo,
+  'jardim-rony': paginaJardimRony, 'historia-vale': paginaHistoriaVale, 'extracao-areia': paginaExtracaoAreia, 'rio-paraiba-vivo': paginaRioParaibaVivo,
   'agua-da-cidade': paginaAguaCidade, alertas: paginaAlertas, territorio: paginaTerritorio,
   'mata-restauracao': paginaMataRestauracao, 'obras-planos': paginaObrasPlanos,
   simulacao: paginaSimulacao, cronograma: paginaCronograma, relatorios: paginaRelatorios,

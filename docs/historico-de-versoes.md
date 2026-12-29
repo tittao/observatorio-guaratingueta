@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.10 Beta, 28/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.11 Beta, 28/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -124,4 +124,4 @@ Decisões estruturantes registradas: site estático mantido (ver
 [arquitetura.md](arquitetura.md)); histórico canônico versionado no
 repositório; dado sem leitura nunca é zero; modelo sempre rotulado; estudo
 separado de dado oficial; lacuna declarada com rota, nunca inventada.
-
+- **v1.11 Beta (28/12/2026)** — história e areia: página `historia-vale.html` (SVP/DAEE 1938–2026, planejado 41–42 pôlderes/34–35 mil ha × executado ~14 mil ha, retificação −30%, barragens 4.341,9 hm³, mito×fato holandês, Piagui×Jardim Rony, efeitos em vazão/alagamento/semáforos com interpretação rotulada) e página `extracao-areia.html` (cavas 591→1.726 ha 1993–2003 Reis et al., Roseira 26,8→60,6 ha 2004–2009, CETESB/ANM, calha/freático/turbidez, fiscalização, PRAD, cruzamentos leitura permitida/proibida); dados estáticos `data/historia-vale.json` e `data/areia.json`; conexões em Piagui, Jardim Rony, Rios e Rio Paraíba vivo; IA enxerga os dois temas (Worker a recolocar na Cloudflare).

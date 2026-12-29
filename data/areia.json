@@ -1,0 +1,169 @@
+{
+ "meta": {
+  "fonte": "Reis et al. (2006) REM; Ronquim et al. (2017); Silva, Simi & Rudorff (2011) INPE; Nagel et al. (2019) Sentinel-2B; ANA NT 305/2004; CETESB/SMA; ANM/SIGMINE; SEMIL (2026)",
+  "periodo": "1950–2026, números datados por card",
+  "gerado_em": "2026-12-28",
+  "url": "https://www.gov.br/anm/pt-br/acesso-a-informacao/dados-abertos/bases-de-dados"
+ },
+ "leitura": "A areia da construção saiu primeiro do leito do Paraíba e depois de cavas abertas na várzea, formando lagos. O polo histórico fica a oeste, Jacareí a Pindamonhangaba; Roseira e Aparecida cresceram nos anos 2000 e Guaratinguetá é a borda leste desse polo: aqui a várzea é de arroz e pôlder, e a mineração não é a atividade principal. Título no papel, lago em satélite e licença ambiental são três coisas diferentes — nenhuma, sozinha, prova extração atual nem irregularidade.",
+ "numeros": [
+  {
+   "rotulo": "Lagos de cava no trecho paulista",
+   "valor": "591 ha (1993) → 1.726 ha (2003)",
+   "nota": "Reis et al. (2006), REM — correção de atribuição: não é Paes Junior & Simões, que tratam do arroz irrigado. Evaporação estimada em 2003: 19,2 milhões m³/ano, equivalente ao abastecimento de cidade com mais de 326 mil habitantes no padrão então usado."
+  },
+  {
+   "rotulo": "Série longa da várzea",
+   "valor": "615 ha/54 lagos (1985) → 3.876 ha/316 lagos (2016)",
+   "nota": "Ronquim et al. (2017). No mesmo período o arroz de várzea caiu de 24.131 para 13.790 ha (−43%), com mineração e urbanização como fatores principais."
+  },
+  {
+   "rotulo": "Roseira, fora do zoneamento",
+   "valor": "26,8 → 60,6 ha (2004–2009)",
+   "nota": "Silva, Simi & Rudorff (2011). Aparecida 8,6→16,9 ha, Lorena 1,6→5,2 ha, Canas 0→2,1 ha. Guaratinguetá não entrou nessa tabela: lacuna explícita, não zero."
+  },
+  {
+   "rotulo": "Lagos em 2019",
+   "valor": "200 lagos >1 ha · 62,5% ativos",
+   "nota": "Sentinel-2B, 26/06/2019 (Nagel et al.). Cerca de 74% da área em lagos ativos; na região de Roseira predominavam lagos não ativos, sinal de maturação local."
+  },
+  {
+   "rotulo": "Guaratinguetá honesto",
+   "valor": "não é o polo; a várzea é",
+   "nota": "PMMA 2024: mineração não é atividade significativa no município, com potencial; 774 processos minerários no SIGMINE em 2018, todas as substâncias e fases — processo no papel não é mina operando. Arroz irrigado subiu +14,2% entre 1988 e 2003, única alta do Vale."
+  },
+  {
+   "rotulo": "Vale hoje, contexto",
+   "valor": "~15% da areia estadual · 63 CNPJs",
+   "nota": "SEMIL (2026), comunicação institucional de evento, não estatística auditada municipal. Roseira, Lorena e Aparecida citadas como áreas importantes além do polo Jacareí–Pindamonhangaba."
+  }
+ ],
+ "secoes": [
+  {
+   "titulo": "Como se tira areia: leito × cava",
+   "paragrafos": [
+    "Leito: draga flutuante retira areia do fundo do rio e o material vai a pátio na margem. A ANA descreve revolvimento do fundo, dano à mata ciliar pelo pátio, alteração da sedimentação e possível aprofundamento temporário da calha com rebaixamento do nível d'água, com risco a captações a jusante; com o tempo o rio repõe sedimento.",
+    "Cava submersa: escavação na várzea até o lençol freático e dragagem dentro do lago formado, em ciclo progressivo. É o método típico da planície e o que gera os lagos mapeados por satélite. Cor azul-clara em imagem sugere sedimento em suspensão de dragagem ativa; lago escuro sugere decantação. É indício, não prova: chuva, vento, algas e profundidade também mudam a cor.",
+    "A Resolução SMA 42/1996 já exigia, para cava, taludes de no máximo 10 m e proibição de dragar em APP; para leito, demarcar o trecho, não dragar ilhas e pátio máximo de 4.500 m²."
+   ]
+  },
+  {
+   "titulo": "Quem autoriza o quê",
+   "paragrafos": [
+    "ANM dá o título mineral: licenciamento (Lei 6.567/1978, até 50 ha, com anuência do proprietário e licença municipal) ou autorização e concessão pelo Código de Mineração. CFEM da areia é 1%. SIGMINE publica os títulos em dados abertos diários.",
+    "CETESB dá a licença ambiental em São Paulo, exclusivamente para mineração, com RCA/PCA, RAP ou EIA/RIMA conforme porte e sensibilidade: área acima de 20 ha, volume acima de 5 milhões de m³ ou supressão acima de 5 ha são gatilhos de estudo maior. O PRAD, plano de recuperação da área degradada, acompanha o licenciamento.",
+    "O Zoneamento Ambiental Minerário de 1999 cobre só Jacareí a Pindamonhangaba. Roseira, Aparecida, Guaratinguetá, Lorena e Canas ficaram fora: aqui o licenciamento tende a ser caso a caso, sem a dispensa de EIA/RIMA que valia dentro da zona de mineração do trecho oeste."
+   ]
+  },
+  {
+   "titulo": "Efeitos na calha, nas margens e no lençol",
+   "paragrafos": [
+    "Mecanismo geral, separado de evidência local: dragagem em leito pode aprofundar temporariamente a calha e rebaixar o nível; cava perto da margem pode erodir a faixa entre lago e rio e, no limite, ser capturada pelo rio. Nenhum caso local documentado de captura de cava foi localizado no recorte Roseira–Guaratinguetá.",
+    "Lago de cava evapora e expõe o lençol raso: a taxa estimada por Reis et al. é de 11.099 m³ por hectare ao ano em 2003. Cava, pôlder, arroz e rio retificado disputam a mesma planície baixa e o mesmo lençol.",
+    "Turbidez tem confundidores: chuva, esgoto não tratado e dragagem produzem água turva. Atribuir turbidez à mineração só por proximidade é leitura proibida nesta página; o cruzamento certo separa pico de chuva de pico seco localizado."
+   ]
+  },
+  {
+   "titulo": "Fiscalização e depois que a areia acaba",
+   "paragrafos": [
+    "No trecho oeste, o CONSEMA registrou em 2010: 159 empreendimentos, 41 desconformes, 29 autuados e 24 objeto de ação do Ministério Público. É retrato de Jacareí–Pindamonhangaba, não de Roseira–Guaratinguetá. No recorte, há TAC do Ministério Público Federal em Roseira por extração em leito entre 1970 e 2001, com contexto completo no relatório de pesquisa.",
+    "Recuperação avaliada pela SMA em 2008 no trecho oeste: vegetal ruim ou regular na maioria dos empreendimentos; qualidade da água dos lagos e eutrofização não foram avaliadas. Uso pós-cava aprovado no papel, como piscicultura ou lazer, não é uso real comprovado."
+   ]
+  }
+ ],
+ "cruzamentos": [
+  [
+   "Vazão × dragagem em leito",
+   "Em rio baixo, dragar mexe mais com a água? Leitura permitida: coincidência temporal entre vazão/cota ANA, chuva e turbidez. Leitura proibida: afirmar aprofundamento sem batimetria repetida da seção."
+  ],
+  [
+   "Alagamento × cavas e pôlderes",
+   "Lago de cava ajuda ou atrapalha na cheia? Permitido: mapear cavas baixas e faixa estreita rio–lago como atenção. Proibido: dizer que cava segura a cheia sem volume, cota e soleira medidos."
+  ],
+  [
+   "Qualidade × chuva × operação",
+   "Água turva é areia, chuva ou esgoto? Permitido: separar pico de chuva, com sólidos e nutrientes, de pico seco localizado como hipótese de dragagem. Proibido: atribuir à mineração por proximidade."
+  ],
+  [
+   "Evaporação × área de lagos",
+   "Quanto lago evapora? Permitido: estimativa ilustrativa datada, área por satélite × 11.099 m³/ha/ano de Reis et al. (2003), com incerteza. Proibido: apresentar como perda medida atual."
+  ],
+  [
+   "Arroz × cava × cidade",
+   "Quem está ganhando a várzea? Permitido: mostrar a troca de uso da planície por década. Proibido: culpar só a mineração onde a cidade também avançou. Guaratinguetá é a exceção do arroz em alta."
+  ],
+  [
+   "CFEM × títulos × satélite",
+   "Tem mina no papel, no lago e no imposto? Permitido: triangulação de atividade formal provável. Proibido: chamar divergência de ilegalidade sem vistoria ou documento."
+  ]
+ ],
+ "lacunas": [
+  "Sem série pública atual e municipalizada de produção de areia para Roseira, Guaratinguetá, Aparecida, Lorena e Canas, nem área atual de cavas ativas e inativas só de Guaratinguetá.",
+  "Sem base aberta única de licenças CETESB de areia por município do recorte: fechar exige extração processo a processo ou pedido de informação.",
+  "Sem batimetria recente da calha Roseira–Guaratinguetá nem cadastro georreferenciado de diques com estado de conservação para cruzar com cavas.",
+  "Rota: extração SIGMINE intersectada por município e várzea, CFEM municipal 2008–2025, satélite próprio incluindo Guaratinguetá, licenças CETESB e desfecho de TAC/PRAD."
+ ],
+ "fontes": [
+  [
+   "REIS, B. J. dos et al. Influência das cavas de extração de areia no balanço hídrico do Vale do Paraíba do Sul. REM, v. 59, n. 4, 2006.",
+   "https://www.scielo.br/j/rem/a/nwj5KQPYff9tJqWTHV99Lmn/?lang=pt"
+  ],
+  [
+   "PAES JUNIOR, N. S.; SIMÕES, S. J. C. Evolução espacial de áreas irrigadas. Ambi-Agua, v. 1, n. 1, 2006.",
+   "https://www.ambi-agua.net/seer/index.php/ambi-agua/article/view/15/6"
+  ],
+  [
+   "SILVA, G. B. S. da; SIMI, R.; RUDORFF, B. F. T. Monitoramento da extração de areia fora do zoneamento. SBSR, INPE, 2011.",
+   "http://www.alice.cnptia.embrapa.br/bitstream/doc/902201/1/Gustavo1SBSR.pdf"
+  ],
+  [
+   "NAGEL, G. W.; TEIXEIRA, R. C. S.; COELHO, S. C. C. Sand mining lakes along the Paraíba do Sul River. GEOINFO, INPE, 2019.",
+   "http://mtc-m16d.sid.inpe.br/col/sid.inpe.br/mtc-m16d/2019/11.27.18.13/doc/182-187.pdf"
+  ],
+  [
+   "ANA. Nota Técnica nº 305/2004: mineração de areia em leito do Paraíba do Sul.",
+   "http://arquivos.ana.gov.br/institucional/sag/CobrancaUso/BaciaPBS/Textos/NT_305_Cobranca%20Extracao%20Areia%20BPS%20-%2014062004.pdf"
+  ],
+  [
+   "ANM. Bases de dados abertos e SIGMINE.",
+   "https://www.gov.br/anm/pt-br/acesso-a-informacao/dados-abertos/bases-de-dados"
+  ],
+  [
+   "INSTITUTO GEOLÓGICO. Potencialidade de areia, Fase II Roseira–Queluz, 2016.",
+   "https://www.infraestruturameioambiente.sp.gov.br/institutogeologico/2016/06/mapa-paraiba-do-sul-potencialidade-de-areia-fase-ii-disponivel-para-download/"
+  ],
+  [
+   "SEMIL. Planejamento territorial para mineração no Vale do Paraíba, 2026.",
+   "https://semil.sp.gov.br/2026/05/governo-de-sp-aposta-em-planejamento-territorial-para-tornar-mineracao-mais-sustentavel-no-vale-do-paraiba/"
+  ]
+ ],
+ "indicadores": [
+  {
+   "nome": "Crescimento dos lagos de cava",
+   "decisao": "Dimensionar a pressão sobre a várzea",
+   "formula": "área de lagos 2003 ÷ área 1993, trecho paulista",
+   "valor": "591 → 1.726 ha, +192%",
+   "confianca": "média — sensoriamento remoto publicado",
+   "limitacao": "Trecho paulista inteiro, não só Roseira–Guaratinguetá; Guaratinguetá fora da tabela municipal de 2004–2009.",
+   "fontes": "Reis et al. (2006); Silva et al. (2011)"
+  },
+  {
+   "nome": "Evaporação dos lagos",
+   "decisao": "Comparar lago de cava com abastecimento e irrigação",
+   "formula": "área de lagos × 11.099 m³/ha/ano",
+   "valor": "19,2 milhões m³/ano em 2003",
+   "confianca": "baixa para hoje — estimativa de 2003",
+   "limitacao": "Taxa e área de época; não é perda medida atual.",
+   "fontes": "Reis et al. (2006)"
+  },
+  {
+   "nome": "Atividade provável",
+   "decisao": "Priorizar vistoria e pedido de informação",
+   "formula": "triangulação CFEM × título ANM × lago ativo em satélite",
+   "valor": "a medir — lacuna declarada",
+   "confianca": "sem dado municipal atual",
+   "limitacao": "Divergência entre camadas não prova irregularidade.",
+   "fontes": "ANM/SIGMINE, CFEM, Sentinel-2"
+  }
+ ]
+}

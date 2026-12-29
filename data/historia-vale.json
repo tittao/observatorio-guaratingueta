@@ -1,0 +1,266 @@
+{
+ "meta": {
+  "fonte": "Leis e decretos estaduais (ALESP), orçamento DAEE 1970/1971, Paes Junior & Simões (2006), CEIVAP/ANA, CATI/CDRS (2021), documentos locais do Jardim Rony e do Piagui",
+  "periodo": "1892–2026",
+  "gerado_em": "2026-12-28",
+  "url": "https://www.al.sp.gov.br/"
+ },
+ "leitura": "Guaratinguetá mora numa várzea que o Estado tentou domesticar por quase 90 anos: retificar o rio, cercar terras baixas com diques, drenar e irrigar por canais e bombas, regularizar a vazão com barragens de cabeceira e transformar a planície de inundação em terra de arroz. O projeto foi só parcialmente executado — cerca de dois quintos da área planejada — e a parte executada envelheceu sem governança estável. A enchente de hoje é esse sistema sendo exigido além do desenho, com manutenção descontínua.",
+ "numeros": [
+  {
+   "rotulo": "Pôlderes planejados",
+   "valor": "41–42 unidades · 34–35 mil ha",
+   "nota": "Orçamento DAEE 1971: 41 pôlderes, 35.000 ha protegidos. Literatura: 42 unidades, ~34.000 ha. Divergência declarada, não harmonizada."
+  },
+  {
+   "rotulo": "Pôlderes executados",
+   "valor": "~14 mil ha · ~40% do planejado",
+   "nota": "Tabela oficial de 2000: 16 unidades, 13.993 ha publicados (14.069 ha somando as linhas, +76 ha de inconsistência interna), 97.680 m de diques. Outro inventário de bacia fala em 19 pôlderes e 18.500 ha — inventários diferentes."
+  },
+  {
+   "rotulo": "Retificação do Paraíba",
+   "valor": "−30% de comprimento · declividade 0,19→0,28 m/km",
+   "nota": "Cortes de meandros Cachoeira Paulista–Caçapava, anos 1950–1960 (DNOS × SVP/DAEE). Entre Aparecida e Pindamonhangaba, redução próxima de 50%."
+  },
+  {
+   "rotulo": "Barragens de cabeceira",
+   "valor": "4.341,9 hm³ de volume útil",
+   "nota": "Paraibuna 2.636,1 (61%), Jaguari 792,5, Funil 605,3, Santa Branca 308,0 hm³ (ANA). Regularizar, amortecer cheia, gerar energia e transpor ao Guandu."
+  },
+  {
+   "rotulo": "Arroz hoje",
+   "valor": "25,4% da produção paulista",
+   "nota": "Guaratinguetá, maior produtor municipal de SP (PAM/IBGE 2025: 13.451 t). Piagui: último pôlder funcional do Estado (CATI 2021)."
+  },
+  {
+   "rotulo": "Convênio do Jardim Rony",
+   "valor": "vencido desde nov/2002",
+   "nota": "Convênio DAEE × município autorizado em 18/07/1997, extrato 22/11/1997, sem prorrogação registrada. Sem lista pública consolidada dos convênios do Vale."
+  }
+ ],
+ "linha_tempo": [
+  [
+   "1891–1892",
+   "Colônias italianas de Quiririm (Taubaté) e Piagui (Guaratinguetá): marco da rizicultura sistemática.",
+   "agricultura"
+  ],
+  [
+   "1938",
+   "Programa de reerguimento econômico do Vale (Decreto 9.716/1938), sob a Agricultura; Serviço de Melhoramentos.",
+   "governanca"
+  ],
+  [
+   "1940",
+   "Baptista publica Aspectos do Vale do Paraíba e do seu reerguimento (texto integral não localizado digitalizado).",
+   "governanca"
+  ],
+  [
+   "1947",
+   "Mandato constitucional paulista: plano de regularização do Paraíba com 0,3% das rendas tributárias ao ano. Reunião decide criar o DAEE; o SVP já existia.",
+   "governanca"
+  ],
+  [
+   "1948",
+   "Irrigação, drenagem e regularização do Paraíba passam da Agricultura para Viação e Obras Públicas (Lei 124/1948).",
+   "rio"
+  ],
+  [
+   "1951",
+   "Lei 1.350 cria o DAEE e o Serviço do Vale do Paraíba regional, nos moldes da Tennessee Valley Authority. Plano de pôlderes formulado.",
+   "governanca"
+  ],
+  [
+   "1954–1955",
+   "Convênio União–São Paulo: DNOS nas várzeas (retificação e diques), DAEE na regularização; SVP executa canais e casas de bombas.",
+   "rio"
+  ],
+  [
+   "1958–1960",
+   "Regulamento do SVP, plano de desenvolvimento do Vale, crédito rural orientado e Conselho de Desenvolvimento do Vale (CDVP).",
+   "agricultura"
+  ],
+  [
+   "1959/1960",
+   "Santa Branca entra em operação, primeira barragem de cabeceira do sistema.",
+   "rio"
+  ],
+  [
+   "Anos 1950–1960",
+   "Retificação Cachoeira Paulista–Caçapava e construção de diques e pôlderes.",
+   "rio"
+  ],
+  [
+   "1964",
+   "Desapropriação para a Barragem do Ribeirão Piagui (Decreto 43.857/1964).",
+   "agricultura"
+  ],
+  [
+   "1967",
+   "DAEE publica O Vale do Paraíba e seu aproveitamento múltiplo, citando Tennessee, Columbia, Ródano, caso holandês e português como referências.",
+   "governanca"
+  ],
+  [
+   "1969 / 1972 / 1978",
+   "Funil, Jaguari e Paraibuna/Paraitinga completam o sistema de cabeceira.",
+   "rio"
+  ],
+  [
+   "1970–1971",
+   "41 pôlderes previstos e 35.000 ha no orçamento do DAEE; 17 em construção em 1970.",
+   "agricultura"
+  ],
+  [
+   "1973–1974",
+   "Decreto Estadual 2.914/1973 cria o Polder Guaratinguetá; Decreto Municipal 1.426/1974 aprova o loteamento Jardim Rony, um ano depois.",
+   "cidade"
+  ],
+  [
+   "1988–2003",
+   "Área irrigada cai −11,8% nas principais regiões do Vale; Guaratinguetá/Piagui sobe +14,2%, exceção. Cavas de areia: 591→1.726 ha (1993–2003).",
+   "cidade"
+  ],
+  [
+   "1997–2002",
+   "Convênio DAEE × Guaratinguetá para operar o pôlder urbano; vence em 2002 sem prorrogação registrada.",
+   "governanca"
+  ],
+  [
+   "2000",
+   "Tabela oficial: 16 pôlderes, 13.993 ha publicados, 97.680 m de diques.",
+   "agricultura"
+  ],
+  [
+   "2018–2021",
+   "Outorga coletiva do Piagui para mais de 100 famílias; CATI confirma o último pôlder paulista.",
+   "agricultura"
+  ],
+  [
+   "2024",
+   "DAEE vira SP Águas (LC 1.413/2024), foco regulatório; obras migrando ao DER-SP.",
+   "governanca"
+  ],
+  [
+   "2026",
+   "Enrocamento emergencial da SP Águas no Jardim Rony após chuva acima de 200 mm; recomposição com gabiões prevista.",
+   "cidade"
+  ]
+ ],
+ "mito_fato": [
+  [
+   "Missão de engenheiros holandeses no Vale",
+   "Não comprovada. Cooperação estrangeira documentada é norte-americana (ETA Brasil–EUA); o 'caso holandês' é referência técnica em publicação do DAEE de 1967, ao lado de Tennessee, Columbia, Ródano e Portugal."
+  ],
+  [
+   "Colonização holandesa no Piagui",
+   "Não houve. Colônia de 1892 europeia, predominantemente italiana, com espanhóis e austríacos; hoje descendentes de italianos e alemães."
+  ],
+  [
+   "Modelo holandês",
+   "Vale para a técnica: área baixa endicada, nível de água controlado, drenagem e bombeamento. O modelo institucional declarado era a Tennessee Valley Authority."
+  ],
+  [
+   "15 pôlderes executados",
+   "Não se sustenta. Tabela de 2000: 16 unidades; inventário de bacia: 19. São inventários diferentes, declarados lado a lado."
+  ]
+ ],
+ "dois_destinos": [
+  {
+   "titulo": "Piagui, o que vingou",
+   "texto": "Pôlder dos anos 1960, ~1.300 ha cultivados, Coopavalpa com 70 produtores, outorga coletiva desde 2018 e o maior arroz municipal paulista. Organização produtiva manteve o sistema vivo.",
+   "link": "piagui.html"
+  },
+  {
+   "titulo": "Jardim Rony, o dependente",
+   "texto": "Bairro loteado em 1974 sob a proteção prometida do pôlder estadual de 1973, sem obrigação expressa de drenagem na cópia do decreto, convênio vencido em 2002 e erosão no Ministério Público desde 2021. O risco foi socializado, a manutenção ficou órfã.",
+   "link": "jardim-rony.html"
+  }
+ ],
+ "hoje": [
+  [
+   "Vazão regularizada, não avisada",
+   "Interpretação: as barragens de cabeceira foram desenhadas para regularizar e transpor ao Guandu, não para avisar cheia local. Isso ajuda a explicar a correlação fraca montante × Guaratinguetá medida nesta ferramenta (r pré-branqueado 0,155, v1.9): chuva local e afluentes mandam no evento urbano."
+  ],
+  [
+   "Rio mais rápido e encaixado",
+   "Fato: retificação cortou ~30% do talvegue e elevou a declividade. Interpretação: a onda de cheia viaja mais rápido e a várzea ficou desconectada da cheia natural; onde se ocupou a planície, a dependência de dique e bomba é permanente."
+  ],
+  [
+   "Retorno dos afluentes",
+   "Quando o Paraíba está alto, a saída do ribeirão Guaratinguetá e dos canais de drenagem trava: é o mecanismo do Jardim Rony. Semáforo de rio alto nesta ferramenta lê esse contexto, percentil não é cota de inundação."
+  ],
+  [
+   "Semáforos leem o sistema desenhado",
+   "Chuva forte, solo saturado e rio em percentil alto juntos significam o sistema de 1950–1970 no limite: dique, bomba e canal trabalhando ao mesmo tempo. O semáforo é triagem, não previsão de alagamento."
+  ],
+  [
+   "Dependência perpétua",
+   "Interpretação: pôlder não é obra que se inaugura e esquece. É compromisso perpétuo de operação, energia e orçamento — a lição holandesa de verdade é de governança da água."
+  ]
+ ],
+ "lacunas": [
+  "Texto integral de Baptista (1940) e da separata do DAEE de 1967 — IAC, ESALQ/USP, SEADE, Arquivo Público, acervo SP Águas.",
+  "Projetos DNOS × DAEE por pôlder, com plantas, cotas de dique e capacidade de bombeamento — acervo SP Águas/DER, Arquivo Nacional (fundo DNOS).",
+  "Termos e vigências dos convênios municipais de pôlder do Vale — câmaras, prefeituras e SEI estadual.",
+  "Série histórica de enchentes por bairro cruzada com retificação e entrada das barragens — Defesa Civil, jornais locais, Atlas.",
+  "História oral de produtores do Piagui e moradores do Jardim Rony, com consentimento."
+ ],
+ "fontes": [
+  [
+   "SÃO PAULO. Decreto nº 9.716, de 9 de novembro de 1938.",
+   "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1938/decreto-9716-09.11.1938.html"
+  ],
+  [
+   "SÃO PAULO. Lei nº 1.350, de 12 de dezembro de 1951 (cria DAEE e SVP).",
+   "https://www.al.sp.gov.br/repositorio/legislacao/lei/1951/lei-1350-12.12.1951.html"
+  ],
+  [
+   "SÃO PAULO. Lei Complementar nº 1.413, de 23 de setembro de 2024 (SP Águas).",
+   "https://www.al.sp.gov.br/repositorio/legislacao/lei.complementar/2024/lei.complementar-1413-23.09.2024.html"
+  ],
+  [
+   "PAES JUNIOR, N. S.; SIMÕES, S. J. C. Evolução espacial de áreas irrigadas. Ambi-Agua, v. 1, n. 1, 2006.",
+   "https://www.ambi-agua.net/seer/index.php/ambi-agua/article/view/15/6"
+  ],
+  [
+   "CEIVAP/AGEVAP. Histórico e diagnóstico das regras operativas das UHEs, 2025.",
+   "https://www.ceivap.org.br/conteudo/Produto05_RegrasUHE_Rev2.pdf"
+  ],
+  [
+   "CATI/CDRS. Coordenador visita cultivos de arroz no Vale do Paraíba, 11/11/2021.",
+   "https://cati.agricultura.sp.gov.br/2021/11/11/coordenador-da-cati-cdrs-visita-cultivos-de-arroz-no-vale-do-paraiba-e-em-cunha-participa-do-festival-do-queijo/"
+  ],
+  [
+   "SP ÁGUAS. Institucional.",
+   "https://www.spaguas.sp.gov.br/site/institucional/"
+  ]
+ ],
+ "indicadores": [
+  {
+   "decisao": "Dimensionar o passivo histórico de várzea protegida",
+   "formula": "área executada (tabela 2000) ÷ área planejada (orçamento DAEE 1971)",
+   "valor": "13.993 ÷ 35.000 ha ≈ 40%",
+   "confianca": "média — inventários divergem",
+   "limitacao": "Tabela de 2000 soma 14.069 ha linha a linha; outro inventário fala em 18.500 ha.",
+   "nome": "Execução do plano de pôlderes",
+   "fontes": "fontes citadas nesta página, 1892–2026"
+  },
+  {
+   "decisao": "Entender velocidade da onda de cheia",
+   "formula": "redução do talvegue na retificação Cachoeira Paulista–Caçapava",
+   "valor": "−30% de comprimento; declividade 0,19→0,28 m/km",
+   "confianca": "média — literatura de bacia",
+   "limitacao": "Sem levantamento topográfico próprio nesta ferramenta.",
+   "nome": "Encurtamento do rio",
+   "fontes": "fontes citadas nesta página, 1892–2026"
+  },
+  {
+   "decisao": "Cobrar responsável por dique e bomba",
+   "formula": "anos desde o vencimento do convênio DAEE × município",
+   "valor": "vencido em nov/2002, sem prorrogação registrada",
+   "confianca": "alta — documento local",
+   "limitacao": "Não há lista pública consolidada dos convênios do Vale.",
+   "nome": "Governança do pôlder urbano",
+   "fontes": "fontes citadas nesta página, 1892–2026"
+  }
+ ]
+}

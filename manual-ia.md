@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.10 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.11 Beta, 28/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -29,7 +29,7 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
   reservatorios, territorio, planos, fontes, indicadores, financas,
-  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony,
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia,
   barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
 - Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
   IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações
@@ -114,7 +114,7 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
 ## 4. Como citar
 
 FONTES, Cristoferson Vila Nova. *Observatório de Informações Geográficas e
-Meteorológicas de Guaratinguetá*. Versão 1.10 Beta, 28 dez. 2026. Disponível
+Meteorológicas de Guaratinguetá*. Versão 1.11 Beta, 28 dez. 2026. Disponível
 em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data].
 
 Cite também a fonte original do dado (ANA, INMET, IBGE etc.), indicada em

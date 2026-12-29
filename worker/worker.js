@@ -54,7 +54,7 @@ const MAX_CONTEXTO_CHARS = 18000;
 const TIMEOUT_TENTATIVA_MS = 20000;
 const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
   'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
-  'piagui', 'jardim-rony', 'barragens', 'saneamento', 'plano-diretor',
+  'piagui', 'jardim-rony', 'historia-vale', 'areia', 'barragens', 'saneamento', 'plano-diretor',
   'mobilidade', 'internet', 'inpe', 'mottas'];
 // NENHUM arquivo é obrigatório: 404/ilegível degrada por bloco, com a
 // ausência declarada no contexto (v1.6). Só se TODOS falharem a IA
@@ -457,7 +457,7 @@ function montarContextoIA(D, pergunta) {
     indicadores: () =>
       '[indicadores municipais] educação, saúde, infraestrutura e cruzamentos; '
       + 'cite fonte/período de cada bloco e declare lacunas. ' + J(indicadores.resumo_ia || indicadores),
-    piagui: generico('piagui'),
+    piagui: generico('piagui'), 'historia-vale': generico('historia-vale'), areia: generico('areia'),
     'jardim-rony': generico('jardim-rony'),
     saneamento: generico('saneamento'),
     mobilidade: generico('mobilidade'),
@@ -472,7 +472,7 @@ function montarContextoIA(D, pergunta) {
   // inteiro e a ausência já está declarada no núcleo).
   const arquivoDoBloco = {chuva, rios, clima, alertas, financas,
     territorio: terr, planos, fontes, indicadores, catalogo,
-    piagui: D.piagui, 'jardim-rony': D['jardim-rony'], saneamento: D.saneamento,
+    piagui: D.piagui, 'jardim-rony': D['jardim-rony'], 'historia-vale': D['historia-vale'], areia: D.areia, saneamento: D.saneamento,
     mobilidade: D.mobilidade, internet: D.internet, inpe: D.inpe,
     'plano-diretor': D['plano-diretor']};
   for (const [nome, construir] of Object.entries(construtores)) {
