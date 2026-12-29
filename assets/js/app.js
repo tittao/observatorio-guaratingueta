@@ -1,6 +1,11 @@
 /**
  * Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá
- * — v1.15.1 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * — v1.16 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ *
+ * v1.16 Beta (reforma): páginas, relatórios, dashboard e Worker leem o
+ * registro canônico (data/canonico.json) e o motor de indicadores
+ * (data/motor-indicadores.json), gerados por scripts/gerar_canonico.py.
+ * Número de síntese não é digitado à mão em página.
  *
  * Finalidade: montar todas as telas da ferramenta no navegador, a partir
  * dos JSON públicos em data/ (snapshots gerados pelos coletores) e, onde
@@ -21,7 +26,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.15.1 Beta', VERSAO_DATA = '29/12/2026';
+const VERSAO = 'v1.16 Beta', VERSAO_DATA = '29/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -789,6 +794,64 @@ async function paginaHoje() {
     ${blocoMetadeProtegida(fontes)}`;
   carregarPrevisaoTopo(clima, {chuva, cem, alertas, rios});
   carregarQueimadaUmidade(planos, clima);
+
+  /* Pulso da cidade (v1.16): estágio único a partir dos avisos INMET
+     vigentes no snapshot e atalhos do motor de indicadores. */
+  try {
+    const [motorH, alertasH] = await Promise.all([dadosOpcional('motor-indicadores'), dadosOpcional('alertas')]);
+    const vig = alertasH ? avisosVigentes(alertasH) : [];
+    const sevMax = vig.reduce((m, v) => Math.max(m, sevINMET(v.severidade)), 0);
+    const estagio = vig.length === 0 ? 'Sem aviso do INMET vigente no snapshot'
+      : sevMax >= 3 ? 'Atenção máxima: aviso de Grande Perigo vigente'
+      : sevMax === 2 ? 'Atenção: aviso de Perigo vigente'
+      : 'Observação: aviso vigente de menor severidade';
+    const pulso = document.createElement('div');
+    pulso.className = 'card-obs mb-3';
+    pulso.innerHTML = `<div class="rotulo"><i class="bi bi-activity"></i> Pulso da cidade</div>
+      <div class="leitura"><strong>Estágio único:</strong> ${esc(estagio)} (${vig.length} aviso(s) vigente(s)).
+      ${motorH?.indicadores ? 'Síntese de hoje nos outros temas: ' + motorH.indicadores.slice(0, 5)
+        .map(i => `<a href="${esc(i.pagina)}">${esc(i.tema)}</a>`).join(' · ') + '.' : ''}
+      A leitura completa, tema a tema, está no <a href="dashboard.html">Dashboard</a>.</div>`;
+    const h1 = document.querySelector('#conteudo h1');
+    if (h1) h1.insertAdjacentElement('afterend', pulso);
+  } catch (e) { /* pulso é acréscimo: a página operacional não depende dele */ }
+}
+
+
+/* ===== v1.16: padrão visual novo e motor de indicadores =====
+   Barras de comparação em CSS (sem biblioteca), detalhe técnico
+   recolhível e cartões do motor. O símbolo % é usado direto, como
+   Titão pediu; fórmula, fonte, confiança e limitação moram no
+   detalhe expansível, não no texto corrido do cartão. */
+function barraComp(rotuloA, pctA, rotuloB, pctB, max = null) {
+  const m = max || Math.max(Number(pctA) || 0, Number(pctB) || 0, 1);
+  const linha = (rot, pct, cor) => `
+    <div class="barra-comp-linha"><span class="barra-comp-rotulo">${esc(rot)}</span>
+      <span class="barra-comp-trilha"><span class="barra-comp-preenche" style="width:${Math.min(100, 100 * (Number(pct) || 0) / m)}%;background:${cor}"></span></span>
+      <span class="barra-comp-valor">${nf(pct, 2)}%</span></div>`;
+  return `<div class="barra-comp">${linha(rotuloA, pctA, '#14607a')}${linha(rotuloB, pctB, '#b3261e')}</div>`;
+}
+function detalheTecnico(it) {
+  const partes = [];
+  if (it.formula) partes.push(`<div><strong>Fórmula:</strong> ${esc(it.formula)}</div>`);
+  if (it.fonte) partes.push(`<div><strong>Fonte:</strong> ${esc(it.fonte)}${it.periodo ? ' · ' + esc(it.periodo) : ''}</div>`);
+  if (it.confianca) partes.push(`<div><strong>Confiança:</strong> ${esc(it.confianca)}</div>`);
+  if (it.limitacao) partes.push(`<div><strong>Limitação:</strong> ${esc(it.limitacao)}</div>`);
+  if (it.decisao) partes.push(`<div><strong>Decisão apoiada:</strong> ${esc(it.decisao)}</div>`);
+  if (it.carimbo) partes.push(`<div><strong>Última coleta da fonte:</strong> ${esc(it.carimbo)}</div>`);
+  if (!partes.length) return '';
+  return `<details class="tecnico"><summary>Como este número é feito</summary>${partes.join('')}</details>`;
+}
+function cartaoMotor(it) {
+  if (it.lacuna) return `<div class="painel p4 cartao-motor lacuna"><div class="rotulo">${esc(it.tema)}</div>
+    <div class="leitura"><strong>${esc(it.titulo)}: dado ainda não calculado.</strong> ${esc(it.comparacao || '')}</div>
+    ${detalheTecnico(it)}<div class="mt-2"><a href="${esc(it.pagina)}">Página do tema →</a></div></div>`;
+  return `<div class="painel p4 cartao-motor"><div class="rotulo">${esc(it.tema)}</div>
+    <div class="numero-grande">${esc(it.valor ?? '—')}</div>
+    <div class="leitura det-gestor">${esc(it.comparacao || '')}</div>
+    <div class="det-tecnico">${detalheTecnico(it)}</div>
+    <div class="leitura small">Fonte: ${esc(it.fonte)}${it.carimbo ? ' · coleta de ' + esc(it.carimbo) : ''}</div>
+    <div class="mt-2"><a href="${esc(it.pagina)}">Página do tema →</a></div></div>`;
 }
 
 /* ================= DASHBOARD (v1.3 Beta) =================
@@ -801,6 +864,8 @@ async function paginaHoje() {
 async function paginaDashboard() {
   const [chuva, rios, reserv, alertas, clima, terr, fontes, ind, mob, piag] = await Promise.all(
     ['chuva', 'rios', 'reservatorios', 'alertas', 'clima', 'territorio', 'fontes', 'indicadores', 'mobilidade', 'piagui'].map(dados));
+  const motorDash = await dadosOpcional('motor-indicadores');
+  const frescorDash = await dadosOpcional('frescor');
   const a = chuva.atual, par = rios.paraiba, mot = rios.sibh['2D-067'];
   const mesesAno = chuva.meses.filter(m => m.ano === a.ano.ano);
   const ipvsAlta = terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0);
@@ -834,9 +899,10 @@ async function paginaDashboard() {
         ${fonte(chuva.meta)}<div class="mt-2"><a class="link-light" href="chuva.html">Detalhe →</a></div>
       </div>
       ${painel('p4', '<i class="bi bi-people"></i> A cidade',
-        `<div class="numero-grande">${ni(pop.populacao_estimada_ibge)}</div>
-         <div class="leitura">habitantes estimados em ${pop.ano} (IBGE); Censo 2022 contou ${ni(ind.censo.populacao_total)}
-         em ${ind.censo.bairros.length} bairros. PIB de R$ ${nf(pib.pib_mil_reais_ibge / 1e6, 2)} bilhões em ${pib.ano} (preços correntes).</div>`,
+        `<div class="numero-grande">${ni(ind.censo.populacao_total)}</div>
+         <div class="leitura">moradores contados pelo Censo 2022 (IBGE), em ${ind.censo.bairros.length} bairros.
+         A estimativa do IBGE para ${pop.ano} é ${ni(pop.populacao_estimada_ibge)} habitantes: estimativa, não contagem.
+         PIB de R$ ${nf(pib.pib_mil_reais_ibge / 1e6, 2)} bilhões em ${pib.ano} (preços correntes).</div>`,
         terr.meta, 'indicadores.html', CORES.azul)}
       ${graficoPainel('p8', 'g-acum-anos', 'Chuva acumulada até a data, ano a ano (mm)',
         '2021/2022 incompletos ficam fora da comparação de recorde: sem leitura não é zero.', chuva.meta, 'chuva.html', 'grafico-medio')}
@@ -959,6 +1025,32 @@ async function paginaDashboard() {
   grafico('g-seguranca', 'bar', seg.map(s => s.ano),
     [barra('Furtos', seg.map(s => s.furto), CORES.ambar),
      barra('Roubos', seg.map(s => s.roubo), CORES.vermelho)], {unidade: 'ocorrências'});
+
+  /* Vitrine integral (v1.16): todo tema da base com indicador síntese
+     do motor, três densidades sobre os mesmos números canônicos e
+     frescor das coletas no topo. Nenhum número digitado à mão aqui. */
+  if (motorDash && Array.isArray(motorDash.indicadores)) {
+    const okF = (frescorDash?.fontes || []).filter(f => f.estado === 'ok').length;
+    const totF = (frescorDash?.fontes || []).length;
+    const vitrine = document.createElement('section');
+    vitrine.innerHTML = `<h2><i class="bi bi-grid-1x2"></i> A cidade inteira, tema a tema</h2>
+      <p class="leitura">Indicadores síntese de todos os temas da base, calculados pelo motor de indicadores
+      a partir do registro canônico. ${totF ? `Coletas automáticas: ${okF} de ${totF} fontes com última coleta bem sucedida registrada.` : ''}
+      Escolha a densidade de leitura: os números são os mesmos.</p>
+      <div class="btn-group mb-3" role="group" aria-label="Densidade de leitura">
+        <button class="btn btn-outline-primary btn-sm dens-btn" data-dens="cidadao">Cidadão</button>
+        <button class="btn btn-primary btn-sm dens-btn" data-dens="gestor">Gestor</button>
+        <button class="btn btn-outline-primary btn-sm dens-btn" data-dens="tecnico">Técnico</button>
+      </div>
+      <div class="mosaico vitrine" data-dens="gestor">${motorDash.indicadores.map(cartaoMotor).join('')}</div>`;
+    const sub = document.querySelector('#conteudo .subtitulo');
+    if (sub) sub.insertAdjacentElement('afterend', vitrine);
+    vitrine.querySelectorAll('.dens-btn').forEach(b => b.addEventListener('click', () => {
+      vitrine.querySelector('.vitrine').dataset.dens = b.dataset.dens;
+      vitrine.querySelectorAll('.dens-btn').forEach(x => x.classList.toggle('btn-primary', x === b));
+      vitrine.querySelectorAll('.dens-btn').forEach(x => x.classList.toggle('btn-outline-primary', x !== b));
+    }));
+  }
 }
 
 /* ================= CHUVA ================= */
@@ -1330,6 +1422,14 @@ async function paginaRios() {
   grafico('g-vol', 'line', meses, ['PARAIBUNA', 'SANTA BRANCA', 'JAGUARI', 'FUNIL'].map((n, i) =>
     linha(reserv.reservatorios[n].nome, reserv.reservatorios[n].serie_mensal.map(x => x[1]),
       [CORES.azul, CORES.verde, CORES.ambar, CORES.cinza][i])), {unidade: '%', maxTicks: 14});
+
+  /* Rio Paraíba vivo incorporado (v1.16): uma página só do rio. */
+  try {
+    const div = document.createElement('div');
+    div.id = 'rio-vivo-incorporado';
+    $('#conteudo').appendChild(div);
+    await montarRioVivo(div);
+  } catch (e) { /* seção incorporada é acréscimo */ }
 }
 
 /* ================= ALERTAS E DESASTRES (v1.3 Beta) =================
@@ -1407,6 +1507,20 @@ async function paginaAlertas() {
     [barra('Avisos', alertas.inmet_por_fenomeno_severidade.map(x => x.n),
       alertas.inmet_por_fenomeno_severidade.map(x => x.severidade === 'Grande Perigo' ? CORES.vermelho
         : x.severidade === 'Perigo' ? '#a84300' : CORES.ambar))], {unidade: 'avisos'});
+
+  try {
+    const cs = await dados('censo-setores');
+    const t = cs.teste?.primario_inundacao || {};
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2><i class="bi bi-people"></i> Se o alerta é de inundação, quem está exposto</h2>
+      <div class="card-obs mb-3"><div class="numero-grande">${ni((t.exp_branca_n || 0) + (t.exp_negros_n || 0))} pessoas em polígono de risco de inundação</div>
+      <div class="leitura">Estimativa por setor (Censo 2022 cruzado com polígonos IG): ${ni(t.exp_negros_n)} pessoas negras
+      (${nf(t.exp_negros_pct, 2)}% dos negros da cidade) e ${ni(t.exp_branca_n)} brancas (${nf(t.exp_branca_pct, 2)}%).
+      É a exposição estrutural do território, não a população do polígono de um aviso específico: o INMET não publica
+      a geometria dos avisos em formato aberto. Detalhe e método em <a href="racismo.html">Racismo estrutural</a> e
+      na <a href="metodologia.html">Metodologia</a>.</div></div>`;
+    $('#conteudo').appendChild(sec);
+  } catch (e) { /* exposição é acréscimo */ }
 }
 
 /* ================= TERRITÓRIO ================= */
@@ -1435,7 +1549,7 @@ async function paginaTerritorio() {
         ${tabela(['Grupo', 'Pessoas', '%', 'Domicílios', 'Setores'],
           terr.ipvs_2022.map(g => [esc(g.grupo), ni(g.n_pessoas), nf(100 * g.n_pessoas / ipvsTotal) + '%', ni(g.n_domicilios), g.n_setores]))}
         <div class="leitura">Alta + muito alta: ${ni(terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0))} pessoas.
-        Cruzar com suscetibilidade e mancha de inundação nos <a href="mapas.html">Mapas</a> e na <a href="simulacao.html">Simulação</a>.</div>
+        Cruzar com suscetibilidade e mancha de inundação nos <a href="mapas.html">Mapas</a> e na <a href="mapas.html#simulacao">Simulação (em Mapas)</a>.</div>
         ${fonte(terr.meta)}</div></div>
     </div>
     <h2>Áreas de Preservação Permanente (FBDS)</h2>
@@ -1460,6 +1574,39 @@ async function paginaTerritorio() {
       [CORES.ambar, CORES.verde, CORES.vermelho, CORES.roxo, CORES.cinza][i])), {unidade: 'ha', maxTicks: 9});
   grafico('g-pop', 'bar', terr.contexto_municipal.map(r => r.ano),
     [barra('População estimada', terr.contexto_municipal.map(r => r.populacao_estimada_ibge), CORES.azulClaro)], {unidade: 'habitantes', maxTicks: 13});
+
+  /* Explorador por bairro (v1.16): absorve o exclusivo do Meu bairro
+     (consulta territorial) já sobre a base definitiva do Censo 2022
+     por setor, agregada por bairro do IBGE. */
+  try {
+    const cs = await dados('censo-setores');
+    const bairros = (cs.bairros || []).filter(b => b.bairro && b.bairro !== '(sem bairro)');
+    if (bairros.length) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-search"></i> Explorador por bairro (Censo 2022)</h2>
+        <div class="card-obs mb-3">
+          <label class="rotulo" for="expl-bairro">Escolha o bairro</label>
+          <select id="expl-bairro" class="form-select mb-3">${bairros.map(b => `<option value="${esc(b.bairro)}">${esc(b.bairro)}</option>`).join('')}</select>
+          <div id="expl-detalhe"></div>
+          <div class="leitura">Recorte de bairro do próprio IBGE no Censo 2022, agregado dos 251 setores definitivos.
+          Bairro do Censo não é limite oficial municipal. A consulta por ponto (pluviômetro mais próximo, suscetibilidade
+          e queimadas) vive agora em <a href="mapas.html">Mapas Temáticos</a>, no modo de análise por setor.</div>
+        </div>`;
+      $('#conteudo').appendChild(sec);
+      const detalhe = sec.querySelector('#expl-detalhe');
+      const mostrar = nome => {
+        const b = bairros.find(x => x.bairro === nome);
+        if (!b) { detalhe.innerHTML = ''; return; }
+        detalhe.innerHTML = `<div class="numero-grande">${ni(b.pessoas)} moradores</div>
+          ${barraComp('População negra', b.pct_negros, 'População branca', b.pct_branca, 100)}
+          <div class="leitura">Negros estimados expostos a inundação (polígonos IG) neste recorte: ${ni(b.negros_expostos_inundacao)} pessoas.
+          Jardim Rony, por exemplo, tem 19,8% de população negra e 78,3% branca: bairro estruturado cuja questão é a
+          dependência de dique e bomba, não vulnerabilidade presumida.</div>`;
+      };
+      sec.querySelector('#expl-bairro').addEventListener('change', e => mostrar(e.target.value));
+      mostrar(bairros[0].bairro);
+    }
+  } catch (e) { /* explorador é acréscimo */ }
 }
 
 /* ================= CRONOGRAMA OPERACIONAL ================= */
@@ -2610,6 +2757,35 @@ async function paginaMetodologia() {
 <p class="mt-3 text-muted">Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá — Prefeitura de Guaratinguetá,
     Secretaria de Obras e Serviços Municipais. Autor: Cristoferson Vila Nova Fontes. Versão ${VERSAO}, ${VERSAO_DATA}. Licença MIT.
     Os dados têm caráter de subsídio técnico e não substituem alertas oficiais da Defesa Civil/CEMADEN nem vistoria de engenharia em campo.</p>`;
+
+  /* Governança viva (v1.16): frescor por fonte, matriz de cruzamentos
+     e a seção de acesso por máquina (antiga página Conecte sua IA). */
+  try {
+    const [fr, mx] = await Promise.all([dadosOpcional('frescor'), dadosOpcional('matriz-cruzamentos')]);
+    const sec = document.createElement('div');
+    let html = '';
+    if (fr?.fontes?.length) {
+      html += `<h2><i class="bi bi-clock-history"></i> Frescor das fontes</h2>
+        <div class="card-obs mb-3"><p class="leitura">Última coleta bem sucedida de cada fonte, gerada do
+        status real dos coletores. Fonte atrasada aparece como atrasada: nenhum carimbo único de plataforma
+        esconde fonte parada.</p>
+        ${tabela(['Fonte', 'Estado', 'Última coleta com sucesso', 'Cadência declarada'],
+          fr.fontes.map(f => [esc(f.fonte), esc(f.estado || '—'), esc(f.ultima_coleta_ok ? dataHoraBR(f.ultima_coleta_ok) : '—'), esc(f.cadencia_declarada || '—')]))}</div>`;
+    }
+    if (mx?.cruzamentos?.length) {
+      const rot = {calculado_exibido: 'Calculado e exibido', calculado_sem_exibicao: 'Calculado, sem exibição (decisão registrada)', impossivel: 'Impossível hoje (lacuna e rota)'};
+      html += `<h2><i class="bi bi-diagram-3"></i> Matriz de cruzamentos entre bases</h2>
+        <div class="card-obs mb-3">${tabela(['Cruzamento', 'Estado', 'Onde aparece', 'Lacuna e rota'],
+          mx.cruzamentos.map(c => [`<strong>${esc(c.cruzamento)}</strong><br><span class="small text-muted">${esc(c.bases)}</span>`,
+            esc(rot[c.estado] || c.estado), esc(c.onde), esc(c.lacuna_rota)]))}</div>`;
+    }
+    sec.innerHTML = html;
+    if (html) $('#conteudo').appendChild(sec);
+    const divIA = document.createElement('div');
+    divIA.id = 'conecte-ia-incorporado';
+    $('#conteudo').appendChild(divIA);
+    await montarConecteIA(divIA);
+  } catch (e) { /* governança viva é acréscimo */ }
 }
 
 /* ================= BAIXAR DADOS BRUTOS =================
@@ -2990,14 +3166,26 @@ async function paginaMapas() {
       pontos = [];
     }
   });
+
+  /* Simulação incorporada (v1.16, adendo de Titão): mapa e simulação
+     vivem também nas páginas temáticas; aqui fica o modo de análise
+     completo sobre o acervo de camadas. */
+  try {
+    const sec = document.createElement('div');
+    sec.innerHTML = '<h2 id="simulacao"><i class="bi bi-layers"></i> Modo de análise: simulação de exposição por setor</h2>';
+    $('#conteudo').appendChild(sec);
+    const div = document.createElement('div');
+    $('#conteudo').appendChild(div);
+    await montarSimulacao(div, 'mapa-sim');
+  } catch (e) { /* simulação incorporada é acréscimo */ }
 }
 
 /* ================= SIMULAÇÃO (triagem) ================= */
-async function paginaSimulacao() {
+async function montarSimulacao(raiz, idMapa = 'mapa') {
   const [setores, terr] = await Promise.all([dadosGeo('data/geografia/setores.geojson'), dados('territorio')]);
   const ipvsAlta = terr.ipvs_2022.filter(g => g.grupo.includes('Alta')).reduce((s, g) => s + g.n_pessoas, 0);
   const ipvsTotal = terr.ipvs_2022.reduce((s, g) => s + g.n_pessoas, 0);
-  $('#conteudo').innerHTML = `
+  raiz.innerHTML = `
     <h1>Simulação de exposição — quem mora perto da água?</h1>
     <p class="subtitulo">Esta página responde, de forma aproximada: <strong>se a água subir, quanta gente mora perto o bastante
     de um rio ou córrego para merecer atenção primeiro?</strong> Não é previsão de enchente e não diz que uma casa específica vai alagar.</p>
@@ -3042,9 +3230,9 @@ async function paginaSimulacao() {
         vulnerabilidade (IPVS 2022). O IPVS por setor ainda não foi incorporado; a interseção fina exposição × vulnerabilidade é a próxima camada.</div>
         ${fonte(terr.meta)}
       </div></div>
-      <div class="col-lg-9"><div id="mapa" class="mapa mapa-menor"></div></div>
+      <div class="col-lg-9"><div id="${idMapa}" class="mapa mapa-menor"></div></div>
     </div>`;
-  const mapa = novoMapa('mapa');
+  const mapa = novoMapa(idMapa);
   dadosGeo('data/geografia/rios-duplos.geojson').then(g => {
     if (g.features?.length) L.geoJSON(g, {style: {color: '#14607a', weight: 1, fillColor: '#5b9bb5', fillOpacity: .7}}).addTo(mapa); });
   let camada = null;
@@ -3794,6 +3982,21 @@ async function paginaRelatorios() {
     setTimeout(() => $('#btn-copiar').textContent = 'Copiar texto', 2000);
   });
   render();
+
+  /* Relatórios amarrados ao motor (v1.16): os números de referência
+     citados nos relatórios são os do registro canônico. */
+  try {
+    const can = await dados('canonico');
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2>Números de referência destes relatórios</h2>
+      <div class="card-obs mb-3"><div class="leitura">Relatório e página leem o mesmo número pela mesma conta:
+      os valores de referência são os do <a href="indicadores.html">registro canônico</a>
+      (população residente de ${ni((can.valores || []).find(v => v.id === 'populacao_residente_censo_2022')?.valor)} moradores,
+      Censo 2022; população negra de ${ni((can.valores || []).find(v => v.id === 'composicao_negra')?.valor)} pessoas).
+      Divergência contra o registro é erro de publicação, não interpretação.</div></div>`;
+    const h1 = document.querySelector('#conteudo h1');
+    if (h1) h1.insertAdjacentElement('afterend', sec);
+  } catch (e) { /* amarração é acréscimo */ }
 }
 
 
@@ -4734,6 +4937,19 @@ async function paginaAguaCidade() {
   grafico('g-iqa', 'line', anosIQA, ['GUAT 02800', 'PARB 02600', 'PARB 02700'].map((p, i) =>
     linha(p, anosIQA.map(ano => ((q.series[p].IQA || []).find(x => x[0] === ano) || [])[1] ?? null),
       [CORES.azul, CORES.ambar, CORES.verde][i])), {unidade: 'IQA', yMin: 0, yMax: 100});
+  try {
+    const can = await dados('canonico');
+    const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2>Esgoto e água por raça do responsável (Censo 2022)</h2>
+      <div class="card-obs mb-3">
+      ${barraComp('Esgoto em rede, responsável negro', cv('esgoto_rede_resp_negro'), 'Esgoto em rede, responsável branco', cv('esgoto_rede_resp_branco'), 100)}
+      ${barraComp('Água em rede, responsável negro', cv('agua_rede_resp_negro'), 'Água em rede, responsável branco', cv('agua_rede_resp_branco'), 100)}
+      <div class="leitura">Mesmos números canônicos da página de <a href="racismo.html">Racismo estrutural</a>:
+      o déficit racial medido do saneamento está no esgoto (86,88% contra 90,12%), não na água (95,29% contra 95,80%).
+      Para o gestor de saneamento, é aqui que a desigualdade aparece como obra e ligação pendente.</div></div>`;
+    $('#conteudo').appendChild(sec);
+  } catch (e) { /* espelho é acréscimo */ }
 }
 
 
@@ -4763,6 +4979,8 @@ function blocoPlanoDiretor(pd) {
       ${blocoIndicadoresDecisao(pd.indicadores, 'Indicador do Plano Diretor')}
       ${fonte(pd.meta)}
     </div>`;
+
+
 }
 
 /* ================= OBRAS E PLANOS ================= */
@@ -4821,6 +5039,23 @@ async function paginaObrasPlanos() {
     </div>
     <div id="estudos-obras"></div>`;
   carregarEstudos(['tamura-2015-pavimentacao-rcd','iwata-2013-pavimentacao-rcd','micena-2024-rsu-energia','mendes-2005-aterro-biogas','morais-2019-rua-completa','tamura-2015-rcc','yamashita-2020-biodigestor'], 'estudos-obras', 'O que a pesquisa testou para obra e resíduo da cidade', 'Agregado reciclado de construção para pavimentação, energia dos resíduos e rua completa no centro histórico — potencial e gargalo de qualidade.'); abrirEstudoAncora();
+
+  /* Plano, prazo e investimento (v1.16): a pergunta do gestor e do
+     engenheiro, com o número canônico das finanças ao lado dos prazos. */
+  try {
+    const can = await dados('canonico');
+    const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2>Plano, prazo e investimento</h2>
+      <div class="card-obs mb-3"><div class="leitura">Receita realizada até o 5º bimestre de 2026:
+      <strong>R$ ${nf(cv('rreo_receita_realizada'), 2)}</strong>; investimento liquidado no mesmo período:
+      <strong>R$ ${nf(cv('rreo_investimento_liquidado'), 2)}</strong> (Siconfi, RREO). Os prazos vencidos do
+      Plano Diretor (art. 289) estão tratados nesta página; a ligação despesa por frente de obra individual não é
+      publicada pelo município e segue como lacuna declarada na
+      <a href="metodologia.html">matriz de cruzamentos</a>. As frentes e sua leitura climática estão no
+      <a href="cronograma.html">Cronograma operacional</a>.</div></div>`;
+    $('#conteudo').appendChild(sec);
+  } catch (e) { /* bloco é acréscimo */ }
 }
 
 /* ================= MATA E RESTAURAÇÃO ================= */
@@ -4897,11 +5132,11 @@ async function paginaMataRestauracao() {
 }
 
 /* ================= RIO PARAÍBA VIVO ================= */
-async function paginaRioParaibaVivo() {
+async function montarRioVivo(raiz) {
   const [fontes, rios, reserv, chuva] = await Promise.all(['fontes', 'rios', 'reservatorios', 'chuva'].map(dados));
   const par = rios.paraiba, est = fontes.estacoes_snirh;
   const posicao = ['rio acima (montante)', 'Guaratinguetá', 'rio abaixo (jusante)', 'rio abaixo (jusante)'];
-  $('#conteudo').innerHTML = `
+  raiz.innerHTML = `
     <h1>Rio Paraíba vivo</h1>
     <p class="subtitulo">O Paraíba não nasce aqui: a água que passa em Guaratinguetá vem de cima, leva dias
     para chegar e continua para Aparecida, Lorena e além. Entender essa viagem é entender por que a
@@ -5180,12 +5415,33 @@ async function paginaIndicadores() {
   grafico('g-seg', 'line', seg.map(r => r.ano),
     [linha('Furto', seg.map(r => r.furto), CORES.ambar),
      linha('Roubo', seg.map(r => r.roubo), CORES.vermelho)], {unidade: 'ocorrências'});
+
+  /* Sala de máquinas (v1.16): catálogo pesquisável de todos os
+     indicadores do motor, com fórmula, fonte, carimbo e onde é usado. */
+  try {
+    const motor = await dados('motor-indicadores');
+    if (motor?.indicadores?.length) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-collection"></i> Catálogo de indicadores da plataforma</h2>
+        <p class="leitura">Todo indicador síntese calculado pelo motor (scripts/gerar_canonico.py), com o mesmo
+        número que o Dashboard, os relatórios e a IA exibem. Divergência contra este catálogo é erro de publicação.</p>
+        <input id="cat-busca" class="form-control mb-3" type="search" placeholder="Buscar indicador, tema ou fonte">
+        <div id="cat-lista" class="mosaico">${motor.indicadores.map(cartaoMotor).join('')}</div>`;
+      const h1 = document.querySelector('#conteudo h1');
+      if (h1) h1.insertAdjacentElement('afterend', sec);
+      sec.querySelector('#cat-busca').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        sec.querySelectorAll('#cat-lista .cartao-motor').forEach(c =>
+          c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none');
+      });
+    }
+  } catch (e) { /* catálogo é acréscimo */ }
 }
 
 /* ================= CONECTE SUA IA (v1.2 Beta) =================
    Quatro portas, um manual só: esta página com prompt copiável, llms.txt,
    comentário no código e manual-ia.md. */
-async function paginaConecteIA() {
+async function montarConecteIA(raiz) {
   const prompt = `Você vai consultar a base pública do Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá (SP), de Cristoferson Vila Nova Fontes, licença MIT.
 
 1. Leia primeiro o manual de conexão e interpretação: https://tittao.github.io/observatorio-guaratingueta/manual-ia.md (resumo em llms.txt, na mesma raiz).
@@ -5193,7 +5449,7 @@ async function paginaConecteIA() {
 3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; OSM é piso colaborativo.
 4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão ${VERSAO.replace('v', '')}, 29 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
 5. Se encontrar erro, inconsistência ou dado desatualizado, ou tiver sugestão de melhoria, gere um log claro (onde está, o que foi encontrado x esperado, valores, fonte da correção) e envie para cristoferson@guaratingueta.sp.gov.br com o assunto "Observatório de Guaratinguetá — log de inconsistências/sugestões".`;
-  $('#conteudo').innerHTML = `
+  raiz.innerHTML = `
     <h1>Conecte sua IA pessoal à nossa base de dados</h1>
     <p class="subtitulo">Você não precisa se limitar ao nosso chat. Qualquer assistente de IA pode baixar uma
     cópia pública da base, ler o manual de interpretação e responder sobre Guaratinguetá com fonte e período.</p>
@@ -5461,6 +5717,25 @@ async function paginaMottas() {
       m.hidrologia.tr_vazao.map(x => x[1] > m.hidrologia.capacidade.total_m3s ? CORES.vermelho : CORES.azul)),
      linha('Capacidade total 363,9 m³/s', m.hidrologia.tr_vazao.map(() => m.hidrologia.capacidade.total_m3s),
        CORES.vermelho, {borderDash: [5, 4]})], {unidade: 'm³/s'});
+  /* Perfil censitário da mancha C1 (v1.16): a conta que transforma o
+     mapa da mancha em instrumento de planejamento de evacuação. */
+  try {
+    const can = await dados('canonico');
+    const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2><i class="bi bi-people"></i> Quem vive na mancha C1</h2>
+      <div class="card-obs mb-3">
+        <div class="numero-grande">4.427 pessoas estimadas</div>
+        ${barraComp('Brancos na mancha, % dos brancos da cidade', cv('exposicao_mottas_c1_brancos'), 'Negros na mancha, % dos negros da cidade', cv('exposicao_mottas_c1_negros'))}
+        <div class="leitura">Composição estimada da mancha: 3.026 pessoas brancas e 1.401 negras (Censo 2022 por setor,
+        interpolação areal). Neste cenário a exposição é maior entre brancos, direção contrária à dos polígonos de
+        inundação do IG: é um dos motivos do veredito inconclusivo do teste de racismo ambiental.
+        Estimativa para planejar evacuação e abrigo, não contagem de atingidos. O mapa da mancha está nesta página,
+        acima; a camada técnica completa fica em <a href="mapas.html">Mapas Temáticos</a>.</div>
+        ${detalheTecnico({formula: 'População de cada setor dentro da mancha, ponderada pela fração de área do setor coberta pela mancha C1 (interpolação areal), somada por cor ou raça.', fonte: 'Censo 2022 por setor (IBGE) e mancha C1 do Plano de Segurança da Barragem dos Mottas', periodo: '2022', confianca: 'média (interpolação areal)', limitacao: 'Setor parcialmente coberto entra proporcional à área, não à distribuição real das casas.'})}
+      </div>`;
+    $('#conteudo').appendChild(sec);
+  } catch (e) { /* perfil é acréscimo */ }
 }
 
 
@@ -5561,6 +5836,8 @@ function blocoMobilidade(mob) {
       ${blocoLacunas(mob.lacunas)}
       ${fonte(mob.meta)}
     </div>`;
+
+
 }
 
 /* ================= INDICADORES DE DECISÃO (v1.7) =================
@@ -5665,6 +5942,20 @@ async function paginaPiagui() {
   grafico('g-piagui-arroz', 'bar', a.serie.map(x => String(x[0])),
     [barra('Produção (t)', a.serie.map(x => x[2]), CORES.verde)],
     {unidade: 't'});
+  try {
+    const riosP = await dados('rios');
+    const pg = riosP.piagui;
+    if (pg?.atual) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-water"></i> O rio Piagui medido (ANA 58212150)</h2>
+        <div class="card-obs mb-3"><div class="numero-grande">${nf(pg.atual.vazao_media, 2)} m³/s</div>
+        <div class="leitura">Vazão média em ${dataBR(pg.atual.data)}; nível médio de ${nf(pg.atual.nivel_medio / 100, 2)} m.
+        Série desde 2024 com ${ni(pg.nivel_cm?.n)} dias. O uso cadastral da barragem no SNISB contrasta com a função
+        real de regularização do pôlder: a divergência cadastral está tratada no texto desta página.</div>
+        ${fonte(pg.meta)}</div>`;
+      $('#conteudo').appendChild(sec);
+    }
+  } catch (e) { /* série viva é acréscimo */ }
 }
 
 /* Inventário SNISB das barragens do município (v1.7): nome, uso,
@@ -5696,6 +5987,8 @@ function blocoBarragensMunicipio(barr) {
           esc(b.completude_dados || '—')]))}
       ${fonte(barr.meta)}
     </div>`;
+
+
 }
 
 /* ================= JARDIM RONY E O PÔLDER URBANO (v1.7) ================= */
@@ -5775,6 +6068,21 @@ async function paginaJardimRony() {
       também mudou com a <a href="extracao-areia.html">extração de areia</a> de Roseira a Guaratinguetá.</div>
       ${fonte(r.meta)}
     </div>`;
+
+  try {
+    const cs = await dados('censo-setores');
+    const b = (cs.bairros || []).find(x => x.bairro === 'Jardim Rony');
+    if (b) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-people"></i> O bairro no Censo 2022</h2>
+        <div class="card-obs mb-3"><div class="numero-grande">${ni(b.pessoas)} moradores</div>
+        ${barraComp('População negra', b.pct_negros, 'População branca', b.pct_branca, 100)}
+        <div class="leitura">Composição do recorte de bairro do IBGE: 19,8% de população negra e 78,3% branca.
+        O Jardim Rony é um bairro estruturado; a questão dele nesta plataforma é a dependência de dique, casa de
+        bombas e convênio de manutenção, não vulnerabilidade social presumida.</div></div>`;
+      $('#conteudo').appendChild(sec);
+    }
+  } catch (e) { /* retrato é acréscimo */ }
 }
 
 
@@ -5812,7 +6120,7 @@ async function paginaHistoriaVale() {
     <div class="card-obs mb-3">${tabela(['Leitura', 'Fato e interpretação, rotulados'],
       h.hoje.map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
       <div class="leitura">Veja também <a href="rios.html">Rios e Represas</a>,
-      <a href="rio-paraiba-vivo.html">Rio Paraíba vivo</a>, <a href="mottas.html">Barragem dos Mottas</a> e
+      <a href="rios.html">Rio Paraíba vivo (em Rios)</a>, <a href="mottas.html">Barragem dos Mottas</a> e
       <a href="extracao-areia.html">Extração de areia</a>, que redesenhou a calha por outro caminho.</div>
     </div>
     ${blocoIndicadoresDecisao(h.indicadores, 'Indicadores históricos para decidir')}
@@ -5844,7 +6152,7 @@ async function paginaExtracaoAreia() {
       (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])]))}
       <div class="leitura">Contexto histórico em <a href="historia-vale.html">O Vale que foi desenhado</a>;
       nível e vazão atuais em <a href="rios.html">Rios e Represas</a> e
-      <a href="rio-paraiba-vivo.html">Rio Paraíba vivo</a>; pôlderes em
+      <a href="rios.html">Rio Paraíba vivo (em Rios)</a>; pôlderes em
       <a href="piagui.html">Piagui</a> e <a href="jardim-rony.html">Jardim Rony</a>.</div>
     </div>
     ${blocoIndicadoresDecisao(a.indicadores, 'Indicadores da areia para decidir')}
@@ -5886,6 +6194,19 @@ async function paginaEstudos() {
   document.getElementById('busca-estudos').addEventListener('input', filtrar);
   document.getElementById('filtro-tema-estudos').addEventListener('change', filtrar);
   filtrar(); abrirEstudoAncora();
+
+  /* Estudo × dado vivo (v1.16): data do cruzamento e data do dado
+     canônico lado a lado, para a conversa não fingir que é instantânea. */
+  try {
+    const can = await dados('canonico');
+    const sec = document.createElement('div');
+    sec.innerHTML = `<h2>Os números atuais contra os quais os estudos são lidos</h2>
+      <div class="card-obs mb-3">${tabela(['Valor canônico atual', 'Valor', 'Fonte e recorte'],
+        (can.valores || []).slice(0, 8).map(v => [esc(v.rotulo), esc(v.valor) + ' ' + esc(v.unidade), esc(v.fonte) + ' · ' + esc(v.periodo)]))}
+      <div class="leitura">Registro canônico gerado em ${esc(can.meta?.gerado_em || '—')}. Cada cruzamento de estudo
+      traz a sua própria data; quando o dado vivo anda, o cruzamento é refeito e a data muda.</div></div>`;
+    $('#conteudo').appendChild(sec);
+  } catch (e) { /* bloco canônico é acréscimo */ }
 }
 
 async function paginaTemaSocial(slug, titulo, icone, links) {
@@ -5910,6 +6231,37 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
     <div class="card-obs mb-3"><div class="rotulo">Fontes e lacunas</div>
       <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
+
+  /* Séries reais (v1.16): quando a extração DATASUS ou INEP existe, ela
+     entra como bloco principal com número, série e comparação. Sem
+     extração, nenhum card principal é fabricado: vale a lacuna. */
+  try {
+    const series = await dadosOpcional(slug + '-series');
+    if (series && (series.blocos || []).length) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h2><i class="bi bi-graph-up"></i> Números e séries</h2>` +
+        series.blocos.map(b => `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
+          ${b.valor_destaque ? `<div class="numero-grande">${esc(b.valor_destaque)}</div>` : ''}
+          ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
+          ${(b.serie || []).length ? tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])])) : ''}
+          ${(b.tabela_linhas || []).length ? tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c)))) : ''}
+          ${b.texto ? `<p class="leitura">${esc(b.texto)}</p>` : ''}
+          ${detalheTecnico(b)}</div>`).join('') +
+        (series.meta ? fonte(series.meta) : '');
+      const mos = document.querySelector('#conteudo .mosaico');
+      if (mos) mos.insertAdjacentElement('afterend', sec);
+    }
+    if (slug === 'educacao') {
+      const can = await dados('canonico');
+      const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
+      const esp = document.createElement('div');
+      esp.innerHTML = `<h2>Analfabetismo por raça, medido no Censo 2022</h2>
+        <div class="card-obs mb-3">${barraComp('População negra', cv('analfabetismo_15mais_negros'), 'População branca', cv('analfabetismo_15mais_brancos'))}
+        <div class="leitura">Mesmo número canônico da página de <a href="racismo.html">Racismo estrutural</a>: negros 2,75%, brancos 1,58%.</div></div>`;
+      const h2s = document.querySelectorAll('#conteudo h2');
+      if (h2s.length) h2s[0].insertAdjacentElement('beforebegin', esp);
+    }
+  } catch (e) { /* séries são acréscimo quando existem */ }
 }
 async function paginaSaude() {
   return paginaTemaSocial('saude', 'Saúde em Guaratinguetá', 'bi-hospital',
@@ -5917,7 +6269,7 @@ async function paginaSaude() {
 }
 async function paginaEducacao() {
   return paginaTemaSocial('educacao', 'Educação em Guaratinguetá', 'bi-mortarboard',
-    'Veja também <a href="saude.html">Saúde</a>, <a href="territorio.html">Território</a>, <a href="meu-bairro.html">Meu bairro</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
+    'Veja também <a href="saude.html">Saúde</a>, <a href="territorio.html">Território</a>, <a href="racismo.html">Racismo estrutural</a>, <a href="indicadores.html">Indicadores municipais</a> e <a href="estudos.html">Estudos acadêmicos</a>.');
 }
 
 
@@ -5962,17 +6314,45 @@ async function paginaRacismo() {
       <ul class="leitura">${(a.fontes || []).map(f => `<li>${esc(f[0])} <a href="${esc(f[1])}" target="_blank" rel="noopener">Fonte original</a>.</li>`).join('')}</ul>
       <ul class="leitura">${(a.referencias || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       ${blocoLacunas(a.lacunas)}${fonte(a.meta)}</div>`;
+
+  /* Padrão visual novo (v1.16): comparações em barras com % direto,
+     lidas do registro canônico; o texto dos cartões segue abaixo. */
+  try {
+    const can = await dados('canonico');
+    const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
+    const bloco = document.createElement('div');
+    bloco.innerHTML = `<h2><i class="bi bi-bar-chart"></i> As desigualdades medidas, em gráfico</h2>
+      <div class="row g-3">
+        <div class="col-md-6"><div class="card-obs"><div class="rotulo">Esgoto em rede, por raça do responsável</div>
+          ${barraComp('Responsável negro', cv('esgoto_rede_resp_negro'), 'Responsável branco', cv('esgoto_rede_resp_branco'), 100)}
+          <div class="leitura">Diferença de 3,24 pontos percentuais (Censo 2022, 41.822 domicílios).</div></div></div>
+        <div class="col-md-6"><div class="card-obs"><div class="rotulo">Água em rede, por raça do responsável</div>
+          ${barraComp('Responsável negro', cv('agua_rede_resp_negro'), 'Responsável branco', cv('agua_rede_resp_branco'), 100)}
+          <div class="leitura">Quase igual: o déficit racial medido está no esgoto e na alfabetização, não na água.</div></div></div>
+        <div class="col-md-6"><div class="card-obs"><div class="rotulo">Analfabetismo de 15 anos ou mais</div>
+          ${barraComp('População negra', cv('analfabetismo_15mais_negros'), 'População branca', cv('analfabetismo_15mais_brancos'))}
+          <div class="leitura">A taxa negra é 1,74 vez a branca (Censo 2022 por setor).</div></div></div>
+        <div class="col-md-6"><div class="card-obs"><div class="rotulo">Exposição a inundação (polígonos IG)</div>
+          ${barraComp('População negra', cv('exposicao_primario_inundacao_negros'), 'População branca', cv('exposicao_primario_inundacao_brancos'))}
+          <div class="leitura">Desproporção bruta medida; no modelo ajustado o efeito independente não se sustenta e o veredito segue inconclusivo, como detalha o teste abaixo.</div></div></div>
+      </div>`;
+    const mos = document.querySelector('#conteudo .mosaico');
+    if (mos) mos.insertAdjacentElement('afterend', bloco);
+    /* % direto nos cartões desta página, como Titão pediu. */
+    document.querySelectorAll('#conteudo .mosaico .numero-grande, #conteudo .mosaico .leitura')
+      .forEach(el => { el.textContent = el.textContent.replace(/por cento/g, '%'); });
+  } catch (e) { /* barras são acréscimo visual */ }
 }
 
 /* ================= ROTEADOR ================= */
-const PAGINAS = {hoje: paginaHoje, 'meu-bairro': paginaMeuBairro, dashboard: paginaDashboard, mapas: paginaMapas,
+const PAGINAS = {hoje: paginaHoje, dashboard: paginaDashboard, mapas: paginaMapas,
   chuva: paginaChuva, rios: paginaRios, mottas: paginaMottas, piagui: paginaPiagui,
-  'jardim-rony': paginaJardimRony, 'historia-vale': paginaHistoriaVale, 'extracao-areia': paginaExtracaoAreia, 'rio-paraiba-vivo': paginaRioParaibaVivo,
+  'jardim-rony': paginaJardimRony, 'historia-vale': paginaHistoriaVale, 'extracao-areia': paginaExtracaoAreia,
   'agua-da-cidade': paginaAguaCidade, alertas: paginaAlertas, territorio: paginaTerritorio,
   'mata-restauracao': paginaMataRestauracao, 'obras-planos': paginaObrasPlanos,
-  simulacao: paginaSimulacao, cronograma: paginaCronograma, relatorios: paginaRelatorios,
+  cronograma: paginaCronograma, relatorios: paginaRelatorios,
   metodologia: paginaMetodologia, ia: paginaIA, 'dados-brutos': paginaDadosBrutos,
-  indicadores: paginaIndicadores, estudos: paginaEstudos, saude: paginaSaude, educacao: paginaEducacao, racismo: paginaRacismo, 'conecte-ia': paginaConecteIA};
+  indicadores: paginaIndicadores, estudos: paginaEstudos, saude: paginaSaude, educacao: paginaEducacao, racismo: paginaRacismo};
 document.addEventListener('DOMContentLoaded', async () => {
   const pagina = document.body.dataset.pagina;
   document.querySelectorAll('[data-pagina]').forEach(l => {
@@ -6026,3 +6406,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   mostrarFalhas();
 });
+
+async function paginaSimulacao() { return montarSimulacao($('#conteudo')); }
+
+async function paginaRioParaibaVivo() { return montarRioVivo($('#conteudo')); }
+
+async function paginaConecteIA() { return montarConecteIA($('#conteudo')); }

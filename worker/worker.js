@@ -52,7 +52,7 @@ const MAX_HISTORICO_ITENS = 12;
 const MAX_HISTORICO_CHARS = 8000;
 const MAX_CONTEXTO_CHARS = 18000;
 const TIMEOUT_TENTATIVA_MS = 20000;
-const ARQUIVOS = ['chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
+const ARQUIVOS = ['canonico', 'motor-indicadores', 'chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
   'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
   'piagui', 'jardim-rony', 'historia-vale', 'areia', 'barragens', 'saneamento', 'plano-diretor',
   'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos', 'saude', 'educacao', 'racismo', 'fontes-novas', 'nascentes', 'censo-setores'];
@@ -394,6 +394,16 @@ function montarContextoIA(D, pergunta) {
       ? [`ARQUIVOS INDISPONÍVEIS NESTA CONSULTA: ${ausentes.map(n => n + '.json').join(', ')}. `
          + 'Se a pergunta depender deles, declare a ausência e oriente a tela da ferramenta; não invente o dado.']
       : []),
+    // REGISTRO CANÔNICO (v1.16): precede qualquer outra tabela. Foi a
+    // ausência desta precedência que fez a IA responder 122.372
+    // habitantes e 82.309 brancos contra a base publicada de 118.044
+    // habitantes e 76.371 brancos na v1.15.1.
+    'REGISTRO CANÔNICO (precedência obrigatória): ' + J(D.canonico || 'indisponível')
+    + ' REGRA DE PRECEDÊNCIA: população residente e composição por cor ou raça são as do Censo 2022 '
+    + '(118.044 moradores; brancos 76.371; pretos 6.925; pardos 34.286; negros 41.211; amarelos 405; indígenas 56). '
+    + 'Estimativa anual do IBGE (122.100 em 2026) é estimativa para rateio, nunca contagem: se citar, rotule como estimativa. '
+    + 'Se outra tabela divergir do registro canônico, vale o registro canônico e a divergência deve ser declarada.',
+    'INDICADORES SÍNTESE (motor): ' + J(D['motor-indicadores'] || 'indisponível'),
     'SITUAÇÃO ATUAL — chuva ANA: ' + J(chuva && chuva.atual),
     // inmet_vigentes traz vigentes E futuros conhecidos: filtrar pela
     // data de agora (inicio/fim em BRT) e fora os encerrados.

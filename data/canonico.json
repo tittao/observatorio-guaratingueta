@@ -1,0 +1,327 @@
+{
+ "meta": {
+  "gerado_em": "2026-12-29T12:54:39-03:00",
+  "gerador": "scripts/gerar_canonico.py",
+  "regra_precedencia": "População residente e composição por cor ou raça são as do Censo 2022 (contagem do IBGE). Estimativa anual do IBGE entra rotulada como estimativa e nunca substitui a contagem. Páginas, relatórios, dashboard e o Worker da IA leem este registro; divergência contra ele é erro de publicação.",
+  "municipio": "Guaratinguetá",
+  "codigo_ibge": 3518404
+ },
+ "valores": [
+  {
+   "id": "populacao_residente_censo_2022",
+   "rotulo": "População residente (contagem do Censo 2022)",
+   "valor": 118044,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, resultados do universo",
+   "recorte": "município",
+   "periodo": "31/07/2022 (data de referência)",
+   "arquivo_origem": "data/indicadores.json (censo.populacao_total)",
+   "nota": "Valor canônico de população residente. Estimativa anual não substitui esta contagem."
+  },
+  {
+   "id": "populacao_estimada_2026",
+   "rotulo": "População estimada pelo IBGE em 2026 (estimativa, não contagem)",
+   "valor": 122100,
+   "unidade": "pessoas",
+   "fonte": "IBGE, estimativas anuais (SIDRA tabela 6579)",
+   "recorte": "município",
+   "periodo": "2026",
+   "arquivo_origem": "data/financas.json (ibge.populacao)",
+   "nota": "Estimativa para rateios e projeções. Nunca usar como população residente contada."
+  },
+  {
+   "id": "setores_censitarios_definitivos",
+   "rotulo": "Setores censitários da malha definitiva do Censo 2022",
+   "valor": 251,
+   "unidade": "setores",
+   "fonte": "IBGE, Censo Demográfico 2022, malha definitiva",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/indicadores.json (censo.setores)",
+   "nota": "Substitui a malha preliminar de 236 setores usada até a v1.15."
+  },
+  {
+   "id": "composicao_branca",
+   "rotulo": "População de cor ou raça brancos",
+   "valor": 76371,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 64.7%."
+  },
+  {
+   "id": "composicao_preta",
+   "rotulo": "População de cor ou raça pretos",
+   "valor": 6925,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 5.87%."
+  },
+  {
+   "id": "composicao_parda",
+   "rotulo": "População de cor ou raça pardos",
+   "valor": 34286,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 29.05%."
+  },
+  {
+   "id": "composicao_amarela",
+   "rotulo": "População de cor ou raça amarelos",
+   "valor": 405,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 0.34%."
+  },
+  {
+   "id": "composicao_indigena",
+   "rotulo": "População de cor ou raça indígenas por cor ou raça",
+   "valor": 56,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 0.05%."
+  },
+  {
+   "id": "composicao_negra",
+   "rotulo": "População negra (pretos mais pardos, critério IBGE)",
+   "valor": 41211,
+   "unidade": "pessoas",
+   "fonte": "IBGE, Censo Demográfico 2022, SIDRA tabela 9605",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/racismo.json (numeros)",
+   "nota": "Percentual canônico: 34.91%. O total por setor soma 41.192 por sigilo do IBGE em células pequenas."
+  },
+  {
+   "id": "esgoto_rede_resp_negro",
+   "rotulo": "Domicílios com responsável negro ligados à rede de esgoto",
+   "valor": 86.88,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "esgoto_rede_resp_branco",
+   "rotulo": "Domicílios com responsável branco ligados à rede de esgoto",
+   "valor": 90.12,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "agua_rede_resp_negro",
+   "rotulo": "Domicílios com responsável negro ligados à rede de água",
+   "valor": 95.29,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "agua_rede_resp_branco",
+   "rotulo": "Domicílios com responsável branco ligados à rede de água",
+   "valor": 95.8,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "analfabetismo_15mais_negros",
+   "rotulo": "Analfabetismo de 15 anos ou mais, população negra",
+   "valor": 2.75,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "analfabetismo_15mais_brancos",
+   "rotulo": "Analfabetismo de 15 anos ou mais, população branca",
+   "valor": 1.58,
+   "unidade": "%",
+   "fonte": "IBGE, Censo Demográfico 2022, agregados por setor",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/censo-setores.json (saneamento_raca)"
+  },
+  {
+   "id": "exposicao_primario_inundacao_negros",
+   "rotulo": "População negra exposta: inundação (polígonos IG)",
+   "valor": 3.27,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.primario_inundacao)",
+   "nota": "Estimativa por interpolação areal. Razão de risco 1.33."
+  },
+  {
+   "id": "exposicao_primario_inundacao_brancos",
+   "rotulo": "População branca exposta: inundação (polígonos IG)",
+   "valor": 2.46,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.primario_inundacao)"
+  },
+  {
+   "id": "exposicao_escorregamento_negros",
+   "rotulo": "População negra exposta: escorregamento (polígonos IG)",
+   "valor": 0.74,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.escorregamento)",
+   "nota": "Estimativa por interpolação areal. Razão de risco 1.421."
+  },
+  {
+   "id": "exposicao_escorregamento_brancos",
+   "rotulo": "População branca exposta: escorregamento (polígonos IG)",
+   "valor": 0.52,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.escorregamento)"
+  },
+  {
+   "id": "exposicao_mottas_c1_negros",
+   "rotulo": "População negra exposta: mancha C1 da ruptura hipotética dos Mottas",
+   "valor": 3.4,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.mottas_c1)",
+   "nota": "Estimativa por interpolação areal. Razão de risco 0.858."
+  },
+  {
+   "id": "exposicao_mottas_c1_brancos",
+   "rotulo": "População branca exposta: mancha C1 da ruptura hipotética dos Mottas",
+   "valor": 3.96,
+   "unidade": "%",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.mottas_c1)"
+  },
+  {
+   "id": "veredito_teste_racismo_ambiental",
+   "rotulo": "Veredito do teste de racismo ambiental",
+   "valor": "Inconclusivo, com desproporção bruta medida",
+   "unidade": "texto",
+   "fonte": "Processamento próprio sobre Censo 2022 por setor, IG, Copernicus DSM e FBDS",
+   "recorte": "município",
+   "periodo": "2022, processado em 29/12/2026",
+   "arquivo_origem": "data/censo-setores.json (teste)",
+   "nota": "Modelo ajustado por renda, altitude e distância ao rio não sustenta efeito racial independente (p igual a 0,58 no modelo principal). Critério nem confirmado nem refutado."
+  },
+  {
+   "id": "ipvs_alta_muito_alta",
+   "rotulo": "Pessoas em alta ou muito alta vulnerabilidade social (IPVS 2022)",
+   "valor": 15980,
+   "unidade": "pessoas",
+   "fonte": "Fundação SEADE, IPVS 2022 (agregado municipal)",
+   "recorte": "município",
+   "periodo": "2022",
+   "arquivo_origem": "data/territorio.json (ipvs_2022)",
+   "nota": "O agregado municipal não traz cor ou raça; a distribuição racial exige o cruzamento por setor."
+  },
+  {
+   "id": "sinisa_agua_atendimento",
+   "rotulo": "Atendimento de água (SINISA)",
+   "valor": 98.12,
+   "unidade": "%",
+   "fonte": "SINISA 2024 (Ministério das Cidades), prestador SAEG",
+   "recorte": "município",
+   "periodo": "2024",
+   "arquivo_origem": "data/saneamento.json (agua)"
+  },
+  {
+   "id": "sinisa_esgoto_tratamento_coletado",
+   "rotulo": "Esgoto coletado que recebe tratamento (SINISA)",
+   "valor": 23.95,
+   "unidade": "%",
+   "fonte": "SINISA 2024 (Ministério das Cidades), prestador SAEG",
+   "recorte": "município",
+   "periodo": "2024",
+   "arquivo_origem": "data/saneamento.json (esgoto)",
+   "nota": "A SAEG divulga percentual diferente em seu plano; a divergência está declarada na página Água da cidade."
+  },
+  {
+   "id": "rreo_receita_realizada",
+   "rotulo": "Receita realizada até o 5º bimestre de 2026 (RREO)",
+   "valor": 591294121.5,
+   "unidade": "R$",
+   "fonte": "Siconfi, RREO 2026 (Tesouro Nacional)",
+   "recorte": "município",
+   "periodo": "jan a out de 2026",
+   "arquivo_origem": "data/financas.json (rreo)"
+  },
+  {
+   "id": "rreo_investimento_liquidado",
+   "rotulo": "Investimento liquidado até o 5º bimestre de 2026 (RREO)",
+   "valor": 6637208.89,
+   "unidade": "R$",
+   "fonte": "Siconfi, RREO 2026 (Tesouro Nacional)",
+   "recorte": "município",
+   "periodo": "jan a out de 2026",
+   "arquivo_origem": "data/financas.json (rreo)"
+  },
+  {
+   "id": "rgf_pessoal_rcl",
+   "rotulo": "Despesa com pessoal sobre a receita corrente líquida (RGF)",
+   "valor": 38.96,
+   "unidade": "%",
+   "fonte": "Siconfi, RGF (Tesouro Nacional)",
+   "recorte": "município",
+   "periodo": "2026",
+   "arquivo_origem": "data/financas.json (rgf)"
+  },
+  {
+   "id": "ideb_2023_anos_iniciais",
+   "rotulo": "IDEB 2023, anos iniciais da rede pública",
+   "valor": 6.4,
+   "unidade": "índice (0 a 10)",
+   "fonte": "INEP, IDEB",
+   "recorte": "município",
+   "periodo": "2023",
+   "arquivo_origem": "data/indicadores.json (resumo_ia.educacao.ideb)",
+   "nota": "IDEB 2025 não entra como canônico enquanto não for conferido na divulgação oficial do INEP."
+  },
+  {
+   "id": "ideb_2023_anos_finais",
+   "rotulo": "IDEB 2023, anos finais da rede pública",
+   "valor": 5.4,
+   "unidade": "índice (0 a 10)",
+   "fonte": "INEP, IDEB",
+   "recorte": "município",
+   "periodo": "2023",
+   "arquivo_origem": "data/indicadores.json (resumo_ia.educacao.ideb)"
+  }
+ ]
+}

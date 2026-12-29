@@ -15,7 +15,7 @@ abstract: >-
   documentação de método e limitações. O código é licenciado sob MIT; os dados
   de terceiros mantêm as condições de suas fontes de origem (ver
   DATA_LICENSE.md).
-version: "v1.15.1 Beta"
+version: "v1.16 Beta"
 date-released: 2026-12-29
 license: MIT
 url: "https://tittao.github.io/observatorio-guaratingueta/"

@@ -1,0 +1,7070 @@
+{
+ "meta": {
+  "titulo": "Educação de Guaratinguetá em séries e por escola",
+  "municipio": "Guaratinguetá",
+  "uf": "SP",
+  "codigo_ibge": 3518404,
+  "gerado_em": "2026-12-29",
+  "data_extracao": "2026-12-29",
+  "fontes_primarias": [
+   "INEP, Censo Escolar da Educação Básica 2025 (microdados republicados por escola)",
+   "INEP, IDEB 2025 (resultados por escola republicados por ficha)",
+   "INEP, IDEB série histórica até 2023 (tabelas republicadas pela Base dos Dados)",
+   "INEP, Indicadores Educacionais, fluxo escolar 2025 por escola (republicado por ficha)"
+  ],
+  "nota_de_metodo": "O host oficial de downloads do INEP (download.inep.gov.br) recusou todas as conexões a partir deste ambiente em 29/12/2026. Os números foram lidos de republicações integrais dos arquivos do INEP: Base dos Dados para as tabelas do IDEB até 2023 e o portal Escolas do Brasil, que republica escola a escola os microdados do Censo Escolar 2025 e os resultados do IDEB 2025 do INEP. Cada bloco abaixo traz a sua fonte, o período e a limitação. Nenhum número foi estimado.",
+  "arquivo_gerado_por": "extração automatizada em 29/12/2026, script e nota em ~/workspace/proactivity/inep-extracao-nota-2026-12-29.md"
+ },
+ "censo_escolar_2025": {
+  "fonte": "INEP, Censo Escolar da Educação Básica 2025, microdados republicados escola a escola pelo portal Escolas do Brasil (escolasbrasil.org), fichas lidas integralmente em 29/12/2026",
+  "periodo": "2025",
+  "data_extracao": "2026-12-29",
+  "limitacao": "Republicação secundária dos microdados do INEP, porque o download direto do INEP falhou neste ambiente. A soma das matrículas das 92 fichas confere com o total municipal publicado na mesma base (25.168). Transporte escolar por escola não consta das fichas republicadas e ficou fora desta extração. A escola de código INEP 35985557 (anexo junto à EE Conselheiro Rodrigues Alves) declara 0 matrículas, 0 docentes e 0 turmas em 2025, com 23 salas.",
+  "total_escolas": 92,
+  "escolas": [
+   {
+    "codigo_inep": 35012658,
+    "nome": "Etec Professor Alfredo de Barros Santos",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Pedregulho",
+    "matriculas_2025": 1343,
+    "docentes_2025": 79,
+    "turmas_2025": 63,
+    "salas_2025": 27,
+    "alunos_por_turma_2025": 21.3,
+    "etapas_oferecidas": [
+     "Ensino Médio",
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Médio": 836,
+     "Profissional": 1343
+    },
+    "matriculas_tempo_integral_2025": 8,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Ensino médio": {
+      "ideb": 5.8,
+      "taxa_aprovacao_pct": 99.0,
+      "saeb_matematica": 310,
+      "saeb_portugues": 320
+     }
+    },
+    "fluxo_2025": {
+     "Ensino médio": {
+      "aprovacao_pct": 99.0,
+      "reprovacao_pct": 0.5,
+      "abandono_pct": 0.5,
+      "distorcao_idade_serie_pct": 7.5
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2021": 6.0,
+      "2019": 6.5,
+      "2023": 6.1
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 1067,
+     "2018": 1037,
+     "2019": 1073,
+     "2020": 1069,
+     "2021": 987,
+     "2022": 1125,
+     "2023": 1343,
+     "2024": 1320,
+     "2025": 1343
+    }
+   },
+   {
+    "codigo_inep": 35143625,
+    "nome": "Fenix Colegio",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Portal das Colinas",
+    "matriculas_2025": 1072,
+    "docentes_2025": 105,
+    "turmas_2025": 58,
+    "salas_2025": 40,
+    "alunos_por_turma_2025": 18.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 216,
+     "Ensino Fundamental": 680,
+     "Ensino Médio": 176,
+     "Especial (exclusiva)": 2
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.3
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.0
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 99.4,
+      "reprovacao_pct": 0.6,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.6
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 1267,
+     "2018": 1189,
+     "2019": 1124,
+     "2020": 1074,
+     "2021": 1063,
+     "2022": 1143,
+     "2023": 1152,
+     "2024": 1130,
+     "2025": 1072
+    }
+   },
+   {
+    "codigo_inep": 35148763,
+    "nome": "Senac Guaratingueta",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 1015,
+    "docentes_2025": 55,
+    "turmas_2025": 67,
+    "salas_2025": 28,
+    "alunos_por_turma_2025": 15.1,
+    "etapas_oferecidas": [
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Profissional": 1015,
+     "Especial (exclusiva)": 14
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": false,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 439,
+     "2018": 254,
+     "2019": 328,
+     "2020": 415,
+     "2021": 421,
+     "2022": 381,
+     "2023": 880,
+     "2024": 1099,
+     "2025": 1015
+    }
+   },
+   {
+    "codigo_inep": 35012661,
+    "nome": "Rodrigues Alves Conselheiro",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 958,
+    "docentes_2025": 41,
+    "turmas_2025": 29,
+    "salas_2025": 21,
+    "alunos_por_turma_2025": 33.0,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio",
+     "Educação Profissional",
+     "EJA"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 182,
+     "Ensino Médio": 654,
+     "EJA": 122,
+     "Profissional": 167,
+     "Especial (exclusiva)": 62
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 4.1,
+      "taxa_aprovacao_pct": 84.1,
+      "saeb_matematica": 244,
+      "saeb_portugues": 245
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 84.1,
+      "reprovacao_pct": 14.8,
+      "abandono_pct": 1.1,
+      "distorcao_idade_serie_pct": 15.4
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 75.9,
+      "reprovacao_pct": 13.8,
+      "abandono_pct": 10.3,
+      "distorcao_idade_serie_pct": 17.4
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2021": 4.0,
+      "2023": 3.8,
+      "2019": 4.6
+     },
+     "fundamental finais (6-9)": {
+      "2019": 5.0,
+      "2023": 5.1
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 997,
+     "2018": 1224,
+     "2019": 1072,
+     "2020": 967,
+     "2021": 953,
+     "2022": 1395,
+     "2023": 1333,
+     "2024": 1246,
+     "2025": 958
+    }
+   },
+   {
+    "codigo_inep": 35218649,
+    "nome": "Emef Prof Maria Julia Antunes do Amaral Moreira Civico Militar",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim do Vale",
+    "matriculas_2025": 915,
+    "docentes_2025": 51,
+    "turmas_2025": 37,
+    "salas_2025": 30,
+    "alunos_por_turma_2025": 24.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 915
+    },
+    "matriculas_tempo_integral_2025": 469,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.8,
+      "taxa_aprovacao_pct": 98.8,
+      "saeb_matematica": 247,
+      "saeb_portugues": 231
+     },
+     "Anos finais do fundamental": {
+      "ideb": 5.4,
+      "taxa_aprovacao_pct": 99.2,
+      "saeb_matematica": 268,
+      "saeb_portugues": 261
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.8,
+      "reprovacao_pct": 1.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 3.6
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.2,
+      "reprovacao_pct": 0.8,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 8.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 6.1,
+      "2021": 6.3,
+      "2023": 6.9
+     },
+     "fundamental finais (6-9)": {
+      "2021": 5.2,
+      "2023": 5.1,
+      "2019": 4.8
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 500,
+     "2018": 1072,
+     "2019": 1086,
+     "2020": 1125,
+     "2021": 1072,
+     "2022": 1030,
+     "2023": 1019,
+     "2024": 993,
+     "2025": 915
+    }
+   },
+   {
+    "codigo_inep": 35012920,
+    "nome": "Francisco Augusto da Costa Braga Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Pedregulho",
+    "matriculas_2025": 785,
+    "docentes_2025": 39,
+    "turmas_2025": 25,
+    "salas_2025": 12,
+    "alunos_por_turma_2025": 31.4,
+    "etapas_oferecidas": [
+     "Ensino Médio",
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Médio": 785,
+     "Profissional": 244
+    },
+    "matriculas_tempo_integral_2025": 2,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Ensino médio": {
+      "ideb": 3.0,
+      "taxa_aprovacao_pct": 80.6,
+      "saeb_matematica": 243,
+      "saeb_portugues": 244
+     }
+    },
+    "fluxo_2025": {
+     "Ensino médio": {
+      "aprovacao_pct": 80.6,
+      "reprovacao_pct": 18.8,
+      "abandono_pct": 0.6,
+      "distorcao_idade_serie_pct": 21.3
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2023": 4.3
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 803,
+     "2018": 781,
+     "2019": 716,
+     "2020": 655,
+     "2021": 922,
+     "2022": 1084,
+     "2023": 908,
+     "2024": 963,
+     "2025": 785
+    }
+   },
+   {
+    "codigo_inep": 35004887,
+    "nome": "Colegio Focus",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Chacara Selles",
+    "matriculas_2025": 667,
+    "docentes_2025": 65,
+    "turmas_2025": 28,
+    "salas_2025": 20,
+    "alunos_por_turma_2025": 23.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 489,
+     "Ensino Médio": 178
+    },
+    "matriculas_tempo_integral_2025": 62,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.7,
+      "reprovacao_pct": 0.3,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.3
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 97.8,
+      "reprovacao_pct": 1.7,
+      "abandono_pct": 0.5,
+      "distorcao_idade_serie_pct": 0.6
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35110668,
+    "nome": "Nossa Senhora do Carmo Instituto",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Sao Benedito",
+    "matriculas_2025": 609,
+    "docentes_2025": 45,
+    "turmas_2025": 30,
+    "salas_2025": 36,
+    "alunos_por_turma_2025": 20.3,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 164,
+     "Ensino Fundamental": 384,
+     "Ensino Médio": 61,
+     "Especial (exclusiva)": 12
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.3,
+      "reprovacao_pct": 0.7,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.3
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 93.5,
+      "reprovacao_pct": 6.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 8.2
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 460,
+     "2018": 538,
+     "2019": 597,
+     "2020": 573,
+     "2021": 424,
+     "2022": 446,
+     "2023": 511,
+     "2024": 540,
+     "2025": 609
+    }
+   },
+   {
+    "codigo_inep": 35218613,
+    "nome": "Alcina Soares Novaes Profa Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Nova Guara",
+    "matriculas_2025": 578,
+    "docentes_2025": 33,
+    "turmas_2025": 27,
+    "salas_2025": 19,
+    "alunos_por_turma_2025": 21.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "EJA"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 477,
+     "EJA": 101
+    },
+    "matriculas_tempo_integral_2025": 224,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.5,
+      "taxa_aprovacao_pct": 97.1,
+      "saeb_matematica": 243,
+      "saeb_portugues": 225
+     },
+     "Anos finais do fundamental": {
+      "ideb": 4.1,
+      "taxa_aprovacao_pct": 86.3,
+      "saeb_matematica": 243,
+      "saeb_portugues": 246
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 97.1,
+      "reprovacao_pct": 2.9,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.2
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 86.3,
+      "reprovacao_pct": 13.7,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 10.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 6.3,
+      "2023": 6.3,
+      "2021": 6.5
+     },
+     "fundamental finais (6-9)": {
+      "2023": 5.0,
+      "2019": 5.1
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 689,
+     "2018": 692,
+     "2019": 693,
+     "2020": 698,
+     "2021": 675,
+     "2022": 661,
+     "2023": 590,
+     "2024": 583,
+     "2025": 578
+    }
+   },
+   {
+    "codigo_inep": 35218595,
+    "nome": "Jose Benedito Averaldo Galhardo Prof Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Nucleo Residencial Adhemar de Barros",
+    "matriculas_2025": 575,
+    "docentes_2025": 38,
+    "turmas_2025": 26,
+    "salas_2025": 18,
+    "alunos_por_turma_2025": 22.1,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 51,
+     "Ensino Fundamental": 524
+    },
+    "matriculas_tempo_integral_2025": 131,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.4,
+      "taxa_aprovacao_pct": 96.6,
+      "saeb_matematica": 237,
+      "saeb_portugues": 227
+     },
+     "Anos finais do fundamental": {
+      "ideb": 5.5,
+      "taxa_aprovacao_pct": 95.8,
+      "saeb_matematica": 269,
+      "saeb_portugues": 273
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 96.6,
+      "reprovacao_pct": 3.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.2
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 95.8,
+      "reprovacao_pct": 4.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 9.8
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 7.1,
+      "2019": 6.9,
+      "2023": 6.7
+     },
+     "fundamental finais (6-9)": {
+      "2019": 4.9,
+      "2023": 5.3,
+      "2021": 6.1
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 660,
+     "2018": 666,
+     "2019": 653,
+     "2020": 675,
+     "2021": 707,
+     "2022": 674,
+     "2023": 615,
+     "2024": 564,
+     "2025": 575
+    }
+   },
+   {
+    "codigo_inep": 35448667,
+    "nome": "Guilherme Eugenio Filippo Fernandes Dr Emefi",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Parque Residencial Beira Rio I",
+    "matriculas_2025": 567,
+    "docentes_2025": 55,
+    "turmas_2025": 22,
+    "salas_2025": 26,
+    "alunos_por_turma_2025": 25.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 567
+    },
+    "matriculas_tempo_integral_2025": 567,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.4,
+      "taxa_aprovacao_pct": 99.1,
+      "saeb_matematica": 267,
+      "saeb_portugues": 241
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.1,
+      "reprovacao_pct": 0.9,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.8
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2023": 6.5,
+      "2019": 7.0,
+      "2021": 6.2
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 638,
+     "2018": 428,
+     "2019": 371,
+     "2020": 398,
+     "2021": 417,
+     "2022": 461,
+     "2023": 486,
+     "2024": 550,
+     "2025": 567
+    }
+   },
+   {
+    "codigo_inep": 35085947,
+    "nome": "Aliete Ferreira Goncalves Profa Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Sao Manoel",
+    "matriculas_2025": 538,
+    "docentes_2025": 39,
+    "turmas_2025": 25,
+    "salas_2025": 17,
+    "alunos_por_turma_2025": 21.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 57,
+     "Ensino Fundamental": 481
+    },
+    "matriculas_tempo_integral_2025": 27,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.1,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 249,
+      "saeb_portugues": 239
+     },
+     "Anos finais do fundamental": {
+      "ideb": 5.6,
+      "taxa_aprovacao_pct": 99.5,
+      "saeb_matematica": 274,
+      "saeb_portugues": 262
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.4
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.5,
+      "reprovacao_pct": 0.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 6.6
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 6.1,
+      "2023": 5.8,
+      "2021": 6.6
+     },
+     "fundamental finais (6-9)": {
+      "2021": 5.0,
+      "2019": 4.8,
+      "2023": 4.8
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 604,
+     "2018": 583,
+     "2019": 532,
+     "2020": 517,
+     "2021": 525,
+     "2022": 527,
+     "2023": 521,
+     "2024": 517,
+     "2025": 538
+    }
+   },
+   {
+    "codigo_inep": 35154436,
+    "nome": "Fonte Colegio",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Portal das Colinas",
+    "matriculas_2025": 533,
+    "docentes_2025": 38,
+    "turmas_2025": 30,
+    "salas_2025": 21,
+    "alunos_por_turma_2025": 17.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 76,
+     "Ensino Fundamental": 421,
+     "Ensino Médio": 36,
+     "Especial (exclusiva)": 2
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": false,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.6,
+      "reprovacao_pct": 0.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.4
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 97.6,
+      "reprovacao_pct": 2.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.6
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 311,
+     "2018": 354,
+     "2019": 343,
+     "2020": 392,
+     "2021": 411,
+     "2022": 457,
+     "2023": 474,
+     "2024": 501,
+     "2025": 533
+    }
+   },
+   {
+    "codigo_inep": 35276029,
+    "nome": "Jose Augusto Antunes do Amaral Prof Go Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Parque Santa Clara",
+    "matriculas_2025": 524,
+    "docentes_2025": 27,
+    "turmas_2025": 22,
+    "salas_2025": 15,
+    "alunos_por_turma_2025": 23.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 106,
+     "Ensino Fundamental": 418
+    },
+    "matriculas_tempo_integral_2025": 106,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.9,
+      "taxa_aprovacao_pct": 97.6,
+      "saeb_matematica": 242,
+      "saeb_portugues": 246
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 97.6,
+      "reprovacao_pct": 2.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.2
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2023": 6.3,
+      "2019": 6.9,
+      "2021": 6.5
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 589,
+     "2018": 566,
+     "2019": 565,
+     "2020": 526,
+     "2021": 557,
+     "2022": 522,
+     "2023": 533,
+     "2024": 510,
+     "2025": 524
+    }
+   },
+   {
+    "codigo_inep": 35218625,
+    "nome": "Maria Aparecida Broca Meirelles Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Campo do Galvao",
+    "matriculas_2025": 513,
+    "docentes_2025": 32,
+    "turmas_2025": 20,
+    "salas_2025": 18,
+    "alunos_por_turma_2025": 25.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 42,
+     "Ensino Fundamental": 471
+    },
+    "matriculas_tempo_integral_2025": 140,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.9,
+      "taxa_aprovacao_pct": 99.6,
+      "saeb_matematica": 244,
+      "saeb_portugues": 236
+     },
+     "Anos finais do fundamental": {
+      "ideb": 6.0,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 281,
+      "saeb_portugues": 278
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.6,
+      "reprovacao_pct": 0.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.7
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 6.2
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2019": 5.3,
+      "2023": 6.0,
+      "2021": 5.8
+     },
+     "fundamental iniciais (1-5)": {
+      "2019": 7.1,
+      "2023": 7.1,
+      "2021": 6.5
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 532,
+     "2018": 527,
+     "2019": 584,
+     "2020": 571,
+     "2021": 595,
+     "2022": 473,
+     "2023": 495,
+     "2024": 515,
+     "2025": 513
+    }
+   },
+   {
+    "codigo_inep": 35125830,
+    "nome": "Albert Einstein Colegio",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Campo do Galvao",
+    "matriculas_2025": 491,
+    "docentes_2025": 47,
+    "turmas_2025": 28,
+    "salas_2025": 28,
+    "alunos_por_turma_2025": 17.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 81,
+     "Ensino Fundamental": 351,
+     "Ensino Médio": 59,
+     "Especial (exclusiva)": 18
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": false,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.6
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.5,
+      "reprovacao_pct": 0.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.3
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 98.2,
+      "reprovacao_pct": 1.8,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 874,
+     "2018": 863,
+     "2019": 782,
+     "2020": 680,
+     "2021": 550,
+     "2022": 547,
+     "2023": 511,
+     "2024": 471,
+     "2025": 491
+    }
+   },
+   {
+    "codigo_inep": 35905045,
+    "nome": "Jose Pereira Eboli Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Parque Residencial Beira Rio",
+    "matriculas_2025": 467,
+    "docentes_2025": 21,
+    "turmas_2025": 14,
+    "salas_2025": 14,
+    "alunos_por_turma_2025": 33.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 221,
+     "Ensino Médio": 246
+    },
+    "matriculas_tempo_integral_2025": 467,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 6.5,
+      "taxa_aprovacao_pct": 99.1,
+      "saeb_matematica": 297,
+      "saeb_portugues": 297
+     },
+     "Ensino médio": {
+      "ideb": 5.3,
+      "taxa_aprovacao_pct": 98.3,
+      "saeb_matematica": 308,
+      "saeb_portugues": 292
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.1,
+      "reprovacao_pct": 0.9,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 4.5
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 98.3,
+      "reprovacao_pct": 1.3,
+      "abandono_pct": 0.4,
+      "distorcao_idade_serie_pct": 9.8
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2019": 4.0,
+      "2021": 5.2,
+      "2023": 5.2
+     },
+     "fundamental finais (6-9)": {
+      "2023": 6.2
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 732,
+     "2018": 328,
+     "2019": 222,
+     "2020": 202,
+     "2021": 371,
+     "2022": 490,
+     "2023": 472,
+     "2024": 457,
+     "2025": 467
+    }
+   },
+   {
+    "codigo_inep": 35116701,
+    "nome": "Tableau Colegio",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 451,
+    "docentes_2025": 26,
+    "turmas_2025": 24,
+    "salas_2025": 35,
+    "alunos_por_turma_2025": 18.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio",
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 185,
+     "Ensino Médio": 60,
+     "Profissional": 206,
+     "Especial (exclusiva)": 25
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.9,
+      "reprovacao_pct": 1.1,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.3
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.0
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 5.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 481,
+     "2018": 535,
+     "2019": 768,
+     "2020": 714,
+     "2021": 527,
+     "2022": 617,
+     "2023": 610,
+     "2024": 461,
+     "2025": 451
+    }
+   },
+   {
+    "codigo_inep": 35012695,
+    "nome": "Ernesto Quissak Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Engenheiro Neiva",
+    "matriculas_2025": 407,
+    "docentes_2025": 21,
+    "turmas_2025": 14,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 29.1,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio",
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 253,
+     "Ensino Médio": 154,
+     "Profissional": 59
+    },
+    "matriculas_tempo_integral_2025": 407,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 5.2,
+      "taxa_aprovacao_pct": 98.4,
+      "saeb_matematica": 262,
+      "saeb_portugues": 255
+     },
+     "Ensino médio": {
+      "ideb": 5.1,
+      "taxa_aprovacao_pct": 99.3,
+      "saeb_matematica": 287,
+      "saeb_portugues": 291
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 98.4,
+      "reprovacao_pct": 0.4,
+      "abandono_pct": 1.2,
+      "distorcao_idade_serie_pct": 5.9
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 99.3,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.7,
+      "distorcao_idade_serie_pct": 11.7
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2023": 5.8,
+      "2019": 5.5
+     },
+     "medio todos (1-4)": {
+      "2019": 4.6,
+      "2023": 5.0
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 546,
+     "2018": 505,
+     "2019": 504,
+     "2020": 467,
+     "2021": 464,
+     "2022": 426,
+     "2023": 382,
+     "2024": 384,
+     "2025": 407
+    }
+   },
+   {
+    "codigo_inep": 35085959,
+    "nome": "Fernando Alencar Pinto Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Santa Luzia",
+    "matriculas_2025": 407,
+    "docentes_2025": 31,
+    "turmas_2025": 22,
+    "salas_2025": 14,
+    "alunos_por_turma_2025": 18.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 121,
+     "Ensino Fundamental": 286
+    },
+    "matriculas_tempo_integral_2025": 108,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.0,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 215,
+      "saeb_portugues": 219
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.4
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 5.8,
+      "2019": 6.2,
+      "2023": 5.9
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 465,
+     "2018": 467,
+     "2019": 426,
+     "2020": 387,
+     "2021": 399,
+     "2022": 381,
+     "2023": 415,
+     "2024": 448,
+     "2025": 407
+    }
+   },
+   {
+    "codigo_inep": 35056613,
+    "nome": "Luzia Castro Mittidieri Profa Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Campinho",
+    "matriculas_2025": 404,
+    "docentes_2025": 22,
+    "turmas_2025": 19,
+    "salas_2025": 19,
+    "alunos_por_turma_2025": 21.3,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 404
+    },
+    "matriculas_tempo_integral_2025": 18,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.5,
+      "taxa_aprovacao_pct": 98.5,
+      "saeb_matematica": 234,
+      "saeb_portugues": 226
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.5,
+      "reprovacao_pct": 1.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.0
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2023": 6.7,
+      "2019": 6.6,
+      "2021": 6.7
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 508,
+     "2018": 494,
+     "2019": 460,
+     "2020": 480,
+     "2021": 500,
+     "2022": 480,
+     "2023": 441,
+     "2024": 415,
+     "2025": 404
+    }
+   },
+   {
+    "codigo_inep": 35433494,
+    "nome": "Tableau Colegio Unidade Ii",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Rony",
+    "matriculas_2025": 397,
+    "docentes_2025": 30,
+    "turmas_2025": 21,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 18.9,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 54,
+     "Ensino Fundamental": 343,
+     "Especial (exclusiva)": 22
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 98.6,
+      "reprovacao_pct": 1.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.1
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 361,
+     "2018": 300,
+     "2019": 344,
+     "2020": 385,
+     "2021": 334,
+     "2022": 365,
+     "2023": 366,
+     "2024": 381,
+     "2025": 397
+    }
+   },
+   {
+    "codigo_inep": 35443037,
+    "nome": "Francisco e Idalina Guimaraes Fazenda Esperanca Cei",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Pedregulho",
+    "matriculas_2025": 368,
+    "docentes_2025": 12,
+    "turmas_2025": 16,
+    "salas_2025": 10,
+    "alunos_por_turma_2025": 23.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 368
+    },
+    "matriculas_tempo_integral_2025": 118,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 276,
+     "2018": 275,
+     "2019": 298,
+     "2020": 308,
+     "2021": 322,
+     "2022": 301,
+     "2023": 360,
+     "2024": 365,
+     "2025": 368
+    }
+   },
+   {
+    "codigo_inep": 35806389,
+    "nome": "Armando Zollner Escola Uniao de Sistema de Ensino Fazer",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Figueira",
+    "matriculas_2025": 356,
+    "docentes_2025": 40,
+    "turmas_2025": 24,
+    "salas_2025": 18,
+    "alunos_por_turma_2025": 14.8,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 30,
+     "Ensino Fundamental": 248,
+     "Ensino Médio": 78,
+     "Especial (exclusiva)": 3
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.8
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 98.8,
+      "reprovacao_pct": 1.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.6
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 438,
+     "2018": 382,
+     "2019": 393,
+     "2020": 399,
+     "2021": 337,
+     "2022": 375,
+     "2023": 404,
+     "2024": 397,
+     "2025": 356
+    }
+   },
+   {
+    "codigo_inep": 35046000,
+    "nome": "Carlos Augusto Patricio Amorim Prof Ctig Unesp",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Portal das Colinas",
+    "matriculas_2025": 355,
+    "docentes_2025": 43,
+    "turmas_2025": 12,
+    "salas_2025": 13,
+    "alunos_por_turma_2025": 29.6,
+    "etapas_oferecidas": [
+     "Ensino Médio",
+     "Educação Profissional"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Médio": 355
+    },
+    "matriculas_tempo_integral_2025": 355,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": false,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Ensino médio": {
+      "ideb": 6.7,
+      "taxa_aprovacao_pct": 96.0,
+      "saeb_matematica": 368,
+      "saeb_portugues": 344
+     }
+    },
+    "fluxo_2025": {
+     "Ensino médio": {
+      "aprovacao_pct": 96.0,
+      "reprovacao_pct": 4.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 9.3
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 347,
+     "2018": 324,
+     "2019": 332,
+     "2020": 331,
+     "2021": 336,
+     "2022": 347,
+     "2023": 337,
+     "2024": 349,
+     "2025": 355
+    }
+   },
+   {
+    "codigo_inep": 35436665,
+    "nome": "Ana Fausta de Moraes Profa Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Eliana Maria",
+    "matriculas_2025": 344,
+    "docentes_2025": 21,
+    "turmas_2025": 13,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 26.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 344
+    },
+    "matriculas_tempo_integral_2025": 69,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.8,
+      "taxa_aprovacao_pct": 99.4,
+      "saeb_matematica": 281,
+      "saeb_portugues": 250
+     },
+     "Anos finais do fundamental": {
+      "ideb": 6.1,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 286,
+      "saeb_portugues": 280
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.4,
+      "reprovacao_pct": 0.6,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.8
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2023": 6.3,
+      "2021": 6.5,
+      "2019": 6.5
+     },
+     "fundamental iniciais (1-5)": {
+      "2021": 7.3,
+      "2023": 6.6,
+      "2019": 7.5
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 298,
+     "2018": 281,
+     "2019": 284,
+     "2020": 300,
+     "2021": 331,
+     "2022": 328,
+     "2023": 316,
+     "2024": 325,
+     "2025": 344
+    }
+   },
+   {
+    "codigo_inep": 35208097,
+    "nome": "Maria Carmelita de Moraes Profa Emeiefi",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Primavera",
+    "matriculas_2025": 338,
+    "docentes_2025": 42,
+    "turmas_2025": 16,
+    "salas_2025": 28,
+    "alunos_por_turma_2025": 21.1,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 23,
+     "Ensino Fundamental": 315
+    },
+    "matriculas_tempo_integral_2025": 315,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.0,
+      "taxa_aprovacao_pct": 98.7,
+      "saeb_matematica": 229,
+      "saeb_portugues": 208
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.7,
+      "reprovacao_pct": 1.3,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 5.1
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2023": 5.5,
+      "2021": 5.4,
+      "2019": 5.7
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 414,
+     "2018": 388,
+     "2019": 537,
+     "2020": 456,
+     "2021": 403,
+     "2022": 397,
+     "2023": 396,
+     "2024": 323,
+     "2025": 338
+    }
+   },
+   {
+    "codigo_inep": 35012750,
+    "nome": "Maria Amalia de Magalhaes Turner Profa",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Campinho",
+    "matriculas_2025": 326,
+    "docentes_2025": 20,
+    "turmas_2025": 12,
+    "salas_2025": 12,
+    "alunos_por_turma_2025": 27.2,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 238,
+     "Ensino Médio": 88
+    },
+    "matriculas_tempo_integral_2025": 326,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 4.9,
+      "taxa_aprovacao_pct": 97.9,
+      "saeb_matematica": 249,
+      "saeb_portugues": 248
+     },
+     "Ensino médio": {
+      "ideb": 4.2,
+      "taxa_aprovacao_pct": 97.4,
+      "saeb_matematica": 252,
+      "saeb_portugues": 272
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 97.9,
+      "reprovacao_pct": 0.4,
+      "abandono_pct": 1.7,
+      "distorcao_idade_serie_pct": 9.2
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 97.4,
+      "reprovacao_pct": 1.3,
+      "abandono_pct": 1.3,
+      "distorcao_idade_serie_pct": 12.5
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2023": 4.2,
+      "2021": 3.9,
+      "2019": 3.9
+     },
+     "fundamental finais (6-9)": {
+      "2019": 4.3,
+      "2023": 5.1,
+      "2021": 4.8
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 383,
+     "2018": 462,
+     "2019": 482,
+     "2020": 476,
+     "2021": 461,
+     "2022": 439,
+     "2023": 372,
+     "2024": 313,
+     "2025": 326
+    }
+   },
+   {
+    "codigo_inep": 35600593,
+    "nome": "Maria Conceicao Freire Salles Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Pingo de Ouro",
+    "matriculas_2025": 318,
+    "docentes_2025": 20,
+    "turmas_2025": 14,
+    "salas_2025": 9,
+    "alunos_por_turma_2025": 22.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 86,
+     "Ensino Fundamental": 232
+    },
+    "matriculas_tempo_integral_2025": 18,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.6,
+      "taxa_aprovacao_pct": 98.7,
+      "saeb_matematica": 241,
+      "saeb_portugues": 227
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.7,
+      "reprovacao_pct": 0.9,
+      "abandono_pct": 0.4,
+      "distorcao_idade_serie_pct": 1.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 6.4,
+      "2019": 6.5,
+      "2023": 6.4
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 306,
+     "2018": 320,
+     "2019": 286,
+     "2020": 284,
+     "2021": 267,
+     "2022": 266,
+     "2023": 301,
+     "2024": 324,
+     "2025": 318
+    }
+   },
+   {
+    "codigo_inep": 35045378,
+    "nome": "Dinah Motta Runha Profa",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Parque Sao Francisco",
+    "matriculas_2025": 314,
+    "docentes_2025": 18,
+    "turmas_2025": 12,
+    "salas_2025": 14,
+    "alunos_por_turma_2025": 26.2,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 218,
+     "Ensino Médio": 96
+    },
+    "matriculas_tempo_integral_2025": 314,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 5.7,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 260,
+      "saeb_portugues": 280
+     },
+     "Ensino médio": {
+      "ideb": 4.7,
+      "taxa_aprovacao_pct": 96.8,
+      "saeb_matematica": 263,
+      "saeb_portugues": 294
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 11.0
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 96.8,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 3.2,
+      "distorcao_idade_serie_pct": 10.4
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2021": 5.1,
+      "2019": 5.1,
+      "2023": 5.3
+     },
+     "medio todos (1-4)": {
+      "2021": 4.4,
+      "2023": 4.7
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 426,
+     "2018": 403,
+     "2019": 353,
+     "2020": 334,
+     "2021": 300,
+     "2022": 338,
+     "2023": 351,
+     "2024": 357,
+     "2025": 314
+    }
+   },
+   {
+    "codigo_inep": 35803662,
+    "nome": "Girassol Colegio",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 308,
+    "docentes_2025": 31,
+    "turmas_2025": 23,
+    "salas_2025": 15,
+    "alunos_por_turma_2025": 13.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 17,
+     "Ensino Fundamental": 251,
+     "Ensino Médio": 40,
+     "Especial (exclusiva)": 8
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": false,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 98.3,
+      "reprovacao_pct": 1.7,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.7
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.5
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 191,
+     "2018": 224,
+     "2019": 237,
+     "2020": 268,
+     "2021": 277,
+     "2022": 288,
+     "2023": 312,
+     "2024": 315,
+     "2025": 308
+    }
+   },
+   {
+    "codigo_inep": 35012683,
+    "nome": "Joaquim Vilela de Oliveira Marcondes",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Nova Guara",
+    "matriculas_2025": 304,
+    "docentes_2025": 18,
+    "turmas_2025": 13,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 23.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 162,
+     "Ensino Médio": 142
+    },
+    "matriculas_tempo_integral_2025": 304,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 5.9,
+      "taxa_aprovacao_pct": 90.5,
+      "saeb_matematica": 302,
+      "saeb_portugues": 297
+     },
+     "Ensino médio": {
+      "ideb": 5.1,
+      "taxa_aprovacao_pct": 81.0,
+      "saeb_matematica": 315,
+      "saeb_portugues": 316
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 90.5,
+      "reprovacao_pct": 9.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 9.9
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 81.0,
+      "reprovacao_pct": 17.5,
+      "abandono_pct": 1.5,
+      "distorcao_idade_serie_pct": 20.4
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2019": 3.7
+     },
+     "fundamental finais (6-9)": {
+      "2023": 4.5,
+      "2019": 5.6
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 505,
+     "2018": 550,
+     "2019": 517,
+     "2020": 565,
+     "2021": 589,
+     "2022": 377,
+     "2023": 374,
+     "2024": 313,
+     "2025": 304
+    }
+   },
+   {
+    "codigo_inep": 35921725,
+    "nome": "Sylvio Jose Marcondes Coelho Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Santa Luzia",
+    "matriculas_2025": 304,
+    "docentes_2025": 23,
+    "turmas_2025": 13,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 23.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 174,
+     "Ensino Médio": 130,
+     "Especial (exclusiva)": 25
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Ensino médio": {
+      "ideb": 4.0,
+      "taxa_aprovacao_pct": 87.5,
+      "saeb_matematica": 258,
+      "saeb_portugues": 283
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 88.3,
+      "reprovacao_pct": 7.0,
+      "abandono_pct": 4.7,
+      "distorcao_idade_serie_pct": 10.9
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 87.5,
+      "reprovacao_pct": 7.0,
+      "abandono_pct": 5.5,
+      "distorcao_idade_serie_pct": 12.3
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2021": 4.1,
+      "2023": 3.8
+     },
+     "fundamental finais (6-9)": {
+      "2021": 4.8,
+      "2023": 4.1,
+      "2019": 4.2
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 418,
+     "2018": 388,
+     "2019": 376,
+     "2020": 347,
+     "2021": 359,
+     "2022": 357,
+     "2023": 433,
+     "2024": 400,
+     "2025": 304
+    }
+   },
+   {
+    "codigo_inep": 35012634,
+    "nome": "Clotilde Ayello Rocha Profa",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Retiro",
+    "matriculas_2025": 301,
+    "docentes_2025": 31,
+    "turmas_2025": 13,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 23.2,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 174,
+     "Ensino Médio": 127,
+     "Especial (exclusiva)": 23
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 5.1,
+      "taxa_aprovacao_pct": 94.8,
+      "saeb_matematica": 258,
+      "saeb_portugues": 262
+     },
+     "Ensino médio": {
+      "ideb": 4.1,
+      "taxa_aprovacao_pct": 90.0,
+      "saeb_matematica": 268,
+      "saeb_portugues": 268
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 94.8,
+      "reprovacao_pct": 2.9,
+      "abandono_pct": 2.3,
+      "distorcao_idade_serie_pct": 9.8
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 90.0,
+      "reprovacao_pct": 3.8,
+      "abandono_pct": 6.2,
+      "distorcao_idade_serie_pct": 15.7
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2023": 5.2,
+      "2019": 4.9
+     },
+     "medio todos (1-4)": {
+      "2023": 4.5,
+      "2021": 4.5,
+      "2019": 3.4
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 310,
+     "2018": 303,
+     "2019": 292,
+     "2020": 282,
+     "2021": 314,
+     "2022": 350,
+     "2023": 413,
+     "2024": 338,
+     "2025": 301
+    }
+   },
+   {
+    "codigo_inep": 35218637,
+    "nome": "Andre Freire Prof Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Rural",
+    "bairro": "Colonia do Piagui",
+    "matriculas_2025": 300,
+    "docentes_2025": 18,
+    "turmas_2025": 13,
+    "salas_2025": 12,
+    "alunos_por_turma_2025": 23.1,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 31,
+     "Ensino Fundamental": 269
+    },
+    "matriculas_tempo_integral_2025": 21,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.7,
+      "taxa_aprovacao_pct": 99.2,
+      "saeb_matematica": 266,
+      "saeb_portugues": 257
+     },
+     "Anos finais do fundamental": {
+      "ideb": 6.2,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 290,
+      "saeb_portugues": 282
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.2,
+      "reprovacao_pct": 0.8,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 4.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 7.0,
+      "2021": 7.1,
+      "2023": 7.5
+     },
+     "fundamental finais (6-9)": {
+      "2023": 6.2,
+      "2019": 5.1,
+      "2021": 5.4
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 322,
+     "2018": 306,
+     "2019": 297,
+     "2020": 293,
+     "2021": 316,
+     "2022": 309,
+     "2023": 295,
+     "2024": 288,
+     "2025": 300
+    }
+   },
+   {
+    "codigo_inep": 35436689,
+    "nome": "Ramao Gomes Portao Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Sao Dimas",
+    "matriculas_2025": 296,
+    "docentes_2025": 27,
+    "turmas_2025": 15,
+    "salas_2025": 12,
+    "alunos_por_turma_2025": 19.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 296
+    },
+    "matriculas_tempo_integral_2025": 85,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.7,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 275,
+      "saeb_portugues": 249
+     },
+     "Anos finais do fundamental": {
+      "ideb": 5.9,
+      "taxa_aprovacao_pct": 97.8,
+      "saeb_matematica": 282,
+      "saeb_portugues": 278
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.6
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 97.8,
+      "reprovacao_pct": 2.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.8
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2023": 5.7,
+      "2019": 6.2,
+      "2021": 6.2
+     },
+     "fundamental iniciais (1-5)": {
+      "2021": 6.4,
+      "2023": 6.9,
+      "2019": 7.3
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 329,
+     "2018": 317,
+     "2019": 313,
+     "2020": 318,
+     "2021": 297,
+     "2022": 293,
+     "2023": 285,
+     "2024": 278,
+     "2025": 296
+    }
+   },
+   {
+    "codigo_inep": 35012841,
+    "nome": "Nilo Santos Vieira Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Vista Alegre",
+    "matriculas_2025": 273,
+    "docentes_2025": 20,
+    "turmas_2025": 14,
+    "salas_2025": 9,
+    "alunos_por_turma_2025": 19.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 157,
+     "Ensino Médio": 116
+    },
+    "matriculas_tempo_integral_2025": 273,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 5.8,
+      "taxa_aprovacao_pct": 99.4,
+      "saeb_matematica": 277,
+      "saeb_portugues": 275
+     },
+     "Ensino médio": {
+      "ideb": 4.7,
+      "taxa_aprovacao_pct": 96.6,
+      "saeb_matematica": 278,
+      "saeb_portugues": 285
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 99.4,
+      "reprovacao_pct": 0.6,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 7.0
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 96.6,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 3.4,
+      "distorcao_idade_serie_pct": 17.2
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2021": 4.3,
+      "2023": 4.9
+     },
+     "fundamental finais (6-9)": {
+      "2019": 5.0,
+      "2023": 5.7,
+      "2021": 5.1
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 348,
+     "2018": 345,
+     "2019": 314,
+     "2020": 274,
+     "2021": 297,
+     "2022": 304,
+     "2023": 263,
+     "2024": 269,
+     "2025": 273
+    }
+   },
+   {
+    "codigo_inep": 35218583,
+    "nome": "Heloisa Helena Rodrigues Alves Sanches Profa Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Engenheiro Neiva",
+    "matriculas_2025": 272,
+    "docentes_2025": 18,
+    "turmas_2025": 13,
+    "salas_2025": 7,
+    "alunos_por_turma_2025": 20.9,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 272
+    },
+    "matriculas_tempo_integral_2025": 16,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.0,
+      "taxa_aprovacao_pct": 98.5,
+      "saeb_matematica": 254,
+      "saeb_portugues": 240
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.5,
+      "reprovacao_pct": 1.5,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.8
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 6.5,
+      "2023": 6.1,
+      "2019": 6.8
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 325,
+     "2018": 319,
+     "2019": 296,
+     "2020": 320,
+     "2021": 313,
+     "2022": 309,
+     "2023": 277,
+     "2024": 295,
+     "2025": 272
+    }
+   },
+   {
+    "codigo_inep": 35218601,
+    "nome": "Virgilio Rosas da Silva Prof Emef",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Santa Rita",
+    "matriculas_2025": 264,
+    "docentes_2025": 21,
+    "turmas_2025": 13,
+    "salas_2025": 9,
+    "alunos_por_turma_2025": 20.3,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 264
+    },
+    "matriculas_tempo_integral_2025": 24,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.6,
+      "taxa_aprovacao_pct": 99.0,
+      "saeb_matematica": 248,
+      "saeb_portugues": 222
+     },
+     "Anos finais do fundamental": {
+      "ideb": 5.4,
+      "taxa_aprovacao_pct": 93.8,
+      "saeb_matematica": 272,
+      "saeb_portugues": 271
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.0,
+      "reprovacao_pct": 1.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 5.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 93.8,
+      "reprovacao_pct": 6.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 6.7
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 6.8,
+      "2023": 7.3,
+      "2019": 7.0
+     },
+     "fundamental finais (6-9)": {
+      "2023": 5.5,
+      "2019": 5.1,
+      "2021": 5.5
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 275,
+     "2018": 256,
+     "2019": 289,
+     "2020": 323,
+     "2021": 343,
+     "2022": 326,
+     "2023": 312,
+     "2024": 285,
+     "2025": 264
+    }
+   },
+   {
+    "codigo_inep": 35012919,
+    "nome": "Rogerio Lacaz Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Escola Especialista da Aeronautica",
+    "matriculas_2025": 258,
+    "docentes_2025": 16,
+    "turmas_2025": 9,
+    "salas_2025": 10,
+    "alunos_por_turma_2025": 28.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 258
+    },
+    "matriculas_tempo_integral_2025": 258,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": false,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 6.5,
+      "taxa_aprovacao_pct": 98.8,
+      "saeb_matematica": 301,
+      "saeb_portugues": 293
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 98.8,
+      "reprovacao_pct": 1.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 3.5
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2019": 6.2,
+      "2021": 6.4,
+      "2023": 6.4
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 675,
+     "2018": 645,
+     "2019": 697,
+     "2020": 607,
+     "2021": 270,
+     "2022": 285,
+     "2023": 243,
+     "2024": 257,
+     "2025": 258
+    }
+   },
+   {
+    "codigo_inep": 35147199,
+    "nome": "Apae de Guaratingueta",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Nova Guara",
+    "matriculas_2025": 255,
+    "docentes_2025": 21,
+    "turmas_2025": 32,
+    "salas_2025": 19,
+    "alunos_por_turma_2025": 8.0,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Educação Especial"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 23,
+     "Ensino Fundamental": 232,
+     "Especial (exclusiva)": 255
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 250,
+     "2018": 253,
+     "2019": 263,
+     "2020": 263,
+     "2021": 267,
+     "2022": 266,
+     "2023": 258,
+     "2024": 256,
+     "2025": 255
+    }
+   },
+   {
+    "codigo_inep": 35082909,
+    "nome": "Germano Antunes de Figueiredo Prof Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim do Vale",
+    "matriculas_2025": 254,
+    "docentes_2025": 13,
+    "turmas_2025": 12,
+    "salas_2025": 10,
+    "alunos_por_turma_2025": 21.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 254
+    },
+    "matriculas_tempo_integral_2025": 97,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 268,
+     "2018": 281,
+     "2019": 265,
+     "2020": 197,
+     "2021": 197,
+     "2022": 240,
+     "2023": 234,
+     "2024": 264,
+     "2025": 254
+    }
+   },
+   {
+    "codigo_inep": 35317412,
+    "nome": "Aquarela Colegio de Educacao Infantil e Ensino Fundamental",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 239,
+    "docentes_2025": 15,
+    "turmas_2025": 22,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 10.9,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 123,
+     "Ensino Fundamental": 116,
+     "Especial (exclusiva)": 3
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": false,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.9
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 297,
+     "2018": 315,
+     "2019": 324,
+     "2020": 271,
+     "2021": 213,
+     "2022": 280,
+     "2023": 269,
+     "2024": 275,
+     "2025": 239
+    }
+   },
+   {
+    "codigo_inep": 35436677,
+    "nome": "Antonio da Cruz Payao Prof Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Rural",
+    "bairro": "Rocinha",
+    "matriculas_2025": 237,
+    "docentes_2025": 15,
+    "turmas_2025": 11,
+    "salas_2025": 9,
+    "alunos_por_turma_2025": 21.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 43,
+     "Ensino Fundamental": 194
+    },
+    "matriculas_tempo_integral_2025": 11,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 7.4,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 263,
+      "saeb_portugues": 244
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 1.0
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 96.6,
+      "reprovacao_pct": 3.4,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 6.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental finais (6-9)": {
+      "2019": 4.7,
+      "2023": 5.4
+     },
+     "fundamental iniciais (1-5)": {
+      "2021": 7.2,
+      "2019": 6.2,
+      "2023": 6.3
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 202,
+     "2018": 286,
+     "2019": 270,
+     "2020": 255,
+     "2021": 253,
+     "2022": 246,
+     "2023": 230,
+     "2024": 234,
+     "2025": 237
+    }
+   },
+   {
+    "codigo_inep": 35056625,
+    "nome": "Zeze Figueiredo Profa Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Tamandare",
+    "matriculas_2025": 227,
+    "docentes_2025": 20,
+    "turmas_2025": 14,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 16.2,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 67,
+     "Ensino Fundamental": 160
+    },
+    "matriculas_tempo_integral_2025": 18,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.0,
+      "taxa_aprovacao_pct": 98.8,
+      "saeb_matematica": 226,
+      "saeb_portugues": 211
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 98.8,
+      "reprovacao_pct": 1.2,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 3.1
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2023": 6.0,
+      "2021": 6.3,
+      "2019": 6.9
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 257,
+     "2018": 271,
+     "2019": 250,
+     "2020": 258,
+     "2021": 254,
+     "2022": 178,
+     "2023": 228,
+     "2024": 224,
+     "2025": 227
+    }
+   },
+   {
+    "codigo_inep": 35082880,
+    "nome": "Joao Mendes Filho Prof Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Vista Alegre",
+    "matriculas_2025": 208,
+    "docentes_2025": 16,
+    "turmas_2025": 12,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 17.3,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 37,
+     "Ensino Fundamental": 171
+    },
+    "matriculas_tempo_integral_2025": 15,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.8,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 238,
+      "saeb_portugues": 236
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.6
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 7.0,
+      "2021": 6.4,
+      "2023": 6.0
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 285,
+     "2018": 284,
+     "2019": 283,
+     "2020": 267,
+     "2021": 264,
+     "2022": 244,
+     "2023": 265,
+     "2024": 237,
+     "2025": 208
+    }
+   },
+   {
+    "codigo_inep": 35436690,
+    "nome": "Elvira Maria Giannico Profa Emefi",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Bela",
+    "matriculas_2025": 207,
+    "docentes_2025": 25,
+    "turmas_2025": 9,
+    "salas_2025": 10,
+    "alunos_por_turma_2025": 23.0,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 207
+    },
+    "matriculas_tempo_integral_2025": 118,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {
+     "Anos iniciais do fundamental": {
+      "ideb": 6.2,
+      "taxa_aprovacao_pct": 99.1,
+      "saeb_matematica": 227,
+      "saeb_portugues": 216
+     },
+     "Anos finais do fundamental": {
+      "ideb": 6.1,
+      "taxa_aprovacao_pct": 100.0,
+      "saeb_matematica": 288,
+      "saeb_portugues": 277
+     }
+    },
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 99.1,
+      "reprovacao_pct": 0.9,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.9
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 3.1
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2019": 5.5,
+      "2021": 6.6,
+      "2023": 6.4
+     },
+     "fundamental finais (6-9)": {
+      "2023": 4.9,
+      "2021": 5.6
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 188,
+     "2018": 208,
+     "2019": 190,
+     "2020": 226,
+     "2021": 230,
+     "2022": 240,
+     "2023": 212,
+     "2024": 226,
+     "2025": 207
+    }
+   },
+   {
+    "codigo_inep": 35009942,
+    "nome": "Emei Professora Neuza Aparecida Alves Bedaque",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Primavera",
+    "matriculas_2025": 179,
+    "docentes_2025": 6,
+    "turmas_2025": 10,
+    "salas_2025": 10,
+    "alunos_por_turma_2025": 17.9,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 179,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": false,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35144198,
+    "nome": "Monteiro Lobato Colegio Acadi",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Pedregulho",
+    "matriculas_2025": 171,
+    "docentes_2025": 21,
+    "turmas_2025": 12,
+    "salas_2025": 12,
+    "alunos_por_turma_2025": 14.3,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 34,
+     "Ensino Fundamental": 137
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 3.9
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 216,
+     "2018": 220,
+     "2019": 210,
+     "2020": 183,
+     "2021": 153,
+     "2022": 184,
+     "2023": 180,
+     "2024": 183,
+     "2025": 171
+    }
+   },
+   {
+    "codigo_inep": 35186120,
+    "nome": "Obra Social Nossa Senhora da Gloria Fazenda Esperanca Centro de Educacao Infantil Sao Francisco",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Parque das Arvores",
+    "matriculas_2025": 167,
+    "docentes_2025": 10,
+    "turmas_2025": 8,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 20.9,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 167
+    },
+    "matriculas_tempo_integral_2025": 167,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 145,
+     "2018": 176,
+     "2019": 173,
+     "2020": 169,
+     "2021": 159,
+     "2022": 158,
+     "2023": 169,
+     "2024": 169,
+     "2025": 167
+    }
+   },
+   {
+    "codigo_inep": 35037175,
+    "nome": "Luiz Menezes Prof",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Vila Angelina",
+    "matriculas_2025": 166,
+    "docentes_2025": 12,
+    "turmas_2025": 7,
+    "salas_2025": 7,
+    "alunos_por_turma_2025": 23.7,
+    "etapas_oferecidas": [
+     "Fundamental (anos finais)",
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Fundamental": 122,
+     "Ensino Médio": 44
+    },
+    "matriculas_tempo_integral_2025": 166,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {
+     "Anos finais do fundamental": {
+      "ideb": 3.5,
+      "taxa_aprovacao_pct": 84.2,
+      "saeb_matematica": 224,
+      "saeb_portugues": 222
+     }
+    },
+    "fluxo_2025": {
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 84.2,
+      "reprovacao_pct": 10.8,
+      "abandono_pct": 5.0,
+      "distorcao_idade_serie_pct": 23.8
+     },
+     "Ensino médio": {
+      "aprovacao_pct": 87.5,
+      "reprovacao_pct": 2.5,
+      "abandono_pct": 10.0,
+      "distorcao_idade_serie_pct": 29.5
+     }
+    },
+    "ideb_2019_2023": {
+     "medio todos (1-4)": {
+      "2021": 3.9
+     },
+     "fundamental finais (6-9)": {
+      "2019": 4.0,
+      "2023": 4.0,
+      "2021": 4.3
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 301,
+     "2018": 302,
+     "2019": 319,
+     "2020": 288,
+     "2021": 267,
+     "2022": 233,
+     "2023": 212,
+     "2024": 177,
+     "2025": 166
+    }
+   },
+   {
+    "codigo_inep": 35008992,
+    "nome": "Escola Municipal de Educacao Infantil Professora Helena Vaz de Lima Soliva",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Sao Manoel",
+    "matriculas_2025": 164,
+    "docentes_2025": 10,
+    "turmas_2025": 9,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 18.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 164
+    },
+    "matriculas_tempo_integral_2025": 109,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35633148,
+    "nome": "Anna Fausta de Moraes Profa Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Santa Rita",
+    "matriculas_2025": 158,
+    "docentes_2025": 8,
+    "turmas_2025": 8,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 19.8,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 158
+    },
+    "matriculas_tempo_integral_2025": 32,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 168,
+     "2018": 175,
+     "2019": 172,
+     "2020": 173,
+     "2021": 163,
+     "2022": 170,
+     "2023": 182,
+     "2024": 177,
+     "2025": 158
+    }
+   },
+   {
+    "codigo_inep": 35443025,
+    "nome": "Colegio Dom",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 147,
+    "docentes_2025": 14,
+    "turmas_2025": 11,
+    "salas_2025": 11,
+    "alunos_por_turma_2025": 13.4,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 85,
+     "Ensino Fundamental": 62,
+     "Especial (exclusiva)": 5
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 100,
+     "2018": 110,
+     "2019": 118,
+     "2020": 133,
+     "2021": 118,
+     "2022": 143,
+     "2023": 140,
+     "2024": 130,
+     "2025": 147
+    }
+   },
+   {
+    "codigo_inep": 35186107,
+    "nome": "C e I Sao Pedro Apostolo Fazenda Esperanca",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Nova Guara",
+    "matriculas_2025": 131,
+    "docentes_2025": 6,
+    "turmas_2025": 6,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 21.8,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 131,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35449885,
+    "nome": "Euterpe Silva Quissak Bartelega Profa Escola Municipal de Educacao Infantil",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Parque Residencial Beira Rio I",
+    "matriculas_2025": 131,
+    "docentes_2025": 8,
+    "turmas_2025": 7,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 18.7,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 131
+    },
+    "matriculas_tempo_integral_2025": 53,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 181,
+     "2018": 160,
+     "2019": 160,
+     "2020": 158,
+     "2021": 174,
+     "2022": 154,
+     "2023": 153,
+     "2024": 136,
+     "2025": 131
+    }
+   },
+   {
+    "codigo_inep": 35223086,
+    "nome": "Francisca de Almeida Caloi Profa Emeief",
+    "dependencia": "Municipal",
+    "localizacao": "Rural",
+    "bairro": "Pedrinha",
+    "matriculas_2025": 124,
+    "docentes_2025": 12,
+    "turmas_2025": 8,
+    "salas_2025": 7,
+    "alunos_por_turma_2025": 15.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)",
+     "Fundamental (anos finais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 23,
+     "Ensino Fundamental": 101
+    },
+    "matriculas_tempo_integral_2025": 6,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 6.9
+     },
+     "Anos finais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 9.3
+     }
+    },
+    "ideb_2019_2023": {
+     "fundamental iniciais (1-5)": {
+      "2021": 6.2,
+      "2019": 5.6
+     },
+     "fundamental finais (6-9)": {
+      "2021": 5.8,
+      "2023": 5.3
+     }
+    },
+    "evolucao_matriculas": {
+     "2017": 130,
+     "2018": 130,
+     "2019": 139,
+     "2020": 144,
+     "2021": 138,
+     "2022": 124,
+     "2023": 140,
+     "2024": 120,
+     "2025": 124
+    }
+   },
+   {
+    "codigo_inep": 35186089,
+    "nome": "Chico Xavier Casa da Crianca Creche",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Sao Goncalo",
+    "matriculas_2025": 115,
+    "docentes_2025": 6,
+    "turmas_2025": 6,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 19.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 115
+    },
+    "matriculas_tempo_integral_2025": 115,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 100,
+     "2018": 101,
+     "2019": 105,
+     "2020": 105,
+     "2021": 106,
+     "2022": 106,
+     "2023": 109,
+     "2024": 112,
+     "2025": 115
+    }
+   },
+   {
+    "codigo_inep": 35803686,
+    "nome": "Centro de Educacao Infantil Nossa Senhora de Lourdes Fazenda da Esperanca",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Vila Brasil",
+    "matriculas_2025": 113,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 6,
+    "alunos_por_turma_2025": 22.6,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 113
+    },
+    "matriculas_tempo_integral_2025": 113,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35006905,
+    "nome": "Sylvio de Sousa Mendes Professor Escola Municipal de Educacao Infantil",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Residencial Village Santana",
+    "matriculas_2025": 109,
+    "docentes_2025": 6,
+    "turmas_2025": 6,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 18.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 109
+    },
+    "matriculas_tempo_integral_2025": 75,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35186119,
+    "nome": "Obra Social Nossa Senhora da Gloria Faz Esperanca Centro de Educacao Infantil Sao Manoel",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Sao Manoel",
+    "matriculas_2025": 108,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 21.6,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 108
+    },
+    "matriculas_tempo_integral_2025": 108,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 104,
+     "2018": 90,
+     "2019": 96,
+     "2020": 100,
+     "2021": 100,
+     "2022": 107,
+     "2023": 109,
+     "2024": 110,
+     "2025": 108
+    }
+   },
+   {
+    "codigo_inep": 35186090,
+    "nome": "Nova Vida Creche",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Aeroporto",
+    "matriculas_2025": 107,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 21.4,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 107
+    },
+    "matriculas_tempo_integral_2025": 107,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 75,
+     "2018": 95,
+     "2019": 98,
+     "2020": 97,
+     "2021": 97,
+     "2022": 94,
+     "2023": 102,
+     "2024": 102,
+     "2025": 107
+    }
+   },
+   {
+    "codigo_inep": 35186144,
+    "nome": "Gota de Leite Instituto de Protecao a Infancia",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 102,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 20.4,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 102
+    },
+    "matriculas_tempo_integral_2025": 102,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 96,
+     "2018": 90,
+     "2019": 95,
+     "2020": 92,
+     "2021": 80,
+     "2022": 95,
+     "2023": 96,
+     "2024": 100,
+     "2025": 102
+    }
+   },
+   {
+    "codigo_inep": 35056601,
+    "nome": "Thereza Barreira Leite Motta Profa Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Engenheiro Neiva",
+    "matriculas_2025": 102,
+    "docentes_2025": 6,
+    "turmas_2025": 5,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 20.4,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 102
+    },
+    "matriculas_tempo_integral_2025": 39,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 83,
+     "2018": 108,
+     "2019": 110,
+     "2020": 96,
+     "2021": 89,
+     "2022": 110,
+     "2023": 115,
+     "2024": 109,
+     "2025": 102
+    }
+   },
+   {
+    "codigo_inep": 35647056,
+    "nome": "Virgulina Machado Profa Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Sao Dimas",
+    "matriculas_2025": 99,
+    "docentes_2025": 8,
+    "turmas_2025": 6,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 16.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 99
+    },
+    "matriculas_tempo_integral_2025": 41,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 101,
+     "2018": 93,
+     "2019": 84,
+     "2020": 86,
+     "2021": 85,
+     "2022": 74,
+     "2023": 83,
+     "2024": 87,
+     "2025": 99
+    }
+   },
+   {
+    "codigo_inep": 35056637,
+    "nome": "Maria Aparecida Rodrigues Ribeiro Profa Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Santa Rita",
+    "matriculas_2025": 95,
+    "docentes_2025": 6,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 19.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 95
+    },
+    "matriculas_tempo_integral_2025": 44,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 41,
+     "2018": 91,
+     "2019": 109,
+     "2020": 119,
+     "2021": 138,
+     "2022": 97,
+     "2023": 101,
+     "2024": 83,
+     "2025": 95
+    }
+   },
+   {
+    "codigo_inep": 35803674,
+    "nome": "Centro Metodista de Atendimento a Primeira Infancia",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Nova Guara",
+    "matriculas_2025": 85,
+    "docentes_2025": 6,
+    "turmas_2025": 6,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 14.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 85,
+     "Especial (exclusiva)": 2
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 76,
+     "2018": 78,
+     "2019": 88,
+     "2020": 85,
+     "2021": 89,
+     "2022": 85,
+     "2023": 81,
+     "2024": 83,
+     "2025": 85
+    }
+   },
+   {
+    "codigo_inep": 35586614,
+    "nome": "Creche Municipal Profa Rita de Cassia Silva Moura",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 81,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 16.2,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 81
+    },
+    "matriculas_tempo_integral_2025": 81,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 78,
+     "2018": 85,
+     "2019": 85,
+     "2020": 93,
+     "2021": 94,
+     "2022": 95,
+     "2023": 94,
+     "2024": 86,
+     "2025": 81
+    }
+   },
+   {
+    "codigo_inep": 35056674,
+    "nome": "Joao Roberto Guimaraes Prof Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Bela",
+    "matriculas_2025": 81,
+    "docentes_2025": 4,
+    "turmas_2025": 4,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 20.3,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 81
+    },
+    "matriculas_tempo_integral_2025": 44,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 74,
+     "2018": 75,
+     "2019": 84,
+     "2020": 80,
+     "2021": 77,
+     "2022": 79,
+     "2023": 79,
+     "2024": 76,
+     "2025": 81
+    }
+   },
+   {
+    "codigo_inep": 35248216,
+    "nome": "Emei Dona Maria Tavares de Mello",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Engenheiro Neiva",
+    "matriculas_2025": 79,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 15.8,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 79
+    },
+    "matriculas_tempo_integral_2025": 43,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 69,
+     "2018": 80,
+     "2019": 71,
+     "2020": 84,
+     "2021": 84,
+     "2022": 71,
+     "2023": 76,
+     "2024": 75,
+     "2025": 79
+    }
+   },
+   {
+    "codigo_inep": 35283630,
+    "nome": "Marlene do Nascimento Profa Emei",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Santa Luzia",
+    "matriculas_2025": 78,
+    "docentes_2025": 4,
+    "turmas_2025": 4,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 19.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 78
+    },
+    "matriculas_tempo_integral_2025": 78,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 67,
+     "2018": 77,
+     "2019": 76,
+     "2020": 99,
+     "2021": 88,
+     "2022": 89,
+     "2023": 72,
+     "2024": 81,
+     "2025": 78
+    }
+   },
+   {
+    "codigo_inep": 35441247,
+    "nome": "Dolores Rodrigues de Souza Escola Municipal de Educacao Infantil",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Rosa",
+    "matriculas_2025": 67,
+    "docentes_2025": 5,
+    "turmas_2025": 4,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 16.8,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 67
+    },
+    "matriculas_tempo_integral_2025": 34,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 61,
+     "2018": 59,
+     "2019": 61,
+     "2020": 66,
+     "2021": 58,
+     "2022": 54,
+     "2023": 60,
+     "2024": 75,
+     "2025": 67
+    }
+   },
+   {
+    "codigo_inep": 35283629,
+    "nome": "Creche Municipal Profa Maria Aparecida Barbosa da Costa",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Figueira",
+    "matriculas_2025": 66,
+    "docentes_2025": 4,
+    "turmas_2025": 4,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 16.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 35,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 55,
+     "2018": 53,
+     "2019": 45,
+     "2020": 60,
+     "2021": 72,
+     "2022": 80,
+     "2023": 70,
+     "2024": 69,
+     "2025": 66
+    }
+   },
+   {
+    "codigo_inep": 35009646,
+    "nome": "Maple Bear Guaratingueta",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Residencial Alberto Byington",
+    "matriculas_2025": 60,
+    "docentes_2025": 11,
+    "turmas_2025": 8,
+    "salas_2025": 9,
+    "alunos_por_turma_2025": 7.5,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 47,
+     "Ensino Fundamental": 13
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 100.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 0.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35197129,
+    "nome": "Wanda de Mello Silva Creche Municipal",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Pingo de Ouro",
+    "matriculas_2025": 58,
+    "docentes_2025": 3,
+    "turmas_2025": 3,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 19.3,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 58,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 46,
+     "2018": 50,
+     "2019": 47,
+     "2020": 53,
+     "2021": 42,
+     "2022": 55,
+     "2023": 58,
+     "2024": 64,
+     "2025": 58
+    }
+   },
+   {
+    "codigo_inep": 35009066,
+    "nome": "Creche Municipal Prof Edson Nicoli",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Parque Santa Clara",
+    "matriculas_2025": 57,
+    "docentes_2025": 3,
+    "turmas_2025": 3,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 19.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 57
+    },
+    "matriculas_tempo_integral_2025": 57,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35186132,
+    "nome": "Amor e Luz Servico Social Sesal",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 56,
+    "docentes_2025": 6,
+    "turmas_2025": 3,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 18.7,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 56
+    },
+    "matriculas_tempo_integral_2025": 56,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 55,
+     "2018": 51,
+     "2019": 50,
+     "2020": 54,
+     "2021": 53,
+     "2022": 54,
+     "2023": 55,
+     "2024": 56,
+     "2025": 56
+    }
+   },
+   {
+    "codigo_inep": 35433287,
+    "nome": "Baby Disney Escola de Educacao Infantil",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Parque Residencial Beira Rio I",
+    "matriculas_2025": 54,
+    "docentes_2025": 5,
+    "turmas_2025": 5,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 10.8,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 4,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 57,
+     "2018": 69,
+     "2019": 72,
+     "2020": 64,
+     "2021": 38,
+     "2022": 55,
+     "2023": 75,
+     "2024": 69,
+     "2025": 54
+    }
+   },
+   {
+    "codigo_inep": 35005688,
+    "nome": "Creche Municipal Sao Francisco",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 54,
+    "docentes_2025": 4,
+    "turmas_2025": 4,
+    "salas_2025": 4,
+    "alunos_por_turma_2025": 13.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 54
+    },
+    "matriculas_tempo_integral_2025": 54,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35010052,
+    "nome": "Colegio Jve",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Coelho Neto",
+    "matriculas_2025": 51,
+    "docentes_2025": 17,
+    "turmas_2025": 2,
+    "salas_2025": 8,
+    "alunos_por_turma_2025": 25.5,
+    "etapas_oferecidas": [
+     "Ensino Médio"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Ensino Médio": 51,
+     "Especial (exclusiva)": 1
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": true,
+     "laboratorio_ciencias": true,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Ensino médio": {
+      "aprovacao_pct": 98.0,
+      "reprovacao_pct": 2.0,
+      "abandono_pct": 0.0,
+      "distorcao_idade_serie_pct": 2.0
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35007804,
+    "nome": "Creche Municipal Adelson Jose de Oliveira Rocha Hulk",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Alto das Almas",
+    "matriculas_2025": 51,
+    "docentes_2025": 3,
+    "turmas_2025": 3,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 17.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 51,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": true,
+     "quadra_coberta": true,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35010997,
+    "nome": "Instituto Sao Gabriel",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 38,
+    "docentes_2025": 6,
+    "turmas_2025": 5,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 7.6,
+    "etapas_oferecidas": [
+     "Fundamental (anos iniciais)"
+    ],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 14,
+     "Ensino Fundamental": 24
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": false,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": false,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {
+     "Anos iniciais do fundamental": {
+      "aprovacao_pct": 96.0,
+      "reprovacao_pct": 0.0,
+      "abandono_pct": 4.0,
+      "distorcao_idade_serie_pct": 4.2
+     }
+    },
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35248204,
+    "nome": "Luzia Modesto Reis Dona Creche",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Tamandare",
+    "matriculas_2025": 36,
+    "docentes_2025": 2,
+    "turmas_2025": 2,
+    "salas_2025": 2,
+    "alunos_por_turma_2025": 18.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 36,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 40,
+     "2018": 40,
+     "2019": 36,
+     "2020": 38,
+     "2021": 38,
+     "2022": 35,
+     "2023": 34,
+     "2024": 35,
+     "2025": 36
+    }
+   },
+   {
+    "codigo_inep": 35633239,
+    "nome": "Maria Senna Bittencourt Profa Creche",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Vila Galvao",
+    "matriculas_2025": 34,
+    "docentes_2025": 2,
+    "turmas_2025": 2,
+    "salas_2025": 2,
+    "alunos_por_turma_2025": 17.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 34,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 42,
+     "2018": 40,
+     "2019": 38,
+     "2020": 40,
+     "2021": 35,
+     "2022": 37,
+     "2023": 42,
+     "2024": 38,
+     "2025": 34
+    }
+   },
+   {
+    "codigo_inep": 35009067,
+    "nome": "Creche Municipal Prof Miltes Pereira de Faria",
+    "dependencia": "Municipal",
+    "localizacao": "Rural",
+    "bairro": "Da Rocinha",
+    "matriculas_2025": 31,
+    "docentes_2025": 2,
+    "turmas_2025": 2,
+    "salas_2025": 2,
+    "alunos_por_turma_2025": 15.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 31,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35005624,
+    "nome": "Creche Municipal Santa Clara",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Santa Rita",
+    "matriculas_2025": 28,
+    "docentes_2025": 2,
+    "turmas_2025": 2,
+    "salas_2025": 2,
+    "alunos_por_turma_2025": 14.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 28,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   },
+   {
+    "codigo_inep": 35480236,
+    "nome": "Arco Iris Escola de Educacao Infantil",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Pedregulho",
+    "matriculas_2025": 23,
+    "docentes_2025": 2,
+    "turmas_2025": 2,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 11.5,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 23,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": true
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 39,
+     "2018": 38,
+     "2019": 37,
+     "2020": 15,
+     "2021": 22,
+     "2022": 32,
+     "2023": 36,
+     "2024": 19,
+     "2025": 23
+    }
+   },
+   {
+    "codigo_inep": 35121782,
+    "nome": "Feg Unesp Cci",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Portal das Colinas",
+    "matriculas_2025": 22,
+    "docentes_2025": 5,
+    "turmas_2025": 3,
+    "salas_2025": 5,
+    "alunos_por_turma_2025": 7.3,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": 22,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": true,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": true,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 22,
+     "2018": 17,
+     "2019": 22,
+     "2020": 18,
+     "2021": 10,
+     "2022": 10,
+     "2023": 18,
+     "2024": 18,
+     "2025": 22
+    }
+   },
+   {
+    "codigo_inep": 35056650,
+    "nome": "Juscelene de Paula Santos Pem",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Aeroporto",
+    "matriculas_2025": 21,
+    "docentes_2025": 2,
+    "turmas_2025": 1,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 21.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 21
+    },
+    "matriculas_tempo_integral_2025": 1,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": false,
+     "banda_larga": false,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": false,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": false,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 17,
+     "2018": 19,
+     "2019": 21,
+     "2020": 17,
+     "2021": 27,
+     "2022": 28,
+     "2023": 28,
+     "2024": 23,
+     "2025": 21
+    }
+   },
+   {
+    "codigo_inep": 35433196,
+    "nome": "Comecinho de Vida Escola de Educacao Infantil",
+    "dependencia": "Privada",
+    "localizacao": "Urbana",
+    "bairro": "Jardim Esperanca",
+    "matriculas_2025": 15,
+    "docentes_2025": 3,
+    "turmas_2025": 3,
+    "salas_2025": 3,
+    "alunos_por_turma_2025": 5.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 15
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": false,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": true,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": false,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 28,
+     "2018": 26,
+     "2019": 27,
+     "2020": 28,
+     "2021": 15,
+     "2022": 29,
+     "2023": 24,
+     "2024": 23,
+     "2025": 15
+    }
+   },
+   {
+    "codigo_inep": 35085960,
+    "nome": "Maria Jose de Tolosa Cipro Profa Pem",
+    "dependencia": "Municipal",
+    "localizacao": "Urbana",
+    "bairro": "Santa Rita",
+    "matriculas_2025": 12,
+    "docentes_2025": 2,
+    "turmas_2025": 1,
+    "salas_2025": 2,
+    "alunos_por_turma_2025": 12.0,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {
+     "Educação Infantil": 12
+    },
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {
+     "agua": true,
+     "energia_eletrica": true,
+     "esgoto": true,
+     "internet": true,
+     "banda_larga": true,
+     "biblioteca": false,
+     "laboratorio_informatica": false,
+     "laboratorio_ciencias": false,
+     "computadores": false,
+     "quadra_esportes": false,
+     "quadra_coberta": false,
+     "parque_infantil": true,
+     "refeitorio": false,
+     "cozinha": true,
+     "alimentacao_escolar": true,
+     "acessibilidade": false
+    },
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {
+     "2017": 41,
+     "2018": 40,
+     "2019": 30,
+     "2020": 32,
+     "2021": 28,
+     "2022": 32,
+     "2023": 26,
+     "2024": 9,
+     "2025": 12
+    }
+   },
+   {
+    "codigo_inep": 35985557,
+    "nome": "Cel Jto a Ee Rodrigues Alves Conselheiro",
+    "dependencia": "Estadual",
+    "localizacao": "Urbana",
+    "bairro": "Centro",
+    "matriculas_2025": 0,
+    "docentes_2025": 0,
+    "turmas_2025": 0,
+    "salas_2025": 23,
+    "alunos_por_turma_2025": null,
+    "etapas_oferecidas": [],
+    "matriculas_por_etapa_2025": {},
+    "matriculas_tempo_integral_2025": null,
+    "infraestrutura_2025": {},
+    "ideb_2025": {},
+    "fluxo_2025": {},
+    "ideb_2019_2023": {},
+    "evolucao_matriculas": {}
+   }
+  ]
+ },
+ "agregados_municipais_2025": {
+  "fonte": "INEP, Censo Escolar 2025, agregação própria das 92 fichas de escola e página municipal de estatísticas da mesma republicação",
+  "periodo": "2025",
+  "data_extracao": "2026-12-29",
+  "limitacao": "Totais por dependência e infraestrutura são soma e contagem das fichas lidas. Docentes por etapa somam mais que o total de docentes porque um docente pode atuar em mais de uma etapa.",
+  "total_matriculas": 25168,
+  "total_docentes": 1776,
+  "por_dependencia": {
+   "Municipal": {
+    "escolas": 46,
+    "matriculas": 10281
+   },
+   "Estadual": {
+    "escolas": 16,
+    "matriculas": 6583
+   },
+   "Privada": {
+    "escolas": 30,
+    "matriculas": 8304
+   }
+  },
+  "escolas_por_etapa_oferecida": {
+   "Educação Infantil": 64,
+   "Ensino Fundamental": 47,
+   "Ensino Médio": 22,
+   "EJA": 2,
+   "Educação Profissional": 7,
+   "Educação Especial": 1
+  },
+  "evolucao_matriculas_municipio": {
+   "2017": 26029,
+   "2018": 25434,
+   "2019": 25488,
+   "2020": 25376,
+   "2021": 24646,
+   "2022": 26288,
+   "2023": 26502,
+   "2024": 26213,
+   "2025": 25168
+  },
+  "docentes_por_etapa": {
+   "Educação Infantil": 346,
+   "Ensino Fundamental": 1089,
+   "Ensino Médio": 483,
+   "Profissional": 230,
+   "EJA": 26,
+   "Educação Especial": 1130
+  },
+  "docentes_com_ensino_superior_pct": 96.5,
+  "docentes_com_pos_graduacao_pct": 36.8,
+  "alunos_por_cor_raca": {
+   "Branca": 17917,
+   "Preta": 610,
+   "Parda": 4533,
+   "Amarela": 36,
+   "Indígena": 16,
+   "Não declarada": 2056
+  },
+  "alunos_por_faixa_etaria": {
+   "0 a 3 anos": 2190,
+   "4 a 5 anos": 2772,
+   "6 a 10 anos": 7495,
+   "11 a 14 anos": 5930,
+   "15 a 17 anos": 4662,
+   "18 anos ou mais": 2119
+  },
+  "infraestrutura_agregada": {
+   "agua": {
+    "escolas_com_item": 91,
+    "escolas_respondentes": 91,
+    "pct": 100.0
+   },
+   "energia_eletrica": {
+    "escolas_com_item": 91,
+    "escolas_respondentes": 91,
+    "pct": 100.0
+   },
+   "esgoto": {
+    "escolas_com_item": 91,
+    "escolas_respondentes": 91,
+    "pct": 100.0
+   },
+   "internet": {
+    "escolas_com_item": 90,
+    "escolas_respondentes": 91,
+    "pct": 98.9
+   },
+   "banda_larga": {
+    "escolas_com_item": 86,
+    "escolas_respondentes": 91,
+    "pct": 94.5
+   },
+   "biblioteca": {
+    "escolas_com_item": 59,
+    "escolas_respondentes": 91,
+    "pct": 64.8
+   },
+   "laboratorio_informatica": {
+    "escolas_com_item": 36,
+    "escolas_respondentes": 91,
+    "pct": 39.6
+   },
+   "laboratorio_ciencias": {
+    "escolas_com_item": 10,
+    "escolas_respondentes": 91,
+    "pct": 11.0
+   },
+   "computadores": {
+    "escolas_com_item": 88,
+    "escolas_respondentes": 91,
+    "pct": 96.7
+   },
+   "quadra_esportes": {
+    "escolas_com_item": 49,
+    "escolas_respondentes": 91,
+    "pct": 53.8
+   },
+   "quadra_coberta": {
+    "escolas_com_item": 40,
+    "escolas_respondentes": 91,
+    "pct": 44.0
+   },
+   "parque_infantil": {
+    "escolas_com_item": 64,
+    "escolas_respondentes": 91,
+    "pct": 70.3
+   },
+   "refeitorio": {
+    "escolas_com_item": 71,
+    "escolas_respondentes": 91,
+    "pct": 78.0
+   },
+   "cozinha": {
+    "escolas_com_item": 85,
+    "escolas_respondentes": 91,
+    "pct": 93.4
+   },
+   "alimentacao_escolar": {
+    "escolas_com_item": 71,
+    "escolas_respondentes": 91,
+    "pct": 78.0
+   },
+   "Auditório": {
+    "escolas_com_item": 11,
+    "escolas_respondentes": 91,
+    "pct": 12.1
+   },
+   "Pátio": {
+    "escolas_com_item": 83,
+    "escolas_respondentes": 91,
+    "pct": 91.2
+   },
+   "Sala da diretoria": {
+    "escolas_com_item": 78,
+    "escolas_respondentes": 91,
+    "pct": 85.7
+   },
+   "Secretaria": {
+    "escolas_com_item": 81,
+    "escolas_respondentes": 91,
+    "pct": 89.0
+   },
+   "Salas climatizadas": {
+    "escolas_com_item": 16,
+    "escolas_respondentes": 91,
+    "pct": 17.6
+   },
+   "acessibilidade": {
+    "escolas_com_item": 71,
+    "escolas_respondentes": 91,
+    "pct": 78.0
+   }
+  }
+ },
+ "ideb_serie_municipal_2019_2023": {
+  "fonte": "INEP, resultados do IDEB, tabela de municípios republicada pela Base dos Dados (basedosdados.org, conjunto br_inep_ideb), lida em 29/12/2026",
+  "periodo": "2019, 2021 e 2023",
+  "data_extracao": "2026-12-29",
+  "limitacao": "A tabela republicada pela Base dos Dados vai até a edição de 2023. Linhas sem IDEB divulgado foram omitidas. A rede estadual não tem IDEB de anos iniciais no município porque a etapa é atendida pela rede municipal.",
+  "registros": [
+   {
+    "ano": 2019,
+    "rede": "estadual",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 93.0,
+    "ideb": 5.1
+   },
+   {
+    "ano": 2021,
+    "rede": "estadual",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 96.2,
+    "ideb": 5.4
+   },
+   {
+    "ano": 2023,
+    "rede": "estadual",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 94.5,
+    "ideb": 5.3
+   },
+   {
+    "ano": 2019,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 91.8,
+    "ideb": 5.2
+   },
+   {
+    "ano": 2021,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 98.9,
+    "ideb": 5.5
+   },
+   {
+    "ano": 2023,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 96.9,
+    "ideb": 5.4
+   },
+   {
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 92.4,
+    "ideb": 5.1
+   },
+   {
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 97.6,
+    "ideb": 5.4
+   },
+   {
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 95.7,
+    "ideb": 5.3
+   },
+   {
+    "ano": 2019,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 95.2,
+    "ideb": 6.6
+   },
+   {
+    "ano": 2021,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 99.6,
+    "ideb": 6.4
+   },
+   {
+    "ano": 2023,
+    "rede": "municipal",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 99.2,
+    "ideb": 6.4
+   },
+   {
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 95.2,
+    "ideb": 6.6
+   },
+   {
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 99.6,
+    "ideb": 6.4
+   },
+   {
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 99.2,
+    "ideb": 6.4
+   },
+   {
+    "ano": 2019,
+    "rede": "estadual",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 86.0,
+    "ideb": 4.5
+   },
+   {
+    "ano": 2021,
+    "rede": "estadual",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 92.9,
+    "ideb": 4.8
+   },
+   {
+    "ano": 2023,
+    "rede": "estadual",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 92.4,
+    "ideb": 4.8
+   },
+   {
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 86.0,
+    "ideb": 4.5
+   },
+   {
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 92.9,
+    "ideb": 4.8
+   },
+   {
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 92.4,
+    "ideb": 4.8
+   }
+  ]
+ },
+ "ideb_2025_comparacao": {
+  "fonte": "INEP, IDEB 2025, resultados por escola republicados nas fichas do Escolas do Brasil; o valor de cada nível é o valor exibido de forma idêntica em todas as fichas com IDEB da etapa (20 fichas nos anos iniciais, 20 nos anos finais e 11 no ensino médio)",
+  "periodo": "2025",
+  "data_extracao": "2026-12-29",
+  "limitacao": "O IDEB 2025 foi conferido nesta republicação escola a escola, e não na planilha oficial de divulgação do INEP, cujo host de downloads recusou conexão neste ambiente. Os valores municipais, estaduais e nacionais abaixo são os impressos nas fichas como médias de comparação do IDEB 2025. A conferência direta na planilha oficial do INEP segue pendente e deve substituir esta leitura quando o acesso for restabelecido.",
+  "ideb_por_etapa": {
+   "Anos finais do fundamental": {
+    "brasil": 5.0,
+    "estado_sp": 5.3,
+    "municipio": 5.5
+   },
+   "Anos iniciais do fundamental": {
+    "brasil": 6.1,
+    "estado_sp": 6.5,
+    "municipio": 6.8
+   },
+   "Ensino médio": {
+    "brasil": 4.4,
+    "estado_sp": 4.6,
+    "municipio": 4.8
+   }
+  }
+ },
+ "ideb_comparacao_2019_2023_rede_publica": {
+  "fonte": "INEP, resultados do IDEB, tabelas de Brasil e de UF republicadas pela Base dos Dados (br_inep_ideb), rede pública",
+  "periodo": "2019, 2021 e 2023",
+  "data_extracao": "2026-12-29",
+  "limitacao": "Comparação restrita à rede pública, que é o recorte comparável ao IDEB municipal público. O recorte de Guaratinguetá está no bloco ideb_serie_municipal_2019_2023, redes municipal, estadual e pública.",
+  "registros": [
+   {
+    "nivel": "brasil",
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 88.6,
+    "ideb": 4.6
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 95.2,
+    "ideb": 4.9
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 93.2,
+    "ideb": 4.7
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 94.3,
+    "ideb": 5.7
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 97.3,
+    "ideb": 5.5
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 96.8,
+    "ideb": 5.7
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 84.7,
+    "ideb": 3.9
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 89.8,
+    "ideb": 3.9
+   },
+   {
+    "nivel": "brasil",
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "medio",
+    "anos_escolares": "todos (1-4)",
+    "taxa_aprovacao_pct": 90.5,
+    "ideb": 4.1
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 95.7,
+    "ideb": 5.2
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 98.0,
+    "ideb": 5.3
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "finais (6-9)",
+    "taxa_aprovacao_pct": 97.3,
+    "ideb": 5.1
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2019,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 98.2,
+    "ideb": 6.5
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2021,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 98.8,
+    "ideb": 6.1
+   },
+   {
+    "nivel": "estado_sp",
+    "ano": 2023,
+    "rede": "publica",
+    "ensino": "fundamental",
+    "anos_escolares": "iniciais (1-5)",
+    "taxa_aprovacao_pct": 98.9,
+    "ideb": 6.2
+   }
+  ]
+ },
+ "rendimento_e_fluxo": {
+  "fonte": "INEP, Indicadores Educacionais (taxas de rendimento) republicados por escola nas fichas do Escolas do Brasil para 2025, e taxas de aprovação das tabelas do IDEB (Base dos Dados) para 2019 a 2023",
+  "periodo": "2019 a 2025",
+  "data_extracao": "2026-12-29",
+  "limitacao": "Aprovação, reprovação, abandono e distorção idade-série de 2025 estão por escola e por etapa no campo fluxo_2025 de cada escola do bloco censo_escolar_2025 (50 escolas com fluxo divulgado). Não foi calculada média municipal de reprovação e abandono a partir das fichas, porque a ponderação correta exige matrículas por etapa e ano dentro de cada escola, dado que a ficha não abre por completo. As taxas municipais de aprovação de 2019, 2021 e 2023 estão no bloco ideb_serie_municipal_2019_2023, campo taxa_aprovacao_pct, com os comparativos de São Paulo e do Brasil no bloco ideb_comparacao_2019_2023_rede_publica.",
+  "escolas_com_fluxo_2025_divulgado": 50,
+  "escolas_com_ideb_2025_divulgado": 34
+ },
+ "lacunas": [
+  "Download direto dos microdados do Censo Escolar e das planilhas do IDEB no host download.inep.gov.br falhou em todas as tentativas de 29/12/2026 (proxy fecha a conexão). A conferência arquivo a arquivo na fonte primária segue pendente.",
+  "Transporte escolar por escola não foi extraído: o campo não consta das fichas republicadas do Censo 2025 usadas aqui.",
+  "Taxas municipais agregadas de reprovação e abandono de 2025 não foram calculadas a partir das fichas, pela falta de ponderador completo por etapa; o dado oficial agregado está nas planilhas de taxas de rendimento do INEP, inacessíveis neste ambiente.",
+  "A tabela do IDEB republicada pela Base dos Dados termina na edição de 2023; a edição de 2025 entrou apenas pela republicação por escola, com a ressalva registrada no bloco ideb_2025_comparacao."
+ ],
+ "blocos": [
+  {
+   "titulo": "Matrículas e escolas (Censo Escolar 2025)",
+   "valor_destaque": "25.168 matrículas em 92 escolas",
+   "comparacao": "Por dependência: Municipal 10.281 matrículas em 46 escolas; Estadual 6.583 matrículas em 16 escolas; Privada 8.304 matrículas em 30 escolas. Em 2023 eram 26.502 matrículas: queda de 1.334 no período.",
+   "serie": [
+    [
+     "2017",
+     "26.029"
+    ],
+    [
+     "2018",
+     "25.434"
+    ],
+    [
+     "2019",
+     "25.488"
+    ],
+    [
+     "2020",
+     "25.376"
+    ],
+    [
+     "2021",
+     "24.646"
+    ],
+    [
+     "2022",
+     "26.288"
+    ],
+    [
+     "2023",
+     "26.502"
+    ],
+    [
+     "2024",
+     "26.213"
+    ],
+    [
+     "2025",
+     "25.168"
+    ]
+   ],
+   "texto": "Infraestrutura agregada das escolas respondentes: internet em 98.9%, biblioteca em 64.8%, laboratório de informática em 39.6%, quadra em 53.8%. O detalhe escola a escola, com infraestrutura item a item, está na tabela de escolas e no arquivo de dados.",
+   "fonte": "INEP, Censo Escolar da Educação Básica 2025, microdados republicados escola a escola pelo portal Escolas do Brasil (escolasbrasil.org), fichas lidas integralmente em 29/12/2026",
+   "periodo": "2025",
+   "confianca": "média (republicação integral dos microdados; conferência direta no host do INEP pendente)",
+   "limitacao": "Republicação secundária dos microdados do INEP, porque o download direto do INEP falhou neste ambiente. A soma das matrículas das 92 fichas confere com o total municipal publicado na mesma base (25.168). Transporte escolar por escola não consta das fichas republicadas e ficou fora desta extração. A escola de código INEP 35985557 (anexo junto à EE Conselheiro Rodrigues Alves) declara 0 matrículas, 0 docentes e 0 turmas em 2025, com 23 salas.",
+   "formula": "Soma das matrículas das 92 fichas de escola do município (código IBGE 3518404) no Censo Escolar 2025; a soma das fichas confere com o total municipal da base."
+  },
+  {
+   "titulo": "IDEB da rede municipal: série 2019 a 2023",
+   "valor_destaque": "anos iniciais 6.4; anos finais 5.4 (2023)",
+   "comparacao": "Série dos anos iniciais: 6.6 em 2019, 6.4 em 2021, 6.4 em 2023. Comparação com estado e país no arquivo de dados.",
+   "serie": [
+    [
+     "2019",
+     "6.6"
+    ],
+    [
+     "2021",
+     "6.4"
+    ],
+    [
+     "2023",
+     "6.4"
+    ]
+   ],
+   "fonte": "INEP, resultados do IDEB, tabela de municípios republicada pela Base dos Dados (basedosdados.org, conjunto br_inep_ideb), lida em 29/12/2026",
+   "periodo": "2019 a 2023",
+   "confianca": "alta (divulgação INEP republicada pela Base dos Dados)",
+   "limitacao": "A tabela republicada pela Base dos Dados vai até a edição de 2023. Linhas sem IDEB divulgado foram omitidas. A rede estadual não tem IDEB de anos iniciais no município porque a etapa é atendida pela rede municipal.",
+   "formula": "IDEB oficial por rede e etapa, como divulgado pelo INEP."
+  },
+  {
+   "titulo": "IDEB 2025 e fluxo escolar",
+   "valor_destaque": "Anos finais do fundamental: Guaratinguetá None, SP None, Brasil 5.0; Anos iniciais do fundamental: Guaratinguetá None, SP None, Brasil 6.1; Ensino médio: Guaratinguetá None, SP None, Brasil 4.4",
+   "comparacao": "Fluxo 2025 divulgado para 50 escolas e IDEB 2025 para 34 escolas do município.",
+   "fonte": "INEP, IDEB 2025, resultados por escola republicados nas fichas do Escolas do Brasil; o valor de cada nível é o valor exibido de forma idêntica em todas as fichas com IDEB da etapa (20 fichas nos anos iniciais, 20 nos anos finais e 11 no ensino médio)",
+   "periodo": "2025",
+   "confianca": "média (republicação por escola; conferência na planilha oficial pendente)",
+   "limitacao": "O IDEB 2025 foi conferido nesta republicação escola a escola, e não na planilha oficial de divulgação do INEP, cujo host de downloads recusou conexão neste ambiente. Os valores municipais, estaduais e nacionais abaixo são os impressos nas fichas como médias de comparação do IDEB 2025. A conferência direta na planilha oficial do INEP segue pendente e deve substituir esta leitura quando o acesso for restabelecido.",
+   "formula": "IDEB 2025 por etapa conforme republicação das fichas de escola; médias de comparação idênticas em todas as fichas de cada etapa."
+  },
+  {
+   "titulo": "Escola a escola (Censo Escolar 2025)",
+   "comparacao": "Matrículas e IDEB mais recente por escola. Escola não é moradia do aluno: desempenho não é atribuído a bairro.",
+   "tabela_cabecalho": [
+    "Escola",
+    "Dependência",
+    "Matrículas 2025",
+    "IDEB anos iniciais",
+    "IDEB anos finais"
+   ],
+   "tabela_linhas": [
+    [
+     "Etec Professor Alfredo de Barros Santos",
+     "Estadual",
+     "1.343",
+     "—",
+     "—"
+    ],
+    [
+     "Fenix Colegio",
+     "Privada",
+     "1.072",
+     "—",
+     "—"
+    ],
+    [
+     "Senac Guaratingueta",
+     "Privada",
+     "1.015",
+     "—",
+     "—"
+    ],
+    [
+     "Rodrigues Alves Conselheiro",
+     "Estadual",
+     "958",
+     "—",
+     "—"
+    ],
+    [
+     "Emef Prof Maria Julia Antunes do Amaral Moreira Civico Militar",
+     "Municipal",
+     "915",
+     "—",
+     "—"
+    ],
+    [
+     "Francisco Augusto da Costa Braga Prof",
+     "Estadual",
+     "785",
+     "—",
+     "—"
+    ],
+    [
+     "Colegio Focus",
+     "Privada",
+     "667",
+     "—",
+     "—"
+    ],
+    [
+     "Nossa Senhora do Carmo Instituto",
+     "Privada",
+     "609",
+     "—",
+     "—"
+    ],
+    [
+     "Alcina Soares Novaes Profa Emef",
+     "Municipal",
+     "578",
+     "—",
+     "—"
+    ],
+    [
+     "Jose Benedito Averaldo Galhardo Prof Emeief",
+     "Municipal",
+     "575",
+     "—",
+     "—"
+    ],
+    [
+     "Guilherme Eugenio Filippo Fernandes Dr Emefi",
+     "Municipal",
+     "567",
+     "—",
+     "—"
+    ],
+    [
+     "Aliete Ferreira Goncalves Profa Emeief",
+     "Municipal",
+     "538",
+     "—",
+     "—"
+    ],
+    [
+     "Fonte Colegio",
+     "Privada",
+     "533",
+     "—",
+     "—"
+    ],
+    [
+     "Jose Augusto Antunes do Amaral Prof Go Emeief",
+     "Municipal",
+     "524",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Aparecida Broca Meirelles Emeief",
+     "Municipal",
+     "513",
+     "—",
+     "—"
+    ],
+    [
+     "Albert Einstein Colegio",
+     "Privada",
+     "491",
+     "—",
+     "—"
+    ],
+    [
+     "Jose Pereira Eboli Prof",
+     "Estadual",
+     "467",
+     "—",
+     "—"
+    ],
+    [
+     "Tableau Colegio",
+     "Privada",
+     "451",
+     "—",
+     "—"
+    ],
+    [
+     "Ernesto Quissak Prof",
+     "Estadual",
+     "407",
+     "—",
+     "—"
+    ],
+    [
+     "Fernando Alencar Pinto Emeief",
+     "Municipal",
+     "407",
+     "—",
+     "—"
+    ],
+    [
+     "Luzia Castro Mittidieri Profa Emef",
+     "Municipal",
+     "404",
+     "—",
+     "—"
+    ],
+    [
+     "Tableau Colegio Unidade Ii",
+     "Privada",
+     "397",
+     "—",
+     "—"
+    ],
+    [
+     "Francisco e Idalina Guimaraes Fazenda Esperanca Cei",
+     "Privada",
+     "368",
+     "—",
+     "—"
+    ],
+    [
+     "Armando Zollner Escola Uniao de Sistema de Ensino Fazer",
+     "Privada",
+     "356",
+     "—",
+     "—"
+    ],
+    [
+     "Carlos Augusto Patricio Amorim Prof Ctig Unesp",
+     "Estadual",
+     "355",
+     "—",
+     "—"
+    ],
+    [
+     "Ana Fausta de Moraes Profa Emef",
+     "Municipal",
+     "344",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Carmelita de Moraes Profa Emeiefi",
+     "Municipal",
+     "338",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Amalia de Magalhaes Turner Profa",
+     "Estadual",
+     "326",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Conceicao Freire Salles Emeief",
+     "Municipal",
+     "318",
+     "—",
+     "—"
+    ],
+    [
+     "Dinah Motta Runha Profa",
+     "Estadual",
+     "314",
+     "—",
+     "—"
+    ],
+    [
+     "Girassol Colegio",
+     "Privada",
+     "308",
+     "—",
+     "—"
+    ],
+    [
+     "Joaquim Vilela de Oliveira Marcondes",
+     "Estadual",
+     "304",
+     "—",
+     "—"
+    ],
+    [
+     "Sylvio Jose Marcondes Coelho Prof",
+     "Estadual",
+     "304",
+     "—",
+     "—"
+    ],
+    [
+     "Clotilde Ayello Rocha Profa",
+     "Estadual",
+     "301",
+     "—",
+     "—"
+    ],
+    [
+     "Andre Freire Prof Emeief",
+     "Municipal",
+     "300",
+     "—",
+     "—"
+    ],
+    [
+     "Ramao Gomes Portao Emef",
+     "Municipal",
+     "296",
+     "—",
+     "—"
+    ],
+    [
+     "Nilo Santos Vieira Prof",
+     "Estadual",
+     "273",
+     "—",
+     "—"
+    ],
+    [
+     "Heloisa Helena Rodrigues Alves Sanches Profa Emef",
+     "Municipal",
+     "272",
+     "—",
+     "—"
+    ],
+    [
+     "Virgilio Rosas da Silva Prof Emef",
+     "Municipal",
+     "264",
+     "—",
+     "—"
+    ],
+    [
+     "Rogerio Lacaz Prof",
+     "Estadual",
+     "258",
+     "—",
+     "—"
+    ],
+    [
+     "Apae de Guaratingueta",
+     "Privada",
+     "255",
+     "—",
+     "—"
+    ],
+    [
+     "Germano Antunes de Figueiredo Prof Emei",
+     "Municipal",
+     "254",
+     "—",
+     "—"
+    ],
+    [
+     "Aquarela Colegio de Educacao Infantil e Ensino Fundamental",
+     "Privada",
+     "239",
+     "—",
+     "—"
+    ],
+    [
+     "Antonio da Cruz Payao Prof Emeief",
+     "Municipal",
+     "237",
+     "—",
+     "—"
+    ],
+    [
+     "Zeze Figueiredo Profa Emeief",
+     "Municipal",
+     "227",
+     "—",
+     "—"
+    ],
+    [
+     "Joao Mendes Filho Prof Emeief",
+     "Municipal",
+     "208",
+     "—",
+     "—"
+    ],
+    [
+     "Elvira Maria Giannico Profa Emefi",
+     "Municipal",
+     "207",
+     "—",
+     "—"
+    ],
+    [
+     "Emei Professora Neuza Aparecida Alves Bedaque",
+     "Municipal",
+     "179",
+     "—",
+     "—"
+    ],
+    [
+     "Monteiro Lobato Colegio Acadi",
+     "Privada",
+     "171",
+     "—",
+     "—"
+    ],
+    [
+     "Obra Social Nossa Senhora da Gloria Fazenda Esperanca Centro de Educacao Infantil Sao Francisco",
+     "Privada",
+     "167",
+     "—",
+     "—"
+    ],
+    [
+     "Luiz Menezes Prof",
+     "Estadual",
+     "166",
+     "—",
+     "—"
+    ],
+    [
+     "Escola Municipal de Educacao Infantil Professora Helena Vaz de Lima Soliva",
+     "Municipal",
+     "164",
+     "—",
+     "—"
+    ],
+    [
+     "Anna Fausta de Moraes Profa Emei",
+     "Municipal",
+     "158",
+     "—",
+     "—"
+    ],
+    [
+     "Colegio Dom",
+     "Privada",
+     "147",
+     "—",
+     "—"
+    ],
+    [
+     "C e I Sao Pedro Apostolo Fazenda Esperanca",
+     "Privada",
+     "131",
+     "—",
+     "—"
+    ],
+    [
+     "Euterpe Silva Quissak Bartelega Profa Escola Municipal de Educacao Infantil",
+     "Municipal",
+     "131",
+     "—",
+     "—"
+    ],
+    [
+     "Francisca de Almeida Caloi Profa Emeief",
+     "Municipal",
+     "124",
+     "—",
+     "—"
+    ],
+    [
+     "Chico Xavier Casa da Crianca Creche",
+     "Privada",
+     "115",
+     "—",
+     "—"
+    ],
+    [
+     "Centro de Educacao Infantil Nossa Senhora de Lourdes Fazenda da Esperanca",
+     "Privada",
+     "113",
+     "—",
+     "—"
+    ],
+    [
+     "Sylvio de Sousa Mendes Professor Escola Municipal de Educacao Infantil",
+     "Municipal",
+     "109",
+     "—",
+     "—"
+    ],
+    [
+     "Obra Social Nossa Senhora da Gloria Faz Esperanca Centro de Educacao Infantil Sao Manoel",
+     "Privada",
+     "108",
+     "—",
+     "—"
+    ],
+    [
+     "Nova Vida Creche",
+     "Privada",
+     "107",
+     "—",
+     "—"
+    ],
+    [
+     "Gota de Leite Instituto de Protecao a Infancia",
+     "Privada",
+     "102",
+     "—",
+     "—"
+    ],
+    [
+     "Thereza Barreira Leite Motta Profa Emei",
+     "Municipal",
+     "102",
+     "—",
+     "—"
+    ],
+    [
+     "Virgulina Machado Profa Emei",
+     "Municipal",
+     "99",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Aparecida Rodrigues Ribeiro Profa Emei",
+     "Municipal",
+     "95",
+     "—",
+     "—"
+    ],
+    [
+     "Centro Metodista de Atendimento a Primeira Infancia",
+     "Privada",
+     "85",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Profa Rita de Cassia Silva Moura",
+     "Municipal",
+     "81",
+     "—",
+     "—"
+    ],
+    [
+     "Joao Roberto Guimaraes Prof Emei",
+     "Municipal",
+     "81",
+     "—",
+     "—"
+    ],
+    [
+     "Emei Dona Maria Tavares de Mello",
+     "Municipal",
+     "79",
+     "—",
+     "—"
+    ],
+    [
+     "Marlene do Nascimento Profa Emei",
+     "Municipal",
+     "78",
+     "—",
+     "—"
+    ],
+    [
+     "Dolores Rodrigues de Souza Escola Municipal de Educacao Infantil",
+     "Municipal",
+     "67",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Profa Maria Aparecida Barbosa da Costa",
+     "Municipal",
+     "66",
+     "—",
+     "—"
+    ],
+    [
+     "Maple Bear Guaratingueta",
+     "Privada",
+     "60",
+     "—",
+     "—"
+    ],
+    [
+     "Wanda de Mello Silva Creche Municipal",
+     "Municipal",
+     "58",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Prof Edson Nicoli",
+     "Municipal",
+     "57",
+     "—",
+     "—"
+    ],
+    [
+     "Amor e Luz Servico Social Sesal",
+     "Privada",
+     "56",
+     "—",
+     "—"
+    ],
+    [
+     "Baby Disney Escola de Educacao Infantil",
+     "Privada",
+     "54",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Sao Francisco",
+     "Municipal",
+     "54",
+     "—",
+     "—"
+    ],
+    [
+     "Colegio Jve",
+     "Privada",
+     "51",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Adelson Jose de Oliveira Rocha Hulk",
+     "Municipal",
+     "51",
+     "—",
+     "—"
+    ],
+    [
+     "Instituto Sao Gabriel",
+     "Privada",
+     "38",
+     "—",
+     "—"
+    ],
+    [
+     "Luzia Modesto Reis Dona Creche",
+     "Municipal",
+     "36",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Senna Bittencourt Profa Creche",
+     "Municipal",
+     "34",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Prof Miltes Pereira de Faria",
+     "Municipal",
+     "31",
+     "—",
+     "—"
+    ],
+    [
+     "Creche Municipal Santa Clara",
+     "Municipal",
+     "28",
+     "—",
+     "—"
+    ],
+    [
+     "Arco Iris Escola de Educacao Infantil",
+     "Privada",
+     "23",
+     "—",
+     "—"
+    ],
+    [
+     "Feg Unesp Cci",
+     "Estadual",
+     "22",
+     "—",
+     "—"
+    ],
+    [
+     "Juscelene de Paula Santos Pem",
+     "Municipal",
+     "21",
+     "—",
+     "—"
+    ],
+    [
+     "Comecinho de Vida Escola de Educacao Infantil",
+     "Privada",
+     "15",
+     "—",
+     "—"
+    ],
+    [
+     "Maria Jose de Tolosa Cipro Profa Pem",
+     "Municipal",
+     "12",
+     "—",
+     "—"
+    ],
+    [
+     "Cel Jto a Ee Rodrigues Alves Conselheiro",
+     "Estadual",
+     "0",
+     "—",
+     "—"
+    ]
+   ],
+   "fonte": "INEP, Censo Escolar da Educação Básica 2025, microdados republicados escola a escola pelo portal Escolas do Brasil (escolasbrasil.org), fichas lidas integralmente em 29/12/2026",
+   "periodo": "2025",
+   "confianca": "média (republicação integral)",
+   "limitacao": "Republicação secundária dos microdados do INEP, porque o download direto do INEP falhou neste ambiente. A soma das matrículas das 92 fichas confere com o total municipal publicado na mesma base (25.168). Transporte escolar por escola não consta das fichas republicadas e ficou fora desta extração. A escola de código INEP 35985557 (anexo junto à EE Conselheiro Rodrigues Alves) declara 0 matrículas, 0 docentes e 0 turmas em 2025, com 23 salas."
+  }
+ ],
+ "sintese": {
+  "titulo": "Educação em números (Censo Escolar 2025 e IDEB)",
+  "valor": "25.168 matrículas em 92 escolas",
+  "comparacao": "IDEB 2023 da rede municipal: anos iniciais 6,4 e anos finais 5,4. Matrículas: 26.502 em 2023 e 25.168 em 2025.",
+  "fonte": "INEP, Censo Escolar 2025 e IDEB (republicações integrais conferidas)",
+  "periodo": "2025",
+  "confianca": "média (conferência direta no host do INEP pendente)",
+  "limitacao": "O host download.inep.gov.br recusou as conexões deste ambiente em 29/12/2026; os números vieram de republicações integrais efetivamente lidas, com a ressalva registrada no arquivo."
+ }
+}

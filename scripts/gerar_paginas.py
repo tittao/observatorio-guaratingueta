@@ -16,27 +16,26 @@ import json
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSAO = 'v1.15.1 Beta'
+VERSAO = 'v1.16 Beta'
 DATA_VERSAO = '29/12/2026'
 # Versão dos assets locais na URL (?v=): sem isso, o cache do GitHub
 # Pages (max-age=600) pode segurar app.js/estilo.css antigos por até
 # 10 min depois de publicar. Subir junto com a VERSAO.
-ASSET_VERSAO = '1.15.1-beta'
+ASSET_VERSAO = '1.16-beta'
 
 # Bibliotecas de CDN só onde a página usa (conferido no app.js):
 # Leaflet apenas nas páginas com mapa — novoMapa() só é chamado em
 # Mapas e Simulação (Meu bairro não tem mapa). Chart.js apenas nas
 # páginas que desenham gráfico (grafico()/cardGrafico()).
-PAGINAS_COM_MAPA = {'mapas', 'simulacao', 'mottas', 'piagui', 'jardim-rony'}
+PAGINAS_COM_MAPA = {'mapas', 'mottas', 'piagui', 'jardim-rony'}
 PAGINAS_COM_GRAFICO = {'dashboard', 'chuva', 'rios', 'alertas', 'territorio',
                        'cronograma', 'relatorios', 'agua-da-cidade',
-                       'mata-restauracao', 'rio-paraiba-vivo', 'indicadores',
+                       'mata-restauracao', 'indicadores',
                        'mottas', 'piagui', 'jardim-rony'}
 
 # (data-pagina, arquivo, título da aba)
 PAGINAS = [
     ('hoje', 'index.html', 'Guaratinguetá Hoje'),
-    ('meu-bairro', 'meu-bairro.html', 'Meu bairro'),
     ('dashboard', 'dashboard.html', 'Dashboard'),
     ('mapas', 'mapas.html', 'Mapas Temáticos'),
     ('chuva', 'chuva.html', 'Chuva'),
@@ -44,7 +43,6 @@ PAGINAS = [
     ('mottas', 'mottas.html', 'Barragem dos Mottas'),
     ('piagui', 'piagui.html', 'Barragem Piagui e o arroz'),
     ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano'),
-    ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo'),
     ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado'),
     ('extracao-areia', 'extracao-areia.html', 'Extração de areia Roseira–Guaratinguetá'),
     ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade'),
@@ -52,7 +50,6 @@ PAGINAS = [
     ('territorio', 'territorio.html', 'Território'),
     ('mata-restauracao', 'mata-restauracao.html', 'Mata e restauração'),
     ('obras-planos', 'obras-planos.html', 'Obras e planos'),
-    ('simulacao', 'simulacao.html', 'Simulação de exposição'),
     ('cronograma', 'cronograma.html', 'Cronograma operacional'),
     ('relatorios', 'relatorios.html', 'Central de Relatórios'),
     ('dados-brutos', 'dados-brutos.html', 'Baixar dados brutos'),
@@ -64,46 +61,49 @@ PAGINAS = [
     ('saude', 'saude.html', 'Saúde'),
     ('educacao', 'educacao.html', 'Educação'),
     ('racismo', 'racismo.html', 'Racismo estrutural'),
-    ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal'),
     ('metodologia', 'metodologia.html', 'Metodologia e Fontes'),
 ]
 
 # Menu por categorias (Bootstrap dropdown). HOJE é botão próprio, maior.
 # (categoria, ícone, [(data-pagina, arquivo, rótulo, ícone)])
 MENU = [
+    # Critério de ordem (v1.16, decisão de Titão): primeiro o operacional
+    # e o risco do dia; depois água e barragens; território e cidade;
+    # temas sociais, história e estudos; por fim dados, relatórios e
+    # metodologia. Dentro de cada grupo, do geral para o específico.
+    # Página nova não entra no fim por padrão: entra no grupo e na
+    # posição que o critério manda.
     ('Tempo e risco', 'bi-cloud-sun', [
         ('dashboard', 'dashboard.html', 'Dashboard', 'bi-speedometer2'),
         ('chuva', 'chuva.html', 'Chuva', 'bi-cloud-rain-heavy'),
         ('alertas', 'alertas.html', 'Alertas e Desastres', 'bi-exclamation-triangle'),
         ('cronograma', 'cronograma.html', 'Cronograma operacional', 'bi-calendar-check'),
-        ('simulacao', 'simulacao.html', 'Simulação de exposição', 'bi-water'),
     ]),
     ('Água, rios e barragens', 'bi-droplet-half', [
         ('rios', 'rios.html', 'Rios e Represas', 'bi-tsunami'),
         ('mottas', 'mottas.html', 'Barragem dos Mottas', 'bi-bricks'),
         ('piagui', 'piagui.html', 'Barragem Piagui e o arroz', 'bi-water'),
         ('jardim-rony', 'jardim-rony.html', 'Jardim Rony e o pôlder urbano', 'bi-house-exclamation'),
-        ('rio-paraiba-vivo', 'rio-paraiba-vivo.html', 'Rio Paraíba vivo', 'bi-activity'),
-        ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado', 'bi-clock-history'),
+        ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-droplet'),
         ('extracao-areia', 'extracao-areia.html', 'Extração de areia', 'bi-cone-striped'),
-        ('agua-da-cidade', 'agua-da-cidade.html', 'Água da cidade', 'bi-droplet')  # bi-faucet não existe no bootstrap-icons 1.11.3,
     ]),
     ('Território e cidade', 'bi-geo-alt', [
-        ('meu-bairro', 'meu-bairro.html', 'Meu bairro', 'bi-house-door'),
-        ('mapas', 'mapas.html', 'Mapas Temáticos', 'bi-map'),
         ('territorio', 'territorio.html', 'Território', 'bi-bounding-box'),
+        ('mapas', 'mapas.html', 'Mapas Temáticos', 'bi-map'),
         ('mata-restauracao', 'mata-restauracao.html', 'Mata e restauração', 'bi-tree'),
         ('obras-planos', 'obras-planos.html', 'Obras e planos', 'bi-clipboard-data'),
-        ('indicadores', 'indicadores.html', 'Indicadores municipais', 'bi-bar-chart-line'),
-        ('estudos', 'estudos.html', 'Estudos acadêmicos', 'bi-journal-bookmark'),
+    ]),
+    ('Sociedade, história e estudos', 'bi-people', [
+        ('racismo', 'racismo.html', 'Racismo estrutural', 'bi-diagram-3'),
         ('saude', 'saude.html', 'Saúde', 'bi-hospital'),
         ('educacao', 'educacao.html', 'Educação', 'bi-mortarboard'),
-        ('racismo', 'racismo.html', 'Racismo estrutural', 'bi-diagram-3'),
+        ('historia-vale', 'historia-vale.html', 'O Vale que foi desenhado', 'bi-clock-history'),
+        ('estudos', 'estudos.html', 'Estudos acadêmicos', 'bi-journal-bookmark'),
     ]),
     ('Dados e relatórios', 'bi-database', [
+        ('indicadores', 'indicadores.html', 'Indicadores municipais', 'bi-bar-chart-line'),
         ('relatorios', 'relatorios.html', 'Central de Relatórios', 'bi-file-earmark-text'),
         ('dados-brutos', 'dados-brutos.html', 'Baixar dados brutos', 'bi-download'),
-        ('conecte-ia', 'conecte-ia.html', 'Conecte sua IA pessoal à nossa base', 'bi-robot'),
         ('metodologia', 'metodologia.html', 'Metodologia e Fontes', 'bi-journal-text'),
     ]),
 ]

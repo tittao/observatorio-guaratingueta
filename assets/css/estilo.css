@@ -309,3 +309,19 @@ footer.rodape .rodape-versao strong{background:var(--petroleo);color:#fff;
 .rel-card .cat{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--petroleo);font-weight:700}
 .rel-meta{border:1px solid var(--borda);border-radius:.75rem;padding:.85rem;margin:1rem 0;background:#f7fafb}
 @media print{.rel-catalogo,.nao-imprimir{display:none!important}}
+
+/* ===== v1.16: padrão visual novo =====
+   Barras de comparação, detalhe técnico recolhível e densidades do
+   dashboard. Símbolo % direto nos números; a conta mora no detalhe. */
+.barra-comp{margin:.35rem 0}
+.barra-comp-linha{display:flex;align-items:center;gap:.5rem;margin:.2rem 0}
+.barra-comp-rotulo{flex:0 0 38%;font-size:.85rem;color:#33454f}
+.barra-comp-trilha{flex:1;background:#e7eef2;border-radius:6px;height:.85rem;overflow:hidden}
+.barra-comp-preenche{display:block;height:100%;border-radius:6px}
+.barra-comp-valor{flex:0 0 4.2rem;text-align:right;font-weight:700;color:var(--petroleo)}
+details.tecnico{margin-top:.5rem;border-top:1px dashed var(--borda);padding-top:.4rem}
+details.tecnico summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--petroleo)}
+details.tecnico div{font-size:.85rem;color:#33454f;margin-top:.25rem}
+.vitrine[data-dens="cidadao"] .det-gestor,.vitrine[data-dens="cidadao"] .det-tecnico{display:none}
+.vitrine[data-dens="gestor"] .det-tecnico{display:none}
+.cartao-motor.lacuna{border-style:dashed;background:#fbfbf7}

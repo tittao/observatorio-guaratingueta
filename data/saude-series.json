@@ -1,0 +1,1447 @@
+{
+ "meta": {
+  "municipio": "Guaratinguetá",
+  "uf": "SP",
+  "codigo_ibge": 3518404,
+  "gerado_em": "2026-12-29",
+  "objetivo": "Séries de saúde extraídas de fonte primária oficial (DATASUS) para o Observatório de Guaratinguetá. Todo número veio de resposta efetivamente retornada pelo TabNet na data de extração.",
+  "metodo_resumo": "Consultas POST ao tabcgi do TabNet com parâmetros codificados em ISO 8859-1, formato de saída prn, município filtrado pelo código 351840 (código IBGE sem o dígito verificador, como o TabNet indexa). Retentativas automáticas porque o servidor e o proxy descartam parte das respostas lentas.",
+  "covid": "Nenhum total de COVID 19 é publicado neste arquivo. A agregação por capítulo do SIM não isola a COVID 19 em linha própria e a reconciliação entre SIM, SINAN, SIVEP Gripe e boletim municipal não foi feita nesta extração. O capítulo I do SIM sobe em 2020 e 2021 na série por capítulo, fato registrado sem atribuição causal neste arquivo."
+ },
+ "series": [
+  {
+   "id": "sim_obitos_residencia_total",
+   "titulo": "Óbitos de residentes, total anual",
+   "sistema": "SIM, Sistema de Informações sobre Mortalidade",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/obt10sp.def e sim/cnv/obt10br.def",
+   "periodo": "2010 a 2024",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "guaratingueta": {
+     "2010": 854,
+     "2011": 911,
+     "2012": 923,
+     "2013": 891,
+     "2014": 933,
+     "2015": 935,
+     "2016": 1008,
+     "2017": 952,
+     "2018": 1017,
+     "2019": 985,
+     "2020": 1059,
+     "2021": 1292,
+     "2022": 1078,
+     "2023": 997,
+     "2024": 1084
+    }
+   },
+   "limitacao": "Óbitos por residência, não por ocorrência. Dados de 2024 são os finais disponíveis na data de extração segundo a nota do próprio TabNet (dados finais até 2025, extraídos pelo DATASUS em 12/11/2026, conforme rodapé da consulta). Variação anual em município deste porte é sensível a pequenos números.",
+   "comparacao": {
+    "sao_paulo": {
+     "2010": 264951,
+     "2011": 270367,
+     "2012": 270432,
+     "2013": 276980,
+     "2014": 281624,
+     "2015": 287645,
+     "2016": 296359,
+     "2017": 294753,
+     "2018": 298313,
+     "2019": 306190,
+     "2020": 349635,
+     "2021": 431616,
+     "2022": 354056,
+     "2023": 334303,
+     "2024": 351616
+    },
+    "brasil": {
+     "2010": 1136947,
+     "2011": 1170498,
+     "2012": 1181166,
+     "2013": 1210474,
+     "2014": 1227039,
+     "2015": 1264175,
+     "2016": 1309774,
+     "2017": 1312663,
+     "2018": 1316719,
+     "2019": 1349801,
+     "2020": 1556824,
+     "2021": 1832649,
+     "2022": 1544266,
+     "2023": 1465610,
+     "2024": 1532015
+    }
+   }
+  },
+  {
+   "id": "sim_obitos_capitulo_cid10",
+   "titulo": "Óbitos de residentes por capítulo da CID 10",
+   "sistema": "SIM",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/obt10sp.def",
+   "periodo": "2019 a 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "guaratingueta": {
+     "I.   Algumas doenças infecciosas e parasitárias": {
+      "2019": 44,
+      "2020": 98,
+      "2021": 288,
+      "2022": 98,
+      "2023": 37
+     },
+     "II.  Neoplasias (tumores)": {
+      "2019": 163,
+      "2020": 165,
+      "2021": 181,
+      "2022": 167,
+      "2023": 177
+     },
+     "III. Doenças sangue órgãos hemat e transt imunitár": {
+      "2019": 2,
+      "2020": 8,
+      "2021": 4,
+      "2022": 7,
+      "2023": 4
+     },
+     "IV.  Doenças endócrinas nutricionais e metabólicas": {
+      "2019": 60,
+      "2020": 44,
+      "2021": 55,
+      "2022": 48,
+      "2023": 72
+     },
+     "V.   Transtornos mentais e comportamentais": {
+      "2019": 2,
+      "2020": 3,
+      "2021": 3,
+      "2022": 3,
+      "2023": 7
+     },
+     "VI.  Doenças do sistema nervoso": {
+      "2019": 33,
+      "2020": 24,
+      "2021": 37,
+      "2022": 26,
+      "2023": 39
+     },
+     "IX.  Doenças do aparelho circulatório": {
+      "2019": 247,
+      "2020": 237,
+      "2021": 284,
+      "2022": 248,
+      "2023": 250
+     },
+     "X.   Doenças do aparelho respiratório": {
+      "2019": 113,
+      "2020": 109,
+      "2021": 96,
+      "2022": 126,
+      "2023": 111
+     },
+     "XI.  Doenças do aparelho digestivo": {
+      "2019": 36,
+      "2020": 57,
+      "2021": 51,
+      "2022": 43,
+      "2023": 57
+     },
+     "XII. Doenças da pele e do tecido subcutâneo": {
+      "2019": 3,
+      "2020": 6,
+      "2021": 2,
+      "2022": 3,
+      "2023": 5
+     },
+     "XIII.Doenças sist osteomuscular e tec conjuntivo": {
+      "2019": 5,
+      "2020": 2,
+      "2021": 0,
+      "2022": 1,
+      "2023": 1
+     },
+     "XIV. Doenças do aparelho geniturinário": {
+      "2019": 76,
+      "2020": 51,
+      "2021": 67,
+      "2022": 78,
+      "2023": 77
+     },
+     "XV.  Gravidez parto e puerpério": {
+      "2019": 0,
+      "2020": 0,
+      "2021": 3,
+      "2022": 1,
+      "2023": 3
+     },
+     "XVI. Algumas afec originadas no período perinatal": {
+      "2019": 13,
+      "2020": 9,
+      "2021": 11,
+      "2022": 6,
+      "2023": 9
+     },
+     "XVII.Malf cong deformid e anomalias cromossômicas": {
+      "2019": 2,
+      "2020": 6,
+      "2021": 4,
+      "2022": 6,
+      "2023": 6
+     },
+     "XVIII.Sint sinais e achad anorm ex clín e laborat": {
+      "2019": 122,
+      "2020": 176,
+      "2021": 145,
+      "2022": 158,
+      "2023": 78
+     },
+     "XX.  Causas externas de morbidade e mortalidade": {
+      "2019": 64,
+      "2020": 64,
+      "2021": 61,
+      "2022": 59,
+      "2023": 64
+     }
+    }
+   },
+   "limitacao": "Capítulos sem linha na resposta do TabNet não tiveram registro exibido no período (VII, VIII, XIX, XXI e XXII para Guaratinguetá). A soma dos capítulos confere com o total anual da série sim_obitos_residencia_total em todos os anos de 2019 a 2023.",
+   "comparacao": {
+    "sao_paulo": {
+     "I.   Algumas doenças infecciosas e parasitárias": {
+      "2019": 10556,
+      "2020": 58256,
+      "2021": 122869,
+      "2022": 31900,
+      "2023": 15809
+     },
+     "II.  Neoplasias (tumores)": {
+      "2019": 58955,
+      "2020": 55706,
+      "2021": 58386,
+      "2022": 59862,
+      "2023": 62192
+     },
+     "III. Doenças sangue órgãos hemat e transt imunitár": {
+      "2019": 1339,
+      "2020": 1252,
+      "2021": 1500,
+      "2022": 1537,
+      "2023": 1511
+     },
+     "IV.  Doenças endócrinas nutricionais e metabólicas": {
+      "2019": 15079,
+      "2020": 17974,
+      "2021": 19522,
+      "2022": 18251,
+      "2023": 17004
+     },
+     "V.   Transtornos mentais e comportamentais": {
+      "2019": 2733,
+      "2020": 3300,
+      "2021": 3622,
+      "2022": 3390,
+      "2023": 3491
+     },
+     "VI.  Doenças do sistema nervoso": {
+      "2019": 11408,
+      "2020": 11386,
+      "2021": 12440,
+      "2022": 13977,
+      "2023": 13900
+     },
+     "VII. Doenças do olho e anexos": {
+      "2019": 4,
+      "2020": 3,
+      "2021": 6,
+      "2022": 3,
+      "2023": 4
+     },
+     "VIII.Doenças do ouvido e da apófise mastóide": {
+      "2019": 43,
+      "2020": 32,
+      "2021": 36,
+      "2022": 59,
+      "2023": 69
+     },
+     "IX.  Doenças do aparelho circulatório": {
+      "2019": 89438,
+      "2020": 84467,
+      "2021": 93115,
+      "2022": 99392,
+      "2023": 95538
+     },
+     "X.   Doenças do aparelho respiratório": {
+      "2019": 40517,
+      "2020": 40409,
+      "2021": 36384,
+      "2022": 42654,
+      "2023": 42275
+     },
+     "XI.  Doenças do aparelho digestivo": {
+      "2019": 17166,
+      "2020": 16105,
+      "2021": 18042,
+      "2022": 18915,
+      "2023": 18759
+     },
+     "XII. Doenças da pele e do tecido subcutâneo": {
+      "2019": 1774,
+      "2020": 1623,
+      "2021": 2065,
+      "2022": 2193,
+      "2023": 2530
+     },
+     "XIII.Doenças sist osteomuscular e tec conjuntivo": {
+      "2019": 1661,
+      "2020": 1443,
+      "2021": 1473,
+      "2022": 1666,
+      "2023": 1801
+     },
+     "XIV. Doenças do aparelho geniturinário": {
+      "2019": 12949,
+      "2020": 12093,
+      "2021": 14087,
+      "2022": 15396,
+      "2023": 15851
+     },
+     "XV.  Gravidez parto e puerpério": {
+      "2019": 294,
+      "2020": 353,
+      "2021": 526,
+      "2022": 241,
+      "2023": 256
+     },
+     "XVI. Algumas afec originadas no período perinatal": {
+      "2019": 3861,
+      "2020": 3261,
+      "2021": 3199,
+      "2022": 3314,
+      "2023": 3290
+     },
+     "XVII.Malf cong deformid e anomalias cromossômicas": {
+      "2019": 2151,
+      "2020": 1806,
+      "2021": 1844,
+      "2022": 1994,
+      "2023": 1943
+     },
+     "XVIII.Sint sinais e achad anorm ex clín e laborat": {
+      "2019": 14513,
+      "2020": 17890,
+      "2021": 19397,
+      "2022": 14980,
+      "2023": 13630
+     },
+     "XX.  Causas externas de morbidade e mortalidade": {
+      "2019": 21749,
+      "2020": 22276,
+      "2021": 23103,
+      "2022": 24332,
+      "2023": 24450
+     }
+    }
+   }
+  },
+  {
+   "id": "sim_mortalidade_infantil",
+   "titulo": "Óbitos de menores de 1 ano e taxa de mortalidade infantil (TMI)",
+   "sistema": "SIM e SINASC",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/obt10sp.def e sinasc/cnv/nvsp.def",
+   "periodo": "2019 a 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "2019": {
+     "guaratingueta": {
+      "obitos_menor_1_ano": 19,
+      "nascidos_vivos": 1567,
+      "tmi_por_mil": 12.13
+     },
+     "sao_paulo": {
+      "obitos_menor_1_ano": 6443,
+      "nascidos_vivos": 583191,
+      "tmi_por_mil": 11.05
+     }
+    },
+    "2020": {
+     "guaratingueta": {
+      "obitos_menor_1_ano": 19,
+      "nascidos_vivos": 1479,
+      "tmi_por_mil": 12.85
+     },
+     "sao_paulo": {
+      "obitos_menor_1_ano": 5459,
+      "nascidos_vivos": 552310,
+      "tmi_por_mil": 9.88
+     }
+    },
+    "2021": {
+     "guaratingueta": {
+      "obitos_menor_1_ano": 19,
+      "nascidos_vivos": 1380,
+      "tmi_por_mil": 13.77
+     },
+     "sao_paulo": {
+      "obitos_menor_1_ano": 5450,
+      "nascidos_vivos": 525239,
+      "tmi_por_mil": 10.38
+     }
+    },
+    "2022": {
+     "guaratingueta": {
+      "obitos_menor_1_ano": 12,
+      "nascidos_vivos": 1315,
+      "tmi_por_mil": 9.13
+     },
+     "sao_paulo": {
+      "obitos_menor_1_ano": 5795,
+      "nascidos_vivos": 512520,
+      "tmi_por_mil": 11.31
+     }
+    },
+    "2023": {
+     "guaratingueta": {
+      "obitos_menor_1_ano": 15,
+      "nascidos_vivos": 1324,
+      "tmi_por_mil": 11.33
+     },
+     "sao_paulo": {
+      "obitos_menor_1_ano": 5722,
+      "nascidos_vivos": 503910,
+      "tmi_por_mil": 11.36
+     }
+    }
+   },
+   "limitacao": "TMI calculada como óbitos de menores de 1 ano do SIM divididos pelos nascidos vivos de mães residentes do SINASC, por mil. Numerador e denominador vêm de sistemas diferentes, prática padrão do indicador. Contagens municipais pequenas geram oscilação forte da taxa.",
+   "comparacao": "por mil nascidos vivos"
+  },
+  {
+   "id": "sim_taxa_bruta_mortalidade",
+   "titulo": "Taxa bruta de mortalidade, Guaratinguetá",
+   "sistema": "SIM e IBGE (estimativas já incorporadas ao Observatório em data/territorio.json)",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/obt10sp.def",
+   "periodo": "2019 a 2021",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "2019": {
+     "obitos": 985,
+     "populacao_estimada_ibge": 121798,
+     "taxa_por_100_mil": 808.7
+    },
+    "2020": {
+     "obitos": 1059,
+     "populacao_estimada_ibge": 122505,
+     "taxa_por_100_mil": 864.5
+    },
+    "2021": {
+     "obitos": 1292,
+     "populacao_estimada_ibge": 123192,
+     "taxa_por_100_mil": 1048.8
+    }
+   },
+   "limitacao": "Taxa bruta, sem padronização etária, não comparável diretamente entre municípios com estruturas etárias distintas. Só calculada para os anos com estimativa populacional do IBGE presente na base do Observatório; 2022 e 2023 constam sem estimativa nessa base e ficaram fora.",
+   "comparacao": "por 100 mil habitantes"
+  },
+  {
+   "id": "sinasc_nascidos_vivos_total",
+   "titulo": "Nascidos vivos de mães residentes, total anual",
+   "sistema": "SINASC, Sistema de Informações sobre Nascidos Vivos",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sinasc/cnv/nvsp.def e sinasc/cnv/nvbr.def",
+   "periodo": "2010 a 2024",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "guaratingueta": {
+     "2010": 1459,
+     "2011": 1432,
+     "2012": 1428,
+     "2013": 1410,
+     "2014": 1530,
+     "2015": 1461,
+     "2016": 1386,
+     "2017": 1523,
+     "2018": 1481,
+     "2019": 1567,
+     "2020": 1479,
+     "2021": 1380,
+     "2022": 1315,
+     "2023": 1324,
+     "2024": 1279
+    }
+   },
+   "limitacao": "Recorte por residência da mãe, não por local do parto.",
+   "comparacao": {
+    "sao_paulo": {
+     "2010": 601352,
+     "2011": 610222,
+     "2012": 616608,
+     "2013": 610896,
+     "2014": 625687,
+     "2015": 634026,
+     "2016": 601437,
+     "2017": 611803,
+     "2018": 606146,
+     "2019": 583191,
+     "2020": 552310,
+     "2021": 525239,
+     "2022": 512520,
+     "2023": 503910,
+     "2024": 470887
+    },
+    "brasil": {
+     "2010": 2861868,
+     "2011": 2913160,
+     "2012": 2905789,
+     "2013": 2904027,
+     "2014": 2979259,
+     "2015": 3017668,
+     "2016": 2857800,
+     "2017": 2923535,
+     "2018": 2944932,
+     "2019": 2849146,
+     "2020": 2730145,
+     "2021": 2677101,
+     "2022": 2561922,
+     "2023": 2537576,
+     "2024": 2389325
+    }
+   }
+  },
+  {
+   "id": "sinasc_baixo_peso",
+   "titulo": "Nascidos vivos por faixa de peso ao nascer e percentual de baixo peso (menos de 2500 g)",
+   "sistema": "SINASC",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sinasc/cnv/nvsp.def",
+   "periodo": "2019 a 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "guaratingueta": {
+     "2019": {
+      "nascidos": 1567,
+      "baixo_peso_n": 164,
+      "baixo_peso_pct": 10.47,
+      "distribuicao": {
+       "Menos de 500g": 6,
+       "500 a 999g": 11,
+       "1000 a 1499 g": 24,
+       "1500 a 2499 g": 123,
+       "2500 a 2999 g": 365,
+       "3000 a 3999 g": 993,
+       "4000g e mais": 45
+      },
+      "peso_ignorado": 0
+     },
+     "2020": {
+      "nascidos": 1479,
+      "baixo_peso_n": 148,
+      "baixo_peso_pct": 10.01,
+      "distribuicao": {
+       "Menos de 500g": 5,
+       "500 a 999g": 9,
+       "1000 a 1499 g": 13,
+       "1500 a 2499 g": 121,
+       "2500 a 2999 g": 365,
+       "3000 a 3999 g": 931,
+       "4000g e mais": 35
+      },
+      "peso_ignorado": 0
+     },
+     "2021": {
+      "nascidos": 1380,
+      "baixo_peso_n": 115,
+      "baixo_peso_pct": 8.33,
+      "distribuicao": {
+       "Menos de 500g": 9,
+       "500 a 999g": 6,
+       "1000 a 1499 g": 8,
+       "1500 a 2499 g": 92,
+       "2500 a 2999 g": 358,
+       "3000 a 3999 g": 869,
+       "4000g e mais": 38
+      },
+      "peso_ignorado": 0
+     },
+     "2022": {
+      "nascidos": 1315,
+      "baixo_peso_n": 137,
+      "baixo_peso_pct": 10.42,
+      "distribuicao": {
+       "Menos de 500g": 4,
+       "500 a 999g": 7,
+       "1000 a 1499 g": 16,
+       "1500 a 2499 g": 110,
+       "2500 a 2999 g": 360,
+       "3000 a 3999 g": 773,
+       "4000g e mais": 45
+      },
+      "peso_ignorado": 0
+     },
+     "2023": {
+      "nascidos": 1324,
+      "baixo_peso_n": 137,
+      "baixo_peso_pct": 10.35,
+      "distribuicao": {
+       "Menos de 500g": 2,
+       "500 a 999g": 4,
+       "1000 a 1499 g": 13,
+       "1500 a 2499 g": 118,
+       "2500 a 2999 g": 329,
+       "3000 a 3999 g": 813,
+       "4000g e mais": 45
+      },
+      "peso_ignorado": 0
+     }
+    }
+   },
+   "limitacao": "Baixo peso definido como menos de 2500 g, somando as faixas Menos de 500g, 500 a 999g, 1000 a 1499 g e 1500 a 2499 g. Percentual sobre o total de nascidos vivos do ano, incluindo peso ignorado no denominador (o campo Ignorado só aparece na série paulista; em Guaratinguetá a resposta não trouxe linha de ignorados).",
+   "comparacao": {
+    "sao_paulo": {
+     "2019": {
+      "nascidos": 583191,
+      "baixo_peso_n": 54655,
+      "baixo_peso_pct": 9.37,
+      "distribuicao": {
+       "Menos de 500g": 804,
+       "500 a 999g": 3305,
+       "1000 a 1499 g": 4988,
+       "1500 a 2499 g": 45558,
+       "2500 a 2999 g": 137572,
+       "3000 a 3999 g": 366090,
+       "4000g e mais": 24857
+      },
+      "peso_ignorado": 17
+     },
+     "2020": {
+      "nascidos": 552310,
+      "baixo_peso_n": 50132,
+      "baixo_peso_pct": 9.08,
+      "distribuicao": {
+       "Menos de 500g": 654,
+       "500 a 999g": 3071,
+       "1000 a 1499 g": 4472,
+       "1500 a 2499 g": 41935,
+       "2500 a 2999 g": 126346,
+       "3000 a 3999 g": 350470,
+       "4000g e mais": 25355
+      },
+      "peso_ignorado": 7
+     },
+     "2021": {
+      "nascidos": 525239,
+      "baixo_peso_n": 50151,
+      "baixo_peso_pct": 9.55,
+      "distribuicao": {
+       "Menos de 500g": 662,
+       "500 a 999g": 2982,
+       "1000 a 1499 g": 4563,
+       "1500 a 2499 g": 41944,
+       "2500 a 2999 g": 124170,
+       "3000 a 3999 g": 329136,
+       "4000g e mais": 21769
+      },
+      "peso_ignorado": 13
+     },
+     "2022": {
+      "nascidos": 512520,
+      "baixo_peso_n": 51742,
+      "baixo_peso_pct": 10.1,
+      "distribuicao": {
+       "Menos de 500g": 661,
+       "500 a 999g": 3144,
+       "1000 a 1499 g": 4616,
+       "1500 a 2499 g": 43321,
+       "2500 a 2999 g": 126578,
+       "3000 a 3999 g": 315600,
+       "4000g e mais": 18590
+      },
+      "peso_ignorado": 10
+     },
+     "2023": {
+      "nascidos": 503910,
+      "baixo_peso_n": 51109,
+      "baixo_peso_pct": 10.14,
+      "distribuicao": {
+       "Menos de 500g": 707,
+       "500 a 999g": 2971,
+       "1000 a 1499 g": 4454,
+       "1500 a 2499 g": 42977,
+       "2500 a 2999 g": 124556,
+       "3000 a 3999 g": 310260,
+       "4000g e mais": 17977
+      },
+      "peso_ignorado": 8
+     }
+    }
+   }
+  },
+  {
+   "id": "sinasc_prenatal",
+   "titulo": "Nascidos vivos por número de consultas de pré-natal da mãe",
+   "sistema": "SINASC",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sinasc/cnv/nvsp.def",
+   "periodo": "2019 a 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "guaratingueta": {
+     "2019": {
+      "nascidos": 1567,
+      "sete_ou_mais_n": 1192,
+      "sete_ou_mais_pct": 76.07,
+      "distribuicao": {
+       "Nenhuma": 6,
+       "De 1 a 3 consultas": 75,
+       "De 4 a 6 consultas": 287,
+       "7 ou mais consultas": 1192,
+       "Ignorado": 7
+      }
+     },
+     "2020": {
+      "nascidos": 1479,
+      "sete_ou_mais_n": 1185,
+      "sete_ou_mais_pct": 80.12,
+      "distribuicao": {
+       "Nenhuma": 5,
+       "De 1 a 3 consultas": 56,
+       "De 4 a 6 consultas": 233,
+       "7 ou mais consultas": 1185,
+       "Ignorado": 0
+      }
+     },
+     "2021": {
+      "nascidos": 1380,
+      "sete_ou_mais_n": 1106,
+      "sete_ou_mais_pct": 80.14,
+      "distribuicao": {
+       "Nenhuma": 5,
+       "De 1 a 3 consultas": 69,
+       "De 4 a 6 consultas": 199,
+       "7 ou mais consultas": 1106,
+       "Ignorado": 1
+      }
+     },
+     "2022": {
+      "nascidos": 1315,
+      "sete_ou_mais_n": 992,
+      "sete_ou_mais_pct": 75.44,
+      "distribuicao": {
+       "Nenhuma": 12,
+       "De 1 a 3 consultas": 68,
+       "De 4 a 6 consultas": 242,
+       "7 ou mais consultas": 992,
+       "Ignorado": 1
+      }
+     },
+     "2023": {
+      "nascidos": 1324,
+      "sete_ou_mais_n": 957,
+      "sete_ou_mais_pct": 72.28,
+      "distribuicao": {
+       "Nenhuma": 4,
+       "De 1 a 3 consultas": 67,
+       "De 4 a 6 consultas": 295,
+       "7 ou mais consultas": 957,
+       "Ignorado": 1
+      }
+     }
+    }
+   },
+   "limitacao": "Percentual de 7 ou mais consultas calculado sobre o total de nascidos vivos do ano, incluindo a categoria Ignorado no denominador. A distribuição completa por faixa acompanha cada ano no campo distribuicao.",
+   "comparacao": {
+    "sao_paulo": {
+     "2019": {
+      "nascidos": 583191,
+      "sete_ou_mais_n": 467789,
+      "sete_ou_mais_pct": 80.21,
+      "distribuicao": {
+       "Nenhuma": 4961,
+       "De 1 a 3 consultas": 20478,
+       "De 4 a 6 consultas": 88172,
+       "7 ou mais consultas": 467789,
+       "Ignorado": 1791
+      }
+     },
+     "2020": {
+      "nascidos": 552310,
+      "sete_ou_mais_n": 445287,
+      "sete_ou_mais_pct": 80.62,
+      "distribuicao": {
+       "Nenhuma": 4826,
+       "De 1 a 3 consultas": 19553,
+       "De 4 a 6 consultas": 80565,
+       "7 ou mais consultas": 445287,
+       "Ignorado": 2079
+      }
+     },
+     "2021": {
+      "nascidos": 525239,
+      "sete_ou_mais_n": 429011,
+      "sete_ou_mais_pct": 81.68,
+      "distribuicao": {
+       "Nenhuma": 4451,
+       "De 1 a 3 consultas": 17795,
+       "De 4 a 6 consultas": 72724,
+       "7 ou mais consultas": 429011,
+       "Ignorado": 1258
+      }
+     },
+     "2022": {
+      "nascidos": 512520,
+      "sete_ou_mais_n": 416306,
+      "sete_ou_mais_pct": 81.23,
+      "distribuicao": {
+       "Nenhuma": 4417,
+       "De 1 a 3 consultas": 17857,
+       "De 4 a 6 consultas": 73003,
+       "7 ou mais consultas": 416306,
+       "Ignorado": 937
+      }
+     },
+     "2023": {
+      "nascidos": 503910,
+      "sete_ou_mais_n": 416852,
+      "sete_ou_mais_pct": 82.72,
+      "distribuicao": {
+       "Nenhuma": 4014,
+       "De 1 a 3 consultas": 16344,
+       "De 4 a 6 consultas": 65832,
+       "7 ou mais consultas": 416852,
+       "Ignorado": 868
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "sih_internacoes_capitulo",
+   "titulo": "Internações SUS de residentes por capítulo da CID 10, ano de atendimento",
+   "sistema": "SIH, Sistema de Informações Hospitalares (morbidade hospitalar por local de residência)",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sih/cnv/nrsp.def",
+   "periodo": "2019 a 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "2019": {
+     "total_internacoes": 8081,
+     "por_capitulo": {
+      "I. Algumas doenças infecciosas e parasitárias": 288,
+      "II. Neoplasias (tumores)": 857,
+      "III. Doenças do sangue, órgãos hematopoéticos e transtornos imunitários": 79,
+      "IV. Doenças endócrinas, nutricionais e metabólicas": 130,
+      "V. Transtornos mentais e comportamentais": 251,
+      "VI. Doenças do sistema nervoso": 107,
+      "VII. Doenças do olho e anexos": 95,
+      "IX. Doenças do aparelho circulatório": 956,
+      "X. Doenças do aparelho respiratório": 767,
+      "XI. Doenças do aparelho digestivo": 980,
+      "XII. Doenças da pele e do tecido subcutâneo": 182,
+      "XIII. Doenças do sistema osteomuscular e do tecido conjuntivo": 128,
+      "XIV. Doenças do aparelho geniturinário": 879,
+      "XV. Gravidez, parto e puerpério": 1368,
+      "XVI. Algumas afecções originadas no período perinatal": 153,
+      "XVII. Malformações congênitas, deformidades e anomalias cromossômicas": 53,
+      "XVIII. Sintomas, sinais e achados anormais de exames clínicos e de laboratório": 52,
+      "XIX. Lesões, envenenamentos e algumas outras consequências de causas externas": 694,
+      "XXI. Contatos com serviços de saúde": 53,
+      "VIII. Doenças do ouvido e da apófise mastóide": 9
+     }
+    },
+    "2020": {
+     "total_internacoes": 6753,
+     "por_capitulo": {
+      "I. Algumas doenças infecciosas e parasitárias": 576,
+      "II. Neoplasias (tumores)": 686,
+      "III. Doenças do sangue, órgãos hematopoéticos e transtornos imunitários": 77,
+      "IV. Doenças endócrinas, nutricionais e metabólicas": 108,
+      "V. Transtornos mentais e comportamentais": 214,
+      "VI. Doenças do sistema nervoso": 62,
+      "VII. Doenças do olho e anexos": 59,
+      "VIII. Doenças do ouvido e da apófise mastóide": 5,
+      "IX. Doenças do aparelho circulatório": 780,
+      "X. Doenças do aparelho respiratório": 459,
+      "XI. Doenças do aparelho digestivo": 686,
+      "XII. Doenças da pele e do tecido subcutâneo": 105,
+      "XIII. Doenças do sistema osteomuscular e do tecido conjuntivo": 71,
+      "XIV. Doenças do aparelho geniturinário": 638,
+      "XV. Gravidez, parto e puerpério": 1262,
+      "XVI. Algumas afecções originadas no período perinatal": 123,
+      "XVII. Malformações congênitas, deformidades e anomalias cromossômicas": 23,
+      "XVIII. Sintomas, sinais e achados anormais de exames clínicos e de laboratório": 77,
+      "XIX. Lesões, envenenamentos e algumas outras consequências de causas externas": 705,
+      "XXI. Contatos com serviços de saúde": 37
+     }
+    },
+    "2021": {
+     "total_internacoes": 7624,
+     "por_capitulo": {
+      "I. Algumas doenças infecciosas e parasitárias": 1529,
+      "II. Neoplasias (tumores)": 609,
+      "III. Doenças do sangue, órgãos hematopoéticos e transtornos imunitários": 78,
+      "IV. Doenças endócrinas, nutricionais e metabólicas": 111,
+      "V. Transtornos mentais e comportamentais": 120,
+      "VI. Doenças do sistema nervoso": 74,
+      "VII. Doenças do olho e anexos": 130,
+      "VIII. Doenças do ouvido e da apófise mastóide": 7,
+      "IX. Doenças do aparelho circulatório": 819,
+      "X. Doenças do aparelho respiratório": 475,
+      "XI. Doenças do aparelho digestivo": 801,
+      "XII. Doenças da pele e do tecido subcutâneo": 107,
+      "XIII. Doenças do sistema osteomuscular e do tecido conjuntivo": 74,
+      "XIV. Doenças do aparelho geniturinário": 638,
+      "XV. Gravidez, parto e puerpério": 1207,
+      "XVI. Algumas afecções originadas no período perinatal": 110,
+      "XVII. Malformações congênitas, deformidades e anomalias cromossômicas": 61,
+      "XVIII. Sintomas, sinais e achados anormais de exames clínicos e de laboratório": 63,
+      "XIX. Lesões, envenenamentos e algumas outras consequências de causas externas": 584,
+      "XXI. Contatos com serviços de saúde": 27
+     }
+    },
+    "2022": {
+     "total_internacoes": 6932,
+     "por_capitulo": {
+      "I. Algumas doenças infecciosas e parasitárias": 444,
+      "II. Neoplasias (tumores)": 690,
+      "III. Doenças do sangue, órgãos hematopoéticos e transtornos imunitários": 86,
+      "IV. Doenças endócrinas, nutricionais e metabólicas": 155,
+      "V. Transtornos mentais e comportamentais": 32,
+      "VI. Doenças do sistema nervoso": 94,
+      "VII. Doenças do olho e anexos": 118,
+      "VIII. Doenças do ouvido e da apófise mastóide": 8,
+      "IX. Doenças do aparelho circulatório": 951,
+      "X. Doenças do aparelho respiratório": 701,
+      "XI. Doenças do aparelho digestivo": 894,
+      "XII. Doenças da pele e do tecido subcutâneo": 90,
+      "XIII. Doenças do sistema osteomuscular e do tecido conjuntivo": 89,
+      "XIV. Doenças do aparelho geniturinário": 659,
+      "XV. Gravidez, parto e puerpério": 1034,
+      "XVI. Algumas afecções originadas no período perinatal": 102,
+      "XVII. Malformações congênitas, deformidades e anomalias cromossômicas": 46,
+      "XVIII. Sintomas, sinais e achados anormais de exames clínicos e de laboratório": 99,
+      "XIX. Lesões, envenenamentos e algumas outras consequências de causas externas": 602,
+      "XXI. Contatos com serviços de saúde": 38
+     }
+    },
+    "2023": {
+     "total_internacoes": 7176,
+     "por_capitulo": {
+      "I. Algumas doenças infecciosas e parasitárias": 245,
+      "II. Neoplasias (tumores)": 797,
+      "III. Doenças do sangue, órgãos hematopoéticos e transtornos imunitários": 47,
+      "IV. Doenças endócrinas, nutricionais e metabólicas": 211,
+      "V. Transtornos mentais e comportamentais": 31,
+      "VI. Doenças do sistema nervoso": 80,
+      "VII. Doenças do olho e anexos": 130,
+      "VIII. Doenças do ouvido e da apófise mastóide": 6,
+      "IX. Doenças do aparelho circulatório": 1039,
+      "X. Doenças do aparelho respiratório": 623,
+      "XI. Doenças do aparelho digestivo": 954,
+      "XII. Doenças da pele e do tecido subcutâneo": 127,
+      "XIII. Doenças do sistema osteomuscular e do tecido conjuntivo": 88,
+      "XIV. Doenças do aparelho geniturinário": 935,
+      "XV. Gravidez, parto e puerpério": 966,
+      "XVI. Algumas afecções originadas no período perinatal": 22,
+      "XVII. Malformações congênitas, deformidades e anomalias cromossômicas": 28,
+      "XVIII. Sintomas, sinais e achados anormais de exames clínicos e de laboratório": 201,
+      "XIX. Lesões, envenenamentos e algumas outras consequências de causas externas": 559,
+      "XXI. Contatos com serviços de saúde": 87
+     }
+    }
+   },
+   "limitacao": "O SIH cobre internações financiadas pelo SUS, não internações privadas. Os arquivos do TabNet são mensais por mês de processamento; a série foi montada somando os processamentos de janeiro de 2019 a março de 2024 e agrupando pelo ano de atendimento retornado em cada resposta, o que captura atendimentos de dezembro processados no início do ano seguinte. Atendimentos de 2023 processados depois de março de 2024, se existirem, estão fora. No SIH o capítulo XX não é usado como diagnóstico de internação; causas externas aparecem pelo capítulo XIX. Os cabeçalhos de coluna do TabNet para capítulo vêm abreviados como Cap 01 a Cap 21 e foram expandidos para o numeral romano e o nome do capítulo da CID 10."
+  },
+  {
+   "id": "cnes_estabelecimentos_tipo",
+   "titulo": "Estabelecimentos de saúde cadastrados por tipo, competência dezembro",
+   "sistema": "CNES, Cadastro Nacional de Estabelecimentos de Saúde",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?cnes/cnv/estabsp.def",
+   "periodo": "dezembro de 2019, dezembro de 2023 e dezembro de 2024",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "2019": {
+     "POSTO DE SAUDE": 3,
+     "CENTRO DE SAUDE/UNIDADE BASICA": 13,
+     "POLICLINICA": 19,
+     "HOSPITAL GERAL": 4,
+     "PRONTO SOCORRO GERAL": 1,
+     "CONSULTORIO ISOLADO": 251,
+     "CLINICA/CENTRO DE ESPECIALIDADE": 18,
+     "UNIDADE DE APOIO DIAGNOSE E TERAPIA (SADT ISOLADO)": 17,
+     "UNIDADE MOVEL TERRESTRE": 2,
+     "UNIDADE MOVEL DE NIVEL PRE-HOSPITALAR NA AREA DE URGENCIA": 3,
+     "FARMACIA": 1,
+     "UNIDADE DE VIGILANCIA EM SAUDE": 1,
+     "HOSPITAL/DIA - ISOLADO": 2,
+     "CENTRAL DE GESTAO EM SAUDE": 1,
+     "CENTRO DE ATENCAO PSICOSSOCIAL": 1,
+     "CENTRAL DE REGULACAO MEDICA DAS URGENCIAS": 1,
+     "CENTRAL DE REGULACAO DO ACESSO": 1,
+     "POLO DE PREVENCAO DE DOENCAS E AGRAVOS E PROMOCAO DA SAUDE": 4,
+     "total": 343
+    },
+    "2023": {
+     "POSTO DE SAUDE": 4,
+     "CENTRO DE SAUDE/UNIDADE BASICA": 13,
+     "POLICLINICA": 19,
+     "HOSPITAL GERAL": 4,
+     "CONSULTORIO ISOLADO": 283,
+     "CLINICA/CENTRO DE ESPECIALIDADE": 24,
+     "UNIDADE DE APOIO DIAGNOSE E TERAPIA (SADT ISOLADO)": 21,
+     "UNIDADE MOVEL TERRESTRE": 2,
+     "UNIDADE MOVEL DE NIVEL PRE-HOSPITALAR NA AREA DE URGENCIA": 3,
+     "FARMACIA": 17,
+     "UNIDADE DE VIGILANCIA EM SAUDE": 1,
+     "HOSPITAL/DIA - ISOLADO": 2,
+     "CENTRAL DE GESTAO EM SAUDE": 1,
+     "CENTRO DE ATENCAO PSICOSSOCIAL": 2,
+     "PRONTO ATENDIMENTO": 1,
+     "CENTRAL DE REGULACAO MEDICA DAS URGENCIAS": 1,
+     "CENTRAL DE REGULACAO DO ACESSO": 1,
+     "POLO DE PREVENCAO DE DOENCAS E AGRAVOS E PROMOCAO DA SAUDE": 5,
+     "CENTRAL DE ABASTECIMENTO": 1,
+     "total": 405
+    },
+    "2024": {
+     "POSTO DE SAUDE": 4,
+     "CENTRO DE SAUDE/UNIDADE BASICA": 14,
+     "POLICLINICA": 21,
+     "HOSPITAL GERAL": 4,
+     "CONSULTORIO ISOLADO": 308,
+     "CLINICA/CENTRO DE ESPECIALIDADE": 20,
+     "UNIDADE DE APOIO DIAGNOSE E TERAPIA (SADT ISOLADO)": 22,
+     "UNIDADE MOVEL TERRESTRE": 2,
+     "UNIDADE MOVEL DE NIVEL PRE-HOSPITALAR NA AREA DE URGENCIA": 3,
+     "FARMACIA": 20,
+     "UNIDADE DE VIGILANCIA EM SAUDE": 1,
+     "HOSPITAL/DIA - ISOLADO": 2,
+     "CENTRAL DE GESTAO EM SAUDE": 1,
+     "CENTRO DE ATENCAO PSICOSSOCIAL": 2,
+     "PRONTO ATENDIMENTO": 1,
+     "CENTRAL DE REGULACAO MEDICA DAS URGENCIAS": 1,
+     "CENTRAL DE REGULACAO DO ACESSO": 1,
+     "POLO DE PREVENCAO DE DOENCAS E AGRAVOS E PROMOCAO DA SAUDE": 3,
+     "CENTRAL DE ABASTECIMENTO": 1,
+     "total": 431
+    }
+   },
+   "limitacao": "Cadastro de estabelecimentos ativos no CNES na competência consultada, públicos e privados, com ou sem vínculo SUS. Consultório isolado domina a contagem e não equivale a unidade da rede pública. Cadastro não prova funcionamento pleno nem horário."
+  },
+  {
+   "id": "cnes_leitos_internacao",
+   "titulo": "Leitos de internação por especialidade, quantidade existente e quantidade SUS, competência dezembro",
+   "sistema": "CNES",
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais",
+   "url": "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?cnes/cnv/leiintsp.def",
+   "periodo": "dezembro de 2019 e dezembro de 2023",
+   "extraido_em": "2026-12-29",
+   "unidade": "registros",
+   "dados": {
+    "2019": {
+     "Cirúrgicos": {
+      "existente": 55,
+      "sus": 30
+     },
+     "Clínicos": {
+      "existente": 134,
+      "sus": 94
+     },
+     "Obstétrico": {
+      "existente": 22,
+      "sus": 14
+     },
+     "Pediátrico": {
+      "existente": 13,
+      "sus": 6
+     },
+     "Outras Especialidades": {
+      "existente": 27,
+      "sus": 10
+     },
+     "Hospital/DIA": {
+      "existente": 14,
+      "sus": 2
+     },
+     "total": {
+      "existente": 265,
+      "sus": 156
+     }
+    },
+    "2023": {
+     "Cirúrgicos": {
+      "existente": 72,
+      "sus": 42
+     },
+     "Clínicos": {
+      "existente": 140,
+      "sus": 80
+     },
+     "Obstétrico": {
+      "existente": 39,
+      "sus": 28
+     },
+     "Pediátrico": {
+      "existente": 17,
+      "sus": 9
+     },
+     "Outras Especialidades": {
+      "existente": 1,
+      "sus": 0
+     },
+     "Hospital/DIA": {
+      "existente": 14,
+      "sus": 7
+     },
+     "total": {
+      "existente": 283,
+      "sus": 166
+     }
+    }
+   },
+   "limitacao": "Leitos de internação cadastrados, sem os leitos complementares (UTI e similares), que o CNES tabula em consulta separada não extraída aqui. A consulta da competência dezembro de 2024 retornou valores idênticos aos de dezembro de 2023 em todas as especialidades; por cautela a série publicada usa 2019 e 2023 e o retorno de 2024 fica registrado na nota de extração, sem ser tratado como medição independente."
+  },
+  {
+   "id": "sipni_cobertura_vacinal",
+   "titulo": "Cobertura vacinal e doses aplicadas",
+   "sistema": "SI PNI",
+   "fonte": "DATASUS, TabNet e OpenDataSUS (tentativas documentadas na nota de extração)",
+   "url": "https://opendatasus.saude.gov.br/",
+   "periodo": "não extraído",
+   "extraido_em": "2026-12-29",
+   "unidade": "não aplicável",
+   "dados": null,
+   "limitacao": "Série não publicada porque nenhuma rota respondeu com dados nesta extração: os arquivos .def do PNI no TabNet retornaram erro de arquivo não encontrado e a API CKAN do OpenDataSUS não respondeu a partir desta rede. Nenhum número de vacinação é afirmado neste arquivo."
+  }
+ ],
+ "blocos": [
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (SIM, Sistema de Informações sobre Mortalidade)",
+   "periodo": "2010 a 2024",
+   "limitacao": "Óbitos por residência, não por ocorrência. Dados de 2024 são os finais disponíveis na data de extração segundo a nota do próprio TabNet (dados finais até 2025, extraídos pelo DATASUS em 12/11/2026, conforme rodapé da consulta). Variação anual em município deste porte é sensível a pequenos números.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Óbitos de residentes por ano (SIM)",
+   "valor_destaque": "1.084 óbitos em 2024",
+   "comparacao": "Pico da série em 2021, com 1.292 óbitos; 854 em 2010 e 997 em 2023. A comparação completa com São Paulo e Brasil está no arquivo de dados.",
+   "serie": [
+    [
+     "2010",
+     "854"
+    ],
+    [
+     "2011",
+     "911"
+    ],
+    [
+     "2012",
+     "923"
+    ],
+    [
+     "2013",
+     "891"
+    ],
+    [
+     "2014",
+     "933"
+    ],
+    [
+     "2015",
+     "935"
+    ],
+    [
+     "2016",
+     "1.008"
+    ],
+    [
+     "2017",
+     "952"
+    ],
+    [
+     "2018",
+     "1.017"
+    ],
+    [
+     "2019",
+     "985"
+    ],
+    [
+     "2020",
+     "1.059"
+    ],
+    [
+     "2021",
+     "1.292"
+    ],
+    [
+     "2022",
+     "1.078"
+    ],
+    [
+     "2023",
+     "997"
+    ],
+    [
+     "2024",
+     "1.084"
+    ]
+   ],
+   "formula": "Contagem anual de óbitos de residentes (SIM, por residência) no TabNet DATASUS."
+  },
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (SIM)",
+   "periodo": "2019 a 2023",
+   "limitacao": "Capítulos sem linha na resposta do TabNet não tiveram registro exibido no período (VII, VIII, XIX, XXI e XXII para Guaratinguetá). A soma dos capítulos confere com o total anual da série sim_obitos_residencia_total em todos os anos de 2019 a 2023.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Óbitos por capítulo da CID 10, soma de 2019 a 2023 (SIM)",
+   "comparacao": "O capítulo circulatório lidera, seguido de neoplasias. O capítulo XVIII (sintomas e achados) alto indica parcela relevante de causas mal definidas, limitação registrada.",
+   "tabela_cabecalho": [
+    "Capítulo CID 10",
+    "Óbitos 2019 a 2023"
+   ],
+   "tabela_linhas": [
+    [
+     "IX.  Doenças do aparelho circulatório",
+     "1.266"
+    ],
+    [
+     "II.  Neoplasias (tumores)",
+     "853"
+    ],
+    [
+     "XVIII.Sint sinais e achad anorm ex clín e laborat",
+     "679"
+    ],
+    [
+     "I.   Algumas doenças infecciosas e parasitárias",
+     "565"
+    ],
+    [
+     "X.   Doenças do aparelho respiratório",
+     "555"
+    ],
+    [
+     "XIV. Doenças do aparelho geniturinário",
+     "349"
+    ],
+    [
+     "XX.  Causas externas de morbidade e mortalidade",
+     "312"
+    ],
+    [
+     "IV.  Doenças endócrinas nutricionais e metabólicas",
+     "279"
+    ],
+    [
+     "XI.  Doenças do aparelho digestivo",
+     "244"
+    ],
+    [
+     "VI.  Doenças do sistema nervoso",
+     "159"
+    ],
+    [
+     "XVI. Algumas afec originadas no período perinatal",
+     "48"
+    ],
+    [
+     "III. Doenças sangue órgãos hemat e transt imunitár",
+     "25"
+    ],
+    [
+     "XVII.Malf cong deformid e anomalias cromossômicas",
+     "24"
+    ],
+    [
+     "XII. Doenças da pele e do tecido subcutâneo",
+     "19"
+    ],
+    [
+     "V.   Transtornos mentais e comportamentais",
+     "18"
+    ],
+    [
+     "XIII.Doenças sist osteomuscular e tec conjuntivo",
+     "9"
+    ],
+    [
+     "XV.  Gravidez parto e puerpério",
+     "7"
+    ]
+   ],
+   "formula": "Soma dos óbitos de residentes por capítulo da CID 10 entre 2019 e 2023."
+  },
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (SIM e SINASC)",
+   "periodo": "2019 a 2023",
+   "limitacao": "TMI calculada como óbitos de menores de 1 ano do SIM divididos pelos nascidos vivos de mães residentes do SINASC, por mil. Numerador e denominador vêm de sistemas diferentes, prática padrão do indicador. Contagens municipais pequenas geram oscilação forte da taxa.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Mortalidade infantil (SIM e SINASC)",
+   "valor_destaque": "Guaratinguetá 11.33 por mil em 2023; São Paulo 11.36 por mil",
+   "serie": [
+    [
+     "2019",
+     "12.13"
+    ],
+    [
+     "2020",
+     "12.85"
+    ],
+    [
+     "2021",
+     "13.77"
+    ],
+    [
+     "2022",
+     "9.13"
+    ],
+    [
+     "2023",
+     "11.33"
+    ]
+   ],
+   "formula": "Óbitos de menores de 1 ano (SIM) divididos pelos nascidos vivos de mães residentes (SINASC), por mil."
+  },
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (SINASC, Sistema de Informações sobre Nascidos Vivos)",
+   "periodo": "2010 a 2024",
+   "limitacao": "Recorte por residência da mãe, não por local do parto.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Nascidos vivos, baixo peso e pré-natal (SINASC)",
+   "valor_destaque": "1.279 nascidos vivos em 2024",
+   "comparacao": "Eram 1.567 em 2019. Baixo peso ao nascer em 2023: 10.35% em Guaratinguetá. Pré-natal com 7 ou mais consultas em 2023: 72.28% no município contra 82.72% no estado.",
+   "serie": [
+    [
+     "2010",
+     "1.459"
+    ],
+    [
+     "2011",
+     "1.432"
+    ],
+    [
+     "2012",
+     "1.428"
+    ],
+    [
+     "2013",
+     "1.410"
+    ],
+    [
+     "2014",
+     "1.530"
+    ],
+    [
+     "2015",
+     "1.461"
+    ],
+    [
+     "2016",
+     "1.386"
+    ],
+    [
+     "2017",
+     "1.523"
+    ],
+    [
+     "2018",
+     "1.481"
+    ],
+    [
+     "2019",
+     "1.567"
+    ],
+    [
+     "2020",
+     "1.479"
+    ],
+    [
+     "2021",
+     "1.380"
+    ],
+    [
+     "2022",
+     "1.315"
+    ],
+    [
+     "2023",
+     "1.324"
+    ],
+    [
+     "2024",
+     "1.279"
+    ]
+   ],
+   "formula": "Contagem anual de nascidos vivos de mães residentes (SINASC); percentuais sobre o total do ano."
+  },
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (SIH, Sistema de Informações Hospitalares (morbidade hospitalar por local de residência))",
+   "periodo": "2019 a 2023",
+   "limitacao": "O SIH cobre internações financiadas pelo SUS, não internações privadas. Os arquivos do TabNet são mensais por mês de processamento; a série foi montada somando os processamentos de janeiro de 2019 a março de 2024 e agrupando pelo ano de atendimento retornado em cada resposta, o que captura atendimentos de dezembro processados no início do ano seguinte. Atendimentos de 2023 processados depois de março de 2024, se existirem, estão fora. No SIH o capítulo XX não é usado como diagnóstico de internação; causas externas aparecem pelo capítulo XIX. Os cabeçalhos de coluna do TabNet para capítulo vêm abreviados como Cap 01 a Cap 21 e foram expandidos para o numeral romano e o nome do capítulo da CID 10.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Internações SUS de residentes por ano (SIH)",
+   "serie": [
+    [
+     "2019",
+     "8.081"
+    ],
+    [
+     "2020",
+     "6.753"
+    ],
+    [
+     "2021",
+     "7.624"
+    ],
+    [
+     "2022",
+     "6.932"
+    ],
+    [
+     "2023",
+     "7.176"
+    ]
+   ],
+   "comparacao": "Internações financiadas pelo SUS de residentes, por ano de atendimento. O recorte por capítulo está no arquivo de dados.",
+   "formula": "Soma das AIH de residentes por ano de atendimento, montada dos processamentos mensais do TabNet."
+  },
+  {
+   "fonte": "DATASUS, TabNet (tabcgi), consulta programática aos arquivos .def oficiais (CNES, Cadastro Nacional de Estabelecimentos de Saúde)",
+   "periodo": "dezembro de 2019, dezembro de 2023 e dezembro de 2024",
+   "limitacao": "Cadastro de estabelecimentos ativos no CNES na competência consultada, públicos e privados, com ou sem vínculo SUS. Consultório isolado domina a contagem e não equivale a unidade da rede pública. Cadastro não prova funcionamento pleno nem horário.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Estabelecimentos e leitos (CNES)",
+   "valor_destaque": "862 estabelecimentos cadastrados em dez/2024",
+   "comparacao": "Eram 686 em dez/2019. Leitos de internação em dez/2023: 283 existentes, 166 SUS. Consultório isolado domina a contagem de estabelecimentos e não equivale a unidade de rede pública.",
+   "formula": "Contagem de estabelecimentos ativos no CNES na competência dezembro de cada ano."
+  },
+  {
+   "fonte": "DATASUS, TabNet e OpenDataSUS (tentativas documentadas na nota de extração) (SI PNI)",
+   "periodo": "não extraído",
+   "limitacao": "Série não publicada porque nenhuma rota respondeu com dados nesta extração: os arquivos .def do PNI no TabNet retornaram erro de arquivo não encontrado e a API CKAN do OpenDataSUS não respondeu a partir desta rede. Nenhum número de vacinação é afirmado neste arquivo.",
+   "confianca": "alta para os agregados municipais extraídos e conferidos por soma",
+   "titulo": "Cobertura vacinal (SI-PNI): lacuna declarada",
+   "texto": "Série não publicada nesta versão: as rotas do SI-PNI consultadas não responderam com dados (arquivos de definição não encontrados no TabNet e API do OpenDataSUS sem resposta desta rede). Nenhum número de cobertura é afirmado. A rota de fechamento está na nota de extração.",
+   "formula": "Não aplicável enquanto a série não for extraída."
+  }
+ ],
+ "sintese": {
+  "titulo": "Saúde em números (DATASUS)",
+  "valor": "1.084 óbitos de residentes em 2024 (SIM)",
+  "comparacao": "Nascidos vivos de 1.567 (2019) para 1.279 (2024). Pré-natal de 7 ou mais consultas em 72,28% dos nascidos de 2023, contra 82,72% no estado. Cobertura vacinal segue lacuna declarada, sem número.",
+  "fonte": "DATASUS via TabNet (SIM, SINASC, SIH, CNES)",
+  "periodo": "2010 a 2024 conforme o sistema",
+  "confianca": "alta para agregados extraídos e conferidos por soma",
+  "limitacao": "FTP do DATASUS e OpenDataSUS não responderam desta rede; a rota que funcionou foi o TabNet. Vacinação não extraída e COVID sem total reconciliado, como registrado."
+ }
+}

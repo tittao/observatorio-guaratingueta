@@ -1,0 +1,1154 @@
+{
+ "@context": "https://www.w3.org/ns/dcat",
+ "@type": "dcat:Catalog",
+ "dct:title": "Catálogo de dados do Observatório de Guaratinguetá",
+ "dct:description": "Conjuntos de dados públicos da plataforma, em perfil DCAT-BR simplificado: título, descrição, formato, licença, fonte e recorte territorial declarado por conjunto.",
+ "dct:license": "https://opensource.org/licenses/MIT (código); licenças dos dados por conjunto em DATA_LICENSE.md",
+ "dct:modified": "2026-12-29",
+ "dcat:dataset": [
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "llms.txt",
+   "dct:description": "Índice curto para IAs (llms.txt): portas de entrada e arquivos principais.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/llms.txt",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "manual-ia.md",
+   "dct:description": "Manual único para IAs: como consultar os dados e citar as fontes.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/manual-ia.md",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/app.geojson",
+   "dct:description": "Áreas de Preservação Permanente (FBDS).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/app.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/bombas-drenagem.geojson",
+   "dct:description": "Pontos de bombeamento de drenagem (coordenadas do autor, 28/12/2026).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/bombas-drenagem.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/catalogo-camadas.json",
+   "dct:description": "Catálogo das camadas de mapa com fonte e ano de cada uma.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/catalogo-camadas.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/estacoes-snirh.geojson",
+   "dct:description": "Estações de monitoramento SNIRH/ANA no entorno.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/estacoes-snirh.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/fcu-eufrasio-fernandes.geojson",
+   "dct:description": "Favela/comunidade urbana Eufrásio Fernandes (IBGE FCU).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/fcu-eufrasio-fernandes.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/limite.geojson",
+   "dct:description": "Limite municipal de Guaratinguetá.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/limite.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/mottas-mancha-c1.geojson",
+   "dct:description": "Mancha hipotética de profundidade dos Mottas, cenário C1 do PAE 2022 (planejamento, não previsão).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/mottas-mancha-c1.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/nascentes.geojson",
+   "dct:description": "Nascentes mapeadas (FBDS).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/nascentes.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/ottobacias-nivel5.geojson",
+   "dct:description": "Ottobacias nível 5 (ANA).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/ottobacias-nivel5.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/ottobacias-nivel6.geojson",
+   "dct:description": "Ottobacias nível 6 (ANA).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/ottobacias-nivel6.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/plano-diretor-zonas.geojson",
+   "dct:description": "Plano Diretor Anexos I/VI: macrozonas e zonas geográficas vetorizadas das pranchas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/plano-diretor-zonas.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/pontos-cetesb.geojson",
+   "dct:description": "Pontos de monitoramento CETESB (água e ar).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/pontos-cetesb.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/potencial-restauracao-acevp.geojson",
+   "dct:description": "Áreas com potencial de restauração (ACEVP).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/potencial-restauracao-acevp.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/remanescentes-inventario-2020.geojson",
+   "dct:description": "Remanescentes de vegetação do Inventário Florestal 2020.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/remanescentes-inventario-2020.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/restauracao-prioritaria-sma2018.geojson",
+   "dct:description": "Áreas prioritárias de restauração (SMA 2018).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/restauracao-prioritaria-sma2018.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/rios-duplos.geojson",
+   "dct:description": "Cursos d’água em margem dupla (rios largos).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/rios-duplos.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/rios-simples.geojson",
+   "dct:description": "Cursos d’água simplificados para a web.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/rios-simples.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/risco-ig-escorregamento.geojson",
+   "dct:description": "Áreas de risco de escorregamento (Instituto Geológico).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/risco-ig-escorregamento.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/risco-ig-inundacao.geojson",
+   "dct:description": "Áreas de risco de inundação (Instituto Geológico).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/risco-ig-inundacao.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/setores-2022.geojson",
+   "dct:description": "Malha definitiva dos 251 setores censitários de 2022 com atributos por setor: bairro do IBGE, população, participação negra e branca, renda mediana do responsável, frações de risco e de mancha, distância ao rio e altitude.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/setores-2022.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/setores.geojson",
+   "dct:description": "Setores censitários 2022 com população e vulnerabilidade.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/setores.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/suscetibilidade-enxurradas.geojson",
+   "dct:description": "Suscetibilidade a enxurradas (IPT/CPRM 2015).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/suscetibilidade-enxurradas.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/suscetibilidade-inundacao.geojson",
+   "dct:description": "Suscetibilidade a inundação (IPT/CPRM 2015).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/suscetibilidade-inundacao.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/suscetibilidade-movimento.geojson",
+   "dct:description": "Suscetibilidade a movimento de massa (IPT/CPRM 2015).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/suscetibilidade-movimento.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/geografia/unidades-conservacao.geojson",
+   "dct:description": "Unidades de Conservação e APAs que abrangem o município.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/unidades-conservacao.geojson",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/README.md",
+   "dct:description": "Como o histórico canônico é organizado e mantido pelos coletores.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/README.md",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/bcb.json",
+   "dct:description": "BCB/SGS: IPCA mensal (deflator) e meta Selic, com IPCA acumulado em 12 meses.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/bcb.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/cemaden.json",
+   "dct:description": "Histórico canônico CEMADEN: diário por estação, acumulados correntes e alertas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/cemaden.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/cetesb-ar.json",
+   "dct:description": "Boletins de qualidade do ar CETESB guardados.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/cetesb-ar.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/chuva-ana.json",
+   "dct:description": "Histórico canônico da chuva diária ANA 58204000, com leituras por dia.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/chuva-ana.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/era5.json",
+   "dct:description": "Histórico canônico ERA5 diário (reanálise/modelo, rotulado).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/era5.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/inmet-avisos.json",
+   "dct:description": "Histórico canônico dos avisos INMET que abrangem Guaratinguetá.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/inmet-avisos.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/inpe-focos.json",
+   "dct:description": "Focos de calor INPE/BDQueimadas no município.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/inpe-focos.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/oni.json",
+   "dct:description": "Índice ONI (El Niño/La Niña) da NOAA/CPC desde 1950.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/oni.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/previsoes.json",
+   "dct:description": "Previsões guardadas (CPTEC, INMET, Open-Meteo) para conferência previsão × medido.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/previsoes.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/referencias.json",
+   "dct:description": "Referências capturadas: Defesa Civil SMS, Atlas, MapBiomas, IPVS, FBDS e IBGE população/PIB.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/referencias.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/reservatorios-ons.json",
+   "dct:description": "Histórico canônico diário dos 4 reservatórios ONS.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/reservatorios-ons.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/rios-ana.json",
+   "dct:description": "Histórico canônico de nível/vazão do Paraíba e do Piagui (ANA).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/rios-ana.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/saeg-qualidade.json",
+   "dct:description": "Qualidade da água distribuída SAEG, mês a mês por sistema.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/saeg-qualidade.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/sibh.json",
+   "dct:description": "Histórico canônico SIBH/SP Águas: Mottas, Rio Comprido e pluviômetro (valor bruto).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/sibh.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historico/siconfi.json",
+   "dct:description": "Siconfi/Tesouro enxuto: só as contas do pipeline de finanças (RREO, RGF, DCA; id_ente 3518404).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/siconfi.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/meteorologia/avisos-inmet.json",
+   "dct:description": "Avisos INMET vigentes e futuros conhecidos (o navegador filtra por data).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/avisos-inmet.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/meteorologia/guaratingueta-hoje.json",
+   "dct:description": "Previsão Open-Meteo mais recente (modelo, CC BY 4.0).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/guaratingueta-hoje.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/meteorologia/historico-recente.json",
+   "dct:description": "Dias recentes da previsão Open-Meteo (chuva e temperatura).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/historico-recente.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/meteorologia/status-atualizacao.json",
+   "dct:description": "Carimbo da última atualização meteorológica.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/status-atualizacao.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/alertas.json",
+   "dct:description": "Avisos INMET (vigentes, futuros e histórico), SMS Defesa Civil, CEMADEN e Atlas de Desastres.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/alertas.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/areia.json",
+   "dct:description": "Extração de areia Roseira–Guaratinguetá: cavas, licenciamento CETESB/ANM e efeitos na calha.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/areia.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/barragens.json",
+   "dct:description": "Inventário SNISB/ANA das barragens de Guaratinguetá (sem nome de pessoa física).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/barragens.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/canonico.json",
+   "dct:description": "Registro canônico de valores da plataforma (v1.16): cada valor oficial com id, fonte, recorte, período e regra de precedência. População residente e composição por cor ou raça são as do Censo 2022; estimativa do IBGE entra rotulada como estimativa. Gerado por scripts/gerar_canonico.py.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/canonico.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/catalogo-dcat.jsonld",
+   "dct:description": "Catálogo de conjuntos de dados em perfil DCAT-BR simplificado (JSON-LD), gerado do índice de dados por scripts/gerar_canonico.py.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/catalogo-dcat.jsonld",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/catalogo.json",
+   "dct:description": "Inventário das séries do histórico canônico e contagem de registros.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/catalogo.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/cemaden.json",
+   "dct:description": "Pluviômetros CEMADEN por bairro: série diária e acumulados correntes 1–96 h.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/cemaden.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/censo-setores.json",
+   "dct:description": "Censo 2022 por setor censitário processado: cor ou raça, renda do responsável, água, esgoto e alfabetização por setor, cruzamentos com risco IG, mancha dos Mottas, altitude e distância ao rio, e o resultado completo do teste de racismo ambiental da v1.15.1.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/censo-setores.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/chuva.json",
+   "dct:description": "Chuva diária ANA 58204000 desde 2018: totais, normais, extremos, dias parciais marcados.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/chuva.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/clima.json",
+   "dct:description": "ERA5 (modelo), ONI/El Niño, qualidade do ar CETESB, focos INPE e previsões guardadas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/clima.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/educacao-series.json",
+   "dct:description": "Séries reais de educação extraídas do INEP (Censo Escolar por escola e IDEB) para Guaratinguetá, com comparação e limitação por bloco.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/educacao-series.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/educacao.json",
+   "dct:description": "Educação: escolas municipais, Censo Escolar 2026 para FUNDEB, IDEB confirmado até 2023, indicadores e lacunas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/educacao.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/estudos-cruzamentos.json",
+   "dct:description": "Cruzamento dos 47 estudos acadêmicos com dado atual: número do estudo × ferramenta hoje, leitura, decisão e links.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/estudos-cruzamentos.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/financas.json",
+   "dct:description": "Finanças e índices gerados do histórico: Siconfi (receita, despesa, pessoal, dívida), BCB IPCA/Selic e IBGE população/PIB.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/financas.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/fontes-novas.json",
+   "dct:description": "Fontes novas da v1.15: Hub SP Águas, ANA SAR, SIGA CEIVAP, SNISB, ANEEL SIGA, SGB/IPT, AdaptaBrasil, Sisagua, CEMADEN além do pluviômetro, API HidroWeb, ONS aberto, S2iD e CETESB, com estado de integração, licença, limitação e a divergência SINISA resolvida.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/fontes-novas.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/fontes-registro.json",
+   "dct:description": "Registro das fontes com data da última atualização de cada uma.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/fontes-registro.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/fontes.json",
+   "dct:description": "Fontes capturadas (retratos datados): UCs, qualidade da água, SAEG, risco IG, restauração.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/fontes.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/frescor.json",
+   "dct:description": "Frescor por fonte (v1.16): última coleta bem sucedida, cadência declarada e estado de cada coletor, gerado de data/status.json. Fonte atrasada aparece como atrasada.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/frescor.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/historia-vale.json",
+   "dct:description": "História do SVP/DAEE, pôlderes e retificação do Paraíba, linha do tempo 1892–2026.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/historia-vale.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/indicadores.json",
+   "dct:description": "Indicadores municipais: educação, saúde, assistência, segurança, infraestrutura e estudos.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/indicadores.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/indice-dados.json",
+   "dct:description": "Este índice (tamanho/data são os da geração anterior).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/indice-dados.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/inpe.json",
+   "dct:description": "INPE: PRODES/DETER, BDQueimadas, SISAM, Brazil Data Cube e CPTEC sazonal.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/inpe.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/internet.json",
+   "dct:description": "Cobertura de internet e telefonia móvel ANATEL por tecnologia.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/internet.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/jardim-rony.json",
+   "dct:description": "Pôlder urbano do Jardim Rony: decreto de 1973, convênio DAEE, bombas e indicadores.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/jardim-rony.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/matriz-cruzamentos.json",
+   "dct:description": "Matriz pública de cruzamentos entre bases (v1.16): cada cruzamento classificado como calculado e exibido, calculado sem exibição por decisão registrada, ou impossível hoje com lacuna e rota.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/matriz-cruzamentos.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/mobilidade.json",
+   "dct:description": "Frota SENATRAN e preços/vendas de combustível ANP, com cruzamentos.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/mobilidade.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/motor-indicadores.json",
+   "dct:description": "Motor de indicadores (v1.16): indicadores síntese de todos os temas, calculados a partir das bases e do registro canônico, consumidos por Dashboard, Indicadores, Relatórios e pelo Worker da IA. Gerado por scripts/gerar_canonico.py.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/motor-indicadores.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/mottas.json",
+   "dct:description": "Barragem dos Mottas: Plano de Segurança da Barragem, estrutura, inspeção e ruptura.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/mottas.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/nascentes.json",
+   "dct:description": "Parque das Nascentes como fonte técnica: registro 2015, área, atores, alegação separada e lacunas (sem catalogação pública).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/nascentes.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/piagui.json",
+   "dct:description": "Barragem Piagui, pôlder irrigado e produção municipal de arroz (PAM/IBGE, CATI).",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/piagui.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/plano-diretor.json",
+   "dct:description": "Plano Diretor LC 56/2022: macrozonas, zonas, diretrizes e prazos do art. 289.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/plano-diretor.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/planos.json",
+   "dct:description": "Planos municipais (PMMA, macrodrenagem, abastecimento, PLANCON) com documento e página.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/planos.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/racismo.json",
+   "dct:description": "Racismo estrutural: censos 1872/2010/2022 com categoria de época, mecanismos documentados, linha do tempo, estudos locais e desenho do teste de racismo ambiental com veredito.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/racismo.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/reservatorios.json",
+   "dct:description": "Reservatórios ONS da bacia (Paraibuna, Santa Branca, Jaguari, Funil) e correlação de defasagem.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/reservatorios.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/rios.json",
+   "dct:description": "Paraíba, Piagui, Mottas e Rio Comprido: nível, vazão, percentis e qualidade da série.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/rios.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/saneamento.json",
+   "dct:description": "SINISA: água, esgoto, coleta, tratamento, perdas e resíduos, com divergências SAEG.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/saneamento.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/saude-series.json",
+   "dct:description": "Séries reais de saúde extraídas do DATASUS (SIM, SINASC, SIH, vacinação, CNES) para Guaratinguetá, com comparação e limitação por bloco.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/saude-series.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/saude.json",
+   "dct:description": "Saúde: rede municipal, CNES, DATASUS (SIM, SINASC, SINAN, SIH, SIA, vacinação) e COVID com recortes datados, indicadores e lacunas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/saude.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/status.json",
+   "dct:description": "Estado dos coletores: última coleta OK/erro por fonte e log das rodadas.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/status.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/territorio.json",
+   "dct:description": "MapBiomas 1985–2025, contexto municipal IBGE, IPVS 2022 e FBDS.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/territorio.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/validacao.json",
+   "dct:description": "Validação metodológica: QC pluviométrico, hindcast do semáforo (POD/FAR/CSI), ERA5/Open-Meteo × ANA e correlação montante pré-branqueada.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/validacao.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  }
+ ]
+}

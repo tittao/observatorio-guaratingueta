@@ -1,6 +1,6 @@
 # Histórico de versões e decisões
 
-Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.15.1 Beta, 29/12/2026**.
+Autor: Cristoferson Vila Nova Fontes. Licença MIT. Versão documentada: **v1.16 Beta, 29/12/2026**.
 
 - **v0.1 (23/12/2026)** — primeira publicação; reprovada pelo autor (base
   cartográfica com chave, camada com erro, relatórios fracos, dashboard com
@@ -134,3 +134,19 @@ separado de dado oficial; lacuna declarada com rota, nunca inventada.
 ## v1.15.1 Beta, 29/12/2026
 
 Censo 2022 por setor processado e teste de racismo ambiental executado, com veredito inconclusivo fundamentado em números. Páginas Racismo, Território, Saúde, Educação, Metodologia (fontes novas), Estudos (cruzamentos do jongo atualizados) e Relatórios (teste e censos) atualizadas. MUNIC 2024 catalogada, SINISA 2024 conferido completo, PNAD Contínua como contexto sem representatividade municipal. Detalhe em data/censo-setores.json e no relatório de processamento.
+
+- **v1.16 Beta (29/12/2026)** — reforma estrutural aprovada pelo autor a
+  partir do plano de reforma do mesmo dia. Fundação de dados: registro
+  canônico (data/canonico.json) e motor de indicadores
+  (data/motor-indicadores.json) gerados por scripts/gerar_canonico.py,
+  consumidos por páginas, Dashboard, relatórios e Worker, com regra de
+  precedência do Censo 2022 sobre estimativas; catálogo em perfil
+  DCAT-BR; frescor por fonte; matriz pública de cruzamentos. Dashboard
+  como vitrine integral em três densidades. Padrão visual novo com
+  símbolo % e barras de comparação. Fusões: Rio Paraíba vivo em Rios,
+  Conecte sua IA em Metodologia, simulação como modo de análise de
+  Mapas e incorporada às páginas temáticas (Mottas com perfil
+  censitário da mancha C1). Meu bairro aposentado, com o explorador
+  por bairro em Território. Menus reorganizados com critério
+  declarado. Saúde e Educação com séries reais de DATASUS e INEP.
+  Worker com registro canônico e bateria de perguntas de ouro.

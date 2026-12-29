@@ -1,0 +1,135 @@
+{
+ "meta": {
+  "gerado_em": "2026-12-29T12:54:39-03:00",
+  "fonte": "data/status.json (coletores autônomos)",
+  "regra": "Cada fonte tem carimbo próprio. Fonte atrasada aparece como atrasada; nenhum carimbo único de plataforma esconde fonte parada."
+ },
+ "fontes": [
+  {
+   "fonte": "ana",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:12-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:12-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "ANA janela 14d: chuva 14 dias, Paraíba 14, Piagui 13"
+  },
+  {
+   "fonte": "cemaden",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:41-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:41-03:00",
+   "cadencia_declarada": "horário",
+   "falhas_seguidas": 0,
+   "detalhe": "1 alertas no Brasil, 0 em Guaratinguetá; 3 pluviômetros"
+  },
+  {
+   "fonte": "cemaden_diario",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:33-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:33-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "diário derivado de acc1h; 0 dias-estação com cobertura <20h não gravados"
+  },
+  {
+   "fonte": "cetesb_ar",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:24-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:24-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "CETESB boletim 2026-12-22 18:00 já guardado"
+  },
+  {
+   "fonte": "cptec",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:21-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:21-03:00",
+   "cadencia_declarada": "horário",
+   "falhas_seguidas": 0,
+   "detalhe": "CPTEC 4 dias de previsão"
+  },
+  {
+   "fonte": "era5",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:30-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:30-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "ERA5 janela 2026-12-08..2026-12-22 (fonte defasa alguns dias)"
+  },
+  {
+   "fonte": "inmet_avisos",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:38-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:38-03:00",
+   "cadencia_declarada": "horário",
+   "falhas_seguidas": 0,
+   "detalhe": "14 avisos ativos no Brasil, 4 abrangem Guaratinguetá"
+  },
+  {
+   "fonte": "inpe_focos",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:29-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:29-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "INPE focos hoje+ontem (18887 linhas Brasil)"
+  },
+  {
+   "fonte": "oni",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:31-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:31-03:00",
+   "cadencia_declarada": "mensal",
+   "falhas_seguidas": 0,
+   "detalhe": "ONI 922 temporadas, última ['SON', 2026, 2.73, 'El Niño']"
+  },
+  {
+   "fonte": "ons",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:20-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:20-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "ONS diário 2026: FUNIL 356d, JAGUARI 356d, PARAIBUNA 356d, SANTA BRANCA 356d"
+  },
+  {
+   "fonte": "openmeteo",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:41-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:41-03:00",
+   "cadencia_declarada": "horário",
+   "falhas_seguidas": 0,
+   "detalhe": "previsão 7 dias + snapshot meteorologia"
+  },
+  {
+   "fonte": "previsao_inmet",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:23-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:23-03:00",
+   "cadencia_declarada": "horário",
+   "falhas_seguidas": 0,
+   "detalhe": "previsão INMET 6 períodos"
+  },
+  {
+   "fonte": "saeg",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:33-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:33-03:00",
+   "cadencia_declarada": "mensal",
+   "falhas_seguidas": 0,
+   "detalhe": "SAEG sem mês novo na página"
+  },
+  {
+   "fonte": "sibh",
+   "estado": "ok",
+   "ultima_coleta_ok": "2026-12-23T22:51:15-03:00",
+   "ultima_tentativa": "2026-12-23T22:51:15-03:00",
+   "cadencia_declarada": "diário",
+   "falhas_seguidas": 0,
+   "detalhe": "SIBH Mottas/Rio Comprido/pluviômetro, janela 15d"
+  }
+ ]
+}
