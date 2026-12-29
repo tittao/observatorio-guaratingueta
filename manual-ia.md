@@ -1,7 +1,7 @@
 # Manual de conexão e interpretação de dados — para agentes de IA e pessoas
 
 **Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá**
-Versão do manual: 1.15 Beta, 29/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
+Versão do manual: 1.20 Beta, 29/12/2026. Autor da ferramenta: Cristoferson Vila Nova Fontes. Licença MIT.
 Site: https://tittao.github.io/observatorio-guaratingueta/
 
 Este manual é a referência única para qualquer agente de IA (ou pessoa) que queira
@@ -29,7 +29,7 @@ própria, exceto contas derivadas, sempre rotuladas como conta da ferramenta.
 - Índice legível por máquina: `data/indice-dados.json`.
 - Snapshots das telas: `data/*.json` (chuva, rios, clima, cemaden, alertas,
   reservatorios, territorio, planos, fontes, indicadores, financas,
-  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html), estudos-cruzamentos (página estudos.html, 47 estudos), saude, educacao, racismo (página racismo.html) e fontes-novas,
+  catalogo, fontes-registro, status, indice-dados, piagui, jardim-rony, historia-vale, areia (página extracao-areia.html), estudos-cruzamentos (página estudos.html; desde a v1.20 a vitrine exibe 7 estudos com dado comparado e a bibliografia técnica guarda o catálogo de 47), saude, educacao, racismo (página racismo.html) e fontes-novas,
   barragens, saneamento, plano-diretor, mobilidade, internet, inpe, mottas).
 - Finanças municipais: `data/financas.json` (Siconfi RREO/RGF/DCA, BCB
   IPCA/Selic, IBGE população/PIB; fonte, período, cobertura e limitações
@@ -90,8 +90,10 @@ os arquivos JSON são a via oficial e são atualizados pelos coletores.
     natureza. Contagem OSM é piso, não cadastro oficial.
 13. **Simulação é triagem**, não previsão de inundação: proximidade de setor
     censitário ao curso d'água, sem modelo hidráulico.
-14. **Bairros oficiais não estão na base.** "Meu bairro" usa setor censitário
-    e pontos conhecidos. Não atribua dado de setor a bairro sem declarar.
+14. **Bairros oficiais não estão na base.** A consulta territorial usa
+    setor censitário (malha definitiva de 251 setores) e os bairros do
+    IBGE, na página Território; a antiga página Meu bairro foi aposentada
+    na v1.16. Não atribua dado de setor a bairro sem declarar.
 15. **Idade do dado importa.** Confira `data/fontes-registro.json` e
     `data/status.json`: fonte atrasada continua visível, mas é o último dado
     bom, não o de hoje. Declare a data do dado que você usar.
@@ -176,3 +178,5 @@ Levantamento de 29/12/2026 incorporado na versão 1.15 Beta: Hub de Segurança H
 Atualização v1.15.1: a base data/censo-setores.json traz o Censo 2022 por setor (251 setores) com cor ou raça, renda, água, esgoto e alfabetização, e o resultado do teste de racismo ambiental executado: veredito inconclusivo com desproporção bruta medida. Ao responder sobre raça, risco e saneamento no município, use essa base e declare o veredito e os limites dela.
 
 Atualização v1.16 (reforma): a plataforma ganhou fundação de dados. O registro canônico (data/canonico.json) é a fonte única de população, composição por cor ou raça e demais valores de referência, com regra de precedência declarada: Censo 2022 é contagem (118.044 moradores); estimativa do IBGE é estimativa rotulada e nunca substitui a contagem. O motor de indicadores (data/motor-indicadores.json) calcula os indicadores síntese que Dashboard, Indicadores, Relatórios e esta IA exibem. Frescor por fonte em data/frescor.json e catálogo em perfil DCAT-BR em data/catalogo-dcat.jsonld. Matriz pública de cruzamentos em data/matriz-cruzamentos.json. Páginas incorporadas: Rio Paraíba vivo virou seção de Rios; Conecte sua IA virou seção da Metodologia; a simulação de exposição virou modo de análise de Mapas e vive nas páginas temáticas; Meu bairro foi aposentado e seu exclusivo (explorador por bairro do Censo 2022) migrou para Território. Saúde e Educação exibem séries reais extraídas de DATASUS e INEP quando a extração consta de data/saude-series.json e data/educacao-series.json; sem série, a página declara a lacuna e nenhum card principal é exibido sem número.
+
+Atualização v1.20 (revisão do autor): a vitrine de estudos exibe só estudo com dado exibido e comparado com a base atual (7 de 47); os demais ficam na bibliografia técnica da página de Estudos, com citação e motivo, e não devem ser citados como dado da ferramenta. Valor ausente nunca é código técnico: onde a plataforma não tem o número, ela declara lacuna em linguagem comum, e a resposta deve fazer o mesmo. As tabelas de Metodologia e de Dados brutos são exibidas inteiras, sem contenção, por serem páginas técnicas. O prompt da seção Conecte sua IA, na Metodologia, passou a indicar o registro canônico, o motor de indicadores, a matriz de cruzamentos, o frescor por fonte e o catálogo DCAT-BR como fontes primárias de máquina.

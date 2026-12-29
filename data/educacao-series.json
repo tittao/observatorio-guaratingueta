@@ -6369,32 +6369,60 @@
    "serie": [
     [
      "2019",
-     "6.6"
+     "6,6"
     ],
     [
      "2021",
-     "6.4"
+     "6,4"
     ],
     [
      "2023",
-     "6.4"
+     "6,4"
     ]
    ],
    "fonte": "INEP, resultados do IDEB, tabela de municípios republicada pela Base dos Dados (basedosdados.org, conjunto br_inep_ideb), lida em 29/12/2026",
    "periodo": "2019 a 2023",
    "confianca": "alta (divulgação INEP republicada pela Base dos Dados)",
    "limitacao": "A tabela republicada pela Base dos Dados vai até a edição de 2023. Linhas sem IDEB divulgado foram omitidas. A rede estadual não tem IDEB de anos iniciais no município porque a etapa é atendida pela rede municipal.",
-   "formula": "IDEB oficial por rede e etapa, como divulgado pelo INEP."
+   "formula": "IDEB oficial por rede e etapa, como divulgado pelo INEP.",
+   "escala_max": 10
   },
   {
    "titulo": "IDEB 2025 e fluxo escolar",
-   "valor_destaque": "Anos finais do fundamental: Guaratinguetá None, SP None, Brasil 5.0; Anos iniciais do fundamental: Guaratinguetá None, SP None, Brasil 6.1; Ensino médio: Guaratinguetá None, SP None, Brasil 4.4",
+   "valor_destaque": "Guaratinguetá ficou acima do estado e do país nas três etapas em 2025",
    "comparacao": "Fluxo 2025 divulgado para 50 escolas e IDEB 2025 para 34 escolas do município.",
    "fonte": "INEP, IDEB 2025, resultados por escola republicados nas fichas do Escolas do Brasil; o valor de cada nível é o valor exibido de forma idêntica em todas as fichas com IDEB da etapa (20 fichas nos anos iniciais, 20 nos anos finais e 11 no ensino médio)",
    "periodo": "2025",
    "confianca": "média (republicação por escola; conferência na planilha oficial pendente)",
    "limitacao": "O IDEB 2025 foi conferido nesta republicação escola a escola, e não na planilha oficial de divulgação do INEP, cujo host de downloads recusou conexão neste ambiente. Os valores municipais, estaduais e nacionais abaixo são os impressos nas fichas como médias de comparação do IDEB 2025. A conferência direta na planilha oficial do INEP segue pendente e deve substituir esta leitura quando o acesso for restabelecido.",
-   "formula": "IDEB 2025 por etapa conforme republicação das fichas de escola; médias de comparação idênticas em todas as fichas de cada etapa."
+   "formula": "IDEB 2025 por etapa conforme republicação das fichas de escola; médias de comparação idênticas em todas as fichas de cada etapa.",
+   "tabela_cabecalho": [
+    "Etapa",
+    "Guaratinguetá",
+    "São Paulo",
+    "Brasil"
+   ],
+   "tabela_linhas": [
+    [
+     "Anos finais do fundamental",
+     "5,5",
+     "5,3",
+     "5,0"
+    ],
+    [
+     "Anos iniciais do fundamental",
+     "6,8",
+     "6,5",
+     "6,1"
+    ],
+    [
+     "Ensino médio",
+     "4,8",
+     "4,6",
+     "4,4"
+    ]
+   ],
+   "escala_max": 10
   },
   {
    "titulo": "Escola a escola (Censo Escolar 2025)",

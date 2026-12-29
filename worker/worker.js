@@ -1,6 +1,11 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.19 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.20 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.20: revisão do autor sobre a v1.19. A vitrine de estudos passou a
+ * exibir só estudo com dado exibido e comparado com a base atual (7 de
+ * 47); os demais ficam na bibliografia técnica da página de Estudos e
+ * não devem ser apresentados como dado da ferramenta. Valor ausente
+ * nunca é "None": é lacuna declarada. Contexto de dados inalterado.
  * v1.19: a página piagui.html se chama O rio Piagui e a Barragem Piagui
  * (rio e barragem primeiro; arroz como dado complementar no fim); a
  * página Hoje ganhou cartões do Piagui (ANA 58212150), do último aviso

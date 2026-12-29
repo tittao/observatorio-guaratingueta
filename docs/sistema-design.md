@@ -193,3 +193,27 @@ Regras que nascem com o adendo:
 - Página temática declara sua ordem editorial no subtítulo: o que
   vem primeiro é o assunto; o resto é complementar e diz que é
   complementar (caso do arroz no Piagui, v1.19).
+
+## 11. Adendo v1.20: regras da revisão do autor
+
+1. Nenhum gráfico ocupa a página inteira. Gráfico vive em altura
+   editorial contida, ao lado ou abaixo do texto que o explica.
+   Exceção aprovada pelo autor: o formato grande das barragens, que
+   fica como está.
+2. Barra de progresso pode seguir, sempre em tamanho contido.
+3. A mesma informação não aparece duas vezes no mesmo cartão nem na
+   mesma página em duas visualizações diferentes. Se o número já está
+   no mosaico, o bloco injetado com o mesmo número sai.
+4. Valor ausente nunca aparece como código técnico ("None",
+   "undefined", vazio de programação). Ausência vira lacuna escrita em
+   linguagem comum, com a rota de fechamento quando houver.
+5. Metodologia e Dados brutos (Fontes) são páginas técnicas: tabela
+   inteira, sem contenção e sem barra de rolagem interna.
+6. Blocos de série de Saúde e Educação vivem em grade de duas
+   colunas; bloco com tabela larga ocupa a linha, gráfico não.
+   Série com escala conhecida declara a escala (IDEB vai de 0 a 10).
+7. Estudo científico só entra na vitrine (página de Estudos, seções
+   temáticas e Indicadores) se o número dele é exibido e comparado
+   com a base atual. Os demais ficam na bibliografia técnica da
+   página de Estudos, com citação ABNT e motivo registrado no
+   catálogo (campo vitrine de data/indicadores.json).

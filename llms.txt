@@ -4,7 +4,7 @@
 > rios e barragens, alertas, território, mata e restauração, água e
 > saneamento, planos municipais, educação, saúde, infraestrutura e
 > indicadores sociais. Autor: Cristoferson Vila Nova Fontes. Licença MIT.
-> Versão 1.16 Beta, 29/12/2026.
+> Versão 1.20 Beta, 29/12/2026.
 
 ## Manual obrigatório antes de interpretar os dados
 
@@ -41,7 +41,7 @@ enxerga o que a página contém; os valores são carregados de `data/*.json`.
 - [Fontes novas](data/fontes-novas.json): levantamento de redes e bases públicas de 29/12/2026, com estado de integração, licença, limitação e a divergência do SINISA resolvida.
 - [Indicadores municipais](indicadores.html): educação, saúde, infraestrutura
   e cruzamentos com risco.
-- [Estudos acadêmicos](estudos.html): 47 estudos com achados, cruzamento estudo × dado atual, decisão e citação ABNT, busca/filtro por tema.
+- [Estudos acadêmicos](estudos.html): vitrine com 7 estudos que têm dado exibido e comparado com a base atual (número do estudo × número atual, decisão e citação ABNT, busca e filtro por tema); o catálogo completo de 47 estudos fica na bibliografia técnica da mesma página, com citação e o motivo de cada um não virar dado.
 - [Chuva](chuva.html), [Rios e Represas](rios.html),
   [Barragem dos Mottas](mottas.html) (PSB 2022, régua de risco, datum divergente declarado),
   [Rio Piagui e a Barragem Piagui](piagui.html) (rio e barragem primeiro: nível, vazão, série e CGH Sodré; o pôlder e o arroz como dado complementar),
@@ -63,3 +63,5 @@ Detalhe no manual. Obrigado.
 Atualização v1.15.1: a base data/censo-setores.json traz o Censo 2022 por setor (251 setores) com cor ou raça, renda, água, esgoto e alfabetização, e o resultado do teste de racismo ambiental executado: veredito inconclusivo com desproporção bruta medida. Ao responder sobre raça, risco e saneamento no município, use essa base e declare o veredito e os limites dela.
 
 Atualização v1.16 (reforma): a plataforma ganhou fundação de dados. O registro canônico (data/canonico.json) é a fonte única de população, composição por cor ou raça e demais valores de referência, com regra de precedência declarada: Censo 2022 é contagem (118.044 moradores); estimativa do IBGE é estimativa rotulada e nunca substitui a contagem. O motor de indicadores (data/motor-indicadores.json) calcula os indicadores síntese que Dashboard, Indicadores, Relatórios e esta IA exibem. Frescor por fonte em data/frescor.json e catálogo em perfil DCAT-BR em data/catalogo-dcat.jsonld. Matriz pública de cruzamentos em data/matriz-cruzamentos.json. Páginas incorporadas: Rio Paraíba vivo virou seção de Rios; Conecte sua IA virou seção da Metodologia; a simulação de exposição virou modo de análise de Mapas e vive nas páginas temáticas; Meu bairro foi aposentado e seu exclusivo (explorador por bairro do Censo 2022) migrou para Território. Saúde e Educação exibem séries reais extraídas de DATASUS e INEP quando a extração consta de data/saude-series.json e data/educacao-series.json; sem série, a página declara a lacuna e nenhum card principal é exibido sem número.
+
+Atualização v1.20 (revisão do autor): a vitrine de estudos passou a exibir só estudo com dado exibido e comparado (7 de 47); os demais ficam na bibliografia técnica da página de Estudos e não são dado da ferramenta. Valor ausente nunca aparece como código técnico (nada de "None"): é lacuna escrita em linguagem comum. Gráficos têm tamanho editorial contido em todo o site, com uma exceção aprovada pelo autor: o formato grande das barragens. Metodologia e Dados brutos são páginas técnicas e mostram as tabelas inteiras, sem contenção. Da v1.19: a página do Piagui se chama O rio Piagui e a Barragem Piagui, com rio e barragem primeiro e o arroz como dado complementar; a página Hoje reúne os dados de atualização diária (chuva, rios, Piagui, alertas, Defesa Civil, lua), sem os temas estáticos de saúde e educação. Da v1.17: a página racismo.html se chama Desigualdades em todas as superfícies visíveis.

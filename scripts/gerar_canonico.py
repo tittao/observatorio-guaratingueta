@@ -340,9 +340,10 @@ else:
                     'não aplicável', 'Card de lacuna honesta: número por escola só entra com microdado processado.', lacuna=True))
 cruz = ler('estudos-cruzamentos.json', {})
 n_estudos = len((ind.get('estudos') or {}).get('lista', []) or []) or 47
+n_vitrine = sum(1 for e in ((ind.get('estudos') or {}).get('lista', []) or []) if e.get('vitrine')) or n_estudos
 inds.append(IND('estudos', 'História e estudos', 'estudos.html', 'Estudos acadêmicos cruzados com os dados',
-                str(n_estudos) + ' estudos',
-                'Cada estudo mostra o número dele ao lado do número atual da plataforma, com convergência, divergência ou lacuna declarada.',
+                str(n_vitrine) + ' estudos com dado comparado',
+                'Na vitrine, cada estudo mostra o número dele ao lado do número atual da plataforma, com convergência, divergência ou lacuna declarada. Os demais ' + str(n_estudos - n_vitrine) + ' ficam na bibliografia técnica, com citação e motivo.',
                 'Catálogo próprio a partir das publicações', '2026', None, 'alta',
                 'Cruzamento é leitura datada; o dado vivo pode ter andado desde o cruzamento.'))
 inds.append(IND('mottas_c1_perfil', 'Água, rios e barragens', 'mottas.html',

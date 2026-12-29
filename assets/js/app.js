@@ -26,7 +26,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.17 Beta', VERSAO_DATA = '29/12/2026';
+const VERSAO = 'v1.20 Beta', VERSAO_DATA = '29/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -348,9 +348,12 @@ function tabela(cabecalho, linhas) {
      em vez de espremer colunas até cortar texto (v1.7.1). */
   const minW = cabecalho.length >= 5 ? 640 : cabecalho.length === 4 ? 520 : 0;
   /* v1.18 (sistema de design, seção 6): tabela com mais de 8 linhas
-     nasce contida, com rolagem interna e cabeçalho fixo, em qualquer
-     página. Na impressão a contenção é liberada no CSS. */
-  const contida = linhas.length > 8 ? ' tabela-contida' : '';
+     nasce contida, com rolagem interna e cabeçalho fixo, nas páginas
+     de leitura. Na impressão a contenção é liberada no CSS.
+     Exceção do autor (v1.20): Metodologia e Dados brutos (Fontes) são
+     páginas técnicas, tabela inteira, sem contenção e sem barra. */
+  const paginaTecnica = ['metodologia', 'dados-brutos'].includes(document.body?.dataset?.pagina || '');
+  const contida = !paginaTecnica && linhas.length > 8 ? ' tabela-contida' : '';
   return `<div class="table-responsive${contida}"><table class="table table-sm tabela"${minW ? ` style="min-width:${minW}px"` : ''}><thead><tr>${cabecalho.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${linhas.map(l => `<tr>${(Array.isArray(l) ? l : [l]).map(c => `<td>${c === null || c === undefined || ehVazio(c) ? '—' : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -531,7 +534,13 @@ async function carregarEstudos(ids, elId, titulo, intro) {
   const catalogo = Array.isArray(ind?.estudos?.lista) ? ind.estudos.lista : null;
   if (!catalogo) { el.innerHTML = blocoIndisponivel('estudos acadêmicos deste tema',
     'O catálogo completo fica em Indicadores municipais quando o arquivo voltar.'); return; }
-  el.innerHTML = blocoEstudos(ids.map(id => catalogo.find(e => e.id === id)).filter(Boolean), titulo, intro);
+  /* Vitrine (v1.20, critério do autor): nas páginas temáticas só entra
+     estudo que vira dado exibido e comparado com a base atual. Os
+     demais ficam na bibliografia técnica da página de Estudos. Se
+     nenhum estudo do tema passa no critério, o bloco some. */
+  const daVitrine = ids.map(id => catalogo.find(e => e.id === id)).filter(e => e && e.vitrine);
+  if (!daVitrine.length) { el.innerHTML = ''; return; }
+  el.innerHTML = blocoEstudos(daVitrine, titulo, intro);
 }
 
 
@@ -3000,8 +3009,8 @@ async function paginaMetodologia() {
     Âmbar: atrasada. Vermelho: desatualizada — o dado continua visível, mas é o último bom, não o de hoje.
     Fonte estática é retrato datado: a data é a da captura, e ela não muda sozinha.</p>
     ${tabela(['Última atualização', 'Fonte', 'O que fornece', 'Frequência esperada'], linhasFontes)}
-    ${fontesNovas ? `<h2>Fontes novas incorporadas na ${VERSAO}</h2>
-    <p class="subtitulo">Levantamento de redes telemétricas e bases públicas de 29/12/2026. Estado de integração e limitação de cada uma, sem transformar referência citada em medição própria.</p>
+    ${fontesNovas ? `<h2>Fontes novas do levantamento de 29/12/2026</h2>
+    <p class="subtitulo">Levantamento de redes telemétricas e bases públicas de 29/12/2026, incorporado a partir da v1.15.1. Estado de integração e limitação de cada uma, sem transformar referência citada em medição própria.</p>
     ${tabela(['Fonte', 'O que fornece', 'Estado e limitação'], (fontesNovas.integradas || []).map(f => [`<strong>${esc(f.nome)}</strong><br><span class="small text-muted">${esc(f.mantenedor)} · ${esc(f.licenca)}</span>`, esc(f.o_que_fornece), esc(f.estado) + ' Limitação: ' + esc(f.limitacao)]))}
     <div class="card-obs"><p class="leitura"><strong>SINISA, divergência resolvida.</strong> ${esc(fontesNovas.divergencia_sinisa.texto)}</p>
     ${blocoLacunas(fontesNovas.lacunas)}</div>` : ''}
@@ -3026,7 +3035,7 @@ async function paginaMetodologia() {
       <li>INMET só expõe avisos ativos e futuros: aviso que nasce e expira entre coletas pode escapar. Histórico abr–out/2026 é amostra.</li>
       <li>Previsão histórica de INMET/CPTEC não é publicada; o arquivo de previsões guardadas começa em dez/2026.</li>
 <li>IPVS por setor ainda não foi baixado em shapefile; aqui ele entra agregado ao município.</li>
-      <li>Limites oficiais de bairros ainda não foram incorporados: “Meu bairro” trabalha por setor censitário e pontos conhecidos.</li>
+      <li>Limites oficiais de bairros ainda não foram incorporados: a consulta territorial trabalha por setor censitário (malha definitiva de 251 setores) e pelos bairros do IBGE, na página Território. A antiga página Meu bairro foi aposentada na v1.16.</li>
       <li>As séries das estações novas do inventário SNIRH (Pindamonhangaba, Cachoeira Paulista, Queluz etc.) ainda não foram baixadas; sem elas não há gráfico de propagação de cheia estação a estação.</li>
       <li>O SGB/CPRM não tem setorização de risco publicada para Guaratinguetá (0 setores, consulta de 24/12/2026) — ausência de mapeamento, não ausência de risco. O CAR/SICAR estava inacessível na captura; o passivo de APP/RL vem de PMMA, ACEVP e plano regional, com critérios declarados.</li>
       <li>Camadas de mapa são simplificadas para a web (remanescentes de 0,1 ha ou mais; potencial ACEVP de 5 ha ou mais, simplificação forte): servem para enxergar o padrão, não para medir lote. Os números oficiais estão nos agregados citados.</li>
@@ -5697,9 +5706,8 @@ async function paginaIndicadores() {
       ${fonteTema({meta: ind.censo.meta})}
     </div>
     <h2>Estudos acadêmicos sobre a cidade — conteúdo, não só link</h2>
-    ${blocoEstudos(ind.estudos.lista, `${ni(ind.estudos.total)} estudos com achados resumidos`,
-      esc(ind.estudos.aviso || 'Estudos rotulados como estudo, separados de dado oficial.') +
-      ' São estudos verificáveis, principalmente da UNESP de Guaratinguetá, sobre drenagem, enchentes, água, mata, pavimentação e vulnerabilidade. Abra cada um para ver o que ele encontrou, os números e como entra nesta ferramenta.')}
+    ${blocoEstudos((ind.estudos.lista || []).filter(e => e.vitrine), `${ni((ind.estudos.lista || []).filter(e => e.vitrine).length)} estudos com dado comparado nesta ferramenta`,
+      'Desde a v1.20, só aparece aqui e nas páginas temáticas o estudo que vira dado exibido e comparado com a base atual. O catálogo completo, com os demais estudos em bibliografia técnica e o motivo de cada um, fica na página de Estudos.')}
     <h2>Lacunas declaradas (${ind.lacunas.length})</h2>
     <div class="card-obs"><p class="leitura">Tudo que procuramos e não é público ou não baixou, com a rota para
     obter. Lacuna declarada é parte do indicador: mostra onde a cidade ainda não se enxerga.</p>
@@ -5740,8 +5748,8 @@ async function montarConecteIA(raiz) {
   const prompt = `Você vai consultar a base pública do Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá (SP), de Cristoferson Vila Nova Fontes, licença MIT.
 
 1. Leia primeiro o manual de conexão e interpretação: https://tittao.github.io/observatorio-guaratingueta/manual-ia.md (resumo em llms.txt, na mesma raiz).
-2. Baixe uma cópia dos dados em https://tittao.github.io/observatorio-guaratingueta/dados-brutos.html — índice legível por máquina em data/indice-dados.json; fontes e última atualização em data/fontes-registro.json; log das coletas em data/status.json.
-3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; OSM é piso colaborativo.
+2. Baixe uma cópia dos dados em https://tittao.github.io/observatorio-guaratingueta/dados-brutos.html — índice legível por máquina em data/indice-dados.json; fontes e última atualização em data/fontes-registro.json; log das coletas em data/status.json. Para valores de referência, use primeiro o registro canônico em data/canonico.json (fonte única de população e composição do Censo 2022) e os indicadores síntese em data/motor-indicadores.json; a matriz de cruzamentos entre bases está em data/matriz-cruzamentos.json, o frescor por fonte em data/frescor.json e o catálogo em perfil DCAT-BR em data/catalogo-dcat.jsonld.
+3. Siga as regras do manual sem exceção: sem leitura não é zero; medição é diferente de modelo (ERA5/Open-Meteo/normais são modelo); previsão não é medição; percentil não é cota de alerta; limiar do PLANCON Tamandaré é régua local e não se compara à cota SIBH; PMMA e macrodrenagem não têm meta numérica; estudo acadêmico é estudo, cite autor e ano; desde a v1.20 a vitrine de estudos só exibe trabalho com dado exibido e comparado com a base atual, e os demais ficam na bibliografia técnica da página de Estudos, nunca os apresente como dado da ferramenta; OSM é piso colaborativo.
 4. Cite sempre fonte, período e a ferramenta: FONTES, Cristoferson Vila Nova. Observatório de Informações Geográficas e Meteorológicas de Guaratinguetá. Versão ${VERSAO.replace('v', '')}, 29 dez. 2026. Disponível em: https://tittao.github.io/observatorio-guaratingueta/. Acesso em: [data de hoje].
 5. Se encontrar erro, inconsistência ou dado desatualizado, ou tiver sugestão de melhoria, gere um log claro (onde está, o que foi encontrado x esperado, valores, fonte da correção) e envie para cristoferson@guaratingueta.sp.gov.br com o assunto "Observatório de Guaratinguetá — log de inconsistências/sugestões".`;
   raiz.innerHTML = `
@@ -6513,22 +6521,35 @@ async function paginaExtracaoAreia() {
 async function paginaEstudos() {
   const ind = await dados('indicadores');
   if (!ESTUDOS_CRUZ) { try { ESTUDOS_CRUZ = await dados('estudos-cruzamentos'); } catch(_){} }
-  const lista = ind?.estudos?.lista || [];
+  const catalogo = ind?.estudos?.lista || [];
+  /* Vitrine (v1.20, critério do autor): estudo só é exibido como
+     conteúdo se o número dele é mostrado e comparado com a base atual
+     da ferramenta. O resto do catálogo vira bibliografia técnica no
+     fim da página, com citação e motivo registrados. */
+  const lista = catalogo.filter(e => e.vitrine);
+  const biblio = catalogo.filter(e => !e.vitrine);
   const temas = [...new Set(lista.map(e => e.tema).filter(Boolean))].sort();
   $('#conteudo').innerHTML = `
     <h1>Estudos acadêmicos sobre Guaratinguetá</h1>
-    <p class="subtitulo">O que a pesquisa mediu na cidade e no Vale — achado, número e cruzamento com os dados atuais desta ferramenta. Estudo é estudo, separado de dado oficial, e vale para o período e o método de cada trabalho.</p>
-    <div class="mosaico">
-      <div class="painel p4"><div class="rotulo">Estudos catalogados</div><div class="numero-grande">${lista.length}</div><div class="leitura">Principalmente UNESP/FEG Guaratinguetá, com citação ABNT e acesso indicado.</div></div>
-      <div class="painel p4"><div class="rotulo">Temas</div><div class="numero-grande">${temas.length}</div><div class="leitura">${temas.map(t=>esc(t)).join(' · ')}</div></div>
-      <div class="painel p4"><div class="rotulo">Como ler</div><div class="leitura">Abra cada estudo: achados, <strong>como conversa com nossos dados hoje</strong> (estudo × ferramenta, convergência/divergência ou lacuna), decisão que apoia e links para a página temática e o relatório relacionado.</div></div>
+    <p class="subtitulo">Poucos e bons: esta página só exibe o estudo cujo número aparece, comparado com o dado atual da ferramenta. Estudo colocado por colocar enfraquece o trabalho, então o restante do catálogo fica na bibliografia técnica, no fim da página, com citação completa e o motivo de não virar dado aqui.</p>
+    <div class="card-obs mb-3" style="border-top:5px solid #6a4c93">
+      <div class="rotulo"><i class="bi bi-funnel"></i> O critério desta página</div>
+      <p class="leitura mb-0">Do catálogo de ${ni(catalogo.length)} estudos verificados, <strong>${ni(lista.length)} estão em exibição</strong> porque têm dado exibido e comparado nesta ferramenta, e <strong>${ni(biblio.length)} ficam na bibliografia técnica</strong>: são qualitativos, regionais, de outra região, metodológicos ou sem contraparte atual na base. Abra cada estudo em exibição para ver o número dele, o número atual e a leitura da comparação. Estudo é estudo, separado de dado oficial, e vale para o período e o método de cada trabalho.</p>
     </div>
     <div class="card-obs mb-3"><div class="rotulo"><i class="bi bi-search"></i> Buscar e filtrar</div>
       <div class="row g-2"><div class="col-md-7"><input id="busca-estudos" class="form-control" type="search" placeholder="Buscar por título, autor, tema ou palavra do achado…" aria-label="Buscar estudos"></div>
       <div class="col-md-5"><select id="filtro-tema-estudos" class="form-select" aria-label="Filtrar por tema"><option value="">Todos os temas</option>${temas.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div></div>
       <p class="small text-muted mt-2 mb-0" id="conta-estudos"></p></div>
     <div id="lista-estudos">${lista.map(e=>`<div class="estudo-item" data-tema="${esc(e.tema||'')}" data-texto="${esc((e.titulo+' '+(e.autores||[]).join(' ')+' '+e.tema+' '+e.ano+' '+(e.achados||[]).join(' ')).toLowerCase())}">${blocoEstudo(e)}</div>`).join('')}</div>
-    <div class="fonte">Síntese própria dos achados, com citação; nenhum número de estudo substitui medição oficial atual. Lacuna declarada onde não há dado atual comparável.</div>`;
+    <div class="fonte">Síntese própria dos achados, com citação; nenhum número de estudo substitui medição oficial atual. Lacuna declarada onde não há dado atual comparável.</div>
+    <h2><i class="bi bi-journal-text"></i> Bibliografia técnica</h2>
+    <div class="card-obs mb-3">
+      <p class="leitura">Catálogo completo dos estudos que não viram dado comparado nesta ferramenta, para consulta e citação. Cada item traz o motivo, registrado na auditoria da v1.20.</p>
+      <ul class="leitura">${biblio.map(e=>`<li class="mb-2"><strong>${esc(e.titulo)}</strong> (${e.ano} · ${esc(e.instituicao || '')})<br>
+        <span class="small text-muted">${esc(e.citacao_abnt || '')}</span><br>
+        <span class="small"><strong>Por que não vira dado aqui:</strong> ${esc(e.vitrine_motivo || '')}</span>
+        ${e.link ? `<br><a href="${esc(e.link)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Texto completo / fonte do estudo</a>` : ''}</li>`).join('')}</ul>
+    </div>`;
   const filtrar = () => {
     const q = document.getElementById('busca-estudos').value.trim().toLowerCase();
     const tema = document.getElementById('filtro-tema-estudos').value;
@@ -6604,16 +6625,38 @@ async function mapaEquipamentos(arquivo, tituloMapa, corPor) {
   } catch (e) { /* mapa é acréscimo: sem GeoJSON, a página segue sem ele */ }
 }
 
+/* Seções das páginas sociais (v1.20): seção sem tabela entra em grade
+   de duas colunas, em bloco proporcional; seção com tabela ocupa a
+   linha inteira. Nada de cartão de página inteira por padrão. */
+function secoesSociaisHTML(secoes) {
+  const lista = secoes || [];
+  let html = '', grade = [];
+  const fecharGrade = () => {
+    if (!grade.length) return;
+    html += `<div class="row g-3 mb-1">${grade.join('')}</div>`;
+    grade = [];
+  };
+  for (const s of lista) {
+    const corpo = `${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
+      ${s.tabela ? tabelaContida(tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c))))) : ''}`;
+    if (s.tabela) {
+      fecharGrade();
+      html += `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">${corpo}</div>`;
+    } else {
+      grade.push(`<div class="col-12 col-xl-6"><h2>${esc(s.titulo)}</h2><div class="card-obs h-100">${corpo}</div></div>`);
+    }
+  }
+  fecharGrade();
+  return html;
+}
+
 async function paginaTemaSocial(slug, titulo, icone, links) {
   const a = await dados(slug);
   $('#conteudo').innerHTML = `
     <h1>${esc(titulo)}</h1>
     <p class="subtitulo">${esc(a.leitura)}</p>
     ${mosaicoNumeros(a.numeros, slug)}
-    ${(a.secoes || []).map(s => `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">
-      ${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
-      ${s.tabela ? tabelaContida(tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c))))) : ''}
-      </div>`).join('')}
+    ${secoesSociaisHTML(a.secoes)}
     <h2><i class="bi ${icone}"></i> Cruzamentos com o território</h2>
     <div class="card-obs mb-3">${tabelaContida(tabela(['Cruzamento', 'Leitura e cuidado metodológico'],
       (a.cruzamentos || []).map(x => [`<strong>${esc(x[0])}</strong>`, esc(x[1])])))}
@@ -6632,16 +6675,23 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
     const series = await dadosOpcional(slug + '-series');
     if (series && (series.blocos || []).length) {
       const sec = document.createElement('div');
+      /* v1.20: blocos em grade de duas colunas, nunca cartão de página
+         inteira; bloco com tabela larga ocupa a linha toda. Gráfico em
+         altura editorial contida (.grafico-serie) e escala declarada
+         no bloco (escala_max), sem esticar eixo. */
       sec.innerHTML = `<h2><i class="bi bi-graph-up"></i> Números e séries</h2>` +
+        `<div class="row g-3 mb-3">` +
         series.blocos.map((b, bi) => { const temSerie = (b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null);
-          return `<div class="card-obs mb-3"><div class="rotulo">${esc(b.titulo)}</div>
+          const larga = (b.tabela_linhas || []).length > 0;
+          return `<div class="${larga ? 'col-12' : 'col-12 col-xl-6'}"><div class="card-obs h-100"><div class="rotulo">${esc(b.titulo)}</div>
           ${b.valor_destaque ? `<div class="numero-grande">${esc(b.valor_destaque)}</div>` : ''}
           ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
           ${temSerie ? `<div class="grafico-serie"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}
           ${!temSerie && (b.serie || []).length ? tabelaContida(tabela(['Período', 'Valor'], b.serie.map(l => [esc(l[0]), esc(l[1])]))) : ''}
           ${(b.tabela_linhas || []).length ? tabelaContida(tabela(b.tabela_cabecalho || [], b.tabela_linhas.map(l => l.map(c => esc(c))))) : ''}
           ${b.texto ? `<p class="leitura">${esc(b.texto)}</p>` : ''}
-          ${detalheTecnico(b)}</div>`; }).join('') +
+          ${detalheTecnico(b)}</div></div>`; }).join('') +
+        `</div>` +
         (series.meta ? fonte(series.meta) : '');
       const mos = document.querySelector('#conteudo .mosaico');
       if (mos) mos.insertAdjacentElement('afterend', sec);
@@ -6652,12 +6702,13 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
           const valoresS = b.serie.map(l => numBR(l[1]));
           /* Série curta (até 4 pontos) vira barras: linha com 3 pontos
              fingia tendência que o dado não sustenta (design, seção 3). */
+          const opsS = {maxTicks: 10, ...(b.escala_max ? {yMax: b.escala_max} : {})};
           if (b.serie.length <= 4)
             grafico('serie-' + slug + '-' + bi, 'bar', rotulosS,
-              [barra(b.titulo, valoresS, cor)], {maxTicks: 10, yMin: 0});
+              [barra(b.titulo, valoresS, cor)], {...opsS, yMin: 0});
           else
             grafico('serie-' + slug + '-' + bi, 'line', rotulosS,
-              [linha(b.titulo, valoresS, cor, {fill: true, pointRadius: 2})], {maxTicks: 10});
+              [linha(b.titulo, valoresS, cor, {fill: true, pointRadius: 2})], opsS);
         }
       });
     }
@@ -6667,16 +6718,10 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
     if (slug === 'saude')
       await mapaEquipamentos('data/geografia/equipamentos-saude.geojson',
         'Onde fica a rede municipal de saúde', pr => pr.tipo || 'Unidade');
-    if (slug === 'educacao') {
-      const can = await dados('canonico');
-      const cv = id => (can.valores || []).find(v => v.id === id)?.valor;
-      const esp = document.createElement('div');
-      esp.innerHTML = `<h2>Analfabetismo por raça, medido no Censo 2022</h2>
-        <div class="card-obs mb-3">${barraComp('População negra', cv('analfabetismo_15mais_negros'), 'População branca', cv('analfabetismo_15mais_brancos'))}
-        <div class="leitura">Mesmo número canônico da página de <a href="racismo.html">Desigualdades</a>: negros 2,75%, brancos 1,58%.</div></div>`;
-      const h2s = document.querySelectorAll('#conteudo h2');
-      if (h2s.length) h2s[0].insertAdjacentElement('beforebegin', esp);
-    }
+    /* v1.20: o bloco de analfabetismo por raça injetado aqui duplicava
+       o cartão do mesmo indicador no mosaico da própria página (mesma
+       informação, duas visualizações). Fica só o cartão do mosaico,
+       que já remete à página Desigualdades. */
   } catch (e) { /* séries são acréscimo quando existem */ }
 }
 async function paginaSaude() {

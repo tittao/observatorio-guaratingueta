@@ -3126,7 +3126,7 @@
  },
  "estudos": {
   "total": 47,
-  "aviso": "Estudos rotulados como estudo, separados de dado oficial. Metadados conferidos na fonte indicada em link; onde o registro é espelho/Sucupira/eduCapes, isso está dito no campo tipo/instituicao. Achados e acesso conferidos nos textos/resumos públicos em 28/12/2026, em síntese própria.",
+  "aviso": "Estudos rotulados como estudo, separados de dado oficial. Desde a v1.20, a vitrine desta página e das páginas temáticas só mostra estudo que vira dado exibido e comparado com a base atual; os demais ficam na bibliografia técnica da página de Estudos, com citação ABNT e o motivo registrado no catálogo. Metadados conferidos na fonte indicada em link; achados e acesso conferidos nos textos e resumos públicos, em síntese própria.",
   "lista": [
    {
     "id": "simoes-2007-mottas",
@@ -3153,7 +3153,9 @@
      "Erosão potencial de até cerca de 3.200 t/ha/ano; 59% da bacia acima de 1.600 t/ha/ano e 93,5% classificada como moderadamente vulnerável pela falta de cobertura de porte.",
      "A represa perdeu cerca de 16% do volume útil em 33 anos (1967–1999), chegando a 80% de redução em trechos.",
      "Conclusão dos autores: bacia quase totalmente inapta à urbanização nos moldes atuais."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "Número do estudo exibido na página dos Mottas (erosão potencial, perda de cerca de 16% do volume útil, uso do solo de 1997) e lido contra a capacidade do PSB e a telemetria atual da barragem."
    },
    {
     "id": "brandao-fisch-2008-zcas",
@@ -3177,7 +3179,9 @@
      "12 bairros de risco atingidos nos dois eventos, praticamente os mesmos; no Jardim do Vale I e II, casas a 4–5 m da calha do Paraíba.",
      "Mecanismo: a cidade cresceu sobre planície de inundação antes usada para rizicultura; várzeas do Paraíba e do ribeirão Guaratinguetá ocupadas, sobretudo por famílias de baixa renda.",
      "Bombas e diques no Jardim Rony, pós-2006, ainda não tinham sido testados por evento extremo à época; autores defendem retenção/infiltração por microbacia e mata ciliar."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "Evento de janeiro de 2000 com cerca de 140 mm em um dia e os 12 bairros de risco, exibidos e comparados com a série ANA e com a validação do semáforo em 2019 a 2026."
    },
    {
     "id": "soares-2008-infiltracao",
@@ -3203,7 +3207,9 @@
      "Mapa de infiltração de cerca de 7.600 km² do alto e médio Vale do Paraíba, ponderando litologia, relevo, solo, uso/cobertura e precipitação em SIG.",
      "Maior infiltração na Bocaina/contrafortes da Serra do Mar, Cunha–Lagoinha e em colinas suaves junto ao Paraíba.",
      "Valor atual é metodológico: as classes podem ser refeitas com dados de hoje (MapBiomas, pedologia, chuva ANA/INMET)."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Mapa regional de cerca de 7.600 km²; a ferramenta não refez o mapa e não há número municipal comparado."
    },
    {
     "id": "carvalho-dias-2008-erosivos",
@@ -3227,7 +3233,9 @@
      "No mesmo ponto, do seco para o chuvoso: cor da água de 6,7 para 117,8 Pt-Co (acima dos 75 da classe 2) e turbidez de 0,77 para 32,3 NTU.",
      "Vazão variou de 1,53 para 7,36 m³/s no ponto mais degradado; coliformes até 500 NMP/100 mL em coleta com chuva.",
      "Em campo: assoreamento, migração de nascentes e desmatamento de topo e mata ciliar."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "Cor e turbidez medidas no ribeirão Guaratinguetá na estação seca e na chuvosa, exibidas ao lado do IQA e do saneamento atuais do mesmo manancial."
    },
    {
     "id": "carvalho-dias-2009-impacto-erosivo",
@@ -3250,7 +3258,9 @@
      "Monitoramento ago/2007–jul/2008; nas sub-bacias Taquaral e Gomeral (70,45 km²): pastagem 59,4%, floresta 27,1%, solo exposto 12,3% (Landsat fev/2008).",
      "Gomeral, com mais pastagem e menos floresta, responde 1,54 vez mais em vazão à mesma chuva que o Taquaral.",
      "Em mar/2008 (242 mm): cor 117,8 contra 36,6 e turbidez 32,3 contra 6,25 NTU (Gomeral × Taquaral montante) — mesma chuva, água mais suja onde falta mata."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "O coeficiente de resposta de vazão de 1,54× não tem fluviometria atual para repetir a comparação."
    },
    {
     "id": "simoes-2009-inundacoes-ribeirao",
@@ -3274,7 +3284,9 @@
      "Sub-bacia do ribeirão Guaratinguetá com cerca de 164 km² (20–22% do município), principal manancial; verão 2008/2009 com cheias rápidas que destruíram vias e propriedades rurais.",
      "Planícies aluviais de até cerca de 1.000 m de largura junto ao curso principal, inundáveis periodicamente; seixos acima de 20 cm indicam velocidade acima de 200 cm/s nas cheias.",
      "Lacuna já em 2009: só 2 estações pluviométricas e nenhuma fluviométrica na bacia — por isso alerta por chuva na cabeceira importa."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Retrato da rede de 2009 (2 pluviômetros e nenhuma fluviométrica): história da rede, não dado comparado do fenômeno."
    },
    {
     "id": "simoes-bernardes-2009-lage",
@@ -3296,7 +3308,9 @@
     "achados": [
      "Apresenta duas frentes do Laboratório de Análise Geoespacial da UNESP Guaratinguetá: espacialização da precipitação regional por geoestatística e o mapa de capacidade de infiltração.",
      "Sem série municipal pronta para republicar; valor é referência metodológica local (SIG, geoestatística e processamento de imagem)."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Referência metodológica local, sem série municipal pronta; o próprio cruzamento declara que não é dado."
    },
    {
     "id": "arguello-2009-app-nascentes",
@@ -3320,7 +3334,9 @@
      "Guaratinguetá tinha 1.321,74 ha de APP de nascentes (raio de 50 m), com 68,13 ha (cerca de 5,2%) ocupados por eucalipto dentro delas, no mapeamento de 2007.",
      "Municípios serranos têm mais nascentes e menor percentual de eucalipto em APP — preservar justamente essas áreas é o ponto.",
      "Número datado: atualizar com MapBiomas/CAR antes de qualquer uso atual."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Recorte do trecho paulista da bacia, sem número municipal; a APP de nascente atual não foi recalculada."
    },
    {
     "id": "silva-sanches-2010-erosao-ne",
@@ -3342,7 +3358,9 @@
     "achados": [
      "Na região nordeste estudada (espigão Guaratinguetá–Paraíba), ocupação urbana de 75,6% da área.",
      "Dos 24,4% restantes, 27,7% com feições erosivas em todos os estágios; cerca de 82,1% da área com problemas de drenagem pluvial ligados à ocupação e à erosão."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Percentuais de cerca de 2000 sem medição atual da mesma grandeza nos bairros do nordeste."
    },
    {
     "id": "rondineli-2010-ictiofauna",
@@ -3365,7 +3383,9 @@
      "2.805 peixes coletados, 34 espécies, 13 famílias: ribeirão dos Buenos com 27 espécies e rio Guaratinguetá com 30 (8 exclusivas).",
      "Riqueza e diversidade crescem da encosta da Mantiqueira para o vale.",
      "Peixe é bioindicador da saúde do rio; não substitui IQA nem análise química."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Inventário de peixes sem repetição atual; nenhum número do estudo é comparado."
    },
    {
     "id": "benessiuti-2011-instabilidade",
@@ -3387,7 +3407,9 @@
      "Mais de 40 escorregamentos nas chuvas do fim de 2008/início de 2009 nas nascentes do ribeirão Guaratinguetá.",
      "Mecanismo demonstrado: chuva satura o solo acima da superfície de ruptura e dispara escorregamento translacional raso; supressão da mata nativa e geologia complexa potencializam.",
      "Serve para suscetibilidade e leitura de chuva acumulada — não é alerta oficial de encosta."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Mecanismo incorporado como proxy de chuva acumulada; a ferramenta não mede escorregamento hoje."
    },
    {
     "id": "camarinha-2015-psa-sig",
@@ -3412,7 +3434,9 @@
      "Mapa de Vulnerabilidade Ambiental da bacia do ribeirão Guaratinguetá integrando infiltração, potencial erosivo e suscetibilidade a escorregamento, para o Produtor de Água.",
      "Vulnerabilidade muito alta nas escarpas (declividade 50–100%, Gomeral/Taquaral); cerca de 1.890 ha de APPs hídricas desmatadas com vulnerabilidade média/alta — prioridade de intervenção declarada.",
      "Proposta por sub-bacia: conservação no Taquaral, turismo e conservação no Gomeral, agropecuária no Médio, agricultura no Baixo."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "A APP hídrica da bacia não foi recalculada; o total municipal de floresta é outra grandeza."
    },
    {
     "id": "baia-2023-qualidade-agua",
@@ -3434,7 +3458,9 @@
      "Dez anos de Produtor de Água avaliados com parâmetros do IQA/CETESB e cianobactérias da SAEG.",
      "E. coli muito acima do padrão CONAMA 357/2005 classe 2 e crescimento de cianobactérias no início de 2022: indício de esgoto sem tratamento numa bacia que responde por 95% do abastecimento municipal.",
      "Ressalva útil: IQA não inclui metais, defensivos nem cianobactérias — precisa de análises complementares."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "E. coli e cianobactérias medidos na bacia do manancial, comparados com o SINISA atual exibido na página Água da cidade."
    },
    {
     "id": "leite-2024-microplasticos",
@@ -3455,7 +3481,9 @@
     "achados": [
      "Revisão sistemática, sem coleta própria: compara microscopia, FTIR, Raman e métodos termoanalíticos para detectar microplásticos no trecho guaratinguetaense do Paraíba.",
      "Não há concentração local medida: é roteiro de monitoramento e lacuna de dados declarada."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Revisão de métodos, sem concentração local medida de microplásticos."
    },
    {
     "id": "cunha-2025-paraitinga-app",
@@ -3480,7 +3508,9 @@
      "Bacia do Paraitinga (2.380 km², 10 municípios, inclui Guaratinguetá): floresta em APPs subiu de 28% (1985) para 34% (2020).",
      "Por tipo de propriedade: Produtor Rural 24%→28%, Novo Rural 45%→47%, Industrial 48%→64% — mas silvicultura dentro de APP industrial subiu de 4% (2000) para 17% (2020).",
      "Conclusão: política única de restauração não serve a todos os proprietários."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Recorte da bacia do Paraitinga, fora do município; percentuais declarados não comparáveis com o municipal."
    },
    {
     "id": "morais-2019-rua-completa",
@@ -3501,7 +3531,9 @@
     "achados": [
      "Diagnóstico de vias estreitas e calçadas sem acessibilidade adequada no centro histórico, com ênfase em mobilidade reduzida.",
      "Entrega proposta de redesenho de duas ruas pelos conceitos de rua completa."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Diagnóstico qualitativo e proposta para duas ruas, sem número exibido nem comparado."
    },
    {
     "id": "alvarenga-2018-dissertacao-mcmv",
@@ -3523,7 +3555,9 @@
      "11 municípios da RM Vale, Minha Casa Minha Vida Faixa 1 (2009–2016) cruzado com vulnerabilidade social (IVS/IPEA).",
      "81% das unidades em baixa/muito baixa vulnerabilidade de infraestrutura e renda, mas 62% em média/alta vulnerabilidade de capital humano (saúde e educação): casa entregue longe de serviço.",
      "Espraiamento e periferização em todos os municípios estudados."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Recorte regional da região metropolitana com IVS antigo, que não é o IPVS atual."
    },
    {
     "id": "alvarenga-2018-oculum",
@@ -3547,7 +3581,9 @@
     "achados": [
      "Guaratinguetá produziu 1.297 unidades Faixa 1 do Minha Casa Minha Vida (2009–2016), 4ª maior produção regional.",
      "Mesma leitura da dissertação: localização periférica e capital humano como ponto fraco. Número histórico, não cadastro atual de conjuntos."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Produção habitacional de 2009 a 2016 justaposta à vulnerabilidade atual, sem grandeza comum comparada."
    },
    {
     "id": "andrade-2021-dutra-dispersao",
@@ -3569,7 +3605,9 @@
     "achados": [
      "9 municípios no eixo da Dutra (inclui Guaratinguetá): conjuntos e condomínios distantes dos núcleos centrais e da própria rodovia.",
      "Morfologia urbana descontínua e dispersa por estratos sociais consolidada — pressão sobre drenagem e serviços."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Análise regional qualitativa de 9 municípios, sem número municipal comparado."
    },
    {
     "id": "mendes-2005-aterro-biogas",
@@ -3590,7 +3628,9 @@
     "achados": [
      "Propõe aterro regional de 4 municípios com recuperação de biogás e geração elétrica, créditos de carbono e comparação de custo com a concessionária.",
      "Números de pico de metano do artigo derivado são de população fictícia de 100 mil habitantes — não transplantar para Guaratinguetá."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Cenário de 2005 com população fictícia de 100 mil, superado pela disposição atual em Cachoeira Paulista."
    },
    {
     "id": "nascimento-2006-residuos-impactos",
@@ -3613,7 +3653,9 @@
     "achados": [
      "Lixão urbano próximo ao bairro Santa Luzia, ao Paraíba do Sul e a arrozal, com IQR 4,7 (inadequado) e presença de catadores; 8 dos 17 municípios do Vale Histórico também inadequados à época.",
      "Histórico social das famílias que viviam do lixão e proposta de gerenciamento integrado desde 1999 tendo catadores como ponto de partida."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "IQR 4,7 do antigo lixão exibido contra o SINISA atual (coleta de 100% e disposição inadequada de 0,0%): comparação de antes e depois do mesmo sistema de resíduos."
    },
    {
     "id": "micena-2024-rsu-energia",
@@ -3635,7 +3677,9 @@
      "Caso Guaratinguetá (aterro de Cachoeira Paulista): digestão anaeróbia da fração orgânica vence gaseificação e biogás de aterro em eficiência e custo.",
      "Melhor cenário modelado: 0,54 R$/kWh, 46,9 R$/kg de hidrogênio e eficiência ecológica de até 85,1%.",
      "Base quantificada em publicação derivada: 104 t/dia de resíduos, 45,3% orgânico, potencial de 6,3 MWh/dia."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "104 t/dia e 45,3% de fração orgânica do estudo comparados, na mesma página, com o SINISA atual de 0,64 kg/hab/dia coletados."
    },
    {
     "id": "tamura-2015-pavimentacao-rcd",
@@ -3656,7 +3700,9 @@
     "achados": [
      "Caracteriza solo e agregado reciclado de resíduo de construção locais e ensaia granulometria e CBR de solo, agregado e mistura, visando base/sub-base de vias de baixo tráfego.",
      "O resumo público não traz os valores finais de CBR/expansão — desempenho numérico não é publicado aqui sem o texto conferido."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Sem resultado numérico final publicado no resumo público; nada é exibido nem comparado."
    },
    {
     "id": "iwata-2013-pavimentacao-rcd",
@@ -3677,7 +3723,9 @@
     "achados": [
      "O agregado reciclado da usina da Prefeitura de Guaratinguetá não atingiu os mínimos da NBR 15115 para base de pavimento de baixo tráfego, à época.",
      "O agregado da usina privada de Pindamonhangaba mostrou possibilidade de uso — potencial existe, controle de qualidade é o gargalo."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Alerta de qualidade de 2013 sem reensaio atual; sem número comparado."
    },
    {
     "id": "ferreira-2011-manejo-ribeirao",
@@ -3698,7 +3746,9 @@
     "achados": [
      "Erosão de margens, assoreamento e enchentes no manancial de abastecimento.",
      "Proposta de revitalização/manejo sustentável da bacia."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Diagnóstico de 2011 sem série atual de assoreamento do manancial para comparar."
    },
    {
     "id": "faria-2012-uso-solo-qualidade",
@@ -3718,7 +3768,9 @@
     "acesso": "Resumo/texto no Repositório UNESP (handle 11449/98296).",
     "achados": [
      "Uso agropecuário, rizicultura irrigada e pecuária extensiva como pressões sobre a qualidade da água."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Pressões descritas em 2012; os números atuais exibidos ao lado são de outras bases, não do estudo."
    },
    {
     "id": "nadur-2023-fossas-biodigestoras",
@@ -3739,7 +3791,9 @@
     "achados": [
      "Fossas biodigestoras difundidas em comunidade rural da bacia do manancial.",
      "Educação ambiental como vetor de difusão da tecnologia."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Ação de extensão sem contagem municipal; a zona rural fora de rede segue sem inventário."
    },
    {
     "id": "santos-junior-2025-ia-iqa",
@@ -3760,7 +3814,9 @@
     "acesso": "Artigo IEEE INDUSCON 2025; texto completo sob solicitação (ResearchGate/portal regional).",
     "achados": [
      "IA prediz IQA/parâmetros CETESB 2013–2023 com erro <10% na predição direta."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Contribuição metodológica (predição do IQA), não dado medido comparado."
    },
    {
     "id": "murad-ecobarreira-motas",
@@ -3780,7 +3836,9 @@
     "acesso": "Anais Even3 em PDF aberto.",
     "achados": [
      "Ecobarreira na foz do ribeirão dos Motas retém sólidos flutuantes antes do Paraíba."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Intervenção física sem série pública de massa retida para comparar."
    },
    {
     "id": "lamas-2007-mini-ete",
@@ -3801,7 +3859,9 @@
     "achados": [
      "Mini-ETE com biogás autossuficiente em energia no campus.",
      "Viabilidade apontada para zonas rurais/baixa renda."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Viabilidade e custos de 2007 sem atualização; nenhum número é comparado hoje."
    },
    {
     "id": "santos-2009-plumas-postos",
@@ -3821,7 +3881,9 @@
     "acesso": "PDF espelhado (cp105019); conferir original na biblioteca FEG.",
     "achados": [
      "Poços de monitoramento delimitam pluma em solo/água subterrânea em dois casos do Médio Vale."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "A ferramenta não tem inventário municipal de áreas contaminadas para exibir ao lado."
    },
    {
     "id": "tamura-2015-rcc",
@@ -3841,7 +3903,9 @@
     "acesso": "Repositório UNESP (handle 11449/139189).",
     "achados": [
      "Quantidades de RCC atualizadas com órgãos municipais; cenários de gestão."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Quantidades de 2015 sem série municipal atual de resíduos da construção."
    },
    {
     "id": "mattos-2015-desempenho-termico",
@@ -3861,7 +3925,9 @@
     "acesso": "Repositório UNESP (handle 11449/131871).",
     "achados": [
      "Desempenho térmico insatisfatório (NBR 15575) em 7 habitações populares avaliadas."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Desempenho interno de 7 casas sem medição atual da mesma grandeza."
    },
    {
     "id": "souza-2010-solar",
@@ -3884,7 +3950,9 @@
     "acesso": "PDF aberto SODEBRAS n.56.",
     "achados": [
      "44,5% dias nublados, 45,6% parciais, 9,9% ensolarados (2002–2009, CPTEC-INPE)."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Série de 2002 a 2009 sem série solar local atual publicada como indicador."
    },
    {
     "id": "lin-2007-nascimentos",
@@ -3904,7 +3972,9 @@
     "acesso": "Repositório UNESP (handle 11449/97096).",
     "achados": [
      "Escolaridade materna e cesáreas com autocorrelação espacial (SINASC 2004)."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Dado regional de 2004 (SINASC do Vale), sem perfil municipal atual comparado."
    },
    {
     "id": "santos-2015-fatorial-energia",
@@ -3924,7 +3994,9 @@
     "acesso": "Repositório UNESP (handle 11449/123417).",
     "achados": [
      "Intensidade elétrica associada a planejamento urbano/qualidade de vida no Vale."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Indicador composto regional de 2015, sem contraparte atual na base."
    },
    {
     "id": "silva-2006-energia-escolas",
@@ -3944,7 +4016,9 @@
     "acesso": "Repositório UNESP (handle 11449/99289).",
     "achados": [
      "Intervenção em 7 escolas do Vale; aprendizagem por projetos."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Intervenção pedagógica de 2006, sem série de consumo de energia por escola."
    },
    {
     "id": "gandolpho-2021-agua-chuva-feg",
@@ -3964,7 +4038,9 @@
     "acesso": "Repositório UNESP (handle 11449/215707); detalhe numérico a extrair do PDF.",
     "achados": [
      "Dimensionamento de captação de chuva não potável no campus FEG."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "O número central do dimensionamento ainda não foi extraído do texto completo."
    },
    {
     "id": "yamashita-2020-biodigestor",
@@ -3987,7 +4063,9 @@
     "achados": [
      "Perda de 21% do alimento servido na cantina FEG.",
      "Biodigestor dimensionado: R$ 716,80; 39,9 kg em 8 semanas."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Piloto de uma cantina; a ferramenta não mede resíduo orgânico institucional."
    },
    {
     "id": "marcondes-motta-2001-escravos",
@@ -4010,7 +4088,9 @@
      "Guaratinguetá em 1872: 16.485 livres e 4.352 escravizados, total de 20.837.",
      "Razão de masculinidade entre os escravizados de Guaratinguetá: 111,1.",
      "Nas quatro localidades estudadas havia 8.528 escravizados."
-    ]
+    ],
+    "vitrine": true,
+    "vitrine_motivo": "Os 4.352 escravizados de 1872 são cartão da página Desigualdades, exibidos ao lado da composição por cor ou raça do Censo 2022."
    },
    {
     "id": "hermann-1938-grupos-sociais",
@@ -4031,7 +4111,9 @@
     "achados": [
      "Cidade descrita por zonas sociais e morais já em 1938.",
      "Não calcula índice de segregação por raça e cor."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Descrição qualitativa de 1938, sem índice numérico; segue como antecedente histórico na bibliografia."
    },
    {
     "id": "mota-2020-gazeta-paulista",
@@ -4053,7 +4135,9 @@
     "achados": [
      "Imprensa local de 1907 registra racismo e direitos negados a ex escravizados.",
      "Capítulo correspondente integra a coletânea Escravidão e pós abolição no Vale do Paraíba Paulista (2022)."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Evidência qualitativa da imprensa de 1907, sem número exibido nem comparado."
    },
    {
     "id": "penteado-2005-jongo-tamandare",
@@ -4074,7 +4158,9 @@
     "achados": [
      "Jongo como sinal distintivo e instrumento de negociação social da comunidade do Tamandaré.",
      "Comunidade caracterizada na literatura correlata como uma espécie de quilombo urbano."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Etnografia qualitativa; o dado do bairro exibido na página é do Censo 2022, não do estudo."
    },
    {
     "id": "silva-2026-jongo-educacao",
@@ -4095,7 +4181,9 @@
     "achados": [
      "Objeto municipal: comunidade do Tamandaré e sua escola municipal.",
      "Desempenho por raça e cor citado é nacional (SAEB 2021), não municipal."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "O próprio estudo confirma que não há indicador municipal de desempenho por raça e cor para comparar."
    },
    {
     "id": "papali-zanetti-2022-posabolicao",
@@ -4117,7 +4205,9 @@
     "achados": [
      "Vale paulista como região de resistência prolongada à abolição.",
      "Capítulo municipal sobre Guaratinguetá em 1907."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Referência regional qualitativa, sem número municipal comparado."
    },
    {
     "id": "mendonca-2010-escravidao-indigena",
@@ -4138,7 +4228,9 @@
     "achados": [
      "Trabalho compulsório indígena documentado no Vale do Paraíba no século XVII.",
      "Foco em Taubaté, não em Guaratinguetá."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Foco em Taubaté e no século XVII, sem recorte municipal de Guaratinguetá."
    },
    {
     "id": "goncalves-strauch-2021-segregacao",
@@ -4160,7 +4252,9 @@
     "achados": [
      "Segregação mensurável também em cidades pequenas e médias da microrregião fluminense.",
      "Índices de Massey e Denton com cor e raça, renda e escolaridade por setor."
-    ]
+    ],
+    "vitrine": false,
+    "vitrine_motivo": "Mede o Vale do Paraíba Fluminense, no Rio de Janeiro; é referência de método, não dado de Guaratinguetá."
    }
   ]
  },

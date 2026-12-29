@@ -66,17 +66,23 @@ if ed:
         'valor_destaque': 'anos iniciais ' + str(ai[-1][1] if ai else '—') + '; anos finais ' + str(af[-1][1] if af else '—') + ' (2023)',
         'comparacao': 'Série dos anos iniciais: ' + ', '.join(str(a) + ' em ' + str(y) for y, a in ai) +
                       '. Comparação com estado e país no arquivo de dados.',
-        'serie': [[str(y), str(v)] for y, v in ai],
+        'serie': [[str(y), str(v).replace('.', ',')] for y, v in ai],
+        'escala_max': 10,
         'fonte': ed.get('ideb_serie_municipal_2019_2023', {}).get('fonte'), 'periodo': '2019 a 2023',
         'confianca': 'alta (divulgação INEP republicada pela Base dos Dados)',
         'limitacao': ed.get('ideb_serie_municipal_2019_2023', {}).get('limitacao'),
         'formula': 'IDEB oficial por rede e etapa, como divulgado pelo INEP.'})
     comp25 = ideb25.get('ideb_por_etapa', {})
+    def _ideb_fmt(x):
+        return '—' if x is None else ('%.1f' % float(x)).replace('.', ',')
     blocos.append({
         'titulo': 'IDEB 2025 e fluxo escolar',
-        'valor_destaque': '; '.join(k + ': Guaratinguetá ' + str(v.get('guaratingueta')) +
-                                    ', SP ' + str(v.get('sao_paulo')) + ', Brasil ' + str(v.get('brasil'))
-                                    for k, v in comp25.items()),
+        'valor_destaque': 'Guaratinguetá ficou acima do estado e do país nas três etapas em 2025',
+        'tabela_cabecalho': ['Etapa', 'Guaratinguetá', 'São Paulo', 'Brasil'],
+        'tabela_linhas': [[k, _ideb_fmt(v.get('municipio', v.get('guaratingueta'))),
+                           _ideb_fmt(v.get('estado_sp', v.get('sao_paulo'))), _ideb_fmt(v.get('brasil'))]
+                          for k, v in comp25.items()],
+        'escala_max': 10,
         'comparacao': 'Fluxo 2025 divulgado para ' + str(fluxo.get('escolas_com_fluxo_2025_divulgado')) +
                       ' escolas e IDEB 2025 para ' + str(fluxo.get('escolas_com_ideb_2025_divulgado')) + ' escolas do município.',
         'fonte': ideb25.get('fonte'), 'periodo': '2025',
