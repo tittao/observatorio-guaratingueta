@@ -2121,21 +2121,21 @@ const LIMIARES_OPERACIONAIS = Object.freeze({
    limiares numéricos próprios (vento, frio) ficam declarados aqui,
    não escondidos no texto do card. */
 const FRENTES_OPERACIONAIS = Object.freeze([
-  {id: 'ceu-aberto', icone: 'bi-sun', titulo: 'Trabalho a céu aberto em geral', cls: 'p4',
+  {id: 'ceu-aberto', icone: 'bi-sun', titulo: 'Trabalho a céu aberto em geral', cls: 'p3',
    gatilhos: ['trovoada', 'chuvaForte', 'calor']},
-  {id: 'altura', icone: 'bi-person-arms-up', titulo: 'Trabalho em altura', cls: 'p4',
+  {id: 'altura', icone: 'bi-person-arms-up', titulo: 'Trabalho em altura', cls: 'p3',
    gatilhos: ['trovoada', 'vento', 'chuvaProvavel', 'calor'], ventoAdiarKmh: 40, ventoCriticoKmh: 60},
-  {id: 'terra', icone: 'bi-truck', titulo: 'Movimentação de terra', cls: 'p4',
+  {id: 'terra', icone: 'bi-truck', titulo: 'Movimentação de terra', cls: 'p3',
    gatilhos: ['chuvaForte', 'chuvaProvavel', 'soloSaturado']},
-  {id: 'escavacao', icone: 'bi-cone-striped', titulo: 'Escavações e valas', cls: 'p4',
+  {id: 'escavacao', icone: 'bi-cone-striped', titulo: 'Escavações e valas', cls: 'p3',
    gatilhos: ['chuvaForte', 'chuvaProvavel', 'soloSaturado']},
-  {id: 'pavimentacao', icone: 'bi-signpost-split', titulo: 'Pavimentação e cura da massa asfáltica', cls: 'p6',
+  {id: 'pavimentacao', icone: 'bi-signpost-split', titulo: 'Pavimentação e cura da massa asfáltica', cls: 'p3',
    gatilhos: ['chuvaProvavel', 'soloSaturado', 'frio', 'calor'], tmaxMinC: 10},
-  {id: 'concretagem', icone: 'bi-bricks', titulo: 'Concretagem e cura do concreto', cls: 'p6',
+  {id: 'concretagem', icone: 'bi-bricks', titulo: 'Concretagem e cura do concreto', cls: 'p3',
    gatilhos: ['chuvaForte', 'chuvaProvavel', 'calor']},
-  {id: 'pintura', icone: 'bi-paint-bucket', titulo: 'Pintura e sinalização viária', cls: 'p4',
+  {id: 'pintura', icone: 'bi-paint-bucket', titulo: 'Pintura e sinalização viária', cls: 'p3',
    gatilhos: ['chuvaProvavel', 'calor']},
-  {id: 'drenagem', icone: 'bi-water', titulo: 'Drenagem e zeladoria', cls: 'p4',
+  {id: 'drenagem', icone: 'bi-water', titulo: 'Drenagem e zeladoria', cls: 'p3',
    gatilhos: ['trovoada']},
 ].map(Object.freeze));
 function decisaoOperacional(ctx = {}) {
@@ -3268,7 +3268,7 @@ async function paginaMapas() {
     {id: 'limite', nome: 'Limite municipal', arquivo: 'data/geografia/limite.geojson', ligada: true,
      desc: 'IBGE, API de malhas municipais.', estilo: {color: '#0d3b4c', weight: 2, fillOpacity: 0.03},
      legenda: [['Limite', '#0d3b4c']]},
-    {id: 'rios', nome: "Cursos d'água", arquivo: null, ligada: true,
+    {id: 'rios', nome: "Cursos d'água", arquivo: null, ligada: false,
      desc: "FBDS: rios duplos (polígonos) e trechos simples a partir de 0,2 km, propriedades preservadas.",
      legenda: [["Curso d'água", '#14607a']]},
     {id: 'setores', nome: 'Setores censitários (moradores)', arquivo: 'data/geografia/setores.geojson', ligada: false,
@@ -3341,9 +3341,10 @@ async function paginaMapas() {
     <div class="row g-3">
       <div class="col-lg-3"><div class="card-obs">
         <div class="rotulo">Camadas por tema — toque para abrir</div>
-        ${(() => { /* Menu retrátil agrupado (pedido do autor, v1.7):
-           página enxuta, grupo aberto só o básico; camada ligada
-           continua ligada mesmo com o grupo fechado. */
+        ${(() => { /* Menu retrátil agrupado (pedido do autor, v1.7;
+           estado inicial na v1.22, também a pedido dele): todos os
+           grupos nascem retraídos e só o limite municipal vem ligado;
+           camada ligada continua ligada mesmo com o grupo fechado. */
           const GRUPOS = [
             ['Base e população', ['limite', 'rios', 'setores', 'fcu']],
             ['Água e drenagem', ['app', 'nascentes', 'ottobacias5', 'ottobacias6', 'pontos-cetesb', 'bombas']],
@@ -3359,11 +3360,11 @@ async function paginaMapas() {
           const usados = new Set(GRUPOS.flatMap(g => g[1]));
           const resto = camadasDef.filter(c => !usados.has(c.id));
           if (resto.length) GRUPOS.push(['Outras camadas', resto.map(c => c.id)]);
-          return GRUPOS.map(([nome, ids], i) => `<details class="grupo-camadas" ${i === 0 ? 'open' : ''}>
+          return GRUPOS.map(([nome, ids], i) => `<details class="grupo-camadas">
             <summary><i class="bi bi-layers"></i> ${esc(nome)} <span class="text-muted">(${ids.length})</span></summary>
             ${ids.map(id => porId[id] ? item(porId[id]) : '').join('')}
             ${nome === 'Estações e inventários' ? `<div class="camada"><div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="cam-estacoes" checked>
+              <input class="form-check-input" type="checkbox" id="cam-estacoes">
               <label class="form-check-label fw-semibold" for="cam-estacoes">Estações de monitoramento</label></div>
               <div class="desc">ANA, CEMADEN e CETESB com coordenada conhecida.</div></div>` : ''}
           </details>`).join('');
@@ -3531,7 +3532,9 @@ async function paginaMapas() {
     }
     L.marker(coord).bindPopup(`<strong>${esc(e.nome)}</strong>${detalhe}`).addTo(grupoEstacoes);
   }
-  grupoEstacoes.addTo(mapa);
+  /* Estado inicial (v1.22): estações fora do mapa até a pessoa ligar
+     a camada; só o limite municipal nasce ligado. */
+  if ($('#cam-estacoes').checked) grupoEstacoes.addTo(mapa);
   $('#cam-estacoes').addEventListener('change', ev =>
     ev.target.checked ? grupoEstacoes.addTo(mapa) : mapa.removeLayer(grupoEstacoes));
   $('#btn-enquadrar').addEventListener('click', () => mapa.setView([-22.8167, -45.1928], 11));
@@ -6154,7 +6157,12 @@ async function paginaMottas() {
         acima; a camada técnica completa fica em <a href="mapas.html">Mapas Temáticos</a>.</div>
         ${detalheTecnico({formula: 'População de cada setor dentro da mancha, ponderada pela fração de área do setor coberta pela mancha C1 (interpolação areal), somada por cor ou raça.', fonte: 'Censo 2022 por setor (IBGE) e mancha C1 do Plano de Segurança da Barragem dos Mottas', periodo: '2022', confianca: 'média (interpolação areal)', limitacao: 'Setor parcialmente coberto entra proporcional à área, não à distribuição real das casas.'})}
       </div>`;
-    $('#conteudo').appendChild(sec);
+    /* v1.22 (pedido do autor): o retrato de quem vive na mancha entra
+       logo abaixo do cartão do mapa da mancha C1, e não no fim da
+       página, depois das fontes. */
+    const cartaoMancha = document.getElementById('mapa-mottas')?.closest('.card-obs');
+    if (cartaoMancha) cartaoMancha.insertAdjacentElement('afterend', sec);
+    else $('#conteudo').appendChild(sec);
   } catch (e) { /* perfil é acréscimo */ }
 }
 
@@ -6266,10 +6274,20 @@ function blocoMobilidade(mob) {
    card — número sem isso não entra. */
 function blocoIndicadoresDecisao(lista, titulo) {
   if (!Array.isArray(lista) || !lista.length) return '';
+  /* Larguras que fecham a grade sem meia linha vazia (v1.22, regra do
+     autor): trio nunca quebra em 2 + 1; contagem ímpar maior fecha com
+     uma fileira de 3 no fim, e as demais fileiras são de 2. */
+  const n = lista.length;
+  const spans = lista.map((_, i) => {
+    if (n === 1) return 'col-12';
+    if (n % 3 === 0) return 'col-lg-4';
+    if (n % 2 === 0) return 'col-lg-6';
+    return i < n - 3 ? 'col-lg-6' : 'col-lg-4';
+  });
   return `<h2><i class="bi bi-compass"></i> ${esc(titulo || 'Indicadores para decidir')}</h2>
     <p class="leitura">Cada indicador mostra a decisão que ele apoia, como é calculado, de onde vem,
     quanta confiança merece e onde ele falha. Sem isso, número vira enfeite.</p>
-    <div class="row g-3 mb-3">${lista.map(i => `<div class="col-lg-6"><div class="card-obs h-100">
+    <div class="row g-3 mb-3">${lista.map((i, j) => `<div class="${spans[j]}"><div class="card-obs h-100">
       <div class="rotulo">${esc(i.nome)}</div>
       <div class="valor">${esc(i.valor)}</div>
       <div class="leitura"><strong>Decisão:</strong> ${esc(i.decisao)}.<br>
@@ -6535,7 +6553,7 @@ async function paginaJardimRony() {
     </div>
     ${blocoIndicadoresDecisao(r.drenagem_bombas.indicadores, 'Indicadores do bombeamento para decidir')}
     ${blocoIndicadoresDecisao(r.indicadores, 'Indicadores do Jardim Rony para decidir')}
-    <div class="card-obs mb-3">
+    <div class="card-obs mb-3" id="lacunas-rony">
       ${blocoLacunas(r.lacunas)}
       <div class="leitura">O outro pôlder da cidade, o da Colônia do Piagui, irriga o arroz e tem página
       própria: <a href="piagui.html">Barragem Piagui e o arroz</a>. O bairro é filho do projeto de pôlderes
@@ -6556,7 +6574,11 @@ async function paginaJardimRony() {
         <div class="leitura">Composição do recorte de bairro do IBGE: 19,8% de população negra e 78,3% branca.
         O Jardim Rony é um bairro estruturado; a questão dele nesta plataforma é a dependência de dique, casa de
         bombas e convênio de manutenção, não vulnerabilidade social presumida.</div></div>`;
-      $('#conteudo').appendChild(sec);
+      /* v1.22 (regra do autor): lacunas fecham a página. O retrato do
+         Censo entra antes do cartão de lacunas, que segue por último. */
+      const lacRony = document.getElementById('lacunas-rony');
+      if (lacRony) lacRony.insertAdjacentElement('beforebegin', sec);
+      else $('#conteudo').appendChild(sec);
     }
   } catch (e) { /* retrato é acréscimo */ }
 }
@@ -6742,28 +6764,24 @@ async function mapaEquipamentos(arquivo, tituloMapa, corPor) {
   } catch (e) { /* mapa é acréscimo: sem GeoJSON, a página segue sem ele */ }
 }
 
-/* Seções das páginas sociais (v1.20): seção sem tabela entra em grade
-   de duas colunas, em bloco proporcional; seção com tabela ocupa a
-   linha inteira. Nada de cartão de página inteira por padrão. */
+/* Seções das páginas sociais (v1.20; grade corrigida na v1.22):
+   seção com tabela ocupa a linha inteira em cartão; seção só de
+   texto vira texto corrido de largura cheia, fora de cartão e fora
+   de grade. Cartão só de texto em meia largura, com a outra metade
+   da linha vazia, foi reprovado pelo autor nos prints de 30/12/2026
+   (Educação e Saúde) e não volta. */
 function secoesSociaisHTML(secoes) {
   const lista = secoes || [];
-  let html = '', grade = [];
-  const fecharGrade = () => {
-    if (!grade.length) return;
-    html += `<div class="row g-3 mb-1">${grade.join('')}</div>`;
-    grade = [];
-  };
+  let html = '';
   for (const s of lista) {
     const corpo = `${(s.paragrafos || []).map(x => `<p class="leitura">${esc(x)}</p>`).join('')}
       ${s.tabela ? tabelaContida(tabela(s.tabela.cabecalho, s.tabela.linhas.map(l => l.map(c => esc(c))))) : ''}`;
     if (s.tabela) {
-      fecharGrade();
       html += `<h2>${esc(s.titulo)}</h2><div class="card-obs mb-3">${corpo}</div>`;
     } else {
-      grade.push(`<div class="col-12 col-xl-6"><h2>${esc(s.titulo)}</h2><div class="card-obs h-100">${corpo}</div></div>`);
+      html += `<h2>${esc(s.titulo)}</h2><div class="texto-corrido mb-3">${corpo}</div>`;
     }
   }
-  fecharGrade();
   return html;
 }
 
@@ -6796,11 +6814,28 @@ async function paginaTemaSocial(slug, titulo, icone, links) {
          inteira; bloco com tabela larga ocupa a linha toda. Gráfico em
          altura editorial contida (.grafico-serie) e escala declarada
          no bloco (escala_max), sem esticar eixo. */
+      /* v1.22: bloco de meia largura nunca fica sozinho na linha.
+         Bloco com tabela é largo; os demais andam em pares, e o que
+         sobra sem par (antes de um largo ou no fim) ocupa a linha
+         inteira. Na v1.21 o cartão de óbitos do SIM abria a seção em
+         meia largura com a outra metade vazia (print do autor). */
+      const classesSerie = [];
+      let pendenteSerie = -1;
+      series.blocos.forEach((b, bi) => {
+        const larga = (b.tabela_linhas || []).length > 0;
+        if (larga) {
+          if (pendenteSerie >= 0) { classesSerie[pendenteSerie] = 'col-12'; pendenteSerie = -1; }
+          classesSerie[bi] = 'col-12';
+        } else {
+          classesSerie[bi] = 'col-12 col-xl-6';
+          pendenteSerie = pendenteSerie >= 0 ? -1 : bi;
+        }
+      });
+      if (pendenteSerie >= 0) classesSerie[pendenteSerie] = 'col-12';
       sec.innerHTML = `<h2><i class="bi bi-graph-up"></i> Números e séries</h2>` +
         `<div class="row g-3 mb-3">` +
         series.blocos.map((b, bi) => { const temSerie = (b.serie || []).length >= 3 && b.serie.every(l => numBR(l[1]) !== null);
-          const larga = (b.tabela_linhas || []).length > 0;
-          return `<div class="${larga ? 'col-12' : 'col-12 col-xl-6'}"><div class="card-obs h-100"><div class="rotulo">${esc(b.titulo)}</div>
+          return `<div class="${classesSerie[bi]}"><div class="card-obs h-100"><div class="rotulo">${esc(b.titulo)}</div>
           ${b.valor_destaque ? `<div class="numero-grande">${esc(b.valor_destaque)}</div>` : ''}
           ${b.comparacao ? `<div class="leitura">${esc(b.comparacao)}</div>` : ''}
           ${temSerie ? `<div class="grafico-serie"><canvas id="serie-${slug}-${bi}"></canvas></div>` : ''}

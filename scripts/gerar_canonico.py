@@ -14,8 +14,9 @@ recalculam por conta própria.
 Entradas: data/indicadores.json, data/censo-setores.json,
 data/saneamento.json, data/financas.json, data/chuva.json,
 data/territorio.json, data/racismo.json, data/saude.json,
-data/educacao.json, data/status.json, data/indice-dados.json e, quando
-existirem, data/saude-series.json e data/educacao-series.json.
+data/educacao.json, data/status.json, data/indice-dados.json,
+data/geografia/setores.geojson (distância à calha do Paraíba, v1.22)
+e, quando existirem, data/saude-series.json e data/educacao-series.json.
 
 Saídas: data/canonico.json, data/motor-indicadores.json,
 data/frescor.json e data/catalogo-dcat.jsonld.
@@ -153,6 +154,38 @@ for chave, rot in [('primario_inundacao', 'inundação (polígonos IG)'),
         V('exposicao_' + chave + '_brancos', 'População branca exposta: ' + rot,
           t.get('exp_branca_pct'), '%', 'Censo 2022 por setor cruzado com polígonos de risco (IG) e mancha C1 (PSB Mottas)',
           'setor censitário', '2022 (risco mapeado em 2012)', 'data/censo-setores.json (teste.' + chave + ')')
+# ---------- v1.22: contagens de exposição (pessoas, não só taxas) ----------
+# As taxas acima ganham a contagem correspondente: quantas pessoas são,
+# para os dois cartões novos do motor que fecham a linha da mancha C1.
+_prim = teste.get('primario_inundacao', {}) or {}
+EXP_IG_B, EXP_IG_N = _prim.get('exp_branca_n'), _prim.get('exp_negros_n')
+EXP_IG_TOTAL = (EXP_IG_B + EXP_IG_N) if (EXP_IG_B is not None and EXP_IG_N is not None) else None
+if EXP_IG_TOTAL is not None:
+    V('exposicao_inundacao_ig_pessoas', 'Pessoas em polígono de risco de inundação (IG, 2012)',
+      EXP_IG_TOTAL, 'pessoas', 'Censo 2022 por setor cruzado com polígonos de risco (IG)',
+      'setor censitário', '2022 (risco mapeado em 2012)', 'data/censo-setores.json (teste.primario_inundacao)',
+      'Estimativa por interpolação areal: ' + f'{EXP_IG_B:,}'.replace(',', '.') + ' brancas e '
+      + f'{EXP_IG_N:,}'.replace(',', '.') + ' negras. É a contagem por trás das taxas canônicas de exposição.')
+_feats_calha = (ler('geografia/setores.geojson', {}) or {}).get('features') or []
+
+
+def _perto_da_calha(limite_m):
+    sel = [(f.get('properties') or {}) for f in _feats_calha
+           if (f.get('properties') or {}).get('dist_paraiba_m') is not None
+           and f['properties']['dist_paraiba_m'] <= limite_m]
+    return len(sel), sum(p.get('moradores') or 0 for p in sel)
+
+
+CALHA_250 = _perto_da_calha(250)
+CALHA_500 = _perto_da_calha(500)
+if CALHA_250[0]:
+    V('exposicao_calha_paraiba_250m_pessoas', 'Pessoas em setores a até 250 m da calha do Paraíba',
+      CALHA_250[1], 'pessoas', 'Censo 2022 por setor cruzado com a calha larga do Paraíba (FBDS)',
+      'setor censitário', '2022', 'data/geografia/setores.geojson (dist_paraiba_m)',
+      'Triagem por proximidade do centroide: ' + str(CALHA_250[0]) + ' setores. Proximidade não é mancha de inundação.')
+    V('exposicao_calha_paraiba_250m_setores', 'Setores a até 250 m da calha do Paraíba',
+      CALHA_250[0], 'setores', 'Censo 2022 por setor cruzado com a calha larga do Paraíba (FBDS)',
+      'setor censitário', '2022', 'data/geografia/setores.geojson (dist_paraiba_m)')
 V('veredito_teste_racismo_ambiental', 'Veredito do teste de racismo ambiental',
   'Inconclusivo, com desproporção bruta medida', 'texto',
   'Processamento próprio sobre Censo 2022 por setor, IG, Copernicus DSM e FBDS',
@@ -369,6 +402,38 @@ inds.append(IND('mottas_c1_perfil', 'Água, rios e barragens', 'mottas.html',
                 'Composição estimada: 3.026 brancas (3,96% dos brancos da cidade) e 1.401 negras (3,40% dos negros). É a conta que faltava para planejar evacuação.',
                 'Censo 2022 por setor cruzado com a mancha C1 do PSB dos Mottas', '2022', 'sibh',
                 'média (interpolação areal)', 'Estimativa por interpolação areal sobre setores, não contagem de atingidos; cenário hipotético de ruptura em dia seco.'))
+# ---------- v1.22: exposição medida, fechando a linha da mancha C1 ----------
+# Pedido do autor (30/12/2026): dois indicadores municipais novos para
+# completar a linha do cartão da mancha C1 no catálogo. Os candidatos
+# naturais da auditoria (risco hidro social e restauração de APP) já
+# estavam no motor desde a v1.21; entram as duas contagens de exposição
+# que conversam com o C1: o polígono de risco mapeado em campo e a
+# proximidade da calha do Paraíba.
+if EXP_IG_TOTAL is not None:
+    inds.append(IND('exposicao_inundacao_ig', 'Água, rios e barragens', 'racismo.html',
+                    'Pessoas em polígono de risco de inundação (IG, 2012)',
+                    f'{EXP_IG_TOTAL:,}'.replace(',', '.') + ' pessoas em polígono de risco de inundação',
+                    'Composição estimada: ' + f'{EXP_IG_B:,}'.replace(',', '.') + ' pessoas brancas ('
+                    + str(_prim.get('exp_branca_pct')).replace('.', ',') + '% dos brancos da cidade) e '
+                    + f'{EXP_IG_N:,}'.replace(',', '.') + ' negras ('
+                    + str(_prim.get('exp_negros_pct')).replace('.', ',')
+                    + '% dos negros). É a contagem por trás do teste de racismo ambiental: a desproporção bruta mora nesta diferença de taxas.',
+                    'Censo 2022 por setor cruzado com os polígonos de risco de inundação do Instituto Geológico (IG)', '2022 (risco mapeado em 2012)', None,
+                    'média (interpolação areal)',
+                    'Polígonos do IG são mapeamento de campo de 2012, pontual e antigo; exposição estimada por interpolação areal, não contagem de atingidos.',
+                    formula='População de cada setor ponderada pela fração de área do setor coberta pelos polígonos de inundação do IG, somada por cor ou raça (interpolação areal).',
+                    decisao='Dimensionar comunicação preventiva, vistoria e plano de retirada nos setores com moradores dentro do polígono'))
+if CALHA_250[0]:
+    inds.append(IND('exposicao_calha_paraiba', 'Água, rios e barragens', 'mapas.html',
+                    'Quem mora perto da calha do Paraíba (até 250 m)',
+                    f'{CALHA_250[1]:,}'.replace(',', '.') + ' pessoas em ' + str(CALHA_250[0]) + ' setores',
+                    'Alargando a faixa para 500 m, são ' + f'{CALHA_500[1]:,}'.replace(',', '.')
+                    + ' pessoas em ' + str(CALHA_500[0]) + ' setores. A conta usa o centro de cada setor: é triagem de proximidade para priorizar comunicação e vistoria, não mancha de inundação.',
+                    'Censo 2022 por setor (malha definitiva) cruzado com a calha larga do Paraíba (FBDS)', '2022', None,
+                    'média (distância do centroide do setor)',
+                    'Setor entra inteiro quando o centro está na faixa, mesmo com casas fora dela; proximidade não é previsão de alagamento.',
+                    formula='Distância do centroide de cada setor à calha larga do Paraíba (campo dist_paraiba_m, scripts/cruzamentos_v121.py); soma dos moradores dos setores com distância de até 250 m.',
+                    decisao='Priorizar comunicação preventiva e vistoria nos setores colados na calha, onde a cheia do Paraíba chega primeiro'))
 # ---------- v1.17: contexto comum e gráfico de cada cartão do motor ----------
 # Exigência de Titão na reprovação visual da v1.16: cartão principal
 # sem gráfico e sem frase de contexto não está pronto. O contexto diz
@@ -438,6 +503,11 @@ GRAFICOS_MOTOR = {
         'rotulos': [t for t, _ in _top_estudos], 'valores': [n for _, n in _top_estudos]},
     'mottas_c1_perfil': {'tipo': 'rosca', 'rotulos': ['Brancas', 'Negras'],
         'valores': [3026, 1401], 'unidade': 'pessoas estimadas'},
+    'exposicao_inundacao_ig': {'tipo': 'rosca', 'rotulos': ['Brancas', 'Negras'],
+        'valores': [EXP_IG_B, EXP_IG_N], 'unidade': 'pessoas estimadas'},
+    'exposicao_calha_paraiba': {'tipo': 'barras', 'unidade': 'pessoas',
+        'rotulos': ['Até 250 m da calha', 'Até 500 m da calha'],
+        'valores': [CALHA_250[1], CALHA_500[1]]},
     'risco_hidro_social': {'tipo': 'barras', 'unidade': 'pessoas',
         'rotulos': ['Muito baixa', 'Baixa', 'Média', 'Alta', 'Muito alta'],
         'valores': [(rhs.get('sintese') or {}).get('pessoas_por_classe', {}).get(c)
@@ -464,6 +534,8 @@ CONTEXTOS_MOTOR = {
     'educacao_sintese': 'Matrículas de todas as redes somadas, ano a ano. A série mostra uma rede estável em tamanho, com queda no ano mais recente.',
     'estudos': 'São os trabalhos acadêmicos já lidos e cruzados com os números atuais da plataforma, cada um com convergência, divergência ou lacuna declarada.',
     'mottas_c1_perfil': 'Se a barragem rompesse em dia seco, esta é a estimativa de quem estaria dentro da mancha de inundação, calculada dos setores do Censo. É a conta que orienta plano de evacuação e de aviso.',
+    'exposicao_inundacao_ig': 'É o retrato medido do risco de inundação mapeado em campo: quantas pessoas moram dentro dos polígonos que o Instituto Geológico desenhou em 2012. Ao lado da mancha hipotética dos Mottas, é a outra metade da pergunta sobre quem está exposto à água.',
+    'exposicao_calha_paraiba': 'É a medida mais simples de exposição ao rio: quanta gente mora nos setores colados na calha do Paraíba. Não diz que a água chega a cada casa; diz onde a conversa sobre cheia tem de começar.',
     'risco_hidro_social': 'É o mapa de onde a água pode chegar e quem tem menos condição de se recuperar: ameaça mapeada, gente morando nela e vulnerabilidade do Censo combinadas setor a setor, com pesos calculados dos próprios dados e publicados. Serve para decidir onde vistoriar e investir primeiro.',
     'restauracao_prioridade': 'É a conta de onde a mata de margem mais faz falta: quanta APP virou pastagem, quanta APP tem potencial alto de restauração e em que bacias o plano de macrodrenagem já marca alagamento de novo e de novo. Serve para ordenar a restauração onde ela protege gente, não só onde é fácil plantar.',
 }

@@ -435,3 +435,14 @@ body[data-tema="metodologia"]{--tema:#4e5d68;--tema-suave:#ebeff1}
    gigante de gráfico mais tabela duplicada da v1.18. */
 .grafico-serie{position:relative;height:180px;margin-top:.5rem}
 @media (max-width:575px){.cartao-frase .frase{font-size:1.04rem}}
+
+/* ===== v1.22: texto corrido e respiro de seção =====
+   Seção só de texto nas páginas sociais sai do cartão e da grade:
+   parágrafo de largura cheia, na mesma fonte de leitura dos cartões.
+   Título de seção ganha respiro reforçado e camada própria, para
+   nunca nascer colado no cartão anterior (prints de 30/12/2026). */
+.texto-corrido{margin-bottom:1.25rem}
+.texto-corrido .leitura{font-size:.95rem;margin-top:0}
+.texto-corrido .leitura:last-child{margin-bottom:0}
+#conteudo h2{margin-top:2.1rem;position:relative;z-index:1}
+#conteudo h2:first-of-type{margin-top:1.5rem}

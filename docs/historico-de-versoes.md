@@ -221,3 +221,28 @@ Censo 2022 por setor processado e teste de racismo ambiental executado, com vere
   no `llms.txt` e no texto de atualização automática da página
   Metodologia e Fontes. Worker sem alteração: nenhum contexto dele
   tratava de cadência ou de frescor.
+- **v1.22 Beta (30/12/2026)**: correções de leitura ditadas pelo autor
+  por prints, sem coleta nova e sem mudança de método. Grade e
+  espaçamento auditados em todas as páginas temáticas: seção só de
+  texto (Educação e Saúde) virou texto corrido de largura cheia, fora
+  de cartão e de grade; bloco de série em meia largura nunca fica
+  sozinho na linha (o cartão de óbitos do SIM abria a seção com a
+  outra metade vazia); títulos de seção com respiro reforçado e sem
+  sobreposição ao cartão anterior. Trio de indicadores para decidir
+  numa linha só (História do Vale e Extração de Areia), pela função
+  única dos indicadores de decisão. Mottas: o cartão Quem vive na
+  mancha C1 subiu para logo abaixo do mapa da mancha. Jardim Rony:
+  lacunas declaradas como último cartão da página, regra conferida
+  nas demais temáticas. Cronograma: as oito frentes em grade uniforme
+  (p3, quatro por linha no desktop). Mapas temáticos: grupos de
+  camadas retraídos ao abrir e só o limite municipal ligado (rios e
+  estações nascem desligados). Indicadores: o motor passou de 16 para
+  18 indicadores, com dois cartões novos de exposição calculados de
+  bases já publicadas e registrados no canônico: pessoas em polígono
+  de risco de inundação do IG (3.219 estimadas, interpolação areal) e
+  pessoas em setores a até 250 m da calha do Paraíba (21.106 em 46
+  setores, triagem por proximidade do centroide), fechando a linha do
+  cartão da mancha C1 no catálogo. Worker sem alteração: o contexto
+  dele é montado dos arquivos publicados (canônico e motor), e os
+  indicadores novos entram na leitura da IA na próxima coleta do
+  contexto, sem colagem nova na Cloudflare.

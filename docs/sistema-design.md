@@ -217,3 +217,28 @@ Regras que nascem com o adendo:
    com a base atual. Os demais ficam na bibliografia técnica da
    página de Estudos, com citação ABNT e motivo registrado no
    catálogo (campo vitrine de data/indicadores.json).
+
+## 12. Adendo v1.22: grades fechadas e ordem de página
+
+Correções ditadas pelo autor por prints em 30/12/2026, valendo para
+todas as páginas temáticas:
+
+1. Cartão só de texto não ocupa meia linha. Seção sem número e sem
+   tabela vira texto corrido de largura cheia, fora de cartão e fora
+   de grade (classe texto-corrido). Seção com tabela segue em cartão
+   de largura cheia.
+2. Bloco de meia largura nunca fica sozinho na linha: nas séries de
+   Saúde e Educação, bloco sem tabela anda em par, e o que sobra sem
+   par ocupa a linha inteira.
+3. Trio de indicadores para decidir fica numa linha só (três colunas
+   de 4). Contagem ímpar maior fecha com uma fileira de três no fim;
+   nenhuma fileira termina com um cartão só em meia largura.
+4. Grade de cartões de mesmo tipo é uniforme: mesmo número por linha
+   e mesma largura (frentes do Cronograma: p3, quatro por linha no
+   desktop).
+5. Lacunas declaradas fecham a página temática: nenhum bloco novo
+   entra depois do cartão de fontes e lacunas.
+6. Título de seção tem respiro reforçado (margem superior de 2,1rem)
+   e camada própria: nunca nasce colado no cartão anterior.
+7. Mapas temáticos abrem em estado mínimo: grupos de camadas
+   retraídos e só o limite municipal ligado.

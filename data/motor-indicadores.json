@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-29T18:31:18-03:00",
+  "gerado_em": "2026-12-30T09:22:28-03:00",
   "gerador": "scripts/gerar_canonico.py",
   "regra": "Dashboard, Indicadores, Relatórios e o Worker da IA leem este arquivo. Nenhum número de síntese é digitado à mão em página."
  },
@@ -494,6 +494,62 @@
      1401
     ],
     "unidade": "pessoas estimadas"
+   }
+  },
+  {
+   "id": "exposicao_inundacao_ig",
+   "tema": "Água, rios e barragens",
+   "pagina": "racismo.html",
+   "titulo": "Pessoas em polígono de risco de inundação (IG, 2012)",
+   "valor": "3.219 pessoas em polígono de risco de inundação",
+   "comparacao": "Composição estimada: 1.874 pessoas brancas (2,46% dos brancos da cidade) e 1.345 negras (3,27% dos negros). É a contagem por trás do teste de racismo ambiental: a desproporção bruta mora nesta diferença de taxas.",
+   "fonte": "Censo 2022 por setor cruzado com os polígonos de risco de inundação do Instituto Geológico (IG)",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "carimbo": null,
+   "confianca": "média (interpolação areal)",
+   "limitacao": "Polígonos do IG são mapeamento de campo de 2012, pontual e antigo; exposição estimada por interpolação areal, não contagem de atingidos.",
+   "formula": "População de cada setor ponderada pela fração de área do setor coberta pelos polígonos de inundação do IG, somada por cor ou raça (interpolação areal).",
+   "decisao": "Dimensionar comunicação preventiva, vistoria e plano de retirada nos setores com moradores dentro do polígono",
+   "contexto": "É o retrato medido do risco de inundação mapeado em campo: quantas pessoas moram dentro dos polígonos que o Instituto Geológico desenhou em 2012. Ao lado da mancha hipotética dos Mottas, é a outra metade da pergunta sobre quem está exposto à água.",
+   "grafico": {
+    "tipo": "rosca",
+    "rotulos": [
+     "Brancas",
+     "Negras"
+    ],
+    "valores": [
+     1874,
+     1345
+    ],
+    "unidade": "pessoas estimadas"
+   }
+  },
+  {
+   "id": "exposicao_calha_paraiba",
+   "tema": "Água, rios e barragens",
+   "pagina": "mapas.html",
+   "titulo": "Quem mora perto da calha do Paraíba (até 250 m)",
+   "valor": "21.106 pessoas em 46 setores",
+   "comparacao": "Alargando a faixa para 500 m, são 37.253 pessoas em 82 setores. A conta usa o centro de cada setor: é triagem de proximidade para priorizar comunicação e vistoria, não mancha de inundação.",
+   "fonte": "Censo 2022 por setor (malha definitiva) cruzado com a calha larga do Paraíba (FBDS)",
+   "periodo": "2022",
+   "carimbo": null,
+   "confianca": "média (distância do centroide do setor)",
+   "limitacao": "Setor entra inteiro quando o centro está na faixa, mesmo com casas fora dela; proximidade não é previsão de alagamento.",
+   "formula": "Distância do centroide de cada setor à calha larga do Paraíba (campo dist_paraiba_m, scripts/cruzamentos_v121.py); soma dos moradores dos setores com distância de até 250 m.",
+   "decisao": "Priorizar comunicação preventiva e vistoria nos setores colados na calha, onde a cheia do Paraíba chega primeiro",
+   "contexto": "É a medida mais simples de exposição ao rio: quanta gente mora nos setores colados na calha do Paraíba. Não diz que a água chega a cada casa; diz onde a conversa sobre cheia tem de começar.",
+   "grafico": {
+    "tipo": "barras",
+    "unidade": "pessoas",
+    "rotulos": [
+     "Até 250 m da calha",
+     "Até 500 m da calha"
+    ],
+    "valores": [
+     21106,
+     37253
+    ]
    }
   }
  ]

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-29T18:31:18-03:00",
+  "gerado_em": "2026-12-30T09:22:28-03:00",
   "gerador": "scripts/gerar_canonico.py",
   "regra_precedencia": "População residente e composição por cor ou raça são as do Censo 2022 (contagem do IBGE). Estimativa anual do IBGE entra rotulada como estimativa e nunca substitui a contagem. Páginas, relatórios, dashboard e o Worker da IA leem este registro; divergência contra ele é erro de publicação.",
   "municipio": "Guaratinguetá",
@@ -228,6 +228,38 @@
    "recorte": "setor censitário",
    "periodo": "2022 (risco mapeado em 2012)",
    "arquivo_origem": "data/censo-setores.json (teste.mottas_c1)"
+  },
+  {
+   "id": "exposicao_inundacao_ig_pessoas",
+   "rotulo": "Pessoas em polígono de risco de inundação (IG, 2012)",
+   "valor": 3219,
+   "unidade": "pessoas",
+   "fonte": "Censo 2022 por setor cruzado com polígonos de risco (IG)",
+   "recorte": "setor censitário",
+   "periodo": "2022 (risco mapeado em 2012)",
+   "arquivo_origem": "data/censo-setores.json (teste.primario_inundacao)",
+   "nota": "Estimativa por interpolação areal: 1.874 brancas e 1.345 negras. É a contagem por trás das taxas canônicas de exposição."
+  },
+  {
+   "id": "exposicao_calha_paraiba_250m_pessoas",
+   "rotulo": "Pessoas em setores a até 250 m da calha do Paraíba",
+   "valor": 21106,
+   "unidade": "pessoas",
+   "fonte": "Censo 2022 por setor cruzado com a calha larga do Paraíba (FBDS)",
+   "recorte": "setor censitário",
+   "periodo": "2022",
+   "arquivo_origem": "data/geografia/setores.geojson (dist_paraiba_m)",
+   "nota": "Triagem por proximidade do centroide: 46 setores. Proximidade não é mancha de inundação."
+  },
+  {
+   "id": "exposicao_calha_paraiba_250m_setores",
+   "rotulo": "Setores a até 250 m da calha do Paraíba",
+   "valor": 46,
+   "unidade": "setores",
+   "fonte": "Censo 2022 por setor cruzado com a calha larga do Paraíba (FBDS)",
+   "recorte": "setor censitário",
+   "periodo": "2022",
+   "arquivo_origem": "data/geografia/setores.geojson (dist_paraiba_m)"
   },
   {
    "id": "veredito_teste_racismo_ambiental",

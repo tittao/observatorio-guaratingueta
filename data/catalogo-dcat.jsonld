@@ -4,7 +4,7 @@
  "dct:title": "Catálogo de dados do Observatório de Guaratinguetá",
  "dct:description": "Conjuntos de dados públicos da plataforma, em perfil DCAT-BR simplificado: título, descrição, formato, licença, fonte e recorte territorial declarado por conjunto.",
  "dct:license": "https://opensource.org/licenses/MIT (código); licenças dos dados por conjunto em DATA_LICENSE.md",
- "dct:modified": "2026-12-29",
+ "dct:modified": "2026-12-30",
  "dcat:dataset": [
   {
    "@type": "dcat:Dataset",
