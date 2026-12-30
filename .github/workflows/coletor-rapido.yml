@@ -4,6 +4,11 @@ name: Coletor rápido (cron horário, real 4–7 h)
 # atrasa: o schedule do GitHub roda este coletor a cada 4–7 h
 # (observado em dez/2026). Cadência anunciada no site/docs é a real.
 # INMET avisos, CEMADEN alertas/acumulados e Open-Meteo previsão.
+# Desde a v1.21.1 (30/12/2026), também a janela da ANA até ontem
+# (chuva, Paraíba e Piagui): o dia anterior fecha na primeira rodada
+# da manhã, sem depender da agenda do coletor diário, que segue como
+# rede de segurança. Ao fim de cada rodada, o frescor
+# (data/frescor.json) é regenerado do status desta rodada.
 # Fontes públicas, nenhum segredo.
 # Site estático sem build: o commit dos JSON já atualiza o GitHub Pages.
 on:
@@ -32,14 +37,14 @@ jobs:
       # no meio, o que JÁ foi coletado é commitado (antes, a rodada
       # inteira se perdia no runner — auditoria v1.5, erro 5). A falha
       # NÃO é mascarada: o último passo reprova o job.
-      - name: Coletar INMET, CEMADEN e Open-Meteo
+      - name: Coletar ANA, INMET, CEMADEN e Open-Meteo
         id: coletar
         continue-on-error: true
         run: python3 scripts/coletores/rapido.py
       - uses: ./.github/actions/commitar-dados
         if: always() && steps.coletar.outcome != 'skipped'
         with:
-          mensagem: "chore: coleta rápida (INMET/CEMADEN/Open-Meteo)"
+          mensagem: "chore: coleta rápida (ANA/INMET/CEMADEN/Open-Meteo)"
       - name: Falhar se a coleta falhou (commit já feito)
         if: steps.coletar.outcome == 'failure'
         run: |

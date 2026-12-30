@@ -1,6 +1,6 @@
 # Coletores autônomos
 
-Versão documentada: **v1.15.1 Beta, 29/12/2026**.
+Versão documentada: **v1.21.1 Beta, 30/12/2026**.
 
 A ferramenta se atualiza sozinha no GitHub Actions, sem depender de máquina
 local. Nenhum segredo de coleta: todas as fontes são públicas.
@@ -13,15 +13,23 @@ schedule do GitHub Actions. A cadência anunciada no site e aqui é a real
 
 - **Coletor rápido** (`coletor-rapido.yml`, cron de hora em hora):
   **execução real a cada 4–7 h**. Avisos INMET, alertas e pluviômetros
-  CEMADEN, previsão Open-Meteo (modelo rotulado).
+  CEMADEN, previsão Open-Meteo (modelo rotulado) e, desde a v1.21.1, a
+  janela da ANA de 14 dias terminando ontem (chuva da estação 58204000
+  e nível/vazão do Paraíba e do Piagui), com a mesma função do coletor
+  diário: só dias fechados, vazio nunca tratado como zero e merge
+  idempotente por número de leituras. Com isso o dia anterior fecha
+  logo na primeira rodada da manhã, sem depender da agenda do diário.
 - **Coletor diário** (`coletor-diario.yml`, cron 05h40 BRT):
   **execução real ~12h40 BRT** (12h14–12h56 em 25–27/12/2026). ANA (chuva,
   nível, vazão), SP Águas/SIBH (Mottas, Rio Comprido), ONS (4 reservatórios
   da bacia), CPTEC e INMET (previsão), CETESB (ar), INPE (focos de calor),
   ERA5 (modelo), ONI/El Niño, SAEG mensal (qualidade da água distribuída),
-  BCB (IPCA/Selic) e fechamento do diário CEMADEN. Como roda depois do
-  meio-dia e a ANA fecha o dia anterior, a chuva exibida costuma ser de
-  anteontem — a data vai sempre junto do número.
+  BCB (IPCA/Selic) e fechamento do diário CEMADEN. Para a ANA, o diário
+  segue como rede de segurança da coleta rápida (v1.21.1): mesma janela,
+  mesmo merge, e o histórico não duplica quando os dois coletam o mesmo
+  dia. Até a v1.21, como só o diário coletava a ANA e ele roda depois do
+  meio-dia, a chuva exibida de manhã costumava ser de anteontem; a data
+  vai sempre junto do número.
 - **Coletor mensal** (`coletor-mensal.yml`, cron dia 12): Siconfi/Tesouro
   (finanças municipais; RREO bimestral, RGF quadrimestral) e, desde a
   v1.7, mobilidade (SENATRAN frota + ANP preços/vendas), saneamento
@@ -65,6 +73,18 @@ registro de fontes, trava de monotonicidade), `fontes.py`, `bcb.py`,
 - **Status por fonte**: cada rodada grava certo/erro, detalhe e contagem em
   `data/status.json` (mantém 20 rodadas; a página Metodologia e Fontes
   exibe as últimas 5) e carimba a data em `data/fontes-registro.json`.
+- **Frescor gerado pelos coletores** (v1.21.1): `data/frescor.json` é
+  derivado de `data/status.json` por `scripts/gerar_frescor.py`, rodado ao
+  fim de cada rodada (rápido, diário e mensal), sempre do status do
+  próprio repositório. Ele **nunca entra no zip de publicação** (está na
+  lista de voláteis de `scripts/conferir_publicacao.py`). Motivo: até a
+  v1.21 o frescor só era gerado na montagem local das versões, e a
+  montagem da v1.21 o gerou da cópia local de status, congelada em
+  23/12/2026; o zip publicado regrediu o frescor do site para 23/12
+  embora o status do repositório já estivesse em 29/12. A montagem local
+  (`scripts/gerar_canonico.py`) usa a mesma função de montagem
+  (`scripts/frescor.py`), sem divergir, mas o arquivo dela não é o que
+  vai ao ar.
 - **Alerta de falha**: três falhas seguidas da mesma fonte abrem issue
   automática no repositório.
 - **Degradação honesta**: fonte velha continua visível com selo de atraso
@@ -153,6 +173,7 @@ publicação da v1.5 **apagou** os dados voláteis (25 arquivos removidos,
 14 das 21 páginas em tela de erro por ~4 min). Antes de subir:
 
 1. Monte o zip **sem** a pasta `data/` inteira — sem `data/status.json`,
+   sem `data/frescor.json` (derivado do status pelos coletores, v1.21.1),
    sem `data/historico/`, sem snapshots `data/*.json`, sem
    `data/meteorologia/`, sem `data/indice-dados.json`. (Camada de mapa nova
    em `data/geografia/` é a única exceção, e entra nomeada, arquivo a

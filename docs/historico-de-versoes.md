@@ -198,3 +198,26 @@ Censo 2022 por setor processado e teste de racismo ambiental executado, com vere
   base), e a segunda régua do Paraíba (SIBH Rio Comprido) entra na
   leitura do cartão da vazão. Fundação v1.16 mantida: canônico,
   motor, matriz e carimbos.
+- **v1.21.1 Beta (30/12/2026)**: correção de coleta, sem mudança de
+  conteúdo nem de páginas além do carimbo de versão. Dois defeitos
+  investigados em 30/12 (relatório de investigação do atraso da
+  chuva): (1) o frescor (`data/frescor.json`) publicado na v1.21
+  regrediu para 23/12 porque era gerado só na montagem local, de uma
+  cópia de `data/status.json` congelada; agora ele é gerado pelos
+  coletores ao fim de cada rodada, do status do próprio repositório
+  (`scripts/gerar_frescor.py` + `scripts/frescor.py`, função única
+  compartilhada com o `gerar_canonico.py`), e o arquivo entrou na
+  lista de voláteis que nunca vão no zip
+  (`scripts/conferir_publicacao.py`). A publicação da v1.21.1 leva,
+  uma única vez, um frescor regenerado do status real do repositório
+  para corrigir o sintoma já nesta publicação. (2) A chuva e os rios
+  exibidos de manhã eram de anteontem porque só o coletor diário
+  buscava a ANA e ele roda à tarde; a coleta rápida passou a buscar
+  também a janela da ANA de 14 dias terminando ontem (chuva 58204000,
+  Paraíba e Piagui), com a mesma função, só dias fechados, vazio nunca
+  tratado como zero e merge idempotente por número de leituras. O
+  coletor diário segue como rede de segurança. Declaração feita no
+  frescor (cadência da ANA), em `docs/coletores.md`, no manual da IA,
+  no `llms.txt` e no texto de atualização automática da página
+  Metodologia e Fontes. Worker sem alteração: nenhum contexto dele
+  tratava de cadência ou de frescor.

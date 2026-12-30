@@ -8,7 +8,13 @@ janelas acc24h/48h/72h/96h dos acumulados correntes.
 Isolamento por fonte, merge idempotente, status em data/status.json,
 snapshots regenerados ao fim (incluindo data/financas.json, que anda
 com o BCB diário). Sai 0 mesmo com fonte/snapshot falhando: a falha
-fica no log/status e o commit do resto acontece."""
+fica no log/status e o commit do resto acontece.
+
+Desde a v1.21.1 (30/12/2026) a ANA também é coletada pela coleta
+rápida, que fecha o dia anterior logo de manhã; este coletor diário
+segue como rede de segurança da ANA, com a mesma janela de 14 dias e
+merge idempotente, e regenera o frescor (scripts/gerar_frescor.py) a
+partir do status desta rodada, como os demais coletores."""
 import os
 import subprocess
 import sys
@@ -48,6 +54,8 @@ def main():
         ('cemaden_diario', fontes.derivar_cemaden_diario),
     ], status, coletor='diário (cron 05h40 BRT, real ~12h40)')
     status.gravar()
+    # frescor derivado do status recém-gravado, a cada rodada (v1.21.1)
+    _rodar('gerar_frescor.py')
     _rodar('gerar_snapshots.py')
     # índice da página "Baixar dados brutos" (tamanhos e datas mudam)
     _rodar('gerar_indice_dados.py')

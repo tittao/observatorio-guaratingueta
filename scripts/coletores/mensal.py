@@ -43,6 +43,8 @@ def main():
         ('inpe', lambda: inpe.main()),
     ], status, coletor='mensal (cron dia 12)')
     status.gravar()
+    # frescor derivado do status recém-gravado, a cada rodada (v1.21.1)
+    _rodar('gerar_frescor.py')
     _rodar('gerar_snapshots.py')
     _rodar('gerar_indice_dados.py')
     return 0

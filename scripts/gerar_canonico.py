@@ -27,7 +27,11 @@ ausente na fonte não é inventado: o registro guarda null e a limitação.
 """
 import json
 import os
+import sys
 from datetime import datetime, timezone, timedelta
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frescor import montar_frescor  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RAIZ, 'data')
@@ -205,25 +209,13 @@ canonico = {
 gravar('canonico.json', canonico)
 
 # ---------- Frescor por fonte ----------
+# Montagem compartilhada com os coletores (scripts/frescor.py): desde
+# a v1.21.1 o frescor é gerado a cada rodada por scripts/gerar_frescor.py,
+# do status do próprio repositório. Aqui ele é regravado na montagem
+# local com a mesma função, para não divergir, e o arquivo fica fora
+# do zip de publicação (scripts/conferir_publicacao.py, VOLATEIS).
 status = ler('status.json', {})
-CADENCIAS = {
-    'ana': 'diário', 'cemaden': 'horário', 'cemaden_diario': 'diário',
-    'cetesb_ar': 'diário', 'cptec': 'horário', 'era5': 'diário',
-    'inmet_avisos': 'horário', 'inpe_focos': 'diário', 'oni': 'mensal',
-    'ons': 'diário', 'openmeteo': 'horário', 'previsao_inmet': 'horário',
-    'saeg': 'mensal', 'sibh': 'diário', 'siconfi': 'mensal', 'bcb': 'diário',
-}
-frescor = {'meta': {'gerado_em': AGORA, 'fonte': 'data/status.json (coletores autônomos)',
-                    'regra': 'Cada fonte tem carimbo próprio. Fonte atrasada aparece como atrasada; nenhum carimbo único de plataforma esconde fonte parada.'},
-           'fontes': []}
-for nome, f in sorted((status.get('fontes') or {}).items()):
-    frescor['fontes'].append({
-        'fonte': nome, 'estado': f.get('status'),
-        'ultima_coleta_ok': f.get('ultima_coleta_ok'),
-        'ultima_tentativa': f.get('ultima_tentativa'),
-        'cadencia_declarada': CADENCIAS.get(nome, 'declarada no coletor'),
-        'falhas_seguidas': f.get('falhas_seguidas'),
-        'detalhe': f.get('detalhe')})
+frescor = montar_frescor(status, AGORA)
 gravar('frescor.json', frescor)
 carimbo = {}
 for f in frescor['fontes']:

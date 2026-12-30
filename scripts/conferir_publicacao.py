@@ -45,6 +45,11 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # a versão boa é a que está no repositório, não a da pasta local.
 VOLATEIS = [
     'data/status.json',
+    # frescor é derivado do status pelos coletores a cada rodada
+    # (scripts/gerar_frescor.py, v1.21.1): nunca vai no zip. Na v1.21
+    # ele foi gerado localmente, de um status congelado em 23/12, e a
+    # publicação o regrediu no site por cima do estado real do repo.
+    'data/frescor.json',
     'data/chuva.json', 'data/rios.json', 'data/alertas.json',
     'data/cemaden.json', 'data/clima.json', 'data/reservatorios.json',
     'data/historico/chuva-ana.json', 'data/historico/rios-ana.json',
@@ -99,6 +104,8 @@ CHECKLIST = [
     'git add; deleção em data/ = restaurar `git checkout HEAD -- data/`',
     'versão do rodapé (gerar_paginas.py) = versão dos scripts '
     '(coletores/comum.py VERSAO)',
+    'frescor.json fora do zip: ele é dos coletores (gerado do status '
+    'do repo a cada rodada, v1.21.1); incluí-lo regrediu o site na v1.21',
 ]
 
 

@@ -45,7 +45,7 @@ METEOROLOGIA = os.path.join(DATA, 'meteorologia')
 BRT = timezone(timedelta(hours=-3))
 # Carimbo único da ferramenta: scripts que geram arquivo usam esta
 # constante, para o carimbo interno nunca divergir da versão do site.
-VERSAO = 'v1.21 Beta'
+VERSAO = 'v1.21.1 Beta'
 UA = ('observatorio-guaratingueta/1.8 '
       '(+https://tittao.github.io/observatorio-guaratingueta/)')
 
