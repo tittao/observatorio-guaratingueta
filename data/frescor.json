@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-30T15:01:36-03:00",
+  "gerado_em": "2026-12-30T18:15:51-03:00",
   "fonte": "data/status.json (coletores autônomos)",
   "regra": "Cada fonte tem carimbo próprio. Fonte atrasada aparece como atrasada; nenhum carimbo único de plataforma esconde fonte parada.",
   "gerador": "scripts/gerar_frescor.py, ao fim de cada rodada dos coletores, do status do próprio repositório (v1.21.1)"
@@ -9,8 +9,8 @@
   {
    "fonte": "ana",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-30T15:01:13-03:00",
-   "ultima_tentativa": "2026-12-30T15:01:13-03:00",
+   "ultima_coleta_ok": "2026-12-30T18:15:45-03:00",
+   "ultima_tentativa": "2026-12-30T18:15:45-03:00",
    "cadencia_declarada": "diário, com o fechamento do dia anterior também na coleta rápida",
    "falhas_seguidas": 0,
    "detalhe": "ANA janela 14d: chuva 14 dias, Paraíba 14, Piagui 14; SALTO DE DATUM SUSPEITO Piagui: 318.8 cm em 2026-12-22 → 142.6 cm em 2026-12-23 sem vazão correspondente; SALTO DE DATUM SUSPEITO Piagui: 109.6 cm em 2026-12-27 → 229.2 cm em 2026-12-28 sem vazão correspondente"
@@ -27,11 +27,11 @@
   {
    "fonte": "cemaden",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-30T11:12:55-03:00",
-   "ultima_tentativa": "2026-12-30T11:12:55-03:00",
+   "ultima_coleta_ok": "2026-12-30T18:15:50-03:00",
+   "ultima_tentativa": "2026-12-30T18:15:50-03:00",
    "cadencia_declarada": "horário",
    "falhas_seguidas": 0,
-   "detalhe": "20 alertas no Brasil, 0 em Guaratinguetá; 3 pluviômetros"
+   "detalhe": "21 alertas no Brasil, 0 em Guaratinguetá; 3 pluviômetros"
   },
   {
    "fonte": "cemaden_diario",
@@ -72,8 +72,8 @@
   {
    "fonte": "inmet_avisos",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-30T11:12:51-03:00",
-   "ultima_tentativa": "2026-12-30T11:12:51-03:00",
+   "ultima_coleta_ok": "2026-12-30T18:15:47-03:00",
+   "ultima_tentativa": "2026-12-30T18:15:47-03:00",
    "cadencia_declarada": "horário",
    "falhas_seguidas": 0,
    "detalhe": "13 avisos ativos no Brasil, 1 abrangem Guaratinguetá"
@@ -108,8 +108,8 @@
   {
    "fonte": "openmeteo",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-30T11:12:55-03:00",
-   "ultima_tentativa": "2026-12-30T11:12:55-03:00",
+   "ultima_coleta_ok": "2026-12-30T18:15:51-03:00",
+   "ultima_tentativa": "2026-12-30T18:15:51-03:00",
    "cadencia_declarada": "horário",
    "falhas_seguidas": 0,
    "detalhe": "previsão 7 dias + snapshot meteorologia"
