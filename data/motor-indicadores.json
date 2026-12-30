@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-29T13:52:47-03:00",
+  "gerado_em": "2026-12-29T18:31:18-03:00",
   "gerador": "scripts/gerar_canonico.py",
   "regra": "Dashboard, Indicadores, Relatórios e o Worker da IA leem este arquivo. Nenhum número de síntese é digitado à mão em página."
  },
@@ -403,6 +403,70 @@
      3,
      3,
      3
+    ]
+   }
+  },
+  {
+   "id": "risco_hidro_social",
+   "tema": "Território e setores",
+   "pagina": "territorio.html",
+   "titulo": "Risco hidro social por setor (ameaça, exposição e vulnerabilidade)",
+   "valor": "8.055 pessoas estimadas em área de ameaça",
+   "comparacao": "Índice composto em 240 setores: 96 setores nas classes alta ou muito alta. com 39.805 moradores. Pesos CRITIC calculados dos próprios setores e publicados no arquivo do índice.",
+   "fonte": "Censo 2022 por setor cruzado com risco IG (2012), mancha C1 dos Mottas e vulnerabilidade do Censo 2022",
+   "periodo": "2022",
+   "carimbo": null,
+   "confianca": "média (índice relativo, interpolação areal)",
+   "limitacao": "Classes são posição relativa entre setores do município, não risco absoluto; exposição presume moradores uniformes no setor; camadas de ameaça têm anos e escalas diferentes.",
+   "formula": "IRHSU = wA*AMEACA + wE*EXPOSICAO + wV*VULNERABILIDADE, pesos CRITIC publicados em data/risco-hidro-social.json",
+   "decisao": "Priorizar vistoria, comunicação preventiva e investimento de drenagem e contenção pelos setores de classe alta e muito alta",
+   "contexto": "É o mapa de onde a água pode chegar e quem tem menos condição de se recuperar: ameaça mapeada, gente morando nela e vulnerabilidade do Censo combinadas setor a setor, com pesos calculados dos próprios dados e publicados. Serve para decidir onde vistoriar e investir primeiro.",
+   "grafico": {
+    "tipo": "barras",
+    "unidade": "pessoas",
+    "rotulos": [
+     "Muito baixa",
+     "Baixa",
+     "Média",
+     "Alta",
+     "Muito alta"
+    ],
+    "valores": [
+     25017,
+     24506,
+     28669,
+     21439,
+     18366
+    ]
+   }
+  },
+  {
+   "id": "restauracao_prioridade",
+   "tema": "Território e setores",
+   "pagina": "mata-restauracao.html",
+   "titulo": "Déficit de APP e prioridade de restauração",
+   "valor": "8.547 ha de APP em pastagem",
+   "comparacao": "A APP do município soma 19.006 ha. com 7.672 ha em floresta, A camada de prioridade (potencial alto ou muito alto em APP) soma 6.132 ha, e as bacias com mais pontos críticos do plano de macrodrenagem são São Gonçalo, Cedro e Motas, 4 pontos cada.",
+   "fonte": "ACEVP, Mapas do Vale 2026; Plano de Macrodrenagem; PMMA",
+   "periodo": "2024 a 2026",
+   "carimbo": null,
+   "confianca": "média (síntese municipal de tabulação da fonte)",
+   "limitacao": "Cruzamento espacial fino entre polígono de APP e risco de inundação não é calculável da camada web simplificada; declarado impossível nesta versão, com rota, em data/restauracao-prioridade.json.",
+   "formula": "Síntese de tabulações ACEVP (Dentro_app, Pot_joao, Bacia_prio) e atributos da camada de prioridade; sem índice composto",
+   "decisao": "Ordenar a restauração de APP onde o déficit é maior e a bacia já concentra ponto crítico de alagamento",
+   "contexto": "É a conta de onde a mata de margem mais faz falta: quanta APP virou pastagem, quanta APP tem potencial alto de restauração e em que bacias o plano de macrodrenagem já marca alagamento de novo e de novo. Serve para ordenar a restauração onde ela protege gente, não só onde é fácil plantar.",
+   "grafico": {
+    "tipo": "barras",
+    "unidade": "ha",
+    "rotulos": [
+     "APP em pastagem",
+     "APP em floresta",
+     "APP prioritária (potencial alto ou muito alto)"
+    ],
+    "valores": [
+     8546.8,
+     7671.5,
+     6132.5
     ]
    }
   },

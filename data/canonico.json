@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2026-12-29T13:52:47-03:00",
+  "gerado_em": "2026-12-29T18:31:18-03:00",
   "gerador": "scripts/gerar_canonico.py",
   "regra_precedencia": "População residente e composição por cor ou raça são as do Censo 2022 (contagem do IBGE). Estimativa anual do IBGE entra rotulada como estimativa e nunca substitui a contagem. Páginas, relatórios, dashboard e o Worker da IA leem este registro; divergência contra ele é erro de publicação.",
   "municipio": "Guaratinguetá",

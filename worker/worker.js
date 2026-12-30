@@ -1,6 +1,14 @@
 /*
  * Observatório de Guaratinguetá — intermediário do "Pergunte aos dados".
- * v1.20 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.21 Beta (29/12/2026). Autor: Cristoferson Vila Nova Fontes. Licença MIT.
+ * v1.21: auditoria metodológica sobre parecer técnico externo. Entram no
+ * contexto o índice de risco hidro social por setor (data/risco-hidro-
+ * social.json, pesos CRITIC publicados, ranking relativo por quintis) e
+ * a síntese de prioridade de restauração de APP (data/restauracao-
+ * prioridade.json). O núcleo declara o controle de qualidade
+ * pluviométrico: mês suspeito de estação CEMADEN não é comparável, a
+ * sequência seca da ANA já sai sem os dias suspeitos e percentil segue
+ * sendo raridade estatística, nunca cota de alerta nem de inundação.
  * v1.20: revisão do autor sobre a v1.19. A vitrine de estudos passou a
  * exibir só estudo com dado exibido e comparado com a base atual (7 de
  * 47); os demais ficam na bibliografia técnica da página de Estudos e
@@ -70,7 +78,8 @@ const TIMEOUT_TENTATIVA_MS = 20000;
 const ARQUIVOS = ['canonico', 'motor-indicadores', 'chuva', 'rios', 'clima', 'cemaden', 'alertas', 'reservatorios',
   'territorio', 'catalogo', 'planos', 'fontes', 'indicadores', 'financas',
   'piagui', 'jardim-rony', 'historia-vale', 'areia', 'barragens', 'saneamento', 'plano-diretor',
-  'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos', 'saude', 'educacao', 'racismo', 'fontes-novas', 'nascentes', 'censo-setores'];
+  'mobilidade', 'internet', 'inpe', 'mottas', 'estudos-cruzamentos', 'saude', 'educacao', 'racismo', 'fontes-novas', 'nascentes', 'censo-setores',
+  'risco-hidro-social', 'restauracao-prioridade'];
 // NENHUM arquivo é obrigatório: 404/ilegível degrada por bloco, com a
 // ausência declarada no contexto (v1.6). Só se TODOS falharem a IA
 // responde que não conseguiu consultar os dados.
@@ -301,6 +310,8 @@ const TEMAS = [
   ['racismo', /racismo|ra[çc]a|racial|escrav|puri|ind[íi]gena|quilomb|segrega|jongo|branqueamento|pardo|popula[çc][ãa]o negra/i],
   ['saude', /sa[úu]de|ubs|esf|cnes|datasus|mortalidade|nascimento|sinasc|sinan|vacina|covid|sus\b/i],
   ['educacao', /educa|escola|ideb|censo escolar|fundeb|matr[íi]cula|saeb|inep/i],
+  ['risco-hidro-social', /risco hidro|hidro social|irhsu|setor.*(risco|amea[çc]a)|risco.*setor|onde (vistoriar|investir primeiro)|prioridade.*setor/i],
+  ['restauracao-prioridade', /restaura.*(app|prioridade|d[ée]ficit)|d[ée]ficit de app|app.*(pastagem|prioridade|restaura)/i],
   ['indicadores', /escola|educa|sa[úu]de|hospital|ubs|posto|cras|creas|seguran|crime|furto|roubo|emprego|empresa|pavimenta|rua|asfalto|[ôo]nibus|ilumina|lixo|coleta|zoneamento|loteamento|arboriz|fauna|flora|raio|indicador|estudo|unesp/i],
 ];
 function avisosPorData(alertas) {
@@ -403,7 +414,14 @@ function montarContextoIA(D, pergunta) {
     + 'Limiares do PLANCON Tamandaré são régua local (8–10 m), não comparáveis à cota SIBH (~572 m). '
     + 'PMMA e macrodrenagem não têm meta numérica: não invente meta. Estudo acadêmico é estudo, cite autor/ano. '
     + 'Ao fazer conta, mostre os valores de entrada. Português direto e factual, tabelas quando ajudar. '
-    + 'NUNCA use LaTeX nem cifrão: contas em texto comum.',
+    + 'NUNCA use LaTeX nem cifrão: contas em texto comum. '
+    + 'CONTROLE DE QUALIDADE PLUVIOMÉTRICO (v1.21): estação CEMADEN pode ter meses marcados como suspeitos '
+    + 'pelo QC (sensor entupido, travado ou divergente das vizinhas); total de mês suspeito não é comparável '
+    + 'e divergência entre estações pode ser defeito do aparelho, não só chuva localizada. A sequência seca '
+    + 'da ANA já é calculada sem os dias suspeitos. '
+    + 'RISCO HIDRO SOCIAL (v1.21): índice por setor da página Território, ranking relativo por quintis entre '
+    + 'os setores do município, com pesos CRITIC calculados e publicados em data/risco-hidro-social.json. '
+    + 'Não é risco absoluto, não é previsão de alagamento e não afirma que casa alguma será atingida.',
     // Degradação por arquivo: o que faltou é declarado, não escondido.
     ...(ausentes.length
       ? [`ARQUIVOS INDISPONÍVEIS NESTA CONSULTA: ${ausentes.map(n => n + '.json').join(', ')}. `
@@ -425,6 +443,15 @@ function montarContextoIA(D, pergunta) {
     'AVISOS INMET VIGENTES AGORA: ' + J(avisosPorData(alertas).vigentes),
     'AVISOS INMET FUTUROS (ainda não vigentes): ' + J(avisosPorData(alertas).futuros),
     'CEMADEN acumulados correntes: ' + J(cem && cem.acumulados_atuais),
+    'QC CEMADEN (qualidade por estação; meses_suspeitos é contagem de meses marcados pelo controle de qualidade): '
+      + J(cem && cem.estacoes && Object.fromEntries(Object.entries(cem.estacoes).map(([n, e]) =>
+          [n, {qualidade: e.qualidade, meses_suspeitos: (e.qc && e.qc.meses_suspeitos || []).length,
+               dias_suspeitos: (e.qc && e.qc.dias_suspeitos || []).length}]))),
+    'QC ANA e sequência seca já corrigida: ' + J(chuva && {sequencia_seca: chuva.sequencia_seca,
+      meses_suspeitos_ana: chuva.qc && chuva.qc.meses_suspeitos,
+      efeito_qc: chuva.qc && chuva.qc.efeito_antes_depois && {
+        sequencia_seca_antes: chuva.qc.efeito_antes_depois.sequencia_seca_antes,
+        sequencia_seca_depois: chuva.qc.efeito_antes_depois.sequencia_seca_depois}}),
   ].join('\n');
 
   /* Cada bloco temático é montado isolado: arquivo ausente ou campo
@@ -494,6 +521,8 @@ function montarContextoIA(D, pergunta) {
     'plano-diretor': generico('plano-diretor'),
     racismo: generico('racismo'), saude: generico('saude'), educacao: generico('educacao'),
     'fontes-novas': generico('fontes-novas'),
+    'risco-hidro-social': generico('risco-hidro-social'),
+    'restauracao-prioridade': generico('restauracao-prioridade'),
     catalogo: () => resumoMeta('catalogo', catalogo)
       + '\nCATÁLOGO de tabelas: ' + J(catalogo.tabelas),
   };
@@ -504,7 +533,8 @@ function montarContextoIA(D, pergunta) {
     territorio: terr, planos, fontes, indicadores, catalogo,
     piagui: D.piagui, 'jardim-rony': D['jardim-rony'], 'historia-vale': D['historia-vale'], areia: D.areia, saneamento: D.saneamento,
     mobilidade: D.mobilidade, internet: D.internet, inpe: D.inpe,
-    'plano-diretor': D['plano-diretor'], racismo: D.racismo, saude: D.saude, educacao: D.educacao, 'fontes-novas': D['fontes-novas']};
+    'plano-diretor': D['plano-diretor'], racismo: D.racismo, saude: D.saude, educacao: D.educacao, 'fontes-novas': D['fontes-novas'],
+    'risco-hidro-social': D['risco-hidro-social'], 'restauracao-prioridade': D['restauracao-prioridade']};
   for (const [nome, construir] of Object.entries(construtores)) {
     try {
       blocos[nome] = arquivoDoBloco[nome] ? construir()

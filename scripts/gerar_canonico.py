@@ -346,6 +346,31 @@ inds.append(IND('estudos', 'História e estudos', 'estudos.html', 'Estudos acad�
                 'Na vitrine, cada estudo mostra o número dele ao lado do número atual da plataforma, com convergência, divergência ou lacuna declarada. Os demais ' + str(n_estudos - n_vitrine) + ' ficam na bibliografia técnica, com citação e motivo.',
                 'Catálogo próprio a partir das publicações', '2026', None, 'alta',
                 'Cruzamento é leitura datada; o dado vivo pode ter andado desde o cruzamento.'))
+# ---------- v1.21: cruzamentos novos (scripts/cruzamentos_v121.py) ----------
+rhs = ler('risco-hidro-social.json', {})
+if rhs.get('sintese'):
+    _s = rhs['sintese']
+    inds.append(IND('risco_hidro_social', 'Território e setores', 'territorio.html',
+                    'Risco hidro social por setor (ameaça, exposição e vulnerabilidade)',
+                    f"{_s['pessoas_expostas_estimadas']:,} pessoas estimadas em área de ameaça".replace(',', '.'),
+                    f"Índice composto em {_s['setores_validos']} setores: {_s['setores_por_classe']['muito alta'] + _s['setores_por_classe']['alta']} setores nas classes alta ou muito alta, com {_s['pessoas_por_classe']['muito alta'] + _s['pessoas_por_classe']['alta']:,} moradores".replace(',', '.') + '. Pesos CRITIC calculados dos próprios setores e publicados no arquivo do índice.',
+                    'Censo 2022 por setor cruzado com risco IG (2012), mancha C1 dos Mottas e vulnerabilidade do Censo 2022', '2022', None,
+                    'média (índice relativo, interpolação areal)',
+                    'Classes são posição relativa entre setores do município, não risco absoluto; exposição presume moradores uniformes no setor; camadas de ameaça têm anos e escalas diferentes.',
+                    formula='IRHSU = wA*AMEACA + wE*EXPOSICAO + wV*VULNERABILIDADE, pesos CRITIC publicados em data/risco-hidro-social.json',
+                    decisao='Priorizar vistoria, comunicação preventiva e investimento de drenagem e contenção pelos setores de classe alta e muito alta'))
+rp = ler('restauracao-prioridade.json', {})
+if rp.get('sintese'):
+    _s = rp['sintese']
+    inds.append(IND('restauracao_prioridade', 'Território e setores', 'mata-restauracao.html',
+                    'Déficit de APP e prioridade de restauração',
+                    f"{_s['app_em_pastagem_ha']:,.0f} ha de APP em pastagem".replace(',', 'X').replace('.', ',').replace('X', '.'),
+                    f"A APP do município soma {_s['app_total_ha']:,.0f} ha".replace(',', 'X').replace('.', ',').replace('X', '.') + f", com {_s['app_em_floresta_ha']:,.0f} ha em floresta".replace(',', 'X').replace('.', ',').replace('X', '.') + f". A camada de prioridade (potencial alto ou muito alto em APP) soma {_s['app_potencial_alto_ou_muito_alto_ha']:,.0f} ha".replace(',', 'X').replace('.', ',').replace('X', '.') + ', e as bacias com mais pontos críticos do plano de macrodrenagem são São Gonçalo, Cedro e Motas, 4 pontos cada.',
+                    'ACEVP, Mapas do Vale 2026; Plano de Macrodrenagem; PMMA', '2024 a 2026', None,
+                    'média (síntese municipal de tabulação da fonte)',
+                    'Cruzamento espacial fino entre polígono de APP e risco de inundação não é calculável da camada web simplificada; declarado impossível nesta versão, com rota, em data/restauracao-prioridade.json.',
+                    formula='Síntese de tabulações ACEVP (Dentro_app, Pot_joao, Bacia_prio) e atributos da camada de prioridade; sem índice composto',
+                    decisao='Ordenar a restauração de APP onde o déficit é maior e a bacia já concentra ponto crítico de alagamento'))
 inds.append(IND('mottas_c1_perfil', 'Água, rios e barragens', 'mottas.html',
                 'Quem vive na mancha C1 dos Mottas (Censo 2022 por setor)',
                 '4.427 pessoas estimadas na mancha',
@@ -421,6 +446,15 @@ GRAFICOS_MOTOR = {
         'rotulos': [t for t, _ in _top_estudos], 'valores': [n for _, n in _top_estudos]},
     'mottas_c1_perfil': {'tipo': 'rosca', 'rotulos': ['Brancas', 'Negras'],
         'valores': [3026, 1401], 'unidade': 'pessoas estimadas'},
+    'risco_hidro_social': {'tipo': 'barras', 'unidade': 'pessoas',
+        'rotulos': ['Muito baixa', 'Baixa', 'Média', 'Alta', 'Muito alta'],
+        'valores': [(rhs.get('sintese') or {}).get('pessoas_por_classe', {}).get(c)
+                    for c in ['muito baixa', 'baixa', 'média', 'alta', 'muito alta']]},
+    'restauracao_prioridade': {'tipo': 'barras', 'unidade': 'ha',
+        'rotulos': ['APP em pastagem', 'APP em floresta', 'APP prioritária (potencial alto ou muito alto)'],
+        'valores': [(rp.get('sintese') or {}).get('app_em_pastagem_ha'),
+                    (rp.get('sintese') or {}).get('app_em_floresta_ha'),
+                    (rp.get('sintese') or {}).get('app_potencial_alto_ou_muito_alto_ha')]},
 }
 
 CONTEXTOS_MOTOR = {
@@ -438,6 +472,8 @@ CONTEXTOS_MOTOR = {
     'educacao_sintese': 'Matrículas de todas as redes somadas, ano a ano. A série mostra uma rede estável em tamanho, com queda no ano mais recente.',
     'estudos': 'São os trabalhos acadêmicos já lidos e cruzados com os números atuais da plataforma, cada um com convergência, divergência ou lacuna declarada.',
     'mottas_c1_perfil': 'Se a barragem rompesse em dia seco, esta é a estimativa de quem estaria dentro da mancha de inundação, calculada dos setores do Censo. É a conta que orienta plano de evacuação e de aviso.',
+    'risco_hidro_social': 'É o mapa de onde a água pode chegar e quem tem menos condição de se recuperar: ameaça mapeada, gente morando nela e vulnerabilidade do Censo combinadas setor a setor, com pesos calculados dos próprios dados e publicados. Serve para decidir onde vistoriar e investir primeiro.',
+    'restauracao_prioridade': 'É a conta de onde a mata de margem mais faz falta: quanta APP virou pastagem, quanta APP tem potencial alto de restauração e em que bacias o plano de macrodrenagem já marca alagamento de novo e de novo. Serve para ordenar a restauração onde ela protege gente, não só onde é fácil plantar.',
 }
 for _it in inds:
     if _it['id'] in CONTEXTOS_MOTOR:

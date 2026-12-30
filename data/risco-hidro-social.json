@@ -1,0 +1,2586 @@
+{
+ "meta": {
+  "fonte": "Censo 2022 por setor (IBGE, malha definitiva, 251 setores) cruzado com risco IG de inundação e escorregamento (2012), mancha C1 dos Mottas (PSB 2022), renda mediana do responsável, esgoto em rede e alfabetização por setor (Censo 2022)",
+  "periodo": "Censo 2022; camadas de ameaça de 2012 (IG) e 2022 (Mottas)",
+  "cobertura": "240 setores com índice de 251; 11 fora por falta de algum subcomponente de vulnerabilidade",
+  "ressalvas": "Índice relativo entre setores do próprio município, para priorização territorial. Não é probabilidade de dano, não é cota de inundação e não substitui vistoria nem alerta oficial.",
+  "gerador": "scripts/cruzamentos_v121.py"
+ },
+ "metodo": {
+  "formula": "IRHSU = wA*AMEACA + wE*EXPOSICAO + wV*VULNERABILIDADE",
+  "componentes": {
+   "AMEACA": "fração da área do setor sob alguma camada de ameaça: 1 - (1-frac_inundacao_ig)*(1-frac_escorregamento_ig)*(1-frac_mancha_mottas_c1); união probabilística, aproximação declarada",
+   "EXPOSICAO": "pessoas do setor vezes AMEACA (interpolação areal, mesmo método do teste de racismo ambiental), normalizada pelo maior setor",
+   "VULNERABILIDADE": "média de três subcomponentes por setor: renda mediana do responsável invertida e normalizada entre a menor e a maior renda; fração de domicílios sem esgoto em rede (sobre os domicílios com valor publicado por raça do responsável); taxa de analfabetismo de 15 anos ou mais (sobre os valores publicados de sabe e não sabe ler e escrever)"
+  },
+  "pesos": {
+   "metodo": "CRITIC (Diakoulaki, Mavrotas e Papayannakis, 1995): C_j = sigma_j * soma_k(1 - r_jk) e w_j = C_j / soma(C_j); calculado dos próprios setores, nunca decretado",
+   "wA_ameaca": 0.2823,
+   "wE_exposicao": 0.2777,
+   "wV_vulnerabilidade": 0.44,
+   "desvios_padrao": {
+    "ameaca": 0.1761,
+    "exposicao": 0.1669,
+    "vulnerabilidade": 0.1505
+   },
+   "correlacoes": {
+    "ameaca_exposicao": 0.8775,
+    "ameaca_vulnerabilidade": -0.0187,
+    "exposicao_vulnerabilidade": -0.0618
+   },
+   "diagnostico_entropia_shannon": {
+    "entropias": {
+     "ameaca": 0.7217,
+     "exposicao": 0.713,
+     "vulnerabilidade": 0.9831
+    },
+    "pesos_se_fosse_entropia": {
+     "ameaca": 0.4781,
+     "exposicao": 0.493,
+     "vulnerabilidade": 0.029
+    },
+    "leitura": "A entropia mede uniformidade das parcelas entre setores e quase anula a vulnerabilidade, que é comparativamente homogênea, embora varie em termos absolutos. O CRITIC foi adotado porque pondera contraste (desvio padrão) e não redundância entre componentes (1 menos correlação). Os dois cálculos ficam publicados para conferência."
+   }
+  },
+  "classes": "quintis dos setores válidos (20% em cada classe); classe é posição relativa no município, não faixa absoluta de risco",
+  "limitacoes": [
+   "Exposição é interpolação areal: presume moradores uniformemente distribuídos no setor",
+   "Ameaça combina camadas de anos e escalas diferentes (IG 2012 em 1:50.000 e mancha C1 de cenário hipotético de ruptura em dia seco)",
+   "Fração sem esgoto e taxa de analfabetismo são calculadas sobre os valores publicados por raça; grupo com valor suprimido pelo IBGE fica fora do numerador e do denominador",
+   "Setor sem algum subcomponente de vulnerabilidade fica fora do índice, nunca com valor presumido",
+   "IPVS por setor não entra porque a SEADE não liberou o download nesta base (lacuna já declarada em data/censo-setores.json)"
+  ]
+ },
+ "sintese": {
+  "setores_validos": 240,
+  "setores_fora": 11,
+  "pessoas_fora": 47,
+  "pessoas_expostas_estimadas": 8055,
+  "setores_por_classe": {
+   "muito baixa": 48,
+   "baixa": 48,
+   "média": 48,
+   "alta": 48,
+   "muito alta": 48
+  },
+  "pessoas_por_classe": {
+   "muito baixa": 25017,
+   "baixa": 24506,
+   "média": 28669,
+   "alta": 21439,
+   "muito alta": 18366
+  }
+ },
+ "setores": [
+  {
+   "setor": "351840405000030",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 458,
+   "ameaca": 1.0,
+   "pessoas_expostas_est": 458,
+   "vulnerabilidade": 0.2651,
+   "irhsu": 0.6724,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000311",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 512,
+   "ameaca": 0.9084,
+   "pessoas_expostas_est": 465,
+   "vulnerabilidade": 0.2987,
+   "irhsu": 0.6656,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000029",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 603,
+   "ameaca": 0.6505,
+   "pessoas_expostas_est": 392,
+   "vulnerabilidade": 0.3077,
+   "irhsu": 0.5532,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000162",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 596,
+   "ameaca": 0.494,
+   "pessoas_expostas_est": 294,
+   "vulnerabilidade": 0.4951,
+   "irhsu": 0.5331,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000288",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 350,
+   "ameaca": 0.4787,
+   "pessoas_expostas_est": 168,
+   "vulnerabilidade": 0.6638,
+   "irhsu": 0.5273,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000331",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 69,
+   "ameaca": 0.6835,
+   "pessoas_expostas_est": 47,
+   "vulnerabilidade": 0.6589,
+   "irhsu": 0.511,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000287",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 252,
+   "ameaca": 0.799,
+   "pessoas_expostas_est": 201,
+   "vulnerabilidade": 0.3225,
+   "irhsu": 0.4877,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000009",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 259,
+   "ameaca": 0.7975,
+   "pessoas_expostas_est": 207,
+   "vulnerabilidade": 0.2975,
+   "irhsu": 0.4794,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000178",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 514,
+   "ameaca": 0.6827,
+   "pessoas_expostas_est": 351,
+   "vulnerabilidade": 0.1111,
+   "irhsu": 0.4511,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000173",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 540,
+   "ameaca": 0.5359,
+   "pessoas_expostas_est": 289,
+   "vulnerabilidade": 0.2849,
+   "irhsu": 0.4494,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000089",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 1056,
+   "ameaca": 0.3279,
+   "pessoas_expostas_est": 346,
+   "vulnerabilidade": 0.3021,
+   "irhsu": 0.4322,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000017",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 253,
+   "ameaca": 0.6525,
+   "pessoas_expostas_est": 165,
+   "vulnerabilidade": 0.3351,
+   "irhsu": 0.4302,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000004",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 305,
+   "ameaca": 0.6996,
+   "pessoas_expostas_est": 213,
+   "vulnerabilidade": 0.2222,
+   "irhsu": 0.4227,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000318",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 52,
+   "ameaca": 0.4991,
+   "pessoas_expostas_est": 26,
+   "vulnerabilidade": 0.5874,
+   "irhsu": 0.4149,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000286",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 290,
+   "ameaca": 0.276,
+   "pessoas_expostas_est": 80,
+   "vulnerabilidade": 0.6222,
+   "irhsu": 0.3995,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000199",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 658,
+   "ameaca": 0.3566,
+   "pessoas_expostas_est": 235,
+   "vulnerabilidade": 0.3505,
+   "irhsu": 0.395,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000023",
+   "bairro_ibge": "Tamandaré",
+   "pessoas": 500,
+   "ameaca": 0.1656,
+   "pessoas_expostas_est": 83,
+   "vulnerabilidade": 0.6502,
+   "irhsu": 0.3822,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000181",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 547,
+   "ameaca": 0.3486,
+   "pessoas_expostas_est": 191,
+   "vulnerabilidade": 0.3425,
+   "irhsu": 0.363,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000327",
+   "bairro_ibge": null,
+   "pessoas": 744,
+   "ameaca": 0.0877,
+   "pessoas_expostas_est": 65,
+   "vulnerabilidade": 0.6658,
+   "irhsu": 0.3567,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000067",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 378,
+   "ameaca": 0.4113,
+   "pessoas_expostas_est": 155,
+   "vulnerabilidade": 0.3341,
+   "irhsu": 0.3559,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000200",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 574,
+   "ameaca": 0.3237,
+   "pessoas_expostas_est": 186,
+   "vulnerabilidade": 0.3441,
+   "irhsu": 0.3537,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000307",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 1187,
+   "ameaca": 0.2019,
+   "pessoas_expostas_est": 240,
+   "vulnerabilidade": 0.3435,
+   "irhsu": 0.3512,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000196",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 551,
+   "ameaca": 0.328,
+   "pessoas_expostas_est": 181,
+   "vulnerabilidade": 0.3315,
+   "irhsu": 0.3463,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000091",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 1065,
+   "ameaca": 0.2308,
+   "pessoas_expostas_est": 246,
+   "vulnerabilidade": 0.304,
+   "irhsu": 0.3457,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000329",
+   "bairro_ibge": null,
+   "pessoas": 222,
+   "ameaca": 0.021,
+   "pessoas_expostas_est": 5,
+   "vulnerabilidade": 0.7185,
+   "irhsu": 0.3248,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000020",
+   "bairro_ibge": "Tamandaré",
+   "pessoas": 592,
+   "ameaca": 0.0964,
+   "pessoas_expostas_est": 57,
+   "vulnerabilidade": 0.5701,
+   "irhsu": 0.3121,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000143",
+   "bairro_ibge": null,
+   "pessoas": 85,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.7075,
+   "irhsu": 0.3113,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000319",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 335,
+   "ameaca": 0.3449,
+   "pessoas_expostas_est": 116,
+   "vulnerabilidade": 0.3248,
+   "irhsu": 0.3093,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000248",
+   "bairro_ibge": "Retiro",
+   "pessoas": 97,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6981,
+   "irhsu": 0.3071,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000332",
+   "bairro_ibge": null,
+   "pessoas": 126,
+   "ameaca": 0.0117,
+   "pessoas_expostas_est": 1,
+   "vulnerabilidade": 0.6822,
+   "irhsu": 0.3043,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000150",
+   "bairro_ibge": null,
+   "pessoas": 32,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6908,
+   "irhsu": 0.3039,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000313",
+   "bairro_ibge": null,
+   "pessoas": 154,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6902,
+   "irhsu": 0.3037,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000180",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 227,
+   "ameaca": 0.3981,
+   "pessoas_expostas_est": 90,
+   "vulnerabilidade": 0.3072,
+   "irhsu": 0.3015,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000328",
+   "bairro_ibge": null,
+   "pessoas": 281,
+   "ameaca": 0.0001,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6849,
+   "irhsu": 0.3014,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000145",
+   "bairro_ibge": null,
+   "pessoas": 48,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.681,
+   "irhsu": 0.2996,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000019",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 494,
+   "ameaca": 0.2629,
+   "pessoas_expostas_est": 130,
+   "vulnerabilidade": 0.3289,
+   "irhsu": 0.2965,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000320",
+   "bairro_ibge": null,
+   "pessoas": 335,
+   "ameaca": 0.0192,
+   "pessoas_expostas_est": 6,
+   "vulnerabilidade": 0.6518,
+   "irhsu": 0.296,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000324",
+   "bairro_ibge": null,
+   "pessoas": 196,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6721,
+   "irhsu": 0.2957,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000148",
+   "bairro_ibge": null,
+   "pessoas": 256,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6718,
+   "irhsu": 0.2956,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000146",
+   "bairro_ibge": null,
+   "pessoas": 263,
+   "ameaca": 0.0001,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6716,
+   "irhsu": 0.2955,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000149",
+   "bairro_ibge": null,
+   "pessoas": 336,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6715,
+   "irhsu": 0.2954,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000266",
+   "bairro_ibge": "Retiro",
+   "pessoas": 525,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6629,
+   "irhsu": 0.2917,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000333",
+   "bairro_ibge": null,
+   "pessoas": 516,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6624,
+   "irhsu": 0.2915,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000322",
+   "bairro_ibge": "Piedade",
+   "pessoas": 16,
+   "ameaca": 0.0063,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6554,
+   "irhsu": 0.2902,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000317",
+   "bairro_ibge": "Vila Conselheiro Rodrigues Alves",
+   "pessoas": 174,
+   "ameaca": 0.4416,
+   "pessoas_expostas_est": 77,
+   "vulnerabilidade": 0.2715,
+   "irhsu": 0.29,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000144",
+   "bairro_ibge": null,
+   "pessoas": 28,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6574,
+   "irhsu": 0.2893,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000321",
+   "bairro_ibge": null,
+   "pessoas": 210,
+   "ameaca": 0.0006,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6565,
+   "irhsu": 0.2891,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000300",
+   "bairro_ibge": null,
+   "pessoas": 505,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6565,
+   "irhsu": 0.2889,
+   "classe": "muito alta"
+  },
+  {
+   "setor": "351840405000315",
+   "bairro_ibge": null,
+   "pessoas": 548,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6547,
+   "irhsu": 0.2881,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000325",
+   "bairro_ibge": null,
+   "pessoas": 91,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6534,
+   "irhsu": 0.2875,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000291",
+   "bairro_ibge": "Cohab",
+   "pessoas": 302,
+   "ameaca": 0.0666,
+   "pessoas_expostas_est": 20,
+   "vulnerabilidade": 0.5821,
+   "irhsu": 0.2869,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000314",
+   "bairro_ibge": null,
+   "pessoas": 366,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6495,
+   "irhsu": 0.2858,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000140",
+   "bairro_ibge": null,
+   "pessoas": 191,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6479,
+   "irhsu": 0.2851,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000301",
+   "bairro_ibge": null,
+   "pessoas": 291,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6463,
+   "irhsu": 0.2844,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000312",
+   "bairro_ibge": null,
+   "pessoas": 68,
+   "ameaca": 0.0028,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.635,
+   "irhsu": 0.2803,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000136",
+   "bairro_ibge": null,
+   "pessoas": 176,
+   "ameaca": 0.0103,
+   "pessoas_expostas_est": 2,
+   "vulnerabilidade": 0.627,
+   "irhsu": 0.2798,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000267",
+   "bairro_ibge": "Retiro",
+   "pessoas": 648,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6354,
+   "irhsu": 0.2796,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000284",
+   "bairro_ibge": "Pinheiral",
+   "pessoas": 649,
+   "ameaca": 0.0003,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6349,
+   "irhsu": 0.2795,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000152",
+   "bairro_ibge": null,
+   "pessoas": 419,
+   "ameaca": 0.0008,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.6269,
+   "irhsu": 0.2762,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000041",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 683,
+   "ameaca": 0.1895,
+   "pessoas_expostas_est": 129,
+   "vulnerabilidade": 0.328,
+   "irhsu": 0.2751,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000179",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 280,
+   "ameaca": 0.4282,
+   "pessoas_expostas_est": 120,
+   "vulnerabilidade": 0.1852,
+   "irhsu": 0.274,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000007",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 259,
+   "ameaca": 0.2118,
+   "pessoas_expostas_est": 55,
+   "vulnerabilidade": 0.4069,
+   "irhsu": 0.2716,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000183",
+   "bairro_ibge": "Santa Rita",
+   "pessoas": 490,
+   "ameaca": 0.1957,
+   "pessoas_expostas_est": 96,
+   "vulnerabilidade": 0.3502,
+   "irhsu": 0.2665,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000198",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 359,
+   "ameaca": 0.2437,
+   "pessoas_expostas_est": 87,
+   "vulnerabilidade": 0.3252,
+   "irhsu": 0.2641,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000294",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 165,
+   "ameaca": 0.3313,
+   "pessoas_expostas_est": 55,
+   "vulnerabilidade": 0.2963,
+   "irhsu": 0.2566,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000205",
+   "bairro_ibge": "Jardim Rony",
+   "pessoas": 396,
+   "ameaca": 0.2963,
+   "pessoas_expostas_est": 117,
+   "vulnerabilidade": 0.2325,
+   "irhsu": 0.256,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000018",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 304,
+   "ameaca": 0.212,
+   "pessoas_expostas_est": 64,
+   "vulnerabilidade": 0.3583,
+   "irhsu": 0.256,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000283",
+   "bairro_ibge": "Piagui",
+   "pessoas": 76,
+   "ameaca": 0.0245,
+   "pessoas_expostas_est": 2,
+   "vulnerabilidade": 0.5556,
+   "irhsu": 0.2525,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000270",
+   "bairro_ibge": "Santa Edwiges",
+   "pessoas": 367,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.5717,
+   "irhsu": 0.2515,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000008",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 371,
+   "ameaca": 0.2638,
+   "pessoas_expostas_est": 98,
+   "vulnerabilidade": 0.2616,
+   "irhsu": 0.248,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000323",
+   "bairro_ibge": "Piedade",
+   "pessoas": 997,
+   "ameaca": 0.0922,
+   "pessoas_expostas_est": 92,
+   "vulnerabilidade": 0.3686,
+   "irhsu": 0.2431,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000203",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 357,
+   "ameaca": 0.175,
+   "pessoas_expostas_est": 62,
+   "vulnerabilidade": 0.345,
+   "irhsu": 0.2385,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000022",
+   "bairro_ibge": "Tamandaré",
+   "pessoas": 779,
+   "ameaca": 0.12,
+   "pessoas_expostas_est": 93,
+   "vulnerabilidade": 0.3337,
+   "irhsu": 0.2365,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000202",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 509,
+   "ameaca": 0.1481,
+   "pessoas_expostas_est": 75,
+   "vulnerabilidade": 0.335,
+   "irhsu": 0.2342,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000207",
+   "bairro_ibge": "Jardim Rony",
+   "pessoas": 451,
+   "ameaca": 0.2448,
+   "pessoas_expostas_est": 110,
+   "vulnerabilidade": 0.2193,
+   "irhsu": 0.2315,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000134",
+   "bairro_ibge": null,
+   "pessoas": 516,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.517,
+   "irhsu": 0.2275,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000011",
+   "bairro_ibge": "São Benedito",
+   "pessoas": 577,
+   "ameaca": 0.1339,
+   "pessoas_expostas_est": 77,
+   "vulnerabilidade": 0.3198,
+   "irhsu": 0.2247,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000021",
+   "bairro_ibge": "Tamandaré",
+   "pessoas": 273,
+   "ameaca": 0.0617,
+   "pessoas_expostas_est": 17,
+   "vulnerabilidade": 0.4374,
+   "irhsu": 0.2199,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000171",
+   "bairro_ibge": "São Benedito",
+   "pessoas": 184,
+   "ameaca": 0.249,
+   "pessoas_expostas_est": 46,
+   "vulnerabilidade": 0.2772,
+   "irhsu": 0.2196,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000049",
+   "bairro_ibge": "Vila Conselheiro Rodrigues Alves",
+   "pessoas": 423,
+   "ameaca": 0.1891,
+   "pessoas_expostas_est": 80,
+   "vulnerabilidade": 0.2646,
+   "irhsu": 0.2176,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000221",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 452,
+   "ameaca": 0.1055,
+   "pessoas_expostas_est": 48,
+   "vulnerabilidade": 0.3457,
+   "irhsu": 0.2103,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000102",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 758,
+   "ameaca": 0.08,
+   "pessoas_expostas_est": 61,
+   "vulnerabilidade": 0.3336,
+   "irhsu": 0.2056,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000014",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 419,
+   "ameaca": 0.0915,
+   "pessoas_expostas_est": 38,
+   "vulnerabilidade": 0.3498,
+   "irhsu": 0.2026,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000189",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 591,
+   "ameaca": 0.089,
+   "pessoas_expostas_est": 53,
+   "vulnerabilidade": 0.3015,
+   "irhsu": 0.1892,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000092",
+   "bairro_ibge": null,
+   "pessoas": 833,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.4281,
+   "irhsu": 0.1883,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000131",
+   "bairro_ibge": "Pingo de Ouro",
+   "pessoas": 907,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.4254,
+   "irhsu": 0.1872,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000135",
+   "bairro_ibge": null,
+   "pessoas": 86,
+   "ameaca": 0.1264,
+   "pessoas_expostas_est": 11,
+   "vulnerabilidade": 0.3259,
+   "irhsu": 0.1856,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000330",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 348,
+   "ameaca": 0.0917,
+   "pessoas_expostas_est": 32,
+   "vulnerabilidade": 0.3172,
+   "irhsu": 0.1845,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000001",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 311,
+   "ameaca": 0.1774,
+   "pessoas_expostas_est": 55,
+   "vulnerabilidade": 0.2297,
+   "irhsu": 0.1841,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000003",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 636,
+   "ameaca": 0.0897,
+   "pessoas_expostas_est": 57,
+   "vulnerabilidade": 0.2829,
+   "irhsu": 0.1839,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000281",
+   "bairro_ibge": "Pingo de Ouro",
+   "pessoas": 882,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.4086,
+   "irhsu": 0.1798,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000055",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 441,
+   "ameaca": 0.0876,
+   "pessoas_expostas_est": 39,
+   "vulnerabilidade": 0.2989,
+   "irhsu": 0.1793,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000054",
+   "bairro_ibge": "Pedregulho",
+   "pessoas": 571,
+   "ameaca": 0.1054,
+   "pessoas_expostas_est": 60,
+   "vulnerabilidade": 0.2552,
+   "irhsu": 0.178,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000304",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 630,
+   "ameaca": 0.0062,
+   "pessoas_expostas_est": 4,
+   "vulnerabilidade": 0.3893,
+   "irhsu": 0.1753,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000230",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 933,
+   "ameaca": 0.0207,
+   "pessoas_expostas_est": 19,
+   "vulnerabilidade": 0.3476,
+   "irhsu": 0.1703,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000295",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 76,
+   "ameaca": 0.1393,
+   "pessoas_expostas_est": 11,
+   "vulnerabilidade": 0.2778,
+   "irhsu": 0.1679,
+   "classe": "alta"
+  },
+  {
+   "setor": "351840405000071",
+   "bairro_ibge": "São Bento",
+   "pessoas": 721,
+   "ameaca": 0.0238,
+   "pessoas_expostas_est": 17,
+   "vulnerabilidade": 0.3397,
+   "irhsu": 0.1664,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000035",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 600,
+   "ameaca": 0.1314,
+   "pessoas_expostas_est": 79,
+   "vulnerabilidade": 0.1852,
+   "irhsu": 0.1656,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000154",
+   "bairro_ibge": "São Bento",
+   "pessoas": 581,
+   "ameaca": 0.0447,
+   "pessoas_expostas_est": 26,
+   "vulnerabilidade": 0.3078,
+   "irhsu": 0.1635,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000253",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 407,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3569,
+   "irhsu": 0.157,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000232",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 735,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3566,
+   "irhsu": 0.1569,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000222",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 166,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3559,
+   "irhsu": 0.1566,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000016",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 295,
+   "ameaca": 0.0256,
+   "pessoas_expostas_est": 8,
+   "vulnerabilidade": 0.328,
+   "irhsu": 0.1561,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000282",
+   "bairro_ibge": "Pingo de Ouro",
+   "pessoas": 462,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3502,
+   "irhsu": 0.1541,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000184",
+   "bairro_ibge": "Piedade",
+   "pessoas": 501,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3495,
+   "irhsu": 0.1538,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000231",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 823,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3486,
+   "irhsu": 0.1534,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000303",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 557,
+   "ameaca": 0.0059,
+   "pessoas_expostas_est": 3,
+   "vulnerabilidade": 0.3362,
+   "irhsu": 0.1516,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000254",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 430,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3436,
+   "irhsu": 0.1512,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000070",
+   "bairro_ibge": "São Bento",
+   "pessoas": 448,
+   "ameaca": 0.0085,
+   "pessoas_expostas_est": 4,
+   "vulnerabilidade": 0.3301,
+   "irhsu": 0.1499,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000050",
+   "bairro_ibge": "Vila Conselheiro Rodrigues Alves",
+   "pessoas": 567,
+   "ameaca": 0.0514,
+   "pessoas_expostas_est": 29,
+   "vulnerabilidade": 0.2682,
+   "irhsu": 0.1499,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000103",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 712,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3381,
+   "irhsu": 0.1488,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000128",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 776,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3376,
+   "irhsu": 0.1485,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000161",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 987,
+   "ameaca": 0.0025,
+   "pessoas_expostas_est": 2,
+   "vulnerabilidade": 0.3324,
+   "irhsu": 0.1484,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000097",
+   "bairro_ibge": "Rio Comprido",
+   "pessoas": 853,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3371,
+   "irhsu": 0.1483,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000197",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 324,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3359,
+   "irhsu": 0.1478,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000257",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 342,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3344,
+   "irhsu": 0.1471,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000012",
+   "bairro_ibge": "São Benedito",
+   "pessoas": 485,
+   "ameaca": 0.0136,
+   "pessoas_expostas_est": 7,
+   "vulnerabilidade": 0.3162,
+   "irhsu": 0.1469,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000037",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 618,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3337,
+   "irhsu": 0.1468,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000285",
+   "bairro_ibge": null,
+   "pessoas": 558,
+   "ameaca": 0.0029,
+   "pessoas_expostas_est": 2,
+   "vulnerabilidade": 0.3271,
+   "irhsu": 0.1457,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000182",
+   "bairro_ibge": "Santa Rita",
+   "pessoas": 308,
+   "ameaca": 0.0296,
+   "pessoas_expostas_est": 9,
+   "vulnerabilidade": 0.2992,
+   "irhsu": 0.1454,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000026",
+   "bairro_ibge": "Figueira",
+   "pessoas": 371,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3294,
+   "irhsu": 0.1449,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000223",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 483,
+   "ameaca": 0.0111,
+   "pessoas_expostas_est": 5,
+   "vulnerabilidade": 0.3146,
+   "irhsu": 0.1448,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000260",
+   "bairro_ibge": "Alto Jardim do Vale",
+   "pessoas": 1196,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3268,
+   "irhsu": 0.1438,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000255",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 784,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3268,
+   "irhsu": 0.1438,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000234",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 1387,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3263,
+   "irhsu": 0.1436,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000104",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 971,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3259,
+   "irhsu": 0.1434,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000160",
+   "bairro_ibge": "Vila Brasil",
+   "pessoas": 510,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3257,
+   "irhsu": 0.1433,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000256",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 595,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3253,
+   "irhsu": 0.1431,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000084",
+   "bairro_ibge": "Parque do Sol",
+   "pessoas": 723,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3228,
+   "irhsu": 0.142,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000238",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 633,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3223,
+   "irhsu": 0.1418,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000265",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 604,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3222,
+   "irhsu": 0.1418,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000235",
+   "bairro_ibge": "São Francisco",
+   "pessoas": 481,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3219,
+   "irhsu": 0.1416,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000259",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 537,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3218,
+   "irhsu": 0.1416,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000113",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 763,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3213,
+   "irhsu": 0.1414,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000237",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 428,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3213,
+   "irhsu": 0.1414,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000057",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 462,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3206,
+   "irhsu": 0.141,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000046",
+   "bairro_ibge": "Vila Conselheiro Rodrigues Alves",
+   "pessoas": 612,
+   "ameaca": 0.0275,
+   "pessoas_expostas_est": 17,
+   "vulnerabilidade": 0.2798,
+   "irhsu": 0.1409,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000236",
+   "bairro_ibge": "São Francisco",
+   "pessoas": 482,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.32,
+   "irhsu": 0.1408,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000126",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 948,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3183,
+   "irhsu": 0.1401,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000280",
+   "bairro_ibge": "Alto Jardim do Vale",
+   "pessoas": 536,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3183,
+   "irhsu": 0.1401,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000208",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 363,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3182,
+   "irhsu": 0.14,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000096",
+   "bairro_ibge": null,
+   "pessoas": 408,
+   "ameaca": 0.0008,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.316,
+   "irhsu": 0.1394,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000229",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 680,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3157,
+   "irhsu": 0.1389,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000056",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 456,
+   "ameaca": 0.0116,
+   "pessoas_expostas_est": 5,
+   "vulnerabilidade": 0.3011,
+   "irhsu": 0.1389,
+   "classe": "média"
+  },
+  {
+   "setor": "351840405000036",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 750,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3154,
+   "irhsu": 0.1388,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000043",
+   "bairro_ibge": "Santa Rita",
+   "pessoas": 542,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3148,
+   "irhsu": 0.1385,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000099",
+   "bairro_ibge": "Rio Comprido",
+   "pessoas": 582,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3146,
+   "irhsu": 0.1384,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000098",
+   "bairro_ibge": "Rio Comprido",
+   "pessoas": 923,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3144,
+   "irhsu": 0.1383,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000006",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 464,
+   "ameaca": 0.0266,
+   "pessoas_expostas_est": 12,
+   "vulnerabilidade": 0.2802,
+   "irhsu": 0.1382,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000227",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 381,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3139,
+   "irhsu": 0.1381,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000264",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 839,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3137,
+   "irhsu": 0.138,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000212",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 234,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3126,
+   "irhsu": 0.1375,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000209",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 470,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3122,
+   "irhsu": 0.1373,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000226",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 646,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3107,
+   "irhsu": 0.1367,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000228",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 514,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3071,
+   "irhsu": 0.1351,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000044",
+   "bairro_ibge": "Santa Rita",
+   "pessoas": 369,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3069,
+   "irhsu": 0.135,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000111",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 519,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.306,
+   "irhsu": 0.1346,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000201",
+   "bairro_ibge": "Pedreira",
+   "pessoas": 368,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3052,
+   "irhsu": 0.1343,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000204",
+   "bairro_ibge": "Jardim Rony",
+   "pessoas": 764,
+   "ameaca": 0.0603,
+   "pessoas_expostas_est": 46,
+   "vulnerabilidade": 0.2033,
+   "irhsu": 0.134,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000061",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 295,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3039,
+   "irhsu": 0.1337,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000027",
+   "bairro_ibge": "Figueira",
+   "pessoas": 475,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3037,
+   "irhsu": 0.1336,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000261",
+   "bairro_ibge": "Alto Jardim do Vale",
+   "pessoas": 1181,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.3035,
+   "irhsu": 0.1335,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000051",
+   "bairro_ibge": "Pedregulho",
+   "pessoas": 517,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.302,
+   "irhsu": 0.1329,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000224",
+   "bairro_ibge": "Jardim Esperança",
+   "pessoas": 552,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.301,
+   "irhsu": 0.1324,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000225",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 361,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2997,
+   "irhsu": 0.1319,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000163",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 638,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2989,
+   "irhsu": 0.1315,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000062",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 649,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2982,
+   "irhsu": 0.1312,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000060",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 324,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2971,
+   "irhsu": 0.1307,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000039",
+   "bairro_ibge": "Nova Guará",
+   "pessoas": 466,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2963,
+   "irhsu": 0.1304,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000109",
+   "bairro_ibge": "São Francisco",
+   "pessoas": 375,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2963,
+   "irhsu": 0.1304,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000186",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 289,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2963,
+   "irhsu": 0.1304,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000290",
+   "bairro_ibge": "Cohab",
+   "pessoas": 411,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2963,
+   "irhsu": 0.1304,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000053",
+   "bairro_ibge": "Pedregulho",
+   "pessoas": 260,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2962,
+   "irhsu": 0.1303,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000279",
+   "bairro_ibge": "Alto Jardim do Vale",
+   "pessoas": 864,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2959,
+   "irhsu": 0.1302,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000024",
+   "bairro_ibge": "Figueira",
+   "pessoas": 298,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2952,
+   "irhsu": 0.1299,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000258",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 545,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2947,
+   "irhsu": 0.1297,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000247",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 113,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2926,
+   "irhsu": 0.1287,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000108",
+   "bairro_ibge": "São Francisco",
+   "pessoas": 489,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.292,
+   "irhsu": 0.1285,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000262",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 551,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2903,
+   "irhsu": 0.1277,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000210",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 475,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2866,
+   "irhsu": 0.1261,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000263",
+   "bairro_ibge": "Jardim do Vale",
+   "pessoas": 833,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2865,
+   "irhsu": 0.126,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000025",
+   "bairro_ibge": "Figueira",
+   "pessoas": 584,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2855,
+   "irhsu": 0.1256,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000075",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 841,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2835,
+   "irhsu": 0.1247,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000010",
+   "bairro_ibge": "São Benedito",
+   "pessoas": 336,
+   "ameaca": 0.0209,
+   "pessoas_expostas_est": 7,
+   "vulnerabilidade": 0.2593,
+   "irhsu": 0.1242,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000052",
+   "bairro_ibge": "Pedregulho",
+   "pessoas": 433,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2815,
+   "irhsu": 0.1238,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000107",
+   "bairro_ibge": "São Francisco",
+   "pessoas": 336,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2812,
+   "irhsu": 0.1237,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000243",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 275,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2811,
+   "irhsu": 0.1237,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000239",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 517,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2809,
+   "irhsu": 0.1236,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000241",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 723,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2806,
+   "irhsu": 0.1235,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000188",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 310,
+   "ameaca": 0.0235,
+   "pessoas_expostas_est": 7,
+   "vulnerabilidade": 0.2556,
+   "irhsu": 0.1234,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000240",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 441,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2805,
+   "irhsu": 0.1234,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000215",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 384,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2801,
+   "irhsu": 0.1232,
+   "classe": "baixa"
+  },
+  {
+   "setor": "351840405000195",
+   "bairro_ibge": "Cohab",
+   "pessoas": 312,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2778,
+   "irhsu": 0.1222,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000244",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 384,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2778,
+   "irhsu": 0.1222,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000079",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 451,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2746,
+   "irhsu": 0.1208,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000194",
+   "bairro_ibge": "Cohab",
+   "pessoas": 415,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2741,
+   "irhsu": 0.1206,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000276",
+   "bairro_ibge": "Parque do Sol",
+   "pessoas": 470,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2741,
+   "irhsu": 0.1206,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000245",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 535,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2719,
+   "irhsu": 0.1196,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000268",
+   "bairro_ibge": "Piagui",
+   "pessoas": 427,
+   "ameaca": 0.0352,
+   "pessoas_expostas_est": 15,
+   "vulnerabilidade": 0.2245,
+   "irhsu": 0.1177,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000078",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 327,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2653,
+   "irhsu": 0.1167,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000246",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 607,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2649,
+   "irhsu": 0.1165,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000296",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 466,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2648,
+   "irhsu": 0.1165,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000115",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 776,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2646,
+   "irhsu": 0.1164,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000193",
+   "bairro_ibge": "Cohab",
+   "pessoas": 505,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.264,
+   "irhsu": 0.1161,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000218",
+   "bairro_ibge": "Parque do Sol",
+   "pessoas": 591,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2637,
+   "irhsu": 0.116,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000174",
+   "bairro_ibge": "São Benedito",
+   "pessoas": 643,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2629,
+   "irhsu": 0.1157,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000250",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 328,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2621,
+   "irhsu": 0.1153,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000297",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 487,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.262,
+   "irhsu": 0.1153,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000220",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 461,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2593,
+   "irhsu": 0.1141,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000242",
+   "bairro_ibge": "Santa Clara",
+   "pessoas": 264,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2593,
+   "irhsu": 0.1141,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000192",
+   "bairro_ibge": "Cohab",
+   "pessoas": 438,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2485,
+   "irhsu": 0.1093,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000289",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 550,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2477,
+   "irhsu": 0.109,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000275",
+   "bairro_ibge": "Parque do Sol",
+   "pessoas": 552,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2443,
+   "irhsu": 0.1075,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000278",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 646,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2432,
+   "irhsu": 0.107,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000217",
+   "bairro_ibge": "Parque do Sol",
+   "pessoas": 676,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2431,
+   "irhsu": 0.107,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000269",
+   "bairro_ibge": "Piagui",
+   "pessoas": 824,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2427,
+   "irhsu": 0.1068,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000271",
+   "bairro_ibge": "Santa Edwiges",
+   "pessoas": 599,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2423,
+   "irhsu": 0.1066,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000277",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 461,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2408,
+   "irhsu": 0.1059,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000157",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 730,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.232,
+   "irhsu": 0.1021,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000080",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 586,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2237,
+   "irhsu": 0.0984,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000206",
+   "bairro_ibge": "Jardim Rony",
+   "pessoas": 432,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2222,
+   "irhsu": 0.0978,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000211",
+   "bairro_ibge": "Aeroporto",
+   "pessoas": 612,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2222,
+   "irhsu": 0.0978,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000216",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 336,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2222,
+   "irhsu": 0.0978,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000219",
+   "bairro_ibge": "Beira Rio",
+   "pessoas": 480,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.2148,
+   "irhsu": 0.0945,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000176",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 238,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.199,
+   "irhsu": 0.0876,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000213",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 504,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1926,
+   "irhsu": 0.0847,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000272",
+   "bairro_ibge": "Santa Edwiges",
+   "pessoas": 1437,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1884,
+   "irhsu": 0.0829,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000175",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 330,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1667,
+   "irhsu": 0.0733,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000177",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 272,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1667,
+   "irhsu": 0.0733,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000214",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 729,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1667,
+   "irhsu": 0.0733,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000190",
+   "bairro_ibge": "Portal das Colinas",
+   "pessoas": 679,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1482,
+   "irhsu": 0.0652,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000187",
+   "bairro_ibge": "Alto Pedregulho",
+   "pessoas": 230,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1111,
+   "irhsu": 0.0489,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000309",
+   "bairro_ibge": "Aeronáutica",
+   "pessoas": 1180,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1111,
+   "irhsu": 0.0489,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000032",
+   "bairro_ibge": "Vila Paraíba",
+   "pessoas": 676,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.1093,
+   "irhsu": 0.0481,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000251",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 322,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.08,
+   "irhsu": 0.0352,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000191",
+   "bairro_ibge": "Portal das Colinas",
+   "pessoas": 326,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.0789,
+   "irhsu": 0.0347,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000081",
+   "bairro_ibge": "Bela Vista",
+   "pessoas": 309,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.037,
+   "irhsu": 0.0163,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000273",
+   "bairro_ibge": "Portal das Colinas",
+   "pessoas": 402,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.0039,
+   "irhsu": 0.0017,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000274",
+   "bairro_ibge": "Portal das Colinas",
+   "pessoas": 435,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.0022,
+   "irhsu": 0.001,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000002",
+   "bairro_ibge": "Centro Histórico",
+   "pessoas": 0,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000121",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 0,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000122",
+   "bairro_ibge": "São Dimas",
+   "pessoas": 577,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": 0.0,
+   "irhsu": 0.0,
+   "classe": "muito baixa"
+  },
+  {
+   "setor": "351840405000292",
+   "bairro_ibge": "Jardim Rony",
+   "pessoas": 3,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000299",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 13,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000302",
+   "bairro_ibge": "Engenheiro Neiva",
+   "pessoas": 3,
+   "ameaca": 0.045,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000305",
+   "bairro_ibge": "Clube dos 500",
+   "pessoas": 0,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000306",
+   "bairro_ibge": "São Manoel",
+   "pessoas": 0,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000308",
+   "bairro_ibge": "Aeronáutica",
+   "pessoas": 26,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000310",
+   "bairro_ibge": "Campo do Galvão",
+   "pessoas": 0,
+   "ameaca": 0.8637,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000316",
+   "bairro_ibge": "Santa Luzia",
+   "pessoas": 2,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  },
+  {
+   "setor": "351840405000326",
+   "bairro_ibge": null,
+   "pessoas": 0,
+   "ameaca": 0.0,
+   "pessoas_expostas_est": 0,
+   "vulnerabilidade": null,
+   "irhsu": null,
+   "classe": null
+  }
+ ]
+}

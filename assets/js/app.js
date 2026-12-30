@@ -26,7 +26,7 @@
  *   junto do código que as aplica; mudar limiar é mudar a leitura pública.
  */
 'use strict';
-const VERSAO = 'v1.20 Beta', VERSAO_DATA = '29/12/2026';
+const VERSAO = 'v1.21 Beta', VERSAO_DATA = '29/12/2026';
 const $ = s => document.querySelector(s);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESES_L = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -232,6 +232,25 @@ function acumuladosCemaden(cem) {
   return [...porEstacao.values()];
 }
 const coletadoCemaden = e => e?.coletado_em ? dataHoraBR(e.coletado_em) + ' (Brasília)' : 'sem horário declarado';
+/* Selo de confiabilidade do QC pluviométrico (v1.21, parecer item 2):
+   estação com mês suspeito marcado pelo controle de qualidade ganha
+   selo visível onde o nome dela aparece. Suspeito é marca de
+   qualidade (sensor possivelmente entupido ou travado), não sentença:
+   o dado bruto continua publicado e o total de mês suspeito é que não
+   é comparável. Sem bloco qc no snapshot, nenhum selo é inventado. */
+function seloQcEstacao(cem, nome, detalhe = false) {
+  const e = cem?.estacoes?.[nome];
+  if (!e || e.qualidade !== 'suspeito') return '';
+  const meses = (e.qc?.meses_suspeitos || []).map(m => `${String(m.mes).padStart(2, '0')}/${m.ano}`);
+  const dias = (e.qc?.dias_suspeitos || []).length;
+  if (!detalhe) return ' <span class="badge text-bg-warning">QC: confiabilidade reduzida</span>';
+  return `<p class="leitura"><span class="badge text-bg-warning">Confiabilidade reduzida pelo controle de qualidade</span>
+    O controle de qualidade desta ferramenta marcou ${meses.length} ${meses.length === 1 ? 'mês' : 'meses'} desta estação como
+    ${meses.length === 1 ? 'suspeito' : 'suspeitos'} (${meses.slice(0, 12).join(', ')}${meses.length > 12 ? ', …' : ''}),
+    somando ${ni(dias)} dias: padrão de sensor entupido, travado ou divergente das vizinhas. O dado bruto continua na tabela,
+    mas total de mês suspeito não é comparável com mês limpo. Método, regras e o antes e depois estão na
+    <a href="metodologia.html">Metodologia</a>.</p>`;
+}
 /* Comparativo de chuva até a data, válido o ano todo: comparável é o ano
    com leitura em pelo menos 95% dos dias decorridos até a data de corte
    (2018 fica fora: a série começa em 06/12). Em janeiro o critério cai
@@ -454,19 +473,23 @@ function blocoRiscoParaiba(rios, reserv) {
   /* p97 calculado da própria série: mesmos limiares do selo/semáforo (75/90/97). */
   const vazoes = (par.serie || []).map(r => r[2]).filter(x => x !== null && x !== undefined).sort((x, y) => x - y);
   const p97 = v.p97 ?? (vazoes.length ? quantilTipo7(vazoes, 0.97) : v.p95);
-  const faixas = [faixa('Normal', '#1e7a34', v.p75, `Até ${nf(v.p75, 0)} m³/s (percentil 75 da série)`),
-    faixa('Atenção', '#7a5c00', v.p90, `${nf(v.p75, 0)}–${nf(v.p90, 0)} m³/s (percentil 75–90)`),
-    faixa('Risco', '#a84300', p97, `${nf(v.p90, 0)}–${nf(p97, 0)} m³/s (percentil 90–97)`),
-    faixa('Risco alto', '#b3261e', v.max, `Acima de ${nf(p97, 0)} m³/s (percentil 97+); máxima da série ${nf(v.max, 0)} m³/s`)];
+  const faixas = [faixa('Comum na série', '#1e7a34', v.p75, `Até ${nf(v.p75, 0)} m³/s (percentil 75 da série)`),
+    faixa('Acima do comum', '#7a5c00', v.p90, `${nf(v.p75, 0)}–${nf(v.p90, 0)} m³/s (percentil 75–90)`),
+    faixa('Alta na série', '#a84300', p97, `${nf(v.p90, 0)}–${nf(p97, 0)} m³/s (percentil 90–97)`),
+    faixa('Rara na série', '#b3261e', v.max, `Acima de ${nf(p97, 0)} m³/s (percentil 97+); máxima da série ${nf(v.max, 0)} m³/s`)];
   let ant = 0;
   for (const f of faixas) { f.largura = 100 * (f.ate - ant) / v.max; ant = f.ate; }
+  /* v1.21 (parecer, item 4): texto restrito à raridade estatística.
+     Sem afirmação física sobre afluente, margem ou bairro a partir de
+     percentil: esta ferramenta não tem cota de inundação validada nem
+     curva cota e efeito para traduzir percentil em consequência. */
   const motivo = [
-    'Rio dentro do comportamento comum da série: a margem e os afluentes dão conta da vazão, sem pressão sobre os bairros baixos.',
-    'Rio acima do comum: a água de drenagem da cidade escoa mais devagar para o Paraíba e os ribeirões sobem mais fácil com chuva local.',
-    'Vazão na faixa estatisticamente alta da série (percentil 90–97): é raridade medida, não cota de inundação validada. Rio mais alto tende a dificultar a saída dos afluentes, mas esta régua sozinha não afirma que bairro algum alaga.',
-    'Vazão na faixa estatisticamente rara da série (percentil 97+): cerca de 3% dos dias medidos foram assim ou mais altos. Raridade estatística não é cota de alerta nem de inundação — a leitura pede cruzar chuva local, afluentes e avisos oficiais.'][nivel];
+    'Vazão dentro do comportamento comum da série (abaixo do percentil 75): três em cada quatro dias medidos foram iguais ou mais baixos. É posição estatística na própria série, não garantia sobre margem, afluente ou bairro.',
+    'Vazão acima do comum da série (percentil 75 a 90): só 10% a 25% dos dias medidos foram mais altos. Raridade estatística, sem afirmação física sobre afluentes ou bairros: não existe cota de inundação validada para traduzir percentil em efeito no terreno.',
+    'Vazão na faixa estatisticamente alta da série (percentil 90–97): só 3% a 10% dos dias medidos foram mais altos. É raridade medida, não cota de inundação validada, e esta régua sozinha não afirma que bairro algum alaga nem que afluente algum trava.',
+    'Vazão na faixa estatisticamente rara da série (percentil 97+): cerca de 3% dos dias medidos foram assim ou mais altos. Raridade estatística não é cota de alerta nem de inundação: a leitura pede cruzar chuva local, afluentes e avisos oficiais.'][nivel];
   return `<div class="card-obs mb-3" style="border-top:5px solid ${RISCO_SELO[nivel][1]}">
-    <div class="rotulo"><i class="bi bi-tsunami"></i> Risco do rio Paraíba para Guaratinguetá — régua da vazão</div>
+    <div class="rotulo"><i class="bi bi-tsunami"></i> O rio Paraíba na régua da própria série — vazão de Guaratinguetá</div>
     ${alertaRisco(nivel, `vazão de ${nf(atual, 0)} m³/s em ${dataBR(par.atual.data)} (percentil ${nf(par.vazao_percentil_geral, 0)} da série desde dez/2018)`, motivo)}
     ${reguaRisco(faixas, 100 * atual / v.max, `${dataBR(par.atual.data)}: ${nf(atual, 0)} m³/s`, '0 m³/s', `máxima da série: ${nf(v.max, 0)} m³/s`)}
     <div class="leitura"><strong>Como ler:</strong> não existe cota oficial de alerta publicada para esta régua; a régua acima
@@ -482,9 +505,10 @@ function blocoRiscoParaiba(rios, reserv) {
     que a água usa; ocupar esse espaço transfere a enchente para a casa do vizinho. Percentil diário desta série
     (p97 ≈ ${nf(p97, 0)} m³/s) é raridade estatística de vazão média diária — não é vazão de projeto nem tempo de
     retorno de obra de drenagem, que exige estudo hidrológico próprio. Frente de obra em margem pede rio baixo e
-    previsão seca. <strong>Contra enchentes:</strong> acompanhar esta régua junto com a chuva de
-    48 h e os avisos do INMET (página Hoje), manter a saída dos afluentes desobstruída e tratar rio alto + chuva forte
-    local como combinação de alerta para os bairros baixos, mesmo sem aviso oficial novo.</div>
+    previsão seca. <strong>Contra enchentes:</strong> os gatilhos operacionais desta ferramenta são a chuva de
+    48 h, os avisos do INMET e os semáforos da página Hoje; percentil sozinho não é gatilho de alerta, e quem
+    decide alerta é a Defesa Civil. Esta régua serve para acompanhar a raridade do rio na própria série e para
+    cruzar com a chuva local, não para afirmar efeito em bairro.</div>
     ${fonte(par.meta)}${fonte(reserv.meta)}</div>`;
 }
 
@@ -558,6 +582,76 @@ async function carregarCensoSetores(elId) {
     <p class="leitura mt-3"><strong>Leitura por bairro do IBGE:</strong> o Jardim Tamandaré tem 46,7 por cento de população negra e o Jardim Rony, 19,8 por cento, com 78,3 por cento de população branca. Bairro aqui é a delimitação do IBGE por setor, não o limite oficial municipal. A tabela completa de bairros, o método e as lacunas estão em <a href="racismo.html">Desigualdades</a> e nos <a href="dados-brutos.html">dados brutos</a> (data/censo-setores.json e data/geografia/setores-2022.geojson).</p>
     ${blocoLacunas(c.lacunas)}
     ${fonte(c.meta)}</div>`;
+}
+
+/* Risco hidro social por setor (v1.21): cruzamento novo calculado de
+   bases que já estavam na ferramenta (ameaça IG e Mottas, Censo 2022
+   por setor). Linguagem comum primeiro; fórmula, pesos calculados e
+   limitações no detalhe recolhido e no arquivo público do índice. */
+/* Prioridade de restauração de APP (v1.21): síntese municipal do
+   déficit cruzada com potencial, bacia prioritária e recorrência por
+   bacia nomeada. O cruzamento espacial fino é declarado impossível
+   nesta versão, com motivo e rota, no próprio bloco. */
+async function carregarRestauracaoPrioridade(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  let r; try { r = await dados('restauracao-prioridade'); } catch(_) { return; }
+  const s = r.sintese || {};
+  const bacias = (r.bacias_plano_macrodrenagem || []).filter(b => b.pontos_criticos > 0);
+  el.innerHTML = `<div class="card-obs mb-3" style="border-top:5px solid #2e7d32">
+    <div class="rotulo"><i class="bi bi-tree"></i> Déficit de APP e onde a restauração rende mais (cruzamento novo, v1.21)</div>
+    <p class="leitura">Juntando o que a ferramenta já tinha em lugares diferentes: a APP do município soma
+    <strong>${nf(s.app_total_ha, 0)} ha</strong>. Desse total, <strong>${nf(s.app_em_floresta_ha, 0)} ha estão em floresta</strong> e
+    <strong>${nf(s.app_em_pastagem_ha, 0)} ha estão em pastagem</strong>, que é o déficit principal: margem de rio sem mata é margem
+    que a cheia leva. A camada de prioridade da ACEVP marca <strong>${nf(s.app_potencial_alto_ou_muito_alto_ha, 0)} ha de APP com
+    potencial alto ou muito alto de restauração</strong> (${nf(s.app_potencial_muito_alto_ha, 0)} ha de muito alto), dos quais
+    ${nf(s.app_prioritaria_em_pastagem_ha, 0)} ha são a própria pastagem a recuperar. E a recorrência tem endereço por bacia:
+    o plano de macrodrenagem marca ${ni(s.pontos_criticos_plano)} pontos críticos de alagamento, e as bacias nomeadas com mais
+    pontos são ${bacias.slice(0, 3).map(b => `${esc(b.nome)} (${ni(b.pontos_criticos)})`).join(', ')}.
+    Restaurar APP nessas bacias é onde a restauração conversa com o alagamento que a cidade já conhece.</p>
+    ${bacias.length ? tabela(['Bacia do plano de macrodrenagem', 'Área (km²)', 'Pontos críticos de alagamento'],
+      bacias.map(b => [esc(b.nome), nf(b.area_km2, 0), ni(b.pontos_criticos)])) : ''}
+    <details class="mt-2"><summary class="fw-semibold">O que este cruzamento não faz, e por quê</summary>
+      <ul class="leitura mt-2">${(r.metodo?.por_que_o_cruzamento_espacial_fino_ficou_fora || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="leitura"><strong>Rota de fechamento:</strong> ${esc(r.metodo?.rota_de_fechamento || '')}</p>
+      <p class="leitura">Arquivo completo: <a href="dados-brutos.html">dados brutos</a> (data/restauracao-prioridade.json),
+      gerado por scripts/cruzamentos_v121.py.</p>
+    </details>
+    ${fonte(r.meta)}</div>`;
+}
+
+async function carregarRiscoHidroSocial(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  let r; try { r = await dados('risco-hidro-social'); } catch(_) { return; }
+  const s = r.sintese || {}, p = r.metodo?.pesos || {};
+  const altos = (r.setores || []).filter(x => x.classe === 'alta' || x.classe === 'muito alta').slice(0, 12);
+  el.innerHTML = `<div class="card-obs mb-3" style="border-top:5px solid #a84300">
+    <div class="rotulo"><i class="bi bi-house-exclamation"></i> Risco hidro social por setor: onde a água chega e quem tem menos condição de se recuperar</div>
+    <p class="leitura">Este índice junta três coisas que a ferramenta já media separadas: <strong>onde a água pode chegar</strong>
+    (mapas de risco de inundação e escorregamento do IG e a mancha da barragem dos Mottas), <strong>quanta gente mora lá</strong>
+    (Censo 2022, setor a setor) e <strong>quem tem menos condição de se recuperar</strong> (renda, esgoto em rede e alfabetização
+    do mesmo Censo). O resultado é um ranking dos setores para vistoriar, avisar e investir primeiro. Não é previsão de
+    alagamento nem diz que uma casa específica vai ser atingida: é prioridade territorial, com a conta aberta.</p>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+      ${card('Pessoas em área de ameaça (estimativa)', `${ni(s.pessoas_expostas_estimadas)} pessoas`,
+        `Estimativa por interpolação areal: pessoas do setor multiplicadas pela fração do setor dentro de alguma camada de ameaça. É ordem de grandeza para planejar, não contagem de atingidos.`, r.meta)}
+      ${card('Setores em classe alta ou muito alta', `${ni((s.setores_por_classe?.alta || 0) + (s.setores_por_classe?.['muito alta'] || 0))} de ${ni(s.setores_validos)} setores`,
+        `Neles moram ${ni((s.pessoas_por_classe?.alta || 0) + (s.pessoas_por_classe?.['muito alta'] || 0))} pessoas. Classe é posição relativa entre os setores da cidade (quintis), não faixa absoluta de risco.`, r.meta)}
+      ${card('O que mais pesa no índice', `Vulnerabilidade, ${nf(100 * (p.wV_vulnerabilidade || 0), 0)}%`,
+        `Pesos calculados dos próprios dados pelo método CRITIC, nunca chutados: ameaça ${nf(100 * (p.wA_ameaca || 0), 0)}%, exposição ${nf(100 * (p.wE_exposicao || 0), 0)}% e vulnerabilidade ${nf(100 * (p.wV_vulnerabilidade || 0), 0)}%. A vulnerabilidade pesa mais porque é a parte que menos se repete nas outras duas: renda, esgoto e alfabetização contam o que o mapa de risco não conta.`, r.meta)}
+    </div>
+    <h3 class="mt-3">Os setores no topo do ranking</h3>
+    ${tabela(['Setor (bairro do IBGE)', 'Pessoas', 'Área sob ameaça', 'Pessoas estimadas na ameaça', 'Vulnerabilidade (0 a 1)', 'Índice (0 a 1)', 'Classe'],
+      altos.map(x => [`${esc(x.setor)} (${esc(x.bairro_ibge || 'sem bairro')})`, ni(x.pessoas), nf(100 * x.ameaca, 0) + '%', ni(x.pessoas_expostas_est), nf(x.vulnerabilidade, 2), nf(x.irhsu, 2), esc(x.classe)]))}
+    <details class="mt-2"><summary class="fw-semibold">Fórmula, pesos e limitações</summary>
+      <p class="leitura mt-2"><strong>Fórmula:</strong> ${esc(r.metodo?.formula || '')}. Ameaça é a fração da área do setor sob alguma
+      camada (união probabilística das três frações, aproximação declarada). Exposição é pessoas vezes ameaça, normalizada pelo
+      maior setor. Vulnerabilidade é a média de renda invertida normalizada, fração sem esgoto em rede e taxa de analfabetismo.</p>
+      <p class="leitura"><strong>Limitações:</strong></p>
+      <ul class="leitura">${(r.metodo?.limitacoes || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="leitura">Arquivo completo, setor a setor, com pesos, desvios e correlações: <a href="dados-brutos.html">dados brutos</a>
+      (data/risco-hidro-social.json), gerado por scripts/cruzamentos_v121.py.</p>
+    </details>
+    ${fonte(r.meta)}</div>`;
 }
 
 async function carregarNascentes(elId) {
@@ -819,7 +913,7 @@ async function paginaHoje() {
         ${fonte(chuva.meta)}</div></div>
       <div class="col"><div class="card-obs"><div class="rotulo">Pluviômetros CEMADEN — acumulados correntes (mm)</div>
         ${tabela(['Estação', '12 h', '24 h', '48 h', '72 h', '96 h', 'Coletado em'],
-          acumuladosCemaden(cem).map(e => [esc(e.nome_estacao), nf(e.acc_12h), nf(e.acc_24h), nf(e.acc_48h), nf(e.acc_72h), nf(e.acc_96h), esc(coletadoCemaden(e))]))}
+          acumuladosCemaden(cem).map(e => [esc(e.nome_estacao) + seloQcEstacao(cem, e.nome_estacao), nf(e.acc_12h), nf(e.acc_24h), nf(e.acc_48h), nf(e.acc_72h), nf(e.acc_96h), esc(coletadoCemaden(e))]))}
         <div class="leitura">A coluna de 12 h vem vazia da fonte nas três estações (“—” é sem dado, não zero). Cada estação mostra o próprio horário de coleta em Brasília: estação coletada em instante diferente das outras continua na tabela, com a idade declarada. Divergência grande entre estações no mesmo período <strong>não prova chuva localizada</strong>: pode ser chuva de bairro, mas também <strong>estação suspeita</strong> (sensor entupido, falha de coleta ou horário diferente). Antes de decidir, confira o horário de cada estação e compare com a ANA: estação zerada enquanto as vizinhas e a ANA registram chuva deve ser tratada como suspeita, não como bairro seco. A decisão de campo olha a estação do bairro, sem descartar esse alerta — e não usa a média das três.</div>
         ${fonte(cem.meta)}</div></div>
       <div class="col"><div class="card-obs"><div class="rotulo">Previsão guardada — CPTEC/INPE e INMET</div>
@@ -1467,7 +1561,7 @@ async function paginaChuva() {
       ${cartaoFrase({rotulo: 'Sequências extremas', icone: 'bi-arrow-repeat',
         frase: `A maior sequência com chuva durou ${chuva.sequencia_chuvosa.dias} dias seguidos, de ${dataBR(chuva.sequencia_chuvosa.inicio)} a ${dataBR(chuva.sequencia_chuvosa.fim)}.`,
         destaque: `${chuva.sequencia_chuvosa.dias} dias`,
-        nota: `Maior sequência seca: ${chuva.sequencia_seca.dias} dias (${dataBR(chuva.sequencia_seca.inicio)} a ${dataBR(chuva.sequencia_seca.fim)}).`}, 'chuva-hist', 3, 'p3', chuva.meta)}
+        nota: `Maior sequência seca: ${chuva.sequencia_seca.dias} dias (${dataBR(chuva.sequencia_seca.inicio)} a ${dataBR(chuva.sequencia_seca.fim)}), já sem os dias suspeitos do controle de qualidade.${chuva.qc?.efeito_antes_depois?.sequencia_seca_antes ? ` Sem o QC, o recorde seria o falso recorde de ${chuva.qc.efeito_antes_depois.sequencia_seca_antes.dias} dias de 2019, de quando a estação ficou sem chover no papel por falha do aparelho.` : ''}`}, 'chuva-hist', 3, 'p3', chuva.meta)}
     </div>
     <h2>Totais anuais e limiares</h2>
     ${tabela(['Ano', 'Total (mm)', 'Dias c/ leitura', 'Sem leitura', 'Dias ≥ 0,2', '≥ 10 mm', '≥ 25 mm', '≥ 50 mm', 'Maior dia (mm)', 'Comparável'],
@@ -1509,6 +1603,7 @@ async function paginaChuva() {
       for (const r of Object.values(porAno)) r.sem = diasSemLeituraCemaden(e.serie_diaria, r.ano) ?? '—';
       const linhas = Object.values(porAno).sort((x, y) => x.ano - y.ano);
       return `<h3>${esc(nome)} (cód. ${esc(e.cod)})</h3>
+      ${seloQcEstacao(cem, nome, true)}
       ${linhas.length ? tabela(['Ano', 'Total dos dias com leitura (mm)', 'Dias c/ leitura', 'Dias sem leitura', 'Leituras horárias', 'Maior dia (mm)', 'Dias estimados (acc24h_janela)'],
         linhas.map(x => [x.ano, nf(x.total), x.dias, x.sem, ni(x.leituras), nf(x.maior),
           x.origemDeclarada ? x.janela : 'origem não declarada no snapshot']))
@@ -1862,7 +1957,8 @@ async function paginaTerritorio() {
     ${blocoAbastecimento(planos, chuvaT, riosT)}
     ${blocoPlanoDiretor(pd)}
     ${blocoMacrodrenagem(planos)}
-    <div id="censo-setores-territorio"></div><div id="nascentes-territorio"></div><div id="estudos-territorio"></div>`;
+    <div id="risco-hidro-territorio"></div><div id="censo-setores-territorio"></div><div id="nascentes-territorio"></div><div id="estudos-territorio"></div>`;
+  carregarRiscoHidroSocial('risco-hidro-territorio');
   carregarCensoSetores('censo-setores-territorio');
   carregarNascentes('nascentes-territorio');
   carregarEstudos(['silva-sanches-2010-erosao-ne','andrade-2021-dutra-dispersao','soares-2008-infiltracao','alvarenga-2018-oculum','alvarenga-2018-dissertacao-mcmv','mattos-2015-desempenho-termico','santos-2009-plumas-postos'], 'estudos-territorio', 'O que a pesquisa diz do crescimento da cidade', 'Erosão e drenagem no nordeste urbano, dispersão no eixo da Dutra, infiltração no vale e habitação social — com números datados.'); abrirEstudoAncora();
@@ -3501,8 +3597,11 @@ async function montarSimulacao(raiz, idMapa = 'mapa') {
       O nome não promete cheia de rio nenhum: é só proximidade. Arraste o controle e veja a faixa crescer:
       quanto maior a distância, mais gente entra, porque a faixa fica mais larga, não porque a água tenha subido.</p>
     </div>
-    <div class="alert alert-warning"><strong>Isto é triagem, não previsão.</strong> A distância é medida do centro do setor ao curso d’água
-    mais próximo (hidrografia FBDS), sem modelo de como a água escoa, sem altura do terreno rua a rua (sem HAND) e sem a rede de drenagem da cidade.
+    <div class="alert alert-warning"><strong>Isto é triagem, não previsão.</strong> São duas distâncias diferentes, medidas do centro do setor:
+    a qualquer curso d’água (hidrografia FBDS inteira) e só à calha larga do rio Paraíba do Sul (polígonos FBDS de curso largo
+    com 40 ha ou mais, a calha que contém a estação ANA 58204000). Setor perto de córrego de encosta entra na primeira e não entra
+    na segunda: foi essa mistura que fez versão antiga chamar proximidade de córrego de “Cheia do Paraíba”. Sem modelo de como a
+    água escoa, sem altura do terreno rua a rua (sem HAND) e sem a rede de drenagem da cidade.
     <strong>Limitação do centroide (MAUP):</strong> o setor entra ou sai inteiro pelo seu centro — mudar o desenho dos setores mudaria o
     número sem mudar a cidade, e setor grande com centro longe da água esconde casas na margem, assim como setor com centro perto
     soma moradores de longe. Alerta oficial é da Defesa Civil (199) e do CEMADEN.</div>
@@ -3511,16 +3610,29 @@ async function montarSimulacao(raiz, idMapa = 'mapa') {
         <div class="rotulo">Cenário — faixa de proximidade ao rio: <span id="faixa-valor">250 m</span></div>
         <input type="range" class="form-range" id="faixa" min="50" max="1000" step="50" value="250">
         <div class="leitura small">Escolha uma situação para pensar, ou arraste o controle:</div>
+        <div class="leitura small fw-semibold mt-2">Qualquer curso d’água (ribeirões e córregos incluídos)</div>
         <div class="d-grid gap-2 mt-2">
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="150" data-nome="Perto de curso d’água (150 m)"
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_rio_m" data-faixa="150" data-nome="Perto de curso d’água (150 m)"
             data-explica="Setores cujo centro está a até 150 m de qualquer curso d’água mapeado. Proximidade, não cheia de rio específico.">
             <i class="bi bi-cloud-rain-heavy"></i> Perto de curso d’água (150 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="250" data-nome="Perto de curso d’água (250 m)"
-            data-explica="Setores cujo centro está a até 250 m de qualquer curso d’água mapeado (Paraíba, ribeirões e córregos). Não é cenário de cheia do Paraíba: sem distância separada ao Paraíba e sem altura do terreno, o nome honesto é proximidade.">
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_rio_m" data-faixa="250" data-nome="Perto de curso d’água (250 m)"
+            data-explica="Setores cujo centro está a até 250 m de qualquer curso d’água mapeado (Paraíba, ribeirões e córregos). É proximidade à rede de drenagem inteira, não cenário do Paraíba: para o Paraíba sozinho, use os botões da calha, abaixo.">
             <i class="bi bi-water"></i> Perto de curso d’água (250 m)</button>
-          <button class="btn btn-outline-primary btn-sm cenario" data-faixa="500" data-nome="Perto de curso d’água (500 m)"
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_rio_m" data-faixa="500" data-nome="Perto de curso d’água (500 m)"
             data-explica="Setores cujo centro está a até 500 m de qualquer curso d’água mapeado. Faixa larga de triagem para vistoria; não representa liberação de represa nem nível de água.">
             <i class="bi bi-droplet-half"></i> Perto de curso d’água (500 m)</button>
+        </div>
+        <div class="leitura small fw-semibold mt-3">Só a calha do rio Paraíba do Sul</div>
+        <div class="d-grid gap-2 mt-2">
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_paraiba_m" data-faixa="150" data-nome="Perto da calha do Paraíba (150 m)"
+            data-explica="Setores cujo centro está a até 150 m da calha larga do rio Paraíba do Sul (polígono FBDS do canal principal). Mede proximidade ao rio Paraíba, e a mais nenhum curso: córrego de encosta não entra nesta conta. Continua sendo proximidade, não cenário de cheia: sem altura do terreno, não diz onde a água chega.">
+            <i class="bi bi-tsunami"></i> Perto da calha do Paraíba (150 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_paraiba_m" data-faixa="250" data-nome="Perto da calha do Paraíba (250 m)"
+            data-explica="Setores cujo centro está a até 250 m da calha larga do Paraíba. Compare com o botão de 250 m de qualquer curso: a diferença é o tamanho do erro de chamar córrego de encosta de cheia do Paraíba.">
+            <i class="bi bi-tsunami"></i> Perto da calha do Paraíba (250 m)</button>
+          <button class="btn btn-outline-primary btn-sm cenario" data-campo="dist_paraiba_m" data-faixa="500" data-nome="Perto da calha do Paraíba (500 m)"
+            data-explica="Setores cujo centro está a até 500 m da calha larga do Paraíba. Faixa larga de triagem ribeirinha; não representa liberação de represa nem nível de água.">
+            <i class="bi bi-tsunami"></i> Perto da calha do Paraíba (500 m)</button>
         </div>
         <div id="sim-explica" class="leitura mt-2"></div>
         <div id="sim-resultado" class="mt-3"></div>
@@ -3533,21 +3645,23 @@ async function montarSimulacao(raiz, idMapa = 'mapa') {
   const mapa = novoMapa(idMapa);
   dadosGeo('data/geografia/rios-duplos.geojson').then(g => {
     if (g.features?.length) L.geoJSON(g, {style: {color: '#14607a', weight: 1, fillColor: '#5b9bb5', fillOpacity: .7}}).addTo(mapa); });
-  let camada = null;
-  function desenhar(faixa) {
+  let camada = null, campoAtual = 'dist_rio_m';
+  function desenhar(faixa, campo = 'dist_rio_m') {
+    campoAtual = campo;
+    const rotuloMedida = campo === 'dist_paraiba_m' ? 'da calha do Paraíba' : 'de curso d’água';
     if (camada) mapa.removeLayer(camada);
     let pop = 0, dom = 0, n = 0;
     camada = L.geoJSON(setores, {style: f => {
-        const dentro = (f.properties.dist_rio_m ?? 99999) <= faixa;
+        const dentro = (f.properties[campo] ?? 99999) <= faixa;
         if (dentro) { pop += f.properties.moradores || 0; dom += f.properties.domicilios || 0; n++; }
         return {color: '#666', weight: .4, fillOpacity: dentro ? .55 : .06, fillColor: dentro ? '#d73027' : '#8aa0ab'};
       },
       onEachFeature: (f, l) => l.bindPopup(
-        `Setor ${f.properties.setor}: ${ni(f.properties.moradores)} moradores, ${ni(f.properties.domicilios)} domicílios, centroide a ${ni(f.properties.dist_rio_m)} m do curso d’água.`)});
+        `Setor ${f.properties.setor}: ${ni(f.properties.moradores)} moradores, ${ni(f.properties.domicilios)} domicílios, centroide a ${ni(f.properties.dist_rio_m)} m de curso d’água e a ${ni(f.properties.dist_paraiba_m)} m da calha do Paraíba.`)});
     camada.addTo(mapa);
     const totalPop = (setores.features || []).reduce((s, f) => s + (f.properties.moradores || 0), 0);
     $('#sim-resultado').innerHTML = `
-      <div class="rotulo"><i class="bi bi-people"></i> Pessoas na faixa de atenção (${faixa} m da água)</div>
+      <div class="rotulo"><i class="bi bi-people"></i> Pessoas na faixa de atenção (${faixa} m ${rotuloMedida})</div>
       <div class="valor">${ni(pop)}</div>
       <div class="leitura">Isso é <strong>${nf(100 * pop / totalPop)}% da população</strong> do município (Censo 2022), em
       ${ni(dom)} domicílios e ${n} setores pintados de vermelho.</div>
@@ -3560,12 +3674,13 @@ async function montarSimulacao(raiz, idMapa = 'mapa') {
   desenhar(250);
   explica('Perto de curso d’água (250 m): setores cujo centro está a até 250 m de qualquer curso d’água mapeado. Proximidade para triagem, não cheia de rio específico.');
   $('#faixa').addEventListener('input', ev => { $('#faixa-valor').textContent = ev.target.value + ' m';
-    explica(`Faixa de ${ev.target.value} m: todo setor cujo centro está a até ${ev.target.value} metros de um curso d’água fica vermelho. ` +
-      'Faixa maior pinta mais área e soma mais gente, porque a faixa alargou — não porque a água subiu.');
-    desenhar(+ev.target.value); });
+    const medida = campoAtual === 'dist_paraiba_m' ? 'da calha do Paraíba' : 'de um curso d’água';
+    explica(`Faixa de ${ev.target.value} m ${medida}: todo setor cujo centro está a até ${ev.target.value} metros ${medida} fica vermelho. ` +
+      'Faixa maior pinta mais área e soma mais gente, porque a faixa alargou, não porque a água subiu.');
+    desenhar(+ev.target.value, campoAtual); });
   document.querySelectorAll('.cenario').forEach(b => b.addEventListener('click', () => {
     $('#faixa').value = b.dataset.faixa; $('#faixa-valor').textContent = b.dataset.faixa + ' m';
-    explica(`${b.dataset.nome}: ${b.dataset.explica}`); desenhar(+b.dataset.faixa);
+    explica(`${b.dataset.nome}: ${b.dataset.explica}`); desenhar(+b.dataset.faixa, b.dataset.campo || 'dist_rio_m');
   }));
 }
 
@@ -5420,9 +5535,11 @@ async function paginaMataRestauracao() {
         `Guaratinguetá está na classe de prioridade ${esc(rest.programa_nascentes_semil_2024.classe_prioridade_municipio)} do Programa Nascentes (Res. SEMIL 02/2024), com ${rest.programa_nascentes_semil_2024.percentual_vegetacao_natural}% de vegetação natural na conta do programa. Microbacias prioritárias do ROAM 2018: ${rest.microbacias_prioritarias_roam.join(', ')}.`,
         rest.meta)}
     </div>
+    <div id="restauracao-prioridade-mata"></div>
     ${blocoPMMA(planos, terr)}
     ${blocoINPE(inpe)}
     <div id="nascentes-mata"></div><div id="estudos-mata"></div>`;
+  carregarRestauracaoPrioridade('restauracao-prioridade-mata');
   carregarNascentes('nascentes-mata');
   carregarEstudos(['arguello-2009-app-nascentes','cunha-2025-paraitinga-app','camarinha-2015-psa-sig'], 'estudos-mata', 'O que a pesquisa mediu de mata e APP', 'Eucalipto dentro de APP de nascente, floresta em APP por tipo de propriedade e o mapa de vulnerabilidade do manancial.'); abrirEstudoAncora();
   grafico('g-inv', 'bar', inv.por_fitofisionomia.map(x => x.tipo.replace('Floresta ', '')),

@@ -1087,6 +1087,19 @@
   },
   {
    "@type": "dcat:Dataset",
+   "dct:title": "data/restauracao-prioridade.json",
+   "dct:description": "Prioridade de restauração de APP (v1.21): síntese municipal do déficit de APP (ACEVP, Mapas do Vale 2026) cruzada com potencial de restauração, bacias prioritárias e recorrência de alagamento por bacia nomeada do Plano de Macrodrenagem, com a declaração do cruzamento espacial fino impossível nesta versão e a rota de fechamento. Gerado por scripts/cruzamentos_v121.py.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/restauracao-prioridade.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
    "dct:title": "data/rios.json",
    "dct:description": "Paraíba, Piagui, Mottas e Rio Comprido: nível, vazão, percentis e qualidade da série.",
    "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
@@ -1094,6 +1107,19 @@
     {
      "@type": "dcat:Distribution",
      "dcat:accessURL": "data/rios.json",
+     "dct:format": "JSON ou GeoJSON"
+    }
+   ]
+  },
+  {
+   "@type": "dcat:Dataset",
+   "dct:title": "data/risco-hidro-social.json",
+   "dct:description": "Risco hidro social por setor (v1.21): índice composto por setor censitário combinando ameaça (risco IG de inundação e escorregamento e mancha C1 dos Mottas), exposição (pessoas estimadas na área ameaçada, interpolação areal) e vulnerabilidade (renda mediana do responsável, domicílios sem esgoto em rede e analfabetismo, Censo 2022), com pesos pelo método CRITIC calculados dos próprios setores e publicados no arquivo. Gerado por scripts/cruzamentos_v121.py.",
+   "dct:license": "Ferramenta sob licença MIT; dados das fontes públicas citadas em Metodologia e Fontes — cite a fonte original ao reutilizar.",
+   "dcat:distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "dcat:accessURL": "data/risco-hidro-social.json",
      "dct:format": "JSON ou GeoJSON"
     }
    ]

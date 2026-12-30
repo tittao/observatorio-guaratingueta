@@ -1,0 +1,134 @@
+{
+ "meta": {
+  "fonte": "ACEVP, Mapas do Vale 2026 (tabulações publicadas em data/fontes.json e atributos da camada potencial-restauracao-acevp); Plano de Macrodrenagem de Guaratinguetá (pontos críticos e bacias); PMMA (passivo de APP)",
+  "periodo": "ACEVP 2026 (cobertura 2024); plano de macrodrenagem e PMMA conforme documentos municipais",
+  "cobertura": "município inteiro, síntese municipal e por bacia nomeada; cruzamento espacial fino declarado impossível nesta versão, com motivo e rota",
+  "ressalvas": "Prioridade territorial de restauração, não obrigação por imóvel. Número de síntese municipal, sem promessa de efeito sobre ponto específico de alagamento.",
+  "gerador": "scripts/cruzamentos_v121.py"
+ },
+ "metodo": {
+  "o_que_foi_calculado": "Da tabulação completa da ACEVP (11.598 polígonos): APP total, APP em floresta e em pastagem, potencial de restauração por classe e área em bacia prioritária. Da camada de prioridade publicada nesta ferramenta (456 polígonos, recorte de potencial alto e muito alto): APP com potencial alto ou muito alto, por classe e por cobertura, somando o atributo area_ha da fonte. Do plano de macrodrenagem: pontos críticos por bacia nomeada.",
+  "por_que_o_cruzamento_espacial_fino_ficou_fora": [
+   "A geometria web da camada de prioridade foi simplificada para exibição: a área geométrica dos 101 polígonos em APP soma 23,9 ha, contra 6.132,5 ha do atributo area_ha da fonte, e nenhum polígono toca a camada de risco de inundação do IG na geometria simplificada. Cruzar essas geometrias geraria frações falsas.",
+   "Os 34 pontos críticos do plano de macrodrenagem não têm coordenadas; o Atlas de Desastres também não tem geografia por evento (o registro é municipal). Sem ponto, não há como ligar recorrência a polígono.",
+   "Só 11 dos 34 pontos casam com bairro da malha do IBGE pelo nome entre parênteses; nomes locais (Rocinha, Jardim Tamandaré) não são bairros na delimitação do IBGE, então um índice por bairro herdaria esse viés de nome."
+  ],
+  "rota_de_fechamento": "Republicar a camada ACEVP a partir do shapefile integral (arquivo de 1 GB fora do repositório) com tolerância de simplificação que preserve área, e a Prefeitura georreferenciar os 34 pontos críticos do plano. Com os dois, o cruzamento polígono a ponto sai na versão seguinte.",
+  "limitacoes": [
+   "Pastagem em APP é o déficit principal mensurável; o passivo oficial do PMMA (4.804 a 6.205 ha, conforme o cenário do CAR) usa critério próprio e continua sendo a referência de obrigação",
+   "Bacia prioritária da ACEVP é classe da fonte, não medição desta ferramenta",
+   "Ponto crítico sem bacia nomeada (20 de 34) não entra na contagem por bacia"
+  ]
+ },
+ "sintese": {
+  "app_total_ha": 19006.1,
+  "app_em_floresta_ha": 7671.5,
+  "app_em_pastagem_ha": 8546.8,
+  "app_potencial_muito_alto_ha": 5408.9,
+  "app_potencial_alto_ha": 723.5,
+  "app_potencial_alto_ou_muito_alto_ha": 6132.5,
+  "app_prioritaria_em_pastagem_ha": 5264.3,
+  "potencial_municipio_muito_alto_ha": 21113.6,
+  "potencial_municipio_alto_ha": 15910.7,
+  "bacia_prioritaria_acevp_ha": 14446.8,
+  "pmma_passivo_app_ha": [
+   4804,
+   6205
+  ],
+  "pontos_criticos_plano": 34,
+  "pontos_com_bacia_nomeada": 14,
+  "pontos_por_bacia": {
+   "Ribeirão São Gonçalo": 4,
+   "Ribeirão do Cedro": 4,
+   "Ribeirão dos Motas": 4,
+   "Córrego Água das Neves": 1,
+   "Córrego Santa Rita": 1
+  }
+ },
+ "bacias_plano_macrodrenagem": [
+  {
+   "nome": "Ribeirão São Gonçalo",
+   "area_km2": 119.14,
+   "curso_principal": "Ribeirão São Gonçalo",
+   "observacao": "9.607 moradores nos setores da bacia; só 26.33% de área permeável; vazão de projeto TR100/30 min 1919.02 m³/s",
+   "pontos_criticos": 4
+  },
+  {
+   "nome": "Rio do Peixe",
+   "area_km2": 81.2,
+   "curso_principal": "Rio do Peixe",
+   "observacao": "2.555 moradores nos setores da bacia; só 49.99% de área permeável; vazão de projeto TR100/30 min 1258.25 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Ribeirão do Cedro",
+   "area_km2": 41.51,
+   "curso_principal": "Ribeirão do Cedro",
+   "observacao": "3.603 moradores nos setores da bacia; só 24.75% de área permeável; vazão de projeto TR100/30 min 735.59 m³/s",
+   "pontos_criticos": 4
+  },
+  {
+   "nome": "Córrego do Putim",
+   "area_km2": 21.05,
+   "curso_principal": "Córrego do Putim",
+   "observacao": "2.851 moradores nos setores da bacia; só 9.54% de área permeável; vazão de projeto TR100/30 min 425.23 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Ribeirão do Buenos/Moreiras",
+   "area_km2": 20.95,
+   "curso_principal": "Ribeirão do Buenos/Moreiras",
+   "observacao": "1.367 moradores nos setores da bacia; só 37.38% de área permeável; vazão de projeto TR100/30 min 389.25 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Ribeirão dos Motas",
+   "area_km2": 17.67,
+   "curso_principal": "Ribeirão dos Motas",
+   "observacao": "11.510 moradores nos setores da bacia; só 4.22% de área permeável; vazão de projeto TR100/30 min 379.79 m³/s",
+   "pontos_criticos": 4
+  },
+  {
+   "nome": "Córrego Santa Rita",
+   "area_km2": 16.72,
+   "curso_principal": "Córrego Santa Rita",
+   "observacao": "11.970 moradores nos setores da bacia; só 26.11% de área permeável; vazão de projeto TR100/30 min 323.11 m³/s",
+   "pontos_criticos": 1
+  },
+  {
+   "nome": "Ribeirão da Posse/Macacos",
+   "area_km2": 16.31,
+   "curso_principal": "Ribeirão da Posse/Macacos",
+   "observacao": "1.571 moradores nos setores da bacia; só 24.62% de área permeável; vazão de projeto TR100/30 min 323.11 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Córrego dos Farroupilhas",
+   "area_km2": 14.16,
+   "curso_principal": "Córrego dos Farroupilhas",
+   "observacao": "964 moradores nos setores da bacia; só 10.46% de área permeável; vazão de projeto TR100/30 min 283.01 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Córrego Água das Neves",
+   "area_km2": 10.41,
+   "curso_principal": "Córrego Água das Neves",
+   "observacao": "8.179 moradores nos setores da bacia; só 0.76% de área permeável; vazão de projeto TR100/30 min 235.77 m³/s",
+   "pontos_criticos": 1
+  },
+  {
+   "nome": "Córrego São João",
+   "area_km2": 8.76,
+   "curso_principal": "Córrego São João",
+   "observacao": "8.167 moradores nos setores da bacia; só 5.14% de área permeável; vazão de projeto TR100/30 min 185.61 m³/s",
+   "pontos_criticos": 0
+  },
+  {
+   "nome": "Ribeirão da Limeira",
+   "area_km2": 8.23,
+   "curso_principal": "Ribeirão da Limeira",
+   "observacao": "616 moradores nos setores da bacia; só 52.11% de área permeável; vazão de projeto TR100/30 min 149.96 m³/s",
+   "pontos_criticos": 0
+  }
+ ]
+}

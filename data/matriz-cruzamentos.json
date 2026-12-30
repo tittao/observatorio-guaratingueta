@@ -1,1 +1,157 @@
-{"cruzamentos":[{"bases":"censo-setores, mottas","cruzamento":"Censo 2022 por setor × mancha C1 dos Mottas","estado":"calculado_exibido","lacuna_rota":"Estimativa por interpolação areal; contagem de atingidos exige cadastro de edificações da mancha.","onde":"Barragem dos Mottas e Racismo estrutural"},{"bases":"censo-setores, territorio","cruzamento":"Censo 2022 por setor × polígonos de risco IG (inundação e escorregamento)","estado":"calculado_exibido","lacuna_rota":"Mapa de risco do IG é de 2012; atualização depende de novo mapeamento oficial.","onde":"Racismo estrutural, Alertas e Território"},{"bases":"censo-setores","cruzamento":"Cor ou raça × esgoto e água em rede (responsável pelo domicílio)","estado":"calculado_exibido","lacuna_rota":"Sem lacuna no agregado municipal; por setor depende de sigilo do IBGE em células pequenas.","onde":"Racismo estrutural e Água da cidade (espelhado, mesmo número canônico)"},{"bases":"censo-setores","cruzamento":"Cor ou raça × alfabetização","estado":"calculado_exibido","lacuna_rota":"Sem lacuna no agregado municipal.","onde":"Racismo estrutural e Educação (espelhado, mesmo número canônico)"},{"bases":"censo-setores","cruzamento":"Bairro (NM_BAIRRO do IBGE) × composição racial e exposição","estado":"calculado_exibido","lacuna_rota":"Bairro do IBGE é recorte do Censo, não limite oficial municipal de bairro.","onde":"Território, explorador por bairro"},{"bases":"chuva, alertas","cruzamento":"Chuva ANA × episódios do Atlas de Desastres","estado":"calculado_exibido","lacuna_rota":"Atlas tem 13 registros entre 2006 e 2024 e a série ANA começa em 2018; episódios antigos não têm chuva da estação.","onde":"Chuva e Alertas e Desastres"},{"bases":"alertas, censo-setores","cruzamento":"Alerta de inundação × população exposta por setor","estado":"calculado_exibido","lacuna_rota":"Exposição é a dos polígonos IG, não a do polígono do aviso INMET, que não é publicado em geometria aberta.","onde":"Alertas e Desastres"},{"bases":"reservatorios, rios","cruzamento":"Reservatórios ONS × vazão do Paraíba em Guaratinguetá","estado":"calculado_exibido","lacuna_rota":"Correlação pré-branqueada fraca (0,155); séries das estações intermediárias ainda não baixadas.","onde":"Rios e Represas e Rio Paraíba vivo (seção incorporada)"},{"bases":"fontes, rios","cruzamento":"Qualidade da água CETESB × nível e vazão do Paraíba","estado":"calculado_exibido","lacuna_rota":"Não há ponto CETESB no Paraíba dentro do município; leitura é de trecho, montante e jusante.","onde":"Rios e Represas (IQA dos pontos vizinhos na mesma leitura do rio)"},{"bases":"financas, planos, plano-diretor","cruzamento":"Finanças (Siconfi) × frentes do Cronograma e prazos de planos","estado":"calculado_exibido","lacuna_rota":"Despesa por frente de obra não é publicada pelo município; o cruzamento liga função e investimento agregado, não a frente individual.","onde":"Obras e planos e Indicadores"},{"bases":"territorio, censo-setores","cruzamento":"IPVS 2022 × cor ou raça","estado":"impossivel","lacuna_rota":"IPVS por setor depende de download da SEADE bloqueado nesta infraestrutura; o agregado municipal não traz cor ou raça. Rota: acesso alternativo ao IPVS por setor ou convênio de dados.","onde":"Racismo estrutural (declarado)"},{"bases":"saude-series, censo-setores","cruzamento":"Saúde (DATASUS) × setor censitário","estado":"impossivel","lacuna_rota":"Sistemas do DATASUS publicam agregado municipal; recorte por setor exige microdado com endereço, fora do acesso público. Rota: agregados municipais com série e comparação, já adotados.","onde":"Saúde (declarado)"},{"bases":"educacao-series, censo-setores","cruzamento":"Educação (INEP) × setor censitário","estado":"calculado_sem_exibicao","lacuna_rota":"Escola tem coordenada no Censo Escolar, mas o vínculo escola e setor do aluno não é público (a escola não é a moradia). Decisão registrada: exibir escola no mapa e agregado municipal, sem atribuir desempenho a bairro.","onde":"Educação"},{"bases":"planos, territorio","cruzamento":"Passivo de APP (PMMA e ACEVP) × ottobacias","estado":"calculado_exibido","lacuna_rota":"Passivo por bacia usa as ottobacias ANA nível 5 e 6 já georreferenciadas na base.","onde":"Mata e restauração, com link para Rios"},{"bases":"historia-vale, rios, mottas","cruzamento":"Marcos históricos × páginas operacionais","estado":"calculado_exibido","lacuna_rota":"Contexto curto com link de volta para a História do Vale; o detalhamento segue na página de história.","onde":"Rios (retificação e correlação fraca) e Mottas (1966 e PSB)"},{"bases":"estudos-cruzamentos, canonico, motor-indicadores","cruzamento":"Estudos acadêmicos × indicador canônico vivo","estado":"calculado_exibido","lacuna_rota":"Cada cruzamento mostra a data do cruzamento e a data do dado canônico lado a lado.","onde":"Estudos acadêmicos"},{"bases":"mobilidade, indicadores","cruzamento":"Mobilidade e segurança × setor","estado":"impossivel","lacuna_rota":"SSP-SP não publica ocorrência por bairro e a frota é municipal; sem fonte pública por setor, o cruzamento não é exibido.","onde":"Indicadores (declarado)"},{"bases":"fontes-novas, clima","cruzamento":"SIMQUA e QUALAR (CETESB telemetria) × séries do rio e do ar","estado":"impossivel","lacuna_rota":"SIMQUA não tem API pública documentada e a série horária do QUALAR pede cadastro pessoal; rota registrada na fila da CETESB.","onde":"Metodologia e Fontes (declarado)"}],"meta":{"fonte":"Plano de reforma de 29/12/2026, Fase 3, executado na v1.16 Beta","gerado_em":"2026-12-29","regra":"Cada cruzamento está em um de três estados públicos: calculado e exibido; calculado e sem exibição por decisão registrada; ou impossível hoje, com a lacuna e a rota escritas. Nenhum cruzamento é prometido em texto sem conta por trás.","titulo":"Matriz de cruzamentos entre bases do Observatório"}}
+{
+ "cruzamentos": [
+  {
+   "bases": "censo-setores, mottas",
+   "cruzamento": "Censo 2022 por setor × mancha C1 dos Mottas",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Estimativa por interpolação areal; contagem de atingidos exige cadastro de edificações da mancha.",
+   "onde": "Barragem dos Mottas e Racismo estrutural"
+  },
+  {
+   "bases": "censo-setores, territorio",
+   "cruzamento": "Censo 2022 por setor × polígonos de risco IG (inundação e escorregamento)",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Mapa de risco do IG é de 2012; atualização depende de novo mapeamento oficial.",
+   "onde": "Racismo estrutural, Alertas e Território"
+  },
+  {
+   "bases": "censo-setores",
+   "cruzamento": "Cor ou raça × esgoto e água em rede (responsável pelo domicílio)",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Sem lacuna no agregado municipal; por setor depende de sigilo do IBGE em células pequenas.",
+   "onde": "Racismo estrutural e Água da cidade (espelhado, mesmo número canônico)"
+  },
+  {
+   "bases": "censo-setores",
+   "cruzamento": "Cor ou raça × alfabetização",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Sem lacuna no agregado municipal.",
+   "onde": "Racismo estrutural e Educação (espelhado, mesmo número canônico)"
+  },
+  {
+   "bases": "censo-setores",
+   "cruzamento": "Bairro (NM_BAIRRO do IBGE) × composição racial e exposição",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Bairro do IBGE é recorte do Censo, não limite oficial municipal de bairro.",
+   "onde": "Território, explorador por bairro"
+  },
+  {
+   "bases": "chuva, alertas",
+   "cruzamento": "Chuva ANA × episódios do Atlas de Desastres",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Atlas tem 13 registros entre 2006 e 2024 e a série ANA começa em 2018; episódios antigos não têm chuva da estação.",
+   "onde": "Chuva e Alertas e Desastres"
+  },
+  {
+   "bases": "alertas, censo-setores",
+   "cruzamento": "Alerta de inundação × população exposta por setor",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Exposição é a dos polígonos IG, não a do polígono do aviso INMET, que não é publicado em geometria aberta.",
+   "onde": "Alertas e Desastres"
+  },
+  {
+   "bases": "reservatorios, rios",
+   "cruzamento": "Reservatórios ONS × vazão do Paraíba em Guaratinguetá",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Correlação pré-branqueada fraca (0,155); séries das estações intermediárias ainda não baixadas.",
+   "onde": "Rios e Represas e Rio Paraíba vivo (seção incorporada)"
+  },
+  {
+   "bases": "fontes, rios",
+   "cruzamento": "Qualidade da água CETESB × nível e vazão do Paraíba",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Não há ponto CETESB no Paraíba dentro do município; leitura é de trecho, montante e jusante.",
+   "onde": "Rios e Represas (IQA dos pontos vizinhos na mesma leitura do rio)"
+  },
+  {
+   "bases": "financas, planos, plano-diretor",
+   "cruzamento": "Finanças (Siconfi) × frentes do Cronograma e prazos de planos",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Despesa por frente de obra não é publicada pelo município; o cruzamento liga função e investimento agregado, não a frente individual.",
+   "onde": "Obras e planos e Indicadores"
+  },
+  {
+   "bases": "territorio, censo-setores",
+   "cruzamento": "IPVS 2022 × cor ou raça",
+   "estado": "impossivel",
+   "lacuna_rota": "IPVS por setor depende de download da SEADE bloqueado nesta infraestrutura; o agregado municipal não traz cor ou raça. Rota: acesso alternativo ao IPVS por setor ou convênio de dados.",
+   "onde": "Racismo estrutural (declarado)"
+  },
+  {
+   "bases": "saude-series, censo-setores",
+   "cruzamento": "Saúde (DATASUS) × setor censitário",
+   "estado": "impossivel",
+   "lacuna_rota": "Sistemas do DATASUS publicam agregado municipal; recorte por setor exige microdado com endereço, fora do acesso público. Rota: agregados municipais com série e comparação, já adotados.",
+   "onde": "Saúde (declarado)"
+  },
+  {
+   "bases": "educacao-series, censo-setores",
+   "cruzamento": "Educação (INEP) × setor censitário",
+   "estado": "calculado_sem_exibicao",
+   "lacuna_rota": "Escola tem coordenada no Censo Escolar, mas o vínculo escola e setor do aluno não é público (a escola não é a moradia). Decisão registrada: exibir escola no mapa e agregado municipal, sem atribuir desempenho a bairro.",
+   "onde": "Educação"
+  },
+  {
+   "bases": "planos, territorio",
+   "cruzamento": "Passivo de APP (PMMA e ACEVP) × ottobacias",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Passivo por bacia usa as ottobacias ANA nível 5 e 6 já georreferenciadas na base.",
+   "onde": "Mata e restauração, com link para Rios"
+  },
+  {
+   "bases": "historia-vale, rios, mottas",
+   "cruzamento": "Marcos históricos × páginas operacionais",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Contexto curto com link de volta para a História do Vale; o detalhamento segue na página de história.",
+   "onde": "Rios (retificação e correlação fraca) e Mottas (1966 e PSB)"
+  },
+  {
+   "bases": "estudos-cruzamentos, canonico, motor-indicadores",
+   "cruzamento": "Estudos acadêmicos × indicador canônico vivo",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Cada cruzamento mostra a data do cruzamento e a data do dado canônico lado a lado.",
+   "onde": "Estudos acadêmicos"
+  },
+  {
+   "bases": "mobilidade, indicadores",
+   "cruzamento": "Mobilidade e segurança × setor",
+   "estado": "impossivel",
+   "lacuna_rota": "SSP-SP não publica ocorrência por bairro e a frota é municipal; sem fonte pública por setor, o cruzamento não é exibido.",
+   "onde": "Indicadores (declarado)"
+  },
+  {
+   "bases": "fontes-novas, clima",
+   "cruzamento": "SIMQUA e QUALAR (CETESB telemetria) × séries do rio e do ar",
+   "estado": "impossivel",
+   "lacuna_rota": "SIMQUA não tem API pública documentada e a série horária do QUALAR pede cadastro pessoal; rota registrada na fila da CETESB.",
+   "onde": "Metodologia e Fontes (declarado)"
+  },
+  {
+   "bases": "censo-setores, setores-2022, risco IG, mottas",
+   "cruzamento": "Risco hidro social por setor: ameaça (risco IG e mancha C1) × exposição (pessoas na área ameaçada) × vulnerabilidade (renda, esgoto e alfabetização do Censo 2022)",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Pesos pelo método CRITIC calculados dos próprios setores e publicados em data/risco-hidro-social.json, com diagnóstico de entropia ao lado. IPVS por setor segue como lacuna (SEADE sem download); exposição é interpolação areal.",
+   "onde": "Território e Indicadores"
+  },
+  {
+   "bases": "fontes (ACEVP), planos (macrodrenagem e PMMA)",
+   "cruzamento": "Déficit de APP × prioridade de restauração × recorrência de alagamento por bacia nomeada",
+   "estado": "calculado_exibido",
+   "lacuna_rota": "Síntese municipal e por bacia calculada das tabulações da ACEVP e dos pontos críticos do plano; ver data/restauracao-prioridade.json.",
+   "onde": "Mata e restauração e Indicadores"
+  },
+  {
+   "bases": "potencial-restauracao-acevp, risco-ig-inundacao, planos (pontos críticos)",
+   "cruzamento": "Cruzamento espacial fino de restauração: polígono de APP × polígono de risco de inundação × ponto crítico georreferenciado",
+   "estado": "impossivel",
+   "lacuna_rota": "A geometria web da camada de prioridade foi simplificada a ponto de a área geométrica somar 23,9 ha contra 6.132,5 ha do atributo da fonte, sem tocar a camada de risco; e os 34 pontos críticos do plano não têm coordenadas (o Atlas também não tem geografia por evento). Rota: republicar a camada do shapefile integral sem simplificação destrutiva e a Prefeitura georreferenciar os pontos.",
+   "onde": "Mata e restauração (declaração no bloco do cruzamento municipal)"
+  }
+ ],
+ "meta": {
+  "fonte": "Plano de reforma de 29/12/2026, Fase 3, executado na v1.16 Beta",
+  "gerado_em": "2026-12-29",
+  "regra": "Cada cruzamento está em um de três estados públicos: calculado e exibido; calculado e sem exibição por decisão registrada; ou impossível hoje, com a lacuna e a rota escritas. Nenhum cruzamento é prometido em texto sem conta por trás.",
+  "titulo": "Matriz de cruzamentos entre bases do Observatório"
+ }
+}
