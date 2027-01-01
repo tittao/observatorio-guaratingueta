@@ -1,6 +1,6 @@
 {
  "meta": {
-  "gerado_em": "2027-01-01T13:39:17-03:00",
+  "gerado_em": "2027-01-01T13:55:09-03:00",
   "fonte": "data/status.json (coletores autônomos)",
   "regra": "Cada fonte tem carimbo próprio. Fonte atrasada aparece como atrasada; nenhum carimbo único de plataforma esconde fonte parada.",
   "gerador": "scripts/gerar_frescor.py, ao fim de cada rodada dos coletores, do status do próprio repositório (v1.21.1)"
@@ -9,8 +9,8 @@
   {
    "fonte": "ana",
    "estado": "ok",
-   "ultima_coleta_ok": "2027-01-01T13:39:12-03:00",
-   "ultima_tentativa": "2027-01-01T13:39:12-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:54:41-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:41-03:00",
    "cadencia_declarada": "diário, com o fechamento do dia anterior também na coleta rápida",
    "falhas_seguidas": 0,
    "detalhe": "ANA janela 14d: chuva 14 dias, Paraíba 14, Piagui 14; SALTO DE DATUM SUSPEITO Piagui: 318.8 cm em 2026-12-22 → 142.6 cm em 2026-12-23 sem vazão correspondente; SALTO DE DATUM SUSPEITO Piagui: 109.6 cm em 2026-12-27 → 229.2 cm em 2026-12-28 sem vazão correspondente"
@@ -18,11 +18,11 @@
   {
    "fonte": "bcb",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:31-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:31-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:09-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:09-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
-   "detalhe": "BCB ipca até 2026-11-01 (0.36); selic_meta até 2026-12-31 (13.75)"
+   "detalhe": "BCB ipca até 2026-11-01 (0.36); selic_meta até 2027-01-01 (13.75)"
   },
   {
    "fonte": "cemaden",
@@ -36,26 +36,26 @@
   {
    "fonte": "cemaden_diario",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:31-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:31-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:09-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:09-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
-   "detalhe": "diário CEMADEN derivado de acc24h/48h/72h/96h (janela <=6h da fronteira do dia); 29 dias-estação deriváveis"
+   "detalhe": "diário CEMADEN derivado de acc24h/48h/72h/96h (janela <=6h da fronteira do dia); 30 dias-estação deriváveis"
   },
   {
    "fonte": "cetesb_ar",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:11-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:11-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:54:59-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:59-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
-   "detalhe": "CETESB IQAr 32 (O3) em 2026-12-30 17:00"
+   "detalhe": "CETESB IQAr 36 (O3) em 2026-12-31 20:00"
   },
   {
    "fonte": "cptec",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:07-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:07-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:54:55-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:55-03:00",
    "cadencia_declarada": "horário",
    "falhas_seguidas": 0,
    "detalhe": "CPTEC 4 dias de previsão"
@@ -63,11 +63,11 @@
   {
    "fonte": "era5",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:15-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:15-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:02-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:02-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
-   "detalhe": "ERA5 janela 2026-12-16..2026-12-30 (fonte defasa alguns dias)"
+   "detalhe": "ERA5 janela 2026-12-17..2026-12-31 (fonte defasa alguns dias)"
   },
   {
    "fonte": "inmet_avisos",
@@ -81,28 +81,28 @@
   {
    "fonte": "inpe_focos",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:14-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:14-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:01-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:01-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
-   "detalhe": "INPE focos hoje+ontem (13199 linhas Brasil)"
+   "detalhe": "INPE focos hoje+ontem (7469 linhas Brasil)"
   },
   {
    "fonte": "oni",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:15-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:15-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:02-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:02-03:00",
    "cadencia_declarada": "mensal",
    "falhas_seguidas": 0,
    "detalhe": "ONI 922 temporadas, última ['SON', 2026, 2.73, 'El Niño']"
   },
   {
    "fonte": "ons",
-   "estado": "ok",
+   "estado": "erro",
    "ultima_coleta_ok": "2026-12-31T13:42:06-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:06-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:53-03:00",
    "cadencia_declarada": "diário",
-   "falhas_seguidas": 0,
+   "falhas_seguidas": 1,
    "detalhe": "ONS diário 2026: FUNIL 364d, JAGUARI 364d, PARAIBUNA 364d, SANTA BRANCA 364d"
   },
   {
@@ -117,8 +117,8 @@
   {
    "fonte": "previsao_inmet",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:09-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:09-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:54:57-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:57-03:00",
    "cadencia_declarada": "horário",
    "falhas_seguidas": 0,
    "detalhe": "previsão INMET 6 períodos"
@@ -126,8 +126,8 @@
   {
    "fonte": "saeg",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:18-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:18-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:55:04-03:00",
+   "ultima_tentativa": "2027-01-01T13:55:04-03:00",
    "cadencia_declarada": "mensal",
    "falhas_seguidas": 0,
    "detalhe": "SAEG sem mês novo na página"
@@ -135,8 +135,8 @@
   {
    "fonte": "sibh",
    "estado": "ok",
-   "ultima_coleta_ok": "2026-12-31T13:42:04-03:00",
-   "ultima_tentativa": "2026-12-31T13:42:04-03:00",
+   "ultima_coleta_ok": "2027-01-01T13:54:46-03:00",
+   "ultima_tentativa": "2027-01-01T13:54:46-03:00",
    "cadencia_declarada": "diário",
    "falhas_seguidas": 0,
    "detalhe": "SIBH Mottas/Rio Comprido/pluviômetro, janela 15d"
